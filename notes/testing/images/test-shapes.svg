@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 462" width="1110" height="462" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif">
+  <title>テストの形の比較: ピラミッド・トロフィー・ハニカム・アイスクリームコーン・砂時計</title>
+  <defs>
+    <clipPath id="hex">
+      <polygon points="555,92 650,147 650,272 555,327 460,272 460,147"/>
+    </clipPath>
+  </defs>
+  <style>
+    .panel { fill: #fafafa; stroke: #d0d0d0; stroke-width: 1; }
+    .bad { fill: #fff6f5; stroke: #e8b4ae; }
+    .title { font-size: 16px; font-weight: 700; fill: #222; text-anchor: middle; }
+    .sub { font-size: 11px; fill: #666; text-anchor: middle; }
+    .lbl { font-size: 12px; fill: #fff; text-anchor: middle; font-weight: 700; }
+    .lbl-d { font-size: 12px; fill: #222; text-anchor: middle; font-weight: 700; }
+    .cap { font-size: 11.5px; fill: #333; text-anchor: middle; }
+    .e2e { fill: #d9534f; }
+    .integ { fill: #3f9a5c; }
+    .unit { fill: #3f6fb0; }
+    .static { fill: #8c8c8c; }
+    .manual { fill: #ef9a3a; }
+    .outline { fill: none; stroke: #555; stroke-width: 1.2; }
+  </style>
+
+  <!-- 1. ピラミッド -->
+  <rect class="panel" x="10" y="10" width="210" height="420" rx="10"/>
+  <text class="title" x="115" y="38">ピラミッド</text>
+  <text class="sub" x="115" y="56">Cohn 2009 / Fowler 2012</text>
+  <polygon class="e2e" points="115,85 91,150 139,150"/>
+  <polygon class="integ" points="91,150 139,150 170,235 60,235"/>
+  <polygon class="unit" points="60,235 170,235 205,330 25,330"/>
+  <text class="lbl" x="115" y="142" font-size="11">E2E</text>
+  <text class="lbl" x="115" y="200">サービス</text>
+  <text class="lbl" x="115" y="290">ユニット</text>
+  <text class="cap" x="115" y="368">低いレベルのテストを多く</text>
+  <text class="cap" x="115" y="386">UI を通すテストは少なく</text>
+
+  <!-- 2. トロフィー -->
+  <rect class="panel" x="230" y="10" width="210" height="420" rx="10"/>
+  <text class="title" x="335" y="38">トロフィー</text>
+  <text class="sub" x="335" y="56">Kent C. Dodds（Rauch 2016）</text>
+  <rect class="e2e" x="307" y="86" width="56" height="38" rx="8"/>
+  <path class="outline" d="M276,146 C246,146 246,198 290,204"/>
+  <path class="outline" d="M394,146 C424,146 424,198 380,204"/>
+  <polygon class="integ" points="272,128 398,128 380,230 290,230"/>
+  <rect class="unit" x="309" y="233" width="52" height="44"/>
+  <rect class="static" x="280" y="280" width="110" height="46" rx="6"/>
+  <text class="lbl" x="335" y="110">E2E</text>
+  <text class="lbl" x="335" y="184" font-size="14">統合</text>
+  <text class="lbl" x="335" y="260" font-size="10.5">ユニット</text>
+  <text class="lbl" x="335" y="308">静的解析</text>
+  <text class="cap" x="335" y="368">統合テストをいちばん厚く</text>
+  <text class="cap" x="335" y="386">型・リントを土台に</text>
+
+  <!-- 3. ハニカム -->
+  <rect class="panel" x="450" y="10" width="210" height="420" rx="10"/>
+  <text class="title" x="555" y="38">ハニカム</text>
+  <text class="sub" x="555" y="56">Spotify 2018（マイクロサービス）</text>
+  <g clip-path="url(#hex)">
+    <rect class="e2e" x="455" y="90" width="200" height="62"/>
+    <rect class="integ" x="455" y="152" width="200" height="114"/>
+    <rect class="unit" x="455" y="266" width="200" height="64"/>
+  </g>
+  <polygon points="555,92 650,147 650,272 555,327 460,272 460,147" fill="none" stroke="#fff" stroke-width="2"/>
+  <text class="lbl" x="555" y="138" font-size="11">他システム込み</text>
+  <text class="lbl" x="555" y="206" font-size="14">統合</text>
+  <text class="lbl" x="555" y="224" font-size="10.5">（サービス単位）</text>
+  <text class="lbl" x="555" y="294" font-size="11">実装の詳細</text>
+  <text class="cap" x="555" y="368">サービスの境界に集中</text>
+  <text class="cap" x="555" y="386">他システム込みは理想ゼロ</text>
+
+  <!-- 4. アイスクリームコーン -->
+  <rect class="panel bad" x="670" y="10" width="210" height="420" rx="10"/>
+  <text class="title" x="775" y="38">アイスクリームコーン</text>
+  <text class="sub" x="775" y="56">避ける形（Fowler・Alister Scott）</text>
+  <ellipse class="manual" cx="775" cy="118" rx="86" ry="40"/>
+  <polygon class="e2e" points="685,150 865,150 840,215 710,215"/>
+  <polygon class="integ" points="710,215 840,215 816,275 734,275"/>
+  <polygon class="unit" points="734,275 816,275 795,330 755,330"/>
+  <text class="lbl" x="775" y="112">手動テスト</text>
+  <text class="lbl" x="775" y="188">UI・E2E</text>
+  <text class="lbl" x="775" y="250">統合</text>
+  <text class="lbl" x="775" y="307" font-size="10">ユニット</text>
+  <text class="cap" x="775" y="368">UI と手動に偏る</text>
+  <text class="cap" x="775" y="386">遅く、壊れやすい</text>
+
+  <!-- 5. 砂時計 -->
+  <rect class="panel bad" x="890" y="10" width="210" height="420" rx="10"/>
+  <text class="title" x="995" y="38">砂時計</text>
+  <text class="sub" x="995" y="56">避ける形（Google 2020）</text>
+  <polygon class="e2e" points="905,90 1085,90 1015,190 975,190"/>
+  <rect class="integ" x="975" y="190" width="40" height="50"/>
+  <polygon class="unit" points="975,240 1015,240 1085,330 905,330"/>
+  <text class="lbl" x="995" y="132">E2E</text>
+  <text class="lbl" x="995" y="220" font-size="11">統合</text>
+  <text class="lbl" x="995" y="302">ユニット</text>
+  <text class="cap" x="995" y="368">中間（統合）が薄い</text>
+  <text class="cap" x="995" y="386">統合しやすく作り直す</text>
+
+  <!-- 色: 赤=E2E・他システム込み、緑=統合、青=ユニット、灰=静的解析、橙=手動 -->
+  <text x="555" y="452" font-size="11.5" fill="#666" text-anchor="middle">色: 赤＝E2E・他システム込み　緑＝統合　青＝ユニット・実装の詳細　灰＝静的解析　橙＝手動</text>
+</svg>

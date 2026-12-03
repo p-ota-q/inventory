@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" width="1100" height="470" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif">
+  <title>テストの依存先: 本物らしさと速さのトレードオフ</title>
+  <defs>
+    <linearGradient id="real" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#cfe3cf"/>
+      <stop offset="1" stop-color="#2f7d45"/>
+    </linearGradient>
+    <linearGradient id="fast" x1="1" x2="0" y1="0" y2="0">
+      <stop offset="0" stop-color="#f3dcc0"/>
+      <stop offset="1" stop-color="#c06a12"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .t { font-size: 17px; font-weight: 700; fill: #222; }
+    .ar { font-size: 12.5px; font-weight: 700; fill: #fff; }
+    .h { font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .k { font-size: 11px; font-weight: 700; fill: #777; }
+    .b { font-size: 12px; fill: #333; }
+    .col { fill: #fbfbfb; stroke: #d6d6d6; }
+    .note { font-size: 11.5px; fill: #555; }
+  </style>
+
+  <rect x="0" y="0" width="1100" height="470" fill="#ffffff"/>
+  <text class="t" x="20" y="30">テストの依存先：本物らしさと速さのトレードオフ</text>
+
+  <!-- 矢印: 本物らしさ（左→右） -->
+  <polygon points="20,46 1062,46 1062,40 1080,55 1062,70 1062,64 20,64" fill="url(#real)"/>
+  <text class="ar" x="760" y="60">本物に近い（見つかる問題が増える）→</text>
+  <!-- 矢印: 速さ（右→左） -->
+  <polygon points="1080,76 38,76 38,70 20,85 38,100 38,94 1080,94" fill="url(#fast)"/>
+  <text class="ar" x="48" y="90">← 速い・安い・安定している（何度でも回せる）</text>
+
+  <!-- 列 1 -->
+  <rect class="col" x="20" y="112" width="170" height="300" rx="8"/>
+  <rect x="20" y="112" width="170" height="54" rx="8" fill="#dbe8f6"/>
+  <text class="h" x="105" y="135" fill="#1d2b3a">メモリ内の</text>
+  <text class="h" x="105" y="155" fill="#1d2b3a">フェイク・モック</text>
+  <text class="k" x="30" y="188">例</text>
+  <text class="b" x="30" y="208">テストダブル</text>
+  <text class="b" x="30" y="226">MSW・page.route()</text>
+  <text class="b" x="30" y="244">WireMock</text>
+  <line x1="30" y1="290" x2="180" y2="290" stroke="#e2e2e2"/>
+  <text class="k" x="30" y="310">見つけやすい問題</text>
+  <text class="b" x="30" y="330">ロジック・分岐</text>
+  <text class="b" x="30" y="348">画面の状態の出し分け</text>
+  <text class="b" x="30" y="366">失敗時の処理</text>
+
+  <!-- 列 2 -->
+  <rect class="col" x="198" y="112" width="170" height="300" rx="8"/>
+  <rect x="198" y="112" width="170" height="54" rx="8" fill="#bcd4ee"/>
+  <text class="h" x="283" y="145" fill="#1d2b3a">エミュレーター</text>
+  <text class="k" x="208" y="188">例</text>
+  <text class="b" x="208" y="208">DynamoDB Local</text>
+  <text class="b" x="208" y="226">Azurite・Cosmos DB</text>
+  <text class="b" x="208" y="244">Service Bus</text>
+  <text class="b" x="208" y="262">Android エミュレーター</text>
+  <line x1="208" y1="290" x2="358" y2="290" stroke="#e2e2e2"/>
+  <text class="k" x="208" y="310">見つけやすい問題</text>
+  <text class="b" x="208" y="330">SDK の使い方</text>
+  <text class="b" x="208" y="348">データの形・クエリ</text>
+  <text class="b" x="208" y="366">端末上の画面の動き</text>
+
+  <!-- 列 3 -->
+  <rect class="col" x="376" y="112" width="170" height="300" rx="8"/>
+  <rect x="376" y="112" width="170" height="54" rx="8" fill="#94b8e0"/>
+  <text class="h" x="461" y="135" fill="#1d2b3a">本物のソフトの</text>
+  <text class="h" x="461" y="155" fill="#1d2b3a">コンテナ</text>
+  <text class="k" x="386" y="188">例</text>
+  <text class="b" x="386" y="208">Docker Compose</text>
+  <text class="b" x="386" y="226">Testcontainers</text>
+  <text class="b" x="386" y="244">モックの OIDC サーバー</text>
+  <text class="b" x="386" y="262">.NET Aspire のテスト</text>
+  <line x1="386" y1="290" x2="536" y2="290" stroke="#e2e2e2"/>
+  <text class="k" x="386" y="310">見つけやすい問題</text>
+  <text class="b" x="386" y="330">SQL・トランザクション</text>
+  <text class="b" x="386" y="348">マイグレーション</text>
+  <text class="b" x="386" y="366">サービス間の通信</text>
+
+  <!-- 列 4 -->
+  <rect class="col" x="554" y="112" width="170" height="300" rx="8"/>
+  <rect x="554" y="112" width="170" height="54" rx="8" fill="#6a98cc"/>
+  <text class="h" x="639" y="135" fill="#ffffff">一時的な</text>
+  <text class="h" x="639" y="155" fill="#ffffff">クラウド環境</text>
+  <text class="k" x="564" y="188">例</text>
+  <text class="b" x="564" y="208">PR ごとのスタック</text>
+  <text class="b" x="564" y="226">（CDK・SAM・Bicep）</text>
+  <text class="b" x="564" y="244">SWA・Amplify の</text>
+  <text class="b" x="564" y="262">プレビュー環境</text>
+  <line x1="564" y1="290" x2="714" y2="290" stroke="#e2e2e2"/>
+  <text class="k" x="564" y="310">見つけやすい問題</text>
+  <text class="b" x="564" y="330">IAM の権限・クォータ</text>
+  <text class="b" x="564" y="348">マネージドサービスの設定</text>
+  <text class="b" x="564" y="366">ネットワーク</text>
+
+  <!-- 列 5 -->
+  <rect class="col" x="732" y="112" width="170" height="300" rx="8"/>
+  <rect x="732" y="112" width="170" height="54" rx="8" fill="#3f74b0"/>
+  <text class="h" x="817" y="145" fill="#ffffff">共有ステージング</text>
+  <text class="k" x="742" y="188">例</text>
+  <text class="b" x="742" y="208">本物の IdP の</text>
+  <text class="b" x="742" y="226">テスト用テナント</text>
+  <text class="b" x="742" y="244">他システムの</text>
+  <text class="b" x="742" y="262">テスト環境</text>
+  <line x1="742" y1="290" x2="892" y2="290" stroke="#e2e2e2"/>
+  <text class="k" x="742" y="310">見つけやすい問題</text>
+  <text class="b" x="742" y="330">IdP・認証の設定</text>
+  <text class="b" x="742" y="348">他システムとの結合</text>
+  <text class="b" x="742" y="366">データ量</text>
+
+  <!-- 列 6 -->
+  <rect class="col" x="910" y="112" width="170" height="300" rx="8"/>
+  <rect x="910" y="112" width="170" height="54" rx="8" fill="#24507f"/>
+  <text class="h" x="995" y="145" fill="#ffffff">本番</text>
+  <text class="k" x="920" y="188">例</text>
+  <text class="b" x="920" y="208">合成監視</text>
+  <text class="b" x="920" y="226">（専用のアカウント）</text>
+  <text class="b" x="920" y="244">カナリアリリース</text>
+  <line x1="920" y1="290" x2="1070" y2="290" stroke="#e2e2e2"/>
+  <text class="k" x="920" y="310">見つけやすい問題</text>
+  <text class="b" x="920" y="330">本番だけの設定</text>
+  <text class="b" x="920" y="348">証明書・DNS</text>
+  <text class="b" x="920" y="366">実際の負荷・データ</text>
+
+  <text class="note" x="20" y="436">見つけやすい問題は代表例。AWS のガイダンスは、IAM の権限・クォータ・ペイロードのサイズはモックやエミュレーターでは確かめられないとしている。</text>
+  <text class="note" x="20" y="456">LocalStack は 2026-03 から起動にアカウントのトークンが必要。Cosmos DB の Linux エミュレーター（vNext）は 2026-06 に GA。</text>
+</svg>

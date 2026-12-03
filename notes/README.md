@@ -12,6 +12,7 @@ notes/
 ├── coding-ai/          # AI コーディングツール・モデル関連
 ├── dnp/                # 生成 AI の活用事例
 ├── prompt/             # AI に渡すプロンプトの下書き
+├── testing/            # テストの考え方・E2E・CI（AI エージェント時代）
 ├── web-security/       # Web セキュリティ・認証の基礎
 └── windows/            # Windows の設定・運用メモ
 ```
@@ -56,6 +57,27 @@ notes/
 |-------------|------|
 | [AppService_アクセストークン.md](prompt/AppService_アクセストークン.md) | App Service（Easy Auth）のトークンを API Management で検証する Vue アプリを、`lab/` に作らせるプロンプト |
 | [デザインシステム.md](prompt/デザインシステム.md) | （未記入） |
+
+### testing/ — テスト（AI エージェント時代のテスト設計）
+
+事実（`facts/`）と考察（`design/`）を分けている。入口は [testing/README.md](testing/README.md)。
+
+| ドキュメント | 概要 |
+|-------------|------|
+| [design/test-strategy.md](testing/design/test-strategy.md) | 考察: AI エージェント時代のテスト設計（期待値を誰が決め、何で守るか・層ごとの役割・E2E をどこまで増やすか） |
+| [design/ci-pipeline.md](testing/design/ci-pipeline.md) | 考察: CI とテスト環境の設計（6 段階・Compose / Testcontainers / エミュレーター / クラウドの選び方・テストの完全性の検査） |
+| [design/auth-test-design.md](testing/design/auth-test-design.md) | 考察: 認証・認可のテスト設計（Cognito・Entra ID・Easy Auth・ALB・BFF） |
+| [design/scenario-workflow.md](testing/design/scenario-workflow.md) | 考察: シナリオの作り方（Example Mapping・Figma の遷移と状態から） |
+| [design/reviewing-ai-tests.md](testing/design/reviewing-ai-tests.md) | 考察: AI が書いたテストのレビュー |
+| [design/agent-instructions.md](testing/design/agent-instructions.md) | 考察: エージェントへの指示とガードレール（Claude Code の例） |
+| [facts/classic-test-strategies.md](testing/facts/classic-test-strategies.md) | 事実: 従来のテスト戦略（ピラミッド・トロフィー・ハニカムなど） |
+| [facts/ai-agent-era-testing.md](testing/facts/ai-agent-era-testing.md) | 事実: AI エージェント時代のテスト（発言・調査・ツールの動き） |
+| [facts/e2e-tools-and-architectures.md](testing/facts/e2e-tools-and-architectures.md) | 事実: E2E の実装方法とアーキテクチャごとの勧め |
+| [facts/e2e-authentication.md](testing/facts/e2e-authentication.md) | 事実: 認証・認可のある E2E |
+| [facts/test-environments.md](testing/facts/test-environments.md) | 事実: テスト環境の選択肢 |
+| [facts/test-quality-techniques.md](testing/facts/test-quality-techniques.md) | 事実: テストの品質を測る技法 |
+| [facts/scenario-sources.md](testing/facts/scenario-sources.md) | 事実: シナリオの材料（技法・Figma・AI のツール） |
+| [facts/glossary.md](testing/facts/glossary.md) | 用語集 |
 
 ### web-security/ — Web セキュリティ・認証の基礎
 

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif">
+  <title>期待値を誰が決め、テストを誰が書くか</title>
+  <defs>
+    <marker id="up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f7d45"/>
+    </marker>
+  </defs>
+  <style>
+    .hd { font-size: 15px; font-weight: 700; fill: #222; text-anchor: middle; }
+    .ax { font-size: 13px; font-weight: 700; fill: #555; }
+    .rl { font-size: 14px; font-weight: 700; fill: #222; text-anchor: middle; }
+    .rs { font-size: 11.5px; fill: #555; text-anchor: middle; }
+    .qt { font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .qb { font-size: 12.5px; fill: #333; text-anchor: middle; }
+  </style>
+
+  <rect x="0" y="0" width="960" height="600" fill="#ffffff"/>
+
+  <!-- 軸の見出し -->
+  <text class="ax" x="180" y="26">テストのコードを書く人 →</text>
+  <text class="ax" x="20" y="26">期待値を決めた人 ↓</text>
+  <text class="hd" x="365" y="58">人</text>
+  <text class="hd" x="735" y="58">AI</text>
+
+  <!-- 行の見出し -->
+  <rect x="20" y="70" width="150" height="220" rx="8" fill="#f4f4f4"/>
+  <text class="rl" x="95" y="168">人・仕様</text>
+  <text class="rs" x="95" y="190">実装の前に決めた</text>
+  <text class="rs" x="95" y="207">（受け入れ基準・例・</text>
+  <text class="rs" x="95" y="224">デザイン）</text>
+  <rect x="20" y="300" width="150" height="220" rx="8" fill="#f4f4f4"/>
+  <text class="rl" x="95" y="398">AI・実装</text>
+  <text class="rs" x="95" y="420">実装から逆算した</text>
+  <text class="rs" x="95" y="437">（実装の出力を</text>
+  <text class="rs" x="95" y="454">そのまま期待値に）</text>
+
+  <!-- 左上: 人が決め、人が書く -->
+  <rect x="180" y="70" width="370" height="220" rx="10" fill="#eef3ea" stroke="#c9d8c4"/>
+  <text class="qt" x="365" y="130" fill="#3d5a35">従来の受け入れテスト</text>
+  <text class="qb" x="365" y="165">信頼できるが、書く手間が大きい</text>
+  <text class="qb" x="365" y="187">数を増やしにくい</text>
+
+  <!-- 右上: 人が決め、AI が書く -->
+  <rect x="560" y="70" width="370" height="220" rx="10" fill="#d6efd9" stroke="#2f7d45" stroke-width="3"/>
+  <text class="qt" x="745" y="112" fill="#1f5c31">★ 主力にしたい</text>
+  <text class="qt" x="745" y="136" fill="#1f5c31">受け入れテスト（E2E・API）</text>
+  <text class="qb" x="745" y="172">期待値は受け入れ基準・例・デザインから</text>
+  <text class="qb" x="745" y="194">人は期待値とシナリオと証拠だけを見る</text>
+  <text class="qb" x="745" y="216">エージェントは勝手に変えない</text>
+  <text class="qb" x="745" y="238">（読み取り専用・CODEOWNERS）</text>
+
+  <!-- 左下: AI が決め、人が書く -->
+  <rect x="180" y="300" width="370" height="220" rx="10" fill="#f6f6f6" stroke="#dddddd"/>
+  <text class="qt" x="365" y="370" fill="#666">あまり無い</text>
+  <text class="qb" x="365" y="405">AI の実装を見て、人がテストを書く</text>
+  <text class="qb" x="365" y="427">実装の追認になりやすい</text>
+
+  <!-- 右下: AI が決め、AI が書く -->
+  <rect x="560" y="300" width="370" height="220" rx="10" fill="#fff3d6" stroke="#d39a1e" stroke-width="2"/>
+  <text class="qt" x="745" y="352" fill="#8a5a00">実装と一緒に生成されるテスト</text>
+  <text class="qb" x="745" y="388">回帰の網・エージェントの速い確認には有用</text>
+  <text class="qb" x="745" y="410">正しさの証拠としては弱い</text>
+  <text class="qb" x="745" y="432">（今の実装を、バグごと確かめうる）</text>
+  <text class="qb" x="745" y="458">質はミューテーションで測り、人は全部は読まない</text>
+  <text x="745" y="496" font-size="12.5" font-weight="700" fill="#2f7d45" text-anchor="middle">人が期待値を承認すると上に移る</text>
+
+  <!-- 右下 → 右上 -->
+  <line x1="916" y1="486" x2="916" y2="252" stroke="#2f7d45" stroke-width="2.5" marker-end="url(#up)"/>
+
+  <text x="20" y="560" font-size="12" fill="#555">根拠: AI は今の実装（バグを含む）を確かめるテストを書く（Vaccari 2026）、テストを弱める・消す例（METR・ImpossibleBench・Thoughtworks）。</text>
+  <text x="20" y="580" font-size="12" fill="#555">この分け方は考察（design/test-strategy.md）。</text>
+</svg>
