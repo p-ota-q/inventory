@@ -18,7 +18,8 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   - 内部テスト（ユニット・統合）は AI に任せ、質はミューテーションで測る
   - E2E は「エージェントの確認用（使い捨て）」と「CI の回帰用（資産）」に分ける
   - FE と BE のリポジトリが分かれているなら、PR の E2E は既存の動線だけ。新機能は契約とモックで進め、両方がそろってから統合環境で E2E
-  - 企業・チームでは、持ち主と承認、社内のネットワークとライセンス、セキュリティを先に決める
+  - テストは開発チームが持ち、期待値は PO とリファインメントで決める。完了の定義にテストを入れ、スプリントレビューで動くものを見せる
+  - 企業では、社内のネットワークとライセンス、セキュリティを先に確認する
   - コストは「作る・動かす・保つ・学ぶ・読む・待つ」で比べる。ランナー代より人の時間（flaky・保守・レビュー）のほうが高くつく
 
 ![二重のループ](images/two-loops.svg)
@@ -31,7 +32,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 2. 根拠を見る: [従来のテスト戦略](facts/classic-test-strategies.md) → [AI エージェント時代のテスト](facts/ai-agent-era-testing.md)
 3. 作る: [E2E の実装方法](facts/e2e-tools-and-architectures.md)・[認証のある E2E](facts/e2e-authentication.md) → [CI の設計](design/ci-pipeline.md)・[認証のテスト設計](design/auth-test-design.md)
 4. 運用する: [シナリオの作り方](design/scenario-workflow.md)・[AI が書いたテストのレビュー](design/reviewing-ai-tests.md)・[エージェントへの指示](design/agent-instructions.md)
-5. チーム・企業で運用するなら: [チーム開発・企業の視点からのレビュー](design/team-and-enterprise-review.md)（事実は [team-and-enterprise.md](facts/team-and-enterprise.md)）
+5. チーム・企業で運用するなら: [チーム開発・企業での開発の視点](design/team-and-enterprise-review.md)（事実は [team-and-enterprise.md](facts/team-and-enterprise.md)）
 6. FE と BE のリポジトリが分かれているなら: [分かれたリポジトリの E2E](design/split-repos-e2e.md)（事実は [split-repositories.md](facts/split-repositories.md)）
 7. コストと人の負担を見る: [コスト・学習・保守・認知負荷](design/cost-and-cognitive-load.md)（事実は [costs-and-human-factors.md](facts/costs-and-human-factors.md)）
 8. 始める: [テンプレート集](design/templates.md)
@@ -53,7 +54,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [scenario-sources.md](facts/scenario-sources.md) | シナリオの材料（テスト設計の技法・Example Mapping・Figma MCP・REST API・Plugin API・Playwright の planner・仕様駆動開発） |
 | [costs-and-human-factors.md](facts/costs-and-human-factors.md) | テストのコストと人の側面（GitHub Actions・Azure Pipelines・CodeBuild・Firebase Test Lab・Playwright Workspaces の料金、保守と flaky のコスト、トークン、DevEx と Team Topologies の認知負荷、AI と学習の研究） |
 | [split-repositories.md](facts/split-repositories.md) | リポジトリが分かれているときに使える仕組み（Pact の pending・WIP・can-i-deploy、Prism・MSW・HAR のモック、フィーチャーフラグのテスト、expand と contract、repository_dispatch） |
-| [team-and-enterprise.md](facts/team-and-enterprise.md) | チーム・企業での開発に関わる事実（Docker Desktop のライセンス、ランナーのプライベートネットワーク、プロキシ、Actions のセキュリティ、プロンプトインジェクション、Claude Code の管理設定、アクセシビリティの規制、特性テスト、IPA の指標、成果物の保存期間） |
+| [team-and-enterprise.md](facts/team-and-enterprise.md) | チーム・企業での開発に関わる事実（Docker Desktop のライセンス、ランナーのプライベートネットワーク、プロキシ、Actions のセキュリティ、成果物の保存期間、プロンプトインジェクション、Claude Code の管理設定、アクセシビリティの規制、スクラムガイドのスプリントレビューと完了の定義、Three Amigos） |
 | [glossary.md](facts/glossary.md) | 用語集 |
 
 ### design/ — 考察（推測を含む）
@@ -66,10 +67,10 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [scenario-workflow.md](design/scenario-workflow.md) | シナリオの作り方（Example Mapping の下書き・Figma の遷移から状態遷移・バリアントから状態・人の承認・対応表） |
 | [reviewing-ai-tests.md](design/reviewing-ai-tests.md) | AI が書いたテストのレビュー（見る順番・赤信号・質問のテンプレート・わざと壊す・チェックリスト） |
 | [agent-instructions.md](design/agent-instructions.md) | エージェントへの指示とガードレール（CLAUDE.md・permissions・PreToolUse と Stop のフック・確かめる役のサブエージェント・Playwright Test Agents） |
-| [team-and-enterprise-review.md](design/team-and-enterprise-review.md) | チーム開発・企業での開発の視点からのレビュー（持ち主と役割・承認と監査・社内の制約・セキュリティ・テストデータ・受託開発の工程と成果物・非機能・規模・レガシー・人と評価） |
+| [team-and-enterprise-review.md](design/team-and-enterprise-review.md) | チーム開発・企業での開発の視点（テストはチームが持つ・スプリントでの回し方と完了の定義・社内の制約・セキュリティ・テストデータ・非機能・複数のチーム・人と評価） |
 | [split-repos-e2e.md](design/split-repos-e2e.md) | FE と BE のリポジトリが分かれているときの E2E（版の組み合わせ・新機能の進め方・E2E をいつ書くか・各リポジトリの CI・E2E の置き場所・契約・AI エージェント） |
 | [cost-and-cognitive-load.md](design/cost-and-cognitive-load.md) | コスト・学習・保守・認知負荷から見たテスト設計（6 つのコスト・種類ごとの目安・ランナー代の試算・保守と学習と認知負荷の下げ方・見る指標・E2E を足す前のチェック） |
-| [templates.md](design/templates.md) | テンプレート集（テスト方針 1 枚・受け入れ基準・PR の説明・バグから再現テスト） |
+| [templates.md](design/templates.md) | テンプレート集（テスト方針 1 枚・受け入れ基準・PR の説明・バグから再現テスト・完了の定義とスプリントレビュー） |
 
 ### images/ — 図
 
