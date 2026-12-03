@@ -23,7 +23,7 @@
 
 ![期待値を誰が決め、テストを誰が書くか](../images/oracle-matrix.svg)
 
-関連: [CI の設計](ci-pipeline.md)、[コスト・学習・保守・認知負荷](cost-and-cognitive-load.md)、[認証のテスト設計](auth-test-design.md)、[シナリオの作り方](scenario-workflow.md)、[AI が書いたテストのレビュー](reviewing-ai-tests.md)、[エージェントへの指示](agent-instructions.md)
+関連: [CI の設計](ci-pipeline.md)、[分かれたリポジトリの E2E](split-repos-e2e.md)、[コスト・学習・保守・認知負荷](cost-and-cognitive-load.md)、[認証のテスト設計](auth-test-design.md)、[シナリオの作り方](scenario-workflow.md)、[AI が書いたテストのレビュー](reviewing-ai-tests.md)、[エージェントへの指示](agent-instructions.md)
 
 ---
 

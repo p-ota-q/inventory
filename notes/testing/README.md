@@ -17,6 +17,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   - 人が決めた受け入れ基準から作る**受け入れテスト**（E2E・API）を、エージェントが変えられない場所で守る
   - 内部テスト（ユニット・統合）は AI に任せ、質はミューテーションで測る
   - E2E は「エージェントの確認用（使い捨て）」と「CI の回帰用（資産）」に分ける
+  - FE と BE のリポジトリが分かれているなら、PR の E2E は既存の動線だけ。新機能は契約とモックで進め、両方がそろってから統合環境で E2E
   - コストは「作る・動かす・保つ・学ぶ・読む・待つ」で比べる。ランナー代より人の時間（flaky・保守・レビュー）のほうが高くつく
 
 ![二重のループ](images/two-loops.svg)
@@ -29,8 +30,9 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 2. 根拠を見る: [従来のテスト戦略](facts/classic-test-strategies.md) → [AI エージェント時代のテスト](facts/ai-agent-era-testing.md)
 3. 作る: [E2E の実装方法](facts/e2e-tools-and-architectures.md)・[認証のある E2E](facts/e2e-authentication.md) → [CI の設計](design/ci-pipeline.md)・[認証のテスト設計](design/auth-test-design.md)
 4. 運用する: [シナリオの作り方](design/scenario-workflow.md)・[AI が書いたテストのレビュー](design/reviewing-ai-tests.md)・[エージェントへの指示](design/agent-instructions.md)
-5. コストと人の負担を見る: [コスト・学習・保守・認知負荷](design/cost-and-cognitive-load.md)（事実は [costs-and-human-factors.md](facts/costs-and-human-factors.md)）
-6. 始める: [テンプレート集](design/templates.md)
+5. FE と BE のリポジトリが分かれているなら: [分かれたリポジトリの E2E](design/split-repos-e2e.md)（事実は [split-repositories.md](facts/split-repositories.md)）
+6. コストと人の負担を見る: [コスト・学習・保守・認知負荷](design/cost-and-cognitive-load.md)（事実は [costs-and-human-factors.md](facts/costs-and-human-factors.md)）
+7. 始める: [テンプレート集](design/templates.md)
 
 ---
 
@@ -48,6 +50,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [test-quality-techniques.md](facts/test-quality-techniques.md) | テストの品質を測る技法（カバレッジ・ミューテーション・プロパティベース・契約・見た目の回帰・オラクル・改ざんの防止・flaky） |
 | [scenario-sources.md](facts/scenario-sources.md) | シナリオの材料（テスト設計の技法・Example Mapping・Figma MCP・REST API・Plugin API・Playwright の planner・仕様駆動開発） |
 | [costs-and-human-factors.md](facts/costs-and-human-factors.md) | テストのコストと人の側面（GitHub Actions・Azure Pipelines・CodeBuild・Firebase Test Lab・Playwright Workspaces の料金、保守と flaky のコスト、トークン、DevEx と Team Topologies の認知負荷、AI と学習の研究） |
+| [split-repositories.md](facts/split-repositories.md) | リポジトリが分かれているときに使える仕組み（Pact の pending・WIP・can-i-deploy、Prism・MSW・HAR のモック、フィーチャーフラグのテスト、expand と contract、repository_dispatch） |
 | [glossary.md](facts/glossary.md) | 用語集 |
 
 ### design/ — 考察（推測を含む）
@@ -60,6 +63,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [scenario-workflow.md](design/scenario-workflow.md) | シナリオの作り方（Example Mapping の下書き・Figma の遷移から状態遷移・バリアントから状態・人の承認・対応表） |
 | [reviewing-ai-tests.md](design/reviewing-ai-tests.md) | AI が書いたテストのレビュー（見る順番・赤信号・質問のテンプレート・わざと壊す・チェックリスト） |
 | [agent-instructions.md](design/agent-instructions.md) | エージェントへの指示とガードレール（CLAUDE.md・permissions・PreToolUse と Stop のフック・確かめる役のサブエージェント・Playwright Test Agents） |
+| [split-repos-e2e.md](design/split-repos-e2e.md) | FE と BE のリポジトリが分かれているときの E2E（版の組み合わせ・新機能の進め方・E2E をいつ書くか・各リポジトリの CI・E2E の置き場所・契約・AI エージェント） |
 | [cost-and-cognitive-load.md](design/cost-and-cognitive-load.md) | コスト・学習・保守・認知負荷から見たテスト設計（6 つのコスト・種類ごとの目安・ランナー代の試算・保守と学習と認知負荷の下げ方・見る指標・E2E を足す前のチェック） |
 | [templates.md](design/templates.md) | テンプレート集（テスト方針 1 枚・受け入れ基準・PR の説明・バグから再現テスト） |
 
@@ -72,6 +76,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [two-loops.svg](images/two-loops.svg) | エージェントのループと人のループ |
 | [oracle-matrix.svg](images/oracle-matrix.svg) | 期待値を誰が決め、テストを誰が書くか |
 | [cost-heatmap.svg](images/cost-heatmap.svg) | テストの種類ごとのコストの目安 |
+| [version-matrix.svg](images/version-matrix.svg) | FE と BE の版の組み合わせと、どこで確かめるか |
 
 ---
 
