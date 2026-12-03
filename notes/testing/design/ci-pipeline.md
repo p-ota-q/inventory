@@ -33,27 +33,28 @@
 ## 1. パイプラインの全体
 
 ```mermaid
-flowchart LR
-  subgraph L0["0. エージェントのループ（ローカル）"]
+flowchart TB
+  subgraph L0["0. エージェントのループ（ローカル・秒〜分）"]
+    direction LR
     A1["型・リント"] --> A2["関係するテスト"] --> A3["ブラウザで確認"]
   end
   subgraph P1["1. PR の速い検査（〜10 分）"]
-    B1["静的解析・ユニット"]
-    B2["統合（Testcontainers）"]
-    B3["契約テスト"]
-    B4["テストの完全性の検査"]
-    B5["変更部分のミューテーション"]
+    direction LR
+    B1["静的解析・ユニット"] ~~~ B2["統合<br/>Testcontainers"] ~~~ B3["契約テスト"] ~~~ B4["テストの<br/>完全性の検査"] ~~~ B5["変更部分の<br/>ミューテーション"]
   end
   subgraph P2["2. PR の E2E（〜20 分）"]
+    direction LR
     C1["一時環境を立てる<br/>Compose か PR ごとのスタック"] --> C2["受け入れ E2E のスモーク<br/>見た目の回帰"] --> C3["証拠を PR に添付"]
   end
   subgraph M["3. main 後（〜60 分）"]
+    direction LR
     D1["ステージングにデプロイ"] --> D2["受け入れ E2E を全部<br/>本物の IdP"]
   end
-  N["4. 夜間<br/>ミューテーション全体・flaky 検出"]
-  PR["5. 本番<br/>合成監視"]
-  L0 --> P1 --> P2 --> M --> PR
-  M -.-> N
+  subgraph R["4. 夜間・5. 本番"]
+    direction LR
+    N["夜間<br/>ミューテーション全体・flaky 検出"] ~~~ S["本番<br/>合成監視"]
+  end
+  L0 --> P1 --> P2 --> M --> R
 ```
 
 ---

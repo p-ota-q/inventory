@@ -28,6 +28,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 2. 根拠を見る: [従来のテスト戦略](facts/classic-test-strategies.md) → [AI エージェント時代のテスト](facts/ai-agent-era-testing.md)
 3. 作る: [E2E の実装方法](facts/e2e-tools-and-architectures.md)・[認証のある E2E](facts/e2e-authentication.md) → [CI の設計](design/ci-pipeline.md)・[認証のテスト設計](design/auth-test-design.md)
 4. 運用する: [シナリオの作り方](design/scenario-workflow.md)・[AI が書いたテストのレビュー](design/reviewing-ai-tests.md)・[エージェントへの指示](design/agent-instructions.md)
+5. 始める: [テンプレート集](design/templates.md)
 
 ---
 
@@ -56,6 +57,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [scenario-workflow.md](design/scenario-workflow.md) | シナリオの作り方（Example Mapping の下書き・Figma の遷移から状態遷移・バリアントから状態・人の承認・対応表） |
 | [reviewing-ai-tests.md](design/reviewing-ai-tests.md) | AI が書いたテストのレビュー（見る順番・赤信号・質問のテンプレート・わざと壊す・チェックリスト） |
 | [agent-instructions.md](design/agent-instructions.md) | エージェントへの指示とガードレール（CLAUDE.md・permissions・PreToolUse と Stop のフック・確かめる役のサブエージェント・Playwright Test Agents） |
+| [templates.md](design/templates.md) | テンプレート集（テスト方針 1 枚・受け入れ基準・PR の説明・バグから再現テスト） |
 
 ### images/ — 図
 

@@ -103,6 +103,8 @@ aws cognito-idp admin-set-user-password \
 | `AdminInitiateAuth` | `ADMIN_USER_PASSWORD_AUTH` | AWS の認証情報（IAM）。アプリクライアントで `ALLOW_ADMIN_USER_PASSWORD_AUTH` を許可 |
 | `InitiateAuth` | `USER_PASSWORD_AUTH` | アプリクライアントで `ALLOW_USER_PASSWORD_AUTH` を許可 |
 
+- アプリクライアントにシークレットがある場合は、`AuthParameters` に `SECRET_HASH` も要る
+
 ```ts
 import { CognitoIdentityProviderClient, AdminInitiateAuthCommand } from '@aws-sdk/client-cognito-identity-provider';
 

@@ -70,6 +70,7 @@ notes/
 | [design/scenario-workflow.md](testing/design/scenario-workflow.md) | 考察: シナリオの作り方（Example Mapping・Figma の遷移と状態から） |
 | [design/reviewing-ai-tests.md](testing/design/reviewing-ai-tests.md) | 考察: AI が書いたテストのレビュー |
 | [design/agent-instructions.md](testing/design/agent-instructions.md) | 考察: エージェントへの指示とガードレール（Claude Code の例） |
+| [design/templates.md](testing/design/templates.md) | 考察: テンプレート集（テスト方針・受け入れ基準・PR・バグ） |
 | [facts/classic-test-strategies.md](testing/facts/classic-test-strategies.md) | 事実: 従来のテスト戦略（ピラミッド・トロフィー・ハニカムなど） |
 | [facts/ai-agent-era-testing.md](testing/facts/ai-agent-era-testing.md) | 事実: AI エージェント時代のテスト（発言・調査・ツールの動き） |
 | [facts/e2e-tools-and-architectures.md](testing/facts/e2e-tools-and-architectures.md) | 事実: E2E の実装方法とアーキテクチャごとの勧め |

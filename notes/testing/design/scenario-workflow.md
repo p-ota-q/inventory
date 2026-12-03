@@ -21,28 +21,22 @@
 ## 1. 全体の流れ
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph IN["① 材料"]
-    R["要件・ユーザーストーリー"]
-    F["Figma<br/>遷移・状態・注釈"]
-    API["API 仕様<br/>（OpenAPI）"]
-    APP["動いているアプリ<br/>（既存の画面）"]
+    direction LR
+    R["要件・ユーザーストーリー"] ~~~ F["Figma<br/>遷移・状態・注釈"] ~~~ API["API 仕様<br/>OpenAPI"] ~~~ APP["動いているアプリ"]
   end
   subgraph AI1["② AI の下書き"]
-    D1["ルールと例"]
-    D2["遷移のシナリオ"]
-    D3["状態の一覧"]
-    Q["質問の一覧"]
+    direction LR
+    D1["ルールと例"] ~~~ D2["遷移のシナリオ"] ~~~ D3["状態の一覧"] ~~~ Q["質問の一覧"]
   end
-  H["③ 人が決める<br/>質問に答え、承認する"]
+  H["③ 人が決める<br/>質問に答えて承認する<br/>（答えは要件に戻す）"]
   subgraph OUT["④ テスト"]
-    T1["受け入れ E2E"]
-    T2["API の受け入れテスト"]
-    T3["UI 部品のテスト<br/>見た目の回帰"]
+    direction LR
+    T1["受け入れ E2E"] ~~~ T2["API の受け入れテスト"] ~~~ T3["UI 部品のテスト<br/>見た目の回帰"]
   end
   TR["⑤ 対応表<br/>シナリオ ID ↔ Figma ↔ テスト"]
   IN --> AI1 --> H --> OUT --> TR
-  H -.->|"答えを要件に戻す"| R
 ```
 
 ---
