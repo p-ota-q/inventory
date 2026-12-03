@@ -120,14 +120,15 @@
 
 ### サーバーレス（AWS）
 
-AWS のガイダンスの要点:
+AWS のガイダンスの要点（Prescriptive Guidance の英語版は 2026-12-03 時点で 404 だったので、日本語版にリンクしている）:
 
 - テストは**クラウド上のテスト・モック・（ときどき）エミュレーター**を組み合わせる
+- Lambda のガイド: 「クラウドでのテストが、コードの品質をもっとも正確に測る」。キュー・DB のテーブル・イベントバス・セキュリティのポリシーを含め、クラウドの環境はローカルで完全には再現できない
 - モックはサービス障害など再現しにくい失敗に向く。ただし **IAM の権限違反・クォータ・ペイロードのサイズ**は見つけられない
 - エミュレーターは便利な場面もあるが控えめに使う。IAM やクォータは普通エミュレートされず、ローカルで通ってもクラウドで失敗しうる。エミュレーターが無いサービスもある
 - クラウドでのフィードバックを速くする手段として、AWS SAM Accelerate や CDK の watch モードがある
 - **E2E ではモックを使わない**
-- 出典: [Testing serverless applications on AWS（Prescriptive Guidance）](https://docs.aws.amazon.com/prescriptive-guidance/latest/serverless-application-testing/introduction.html)、[Best practices](https://docs.aws.amazon.com/prescriptive-guidance/latest/serverless-application-testing/best-practices.html)、[How to test serverless functions（Lambda）](https://docs.aws.amazon.com/lambda/latest/dg/testing-guide.html)
+- 出典: [Testing serverless applications on AWS（Prescriptive Guidance）](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/introduction.html)、[Best practices](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/best-practices.html)、[How to test serverless functions（Lambda）](https://docs.aws.amazon.com/lambda/latest/dg/testing-guide.html)
 
 ### .NET Aspire（Azure 向けの分散アプリ）
 
@@ -168,7 +169,7 @@ AWS のガイダンスの要点:
 
 - Playwright: [Authentication](https://playwright.dev/docs/auth) / [Test agents](https://playwright.dev/docs/test-agents) / [Playwright CLI](https://playwright.dev/agent-cli/introduction) / [Visual comparisons](https://playwright.dev/docs/test-snapshots) / [Release notes](https://playwright.dev/docs/release-notes)
 - Next.js: [Testing](https://nextjs.org/docs/app/guides/testing)
-- AWS: [Testing serverless applications on AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/serverless-application-testing/introduction.html)
+- AWS: [Testing serverless applications on AWS](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/introduction.html)
 - Microsoft: [.NET Aspire testing](https://learn.microsoft.com/dotnet/aspire/testing/overview) / [Azure App Testing](https://techcommunity.microsoft.com/blog/appsonazureblog/introducing-azure-app-testing-scalable-end-to-end-app-validation/4440496)
 - Android: [CI features](https://developer.android.com/training/testing/continuous-integration/features) / [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner) / [Maestro](https://docs.maestro.dev/)
 - マイクロサービス: [Clemson](https://martinfowler.com/articles/microservice-testing/) / [Spotify](https://engineering.atspotify.com/2018/01/testing-of-microservices) / [Pact](https://docs.pact.io/)

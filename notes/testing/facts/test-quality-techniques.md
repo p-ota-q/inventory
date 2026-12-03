@@ -45,8 +45,9 @@
 - 実行時間が長いのが難点（ミュータントの数 × テストの実行）
 - Meta の ACH: LLM で「気にしている種類のバグ」に関係するミュータントを作り、それを捕まえるテストを生成した。同じミュータントかどうかの判定にも LLM を使った
 - Böckeler の TDD の実験でも、評価の指標にミューテーションスコアを使った
+- Thoughtworks Radar Vol. 35（2026-11）はミューテーションテストを **Adopt** にした。AI のテストでカバレッジが水増しされやすくなったこと、エージェントが実行の中で自律的にミューテーションテストを回せるようになったことを理由に挙げている
 - 限界（Vaccari）: ミューテーションテストは「テストが誤りを見つけられる」ことは示すが、「テストが正しくないことを仕様にしている」リスクは防げない
-- 出典: [StrykerJS: Incremental](https://stryker-mutator.io/docs/stryker-js/incremental/)、[Meta ACH（arXiv 2501.12862）](https://arxiv.org/abs/2501.12862)、[TDD inside the agent loop](https://martinfowler.com/articles/exploring-gen-ai/tdd-in-the-agent-loop.html)、[Tests as data](https://martinfowler.com/articles/tests-as-data.html)
+- 出典: [StrykerJS: Incremental](https://stryker-mutator.io/docs/stryker-js/incremental/)、[Radar: Mutation testing](https://www.thoughtworks.com/radar/techniques/mutation-testing)、[Meta ACH（arXiv 2501.12862）](https://arxiv.org/abs/2501.12862)、[TDD inside the agent loop](https://martinfowler.com/articles/exploring-gen-ai/tdd-in-the-agent-loop.html)、[Tests as data](https://martinfowler.com/articles/tests-as-data.html)
 
 ---
 

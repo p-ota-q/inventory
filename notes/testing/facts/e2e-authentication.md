@@ -13,6 +13,7 @@
 - **Playwright の `storageState` は sessionStorage を含まない**。MSAL.js（Entra ID）の既定のキャッシュは sessionStorage なので、そのままでは使い回せない（自分で保存・復元する）
 - **Cognito**: `AdminSetUserPassword --permanent` で確認済みのテストユーザーを作り、`ADMIN_USER_PASSWORD_AUTH`（または `USER_PASSWORD_AUTH`）でトークンを取れる。Amplify は既定でトークンを localStorage に置く
 - **Entra ID**: Microsoft のドキュメントは、自動テストに **ROPC** を使う方法を載せているが、**別のテスト用テナント・テストユーザーに限る**としている。ROPC は MFA と両立せず、本番では使わない
+- **クッキーでセッションを持つ構成**（Easy Auth・ALB の認証・BFF）は、UI で 1 回ログインすれば `storageState` で使い回せる。ALB が後ろに渡す `x-amzn-oidc-data` は、後ろのサーバーが署名を検証しなければならない
 - **MFA**: 認証アプリの TOTP なら、秘密鍵からコードを生成して自動化できる。SMS やプッシュ通知はこの方法では自動化できない
 - **認証の状態のファイルは秘密情報**。リポジトリに入れない
 
@@ -147,11 +148,11 @@ await page.goto('/');
 
 | 手段 | 内容 | 注意 |
 |---|---|---|
-| [moto](https://docs.getmoto.org/) | Cognito の API（ユーザープール・`AdminInitiateAuth` など）と JWT・JWKS を模す | ブラウザの OIDC フローは対象外（とする解説がある） |
-| [cognito-local](https://github.com/jagregory/cognito-local) | Cognito の SDK の API を模すエミュレーター | OAuth2・OIDC のエンドポイントは無い（とする解説がある） |
+| [moto](https://docs.getmoto.org/) | Cognito の API（ユーザープール・`AdminInitiateAuth` など）と JWT・JWKS を模す | ブラウザのログイン画面（マネージドログイン）を使うフローに対応しているかは、各ツールのドキュメントで確かめる |
+| [cognito-local](https://github.com/jagregory/cognito-local) | Cognito の SDK の API を模すエミュレーター | 同上 |
 | [LocalStack](https://docs.localstack.cloud/aws/services/cognito/) | Cognito を模す | Cognito は有料の機能。2026-03 から LocalStack 自体の起動にアカウントのトークンが必要 |
 
-- 出典: [LocalStack: single image](https://blog.localstack.cloud/localstack-single-image-next-steps/)、[ある組織の ADR（Cognito のテスト戦略）](https://docs.sso.earthobservation.vam.wfp.org/architecture/decisions/adrs/0016-cognito-testing-strategy/)
+- 出典: [LocalStack: single image](https://blog.localstack.cloud/localstack-single-image-next-steps/)、[LocalStack: Cognito](https://docs.localstack.cloud/aws/services/cognito/)
 
 ---
 

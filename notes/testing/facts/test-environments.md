@@ -28,7 +28,7 @@
 | テストダブル | 各言語のモックライブラリ。Fowler の用語では solitary なテストになる |
 
 - AWS のガイダンス: モックはサービス障害など再現しにくい失敗に向くが、IAM の権限違反・クォータ・ペイロードのサイズの問題は見つけられない
-- 出典: [AWS: Testing techniques for serverless applications](https://docs.aws.amazon.com/prescriptive-guidance/latest/serverless-application-testing/techniques.html)
+- 出典: [AWS: Testing techniques for serverless applications](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/techniques.html)
 
 ---
 
@@ -44,7 +44,7 @@
 | [moto](https://docs.getmoto.org/) | Python のライブラリ・サーバー。多くの AWS API を模す | — |
 
 - AWS のガイダンス: エミュレーターは控えめに使う。IAM やクォータは普通エミュレートされず、ローカルで通ってもクラウドで失敗しうる。エミュレーターが無いサービスもある
-- 出典: [LocalStack: single image](https://blog.localstack.cloud/localstack-single-image-next-steps/)、[LocalStack 2026.03.0](https://blog.localstack.cloud/localstack-for-aws-release-2026-03-0/)、[AWS: Testing techniques](https://docs.aws.amazon.com/prescriptive-guidance/latest/serverless-application-testing/techniques.html)
+- 出典: [LocalStack: single image](https://blog.localstack.cloud/localstack-single-image-next-steps/)、[LocalStack 2026.03.0](https://blog.localstack.cloud/localstack-for-aws-release-2026-03-0/)、[AWS: Testing techniques](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/techniques.html)
 
 ### Azure
 
@@ -96,7 +96,7 @@
 | IaC で PR ごとにスタックを作る | AWS CDK・SAM・Bicep・Terraform で、名前に PR の番号を付けたスタックを作り、閉じたら消す |
 
 - AWS のガイダンスは、クラウドでのテストのフィードバックを速くする手段として **SAM Accelerate**（`sam sync`）と **CDK の watch モード**を挙げている
-- 出典: [AWS: Testing serverless applications](https://docs.aws.amazon.com/prescriptive-guidance/latest/serverless-application-testing/introduction.html)
+- 出典: [AWS: Testing serverless applications](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/introduction.html)
 
 ---
 
@@ -117,7 +117,7 @@
 
 ## 出典
 
-- AWS: [Testing serverless applications on AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/serverless-application-testing/introduction.html) / [Testing techniques](https://docs.aws.amazon.com/prescriptive-guidance/latest/serverless-application-testing/techniques.html) / [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.html)
+- AWS: [Testing serverless applications on AWS](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/introduction.html) / [Testing techniques](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/techniques.html) / [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.html)
 - LocalStack: [single image](https://blog.localstack.cloud/localstack-single-image-next-steps/) / [2026.03.0](https://blog.localstack.cloud/localstack-for-aws-release-2026-03-0/)
 - Azure: [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) / [Cosmos DB Linux emulator](https://learn.microsoft.com/azure/cosmos-db/emulator-linux) / [Service Bus emulator](https://learn.microsoft.com/azure/service-bus-messaging/overview-emulator) / [Static Web Apps preview environments](https://learn.microsoft.com/azure/static-web-apps/preview-environments)
 - Testcontainers: [Getting Started](https://testcontainers.com/getting-started/)

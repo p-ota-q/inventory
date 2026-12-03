@@ -38,7 +38,7 @@ ISTQB のシラバスなどで説明される代表的な技法。
 - 例でルールを説明する。答えの出ない質問は持ち主を決める
 - 30 分程度で区切る。長くかかるなら、ストーリーにルールや質問が多すぎるサイン
 - 例は Gherkin（Given / When / Then）のシナリオに書き直せる
-- 出典: [Introducing Example Mapping（Cucumber）](https://cucumber.io/blog/example-mapping-introduction)
+- 出典: [Introducing Example Mapping（Cucumber）](https://cucumber.io/blog/bdd/example-mapping-introduction/)
 
 ---
 

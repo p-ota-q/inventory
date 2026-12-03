@@ -12,6 +12,7 @@
 - **TDD の効果は意見が分かれている**: Kent Beck・Anthropic・Willison は勧める。Birgitta Böckeler の小さな実験（2026-08）では、TDD の有無で明確な差は出ず、トークンは 3〜8.5 倍かかった
 - **レビューが詰まっている**: AI を多く使うチームで PR のレビュー時間が 91% 増（Faros AI、2025）。AI が関わった PR は指摘が約 1.7 倍（CodeRabbit、2025-12）。DORA 2025 は AI の導入と**デリバリーの不安定さの増加**の関連を報告
 - **E2E のツールが AI 向けになった**: Playwright MCP、GitHub Copilot のブラウザ（2025-07）、Playwright Test Agents（v1.56）、Playwright CLI、Chrome DevTools MCP など
+- **カバレッジが当てにならなくなった**: Thoughtworks Radar Vol. 35（2026-11）は、AI のテストでカバレッジが水増しされやすくなったとして、ミューテーションテストを Adopt にした。レビューの深さをリスクに合わせる方法（Risk-tiered human oversight）も挙げている
 
 関連: [従来のテスト戦略](classic-test-strategies.md)、[テストの品質を測る技法](test-quality-techniques.md)
 
@@ -169,7 +170,42 @@
 
 ---
 
+## 10. Thoughtworks Technology Radar Vol. 35（2026-11）
+
+テストとコーディングエージェントに関係する項目。この版のリングは Adopt・Trial・Assess・Caution（Hold は無い）。
+
+| 項目 | リング | 内容 |
+|---|---|---|
+| Mutation testing | Adopt | 「AI エージェントは、実行の中で自律的にミューテーションテストを行えるようになった」。AI が生成するコードとテストが急増し、意味のある検証の無い表面的なテストで**カバレッジが水増しされやすくなった** |
+| Tests as data over tests as code | Assess | テストを決まったスキーマのデータとして書くと、エージェントが作るものを制約でき、生成とレビューがしやすくなる |
+| Risk-tiered human oversight | Trial | レビューの深さを「その変更が何を壊しうるか」に合わせる。最もリスクが高く戻しにくい変更は人が適用する |
+| Path-to-production mapping | Adopt | コードの量が増えると、本番までの経路のほかの場所のボトルネックが表に出る |
+| Meat proxy | Caution | LLM の出力を、読まず・確かめず・判断を加えずに同僚へ渡す反パターン |
+| Feedback sensors for coding agents | Trial（2026-04、現行版には無い） | コンパイラ・リンター・型チェック・テストをエージェントの作業に組み込み、生成物への信頼を高める |
+
+- 出典: [Radar: Techniques](https://www.thoughtworks.com/radar/techniques)、[Mutation testing](https://www.thoughtworks.com/radar/techniques/mutation-testing)、[Tests as data over tests as code](https://www.thoughtworks.com/radar/techniques/tests-as-data-over-tests-as-code)、[Risk-tiered human oversight](https://www.thoughtworks.com/radar/techniques/risk-tiered-human-oversight)、[Meat proxy](https://www.thoughtworks.com/radar/techniques/meat-proxy)、[Feedback sensors for coding agents](https://www.thoughtworks.com/radar/techniques/feedback-sensors-for-coding-agents)
+
+---
+
+## 11. テストの形についての 2026 年の意見
+
+| 誰が | 主張 | 注意 |
+|---|---|---|
+| QA.tech（2026-05-26） | ピラミッドが E2E を少なくせよと言ったのは、E2E が書く・保つ・動かすのに高かったから。エージェント型の AI がその前提を崩し、形は**ダイヤ・五角形に平らになる**。定期実行の回帰は「絶対に壊れてはいけない動線」に絞り、深さは PR の変更部分ごとに生成する一時的なテストで持つ | E2E のテストのツールを売る会社 |
+| Angie Jones（Block、2026-01-12） | **AI エージェントという製品**をテストするとき、層は「テストの種類」ではなく「どれだけの不確かさを許すか」になる（決定的なユニット → 記録と再生 → 複数回のベンチマーク → LLM による評価）。「土台はかつてないほど大事で、頂上はもはや任意ではない」 | エージェントが書いたコードのテストではなく、**LLM を使う製品**のテストの話 |
+
+- 出典: [QA.tech: The Testing Pyramid in the Age of Agentic AI](https://qa.tech/blog/the-testing-pyramid-age-agentic-ai)、[Block: Testing Pyramid for AI Agents](https://engineering.block.xyz/blog/testing-pyramid-for-ai-agents)
+
+---
+
 ## E2E の重要性について、確認できたこと・できなかったこと
 
-- **確認できた**: エージェントがユニットテストだけで完了と判断して E2E で壊れていた例（Anthropic）、ブラウザで確かめさせると改善した例（Anthropic）、利用者の視点のテストを主に頼るべきという主張（Vaccari）、手動確認を勧める主張（Willison）、E2E を書く・直すツールの登場
-- **確認できなかった**: 「AI の時代にはテストピラミッドを捨てて E2E を増やすべき」と明言する、有力な一次情報。上の事実から何を導くかは [design/test-strategy.md](../design/test-strategy.md) で考察する
+- **確認できた**
+  - エージェントがユニットテストだけで完了と判断して、E2E で壊れていた例（Anthropic）
+  - ブラウザで人のように確かめさせると改善した例（Anthropic）
+  - 利用者の視点のテストを主に頼るべきという主張（Vaccari）、手動確認を勧める主張（Willison）
+  - E2E を書く・直すツールの登場（Playwright Test Agents など）
+  - 「E2E が安くなったので形が平らになる」という主張（QA.tech。ただしテストのツールのベンダー）
+  - カバレッジが水増しされやすくなり、ミューテーションテストを Adopt にした（Thoughtworks Radar Vol. 35）
+- **確認できなかった**: 「AI の時代にはテストピラミッドを捨てて E2E を増やすべき」と明言する、ベンダー以外の有力な一次情報
+- 上の事実から何を導くかは [design/test-strategy.md](../design/test-strategy.md) で考察する
