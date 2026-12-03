@@ -70,6 +70,7 @@ notes/
 | [design/scenario-workflow.md](testing/design/scenario-workflow.md) | 考察: シナリオの作り方（Example Mapping・Figma の遷移と状態から） |
 | [design/reviewing-ai-tests.md](testing/design/reviewing-ai-tests.md) | 考察: AI が書いたテストのレビュー |
 | [design/agent-instructions.md](testing/design/agent-instructions.md) | 考察: エージェントへの指示とガードレール（Claude Code の例） |
+| [design/team-and-enterprise-review.md](testing/design/team-and-enterprise-review.md) | 考察: チーム開発・企業での開発の視点からのレビュー（持ち主・承認・社内の制約・セキュリティ・受託開発の工程と成果物・非機能） |
 | [design/split-repos-e2e.md](testing/design/split-repos-e2e.md) | 考察: FE と BE のリポジトリが分かれているときの E2E（契約・モック・フラグ・統合環境） |
 | [design/cost-and-cognitive-load.md](testing/design/cost-and-cognitive-load.md) | 考察: コスト・学習・保守・認知負荷から見たテスト設計（ランナー代の試算・保守と認知負荷の下げ方） |
 | [design/templates.md](testing/design/templates.md) | 考察: テンプレート集（テスト方針・受け入れ基準・PR・バグ） |
@@ -82,6 +83,7 @@ notes/
 | [facts/scenario-sources.md](testing/facts/scenario-sources.md) | 事実: シナリオの材料（技法・Figma・AI のツール） |
 | [facts/costs-and-human-factors.md](testing/facts/costs-and-human-factors.md) | 事実: テストのコストと人の側面（CI の料金・保守・flaky・認知負荷・学習） |
 | [facts/split-repositories.md](testing/facts/split-repositories.md) | 事実: リポジトリが分かれているときに使える仕組み（契約テスト・モック・フラグ・互換性・CI の連携） |
+| [facts/team-and-enterprise.md](testing/facts/team-and-enterprise.md) | 事実: チーム・企業での開発に関わる条件（ライセンス・ネットワーク・セキュリティ・規制・品質の指標） |
 | [facts/glossary.md](testing/facts/glossary.md) | 用語集 |
 
 ### web-security/ — Web セキュリティ・認証の基礎
