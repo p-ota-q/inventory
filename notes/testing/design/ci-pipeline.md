@@ -26,7 +26,9 @@
   - 受け入れテストのディレクトリに **CODEOWNERS**
   - **証拠の自動添付**: トレース・スクリーンショット・録画を PR のコメントに
 
-関連: [テスト設計](test-strategy.md)、[認証のテスト設計](auth-test-design.md)、[テスト環境（事実）](../facts/test-environments.md)
+- **費用**: 5 人のチームの試算で GitHub Actions は月 $250〜$380 程度、その 7〜8 割が E2E。PR の E2E を push ごとではなくレビュー依頼のときに動かすだけで大きく下がる（[試算](cost-and-cognitive-load.md#3-ランナーの費用の試算)）
+
+関連: [テスト設計](test-strategy.md)、[認証のテスト設計](auth-test-design.md)、[コスト・学習・保守・認知負荷](cost-and-cognitive-load.md)、[テスト環境（事実）](../facts/test-environments.md)
 
 ---
 
@@ -298,8 +300,13 @@ jobs:
 
 ## 9. 費用と時間を抑える
 
+料金の事実は [テストのコストと人の側面](../facts/costs-and-human-factors.md)、試算は [コスト・学習・保守・認知負荷](cost-and-cognitive-load.md#3-ランナーの費用の試算)。
+
 | 方法 | 内容 |
 |---|---|
+| E2E はレビュー依頼のときに | `pull_request` の `ready_for_review`・ラベル・`workflow_dispatch` で起動し、push ごとには動かさない。試算では PR の E2E の費用が 3 分の 1 になる |
+| 変更したパスだけ | `on.pull_request.paths` で、画面・API に関係する変更のときだけ E2E を動かす |
+| OS を選ぶ | macOS は Linux の約 10 倍、Windows は約 1.7 倍。ブラウザの E2E は Linux で十分なことが多い |
 | 変更に関係するものだけ | モノレポなら Nx・Turborepo の affected、テストランナーの related |
 | シャーディング | Playwright の `--shard`、CI のマトリクス |
 | キャッシュ | 依存・ビルド・ブラウザ・AVD のスナップショット |

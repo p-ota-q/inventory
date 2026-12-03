@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1100" height="640" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif">
+<title>テストの種類ごとのコストの目安（考察）</title>
+<rect x="0" y="0" width="1100" height="640" fill="#fcfcfb"/>
+<text x="20" y="34" font-size="18" font-weight="700" fill="#1a1a19">テストの種類ごとのコストの目安</text>
+<text x="20" y="58" font-size="12.5" fill="#55554f">考察（筆者の目安）。色が濃いほど重い（1 とても軽い 〜 5 とても重い）。右端の列は効果なので色を付けていない。</text>
+<text x="314.0" y="96" font-size="14" font-weight="700" fill="#33332f" text-anchor="middle">作る</text>
+<text x="422.0" y="96" font-size="14" font-weight="700" fill="#33332f" text-anchor="middle">動かす</text>
+<text x="530.0" y="96" font-size="14" font-weight="700" fill="#33332f" text-anchor="middle">保つ</text>
+<text x="638.0" y="96" font-size="14" font-weight="700" fill="#33332f" text-anchor="middle">学ぶ</text>
+<text x="746.0" y="96" font-size="14" font-weight="700" fill="#33332f" text-anchor="middle">読む</text>
+<text x="854.0" y="96" font-size="14" font-weight="700" fill="#33332f" text-anchor="middle">待つ</text>
+<text x="924" y="96" font-size="14" font-weight="700" fill="#33332f">正しさの証拠として</text>
+<line x1="20" y1="102" x2="1080" y2="102" stroke="#d9d8d3" stroke-width="1"/>
+<text x="250" y="133.0" font-size="13.5" fill="#1a1a19" text-anchor="end">静的解析・型</text>
+<g><title>静的解析・型 / 作る: とても軽い（1）</title><rect x="262" y="108" width="104" height="40" rx="4" fill="#86b6ef"/><text x="314.0" y="133.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<g><title>静的解析・型 / 動かす: とても軽い（1）</title><rect x="370" y="108" width="104" height="40" rx="4" fill="#86b6ef"/><text x="422.0" y="133.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<g><title>静的解析・型 / 保つ: とても軽い（1）</title><rect x="478" y="108" width="104" height="40" rx="4" fill="#86b6ef"/><text x="530.0" y="133.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<g><title>静的解析・型 / 学ぶ: 軽い（2）</title><rect x="586" y="108" width="104" height="40" rx="4" fill="#5598e7"/><text x="638.0" y="133.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>静的解析・型 / 読む: とても軽い（1）</title><rect x="694" y="108" width="104" height="40" rx="4" fill="#86b6ef"/><text x="746.0" y="133.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<g><title>静的解析・型 / 待つ: とても軽い（1）</title><rect x="802" y="108" width="104" height="40" rx="4" fill="#86b6ef"/><text x="854.0" y="133.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<text x="924" y="133.0" font-size="13" fill="#33332f">弱い（形だけ）</text>
+<text x="250" y="177.0" font-size="13.5" fill="#1a1a19" text-anchor="end">ユニット（AI が書く）</text>
+<g><title>ユニット（AI が書く） / 作る: とても軽い（1）</title><rect x="262" y="152" width="104" height="40" rx="4" fill="#86b6ef"/><text x="314.0" y="177.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<g><title>ユニット（AI が書く） / 動かす: とても軽い（1）</title><rect x="370" y="152" width="104" height="40" rx="4" fill="#86b6ef"/><text x="422.0" y="177.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<g><title>ユニット（AI が書く） / 保つ: 軽い（2）</title><rect x="478" y="152" width="104" height="40" rx="4" fill="#5598e7"/><text x="530.0" y="177.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>ユニット（AI が書く） / 学ぶ: とても軽い（1）</title><rect x="586" y="152" width="104" height="40" rx="4" fill="#86b6ef"/><text x="638.0" y="177.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<g><title>ユニット（AI が書く） / 読む: 軽い（2）</title><rect x="694" y="152" width="104" height="40" rx="4" fill="#5598e7"/><text x="746.0" y="177.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>ユニット（AI が書く） / 待つ: とても軽い（1）</title><rect x="802" y="152" width="104" height="40" rx="4" fill="#86b6ef"/><text x="854.0" y="177.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<text x="924" y="177.0" font-size="13" fill="#33332f">弱い〜中</text>
+<text x="250" y="221.0" font-size="13.5" fill="#1a1a19" text-anchor="end">統合（コンテナ）</text>
+<g><title>統合（コンテナ） / 作る: 軽い（2）</title><rect x="262" y="196" width="104" height="40" rx="4" fill="#5598e7"/><text x="314.0" y="221.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>統合（コンテナ） / 動かす: 軽い（2）</title><rect x="370" y="196" width="104" height="40" rx="4" fill="#5598e7"/><text x="422.0" y="221.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>統合（コンテナ） / 保つ: 軽い（2）</title><rect x="478" y="196" width="104" height="40" rx="4" fill="#5598e7"/><text x="530.0" y="221.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>統合（コンテナ） / 学ぶ: 中（3）</title><rect x="586" y="196" width="104" height="40" rx="4" fill="#2a78d6"/><text x="638.0" y="221.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>統合（コンテナ） / 読む: 軽い（2）</title><rect x="694" y="196" width="104" height="40" rx="4" fill="#5598e7"/><text x="746.0" y="221.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>統合（コンテナ） / 待つ: 軽い（2）</title><rect x="802" y="196" width="104" height="40" rx="4" fill="#5598e7"/><text x="854.0" y="221.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<text x="924" y="221.0" font-size="13" fill="#33332f">中</text>
+<text x="250" y="265.0" font-size="13.5" fill="#1a1a19" text-anchor="end">API の受け入れテスト</text>
+<g><title>API の受け入れテスト / 作る: 軽い（2）</title><rect x="262" y="240" width="104" height="40" rx="4" fill="#5598e7"/><text x="314.0" y="265.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>API の受け入れテスト / 動かす: 軽い（2）</title><rect x="370" y="240" width="104" height="40" rx="4" fill="#5598e7"/><text x="422.0" y="265.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>API の受け入れテスト / 保つ: 軽い（2）</title><rect x="478" y="240" width="104" height="40" rx="4" fill="#5598e7"/><text x="530.0" y="265.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>API の受け入れテスト / 学ぶ: 軽い（2）</title><rect x="586" y="240" width="104" height="40" rx="4" fill="#5598e7"/><text x="638.0" y="265.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>API の受け入れテスト / 読む: 中（3）</title><rect x="694" y="240" width="104" height="40" rx="4" fill="#2a78d6"/><text x="746.0" y="265.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>API の受け入れテスト / 待つ: 軽い（2）</title><rect x="802" y="240" width="104" height="40" rx="4" fill="#5598e7"/><text x="854.0" y="265.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<text x="924" y="265.0" font-size="13" fill="#33332f">強い</text>
+<text x="250" y="309.0" font-size="13.5" fill="#1a1a19" text-anchor="end">E2E（PR のスモーク）</text>
+<g><title>E2E（PR のスモーク） / 作る: 中（3）</title><rect x="262" y="284" width="104" height="40" rx="4" fill="#2a78d6"/><text x="314.0" y="309.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>E2E（PR のスモーク） / 動かす: 中（3）</title><rect x="370" y="284" width="104" height="40" rx="4" fill="#2a78d6"/><text x="422.0" y="309.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>E2E（PR のスモーク） / 保つ: 重い（4）</title><rect x="478" y="284" width="104" height="40" rx="4" fill="#1c5cab"/><text x="530.0" y="309.0" font-size="12.5" fill="#ffffff" text-anchor="middle">重い</text></g>
+<g><title>E2E（PR のスモーク） / 学ぶ: 中（3）</title><rect x="586" y="284" width="104" height="40" rx="4" fill="#2a78d6"/><text x="638.0" y="309.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>E2E（PR のスモーク） / 読む: 中（3）</title><rect x="694" y="284" width="104" height="40" rx="4" fill="#2a78d6"/><text x="746.0" y="309.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>E2E（PR のスモーク） / 待つ: 中（3）</title><rect x="802" y="284" width="104" height="40" rx="4" fill="#2a78d6"/><text x="854.0" y="309.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<text x="924" y="309.0" font-size="13" fill="#33332f">強い</text>
+<text x="250" y="353.0" font-size="13.5" fill="#1a1a19" text-anchor="end">E2E（全部・ステージング）</text>
+<g><title>E2E（全部・ステージング） / 作る: 中（3）</title><rect x="262" y="328" width="104" height="40" rx="4" fill="#2a78d6"/><text x="314.0" y="353.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>E2E（全部・ステージング） / 動かす: 重い（4）</title><rect x="370" y="328" width="104" height="40" rx="4" fill="#1c5cab"/><text x="422.0" y="353.0" font-size="12.5" fill="#ffffff" text-anchor="middle">重い</text></g>
+<g><title>E2E（全部・ステージング） / 保つ: とても重い（5）</title><rect x="478" y="328" width="104" height="40" rx="4" fill="#104281"/><text x="530.0" y="353.0" font-size="12.5" fill="#ffffff" text-anchor="middle">とても重い</text></g>
+<g><title>E2E（全部・ステージング） / 学ぶ: 重い（4）</title><rect x="586" y="328" width="104" height="40" rx="4" fill="#1c5cab"/><text x="638.0" y="353.0" font-size="12.5" fill="#ffffff" text-anchor="middle">重い</text></g>
+<g><title>E2E（全部・ステージング） / 読む: 中（3）</title><rect x="694" y="328" width="104" height="40" rx="4" fill="#2a78d6"/><text x="746.0" y="353.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>E2E（全部・ステージング） / 待つ: とても重い（5）</title><rect x="802" y="328" width="104" height="40" rx="4" fill="#104281"/><text x="854.0" y="353.0" font-size="12.5" fill="#ffffff" text-anchor="middle">とても重い</text></g>
+<text x="924" y="353.0" font-size="13" fill="#33332f">強い</text>
+<text x="250" y="397.0" font-size="13.5" fill="#1a1a19" text-anchor="end">見た目の回帰</text>
+<g><title>見た目の回帰 / 作る: 軽い（2）</title><rect x="262" y="372" width="104" height="40" rx="4" fill="#5598e7"/><text x="314.0" y="397.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>見た目の回帰 / 動かす: 中（3）</title><rect x="370" y="372" width="104" height="40" rx="4" fill="#2a78d6"/><text x="422.0" y="397.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>見た目の回帰 / 保つ: 重い（4）</title><rect x="478" y="372" width="104" height="40" rx="4" fill="#1c5cab"/><text x="530.0" y="397.0" font-size="12.5" fill="#ffffff" text-anchor="middle">重い</text></g>
+<g><title>見た目の回帰 / 学ぶ: 中（3）</title><rect x="586" y="372" width="104" height="40" rx="4" fill="#2a78d6"/><text x="638.0" y="397.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>見た目の回帰 / 読む: 重い（4）</title><rect x="694" y="372" width="104" height="40" rx="4" fill="#1c5cab"/><text x="746.0" y="397.0" font-size="12.5" fill="#ffffff" text-anchor="middle">重い</text></g>
+<g><title>見た目の回帰 / 待つ: 中（3）</title><rect x="802" y="372" width="104" height="40" rx="4" fill="#2a78d6"/><text x="854.0" y="397.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<text x="924" y="397.0" font-size="13" fill="#33332f">中（見た目だけ）</text>
+<text x="250" y="441.0" font-size="13.5" fill="#1a1a19" text-anchor="end">ミューテーションテスト</text>
+<g><title>ミューテーションテスト / 作る: とても軽い（1）</title><rect x="262" y="416" width="104" height="40" rx="4" fill="#86b6ef"/><text x="314.0" y="441.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<g><title>ミューテーションテスト / 動かす: とても重い（5）</title><rect x="370" y="416" width="104" height="40" rx="4" fill="#104281"/><text x="422.0" y="441.0" font-size="12.5" fill="#ffffff" text-anchor="middle">とても重い</text></g>
+<g><title>ミューテーションテスト / 保つ: 軽い（2）</title><rect x="478" y="416" width="104" height="40" rx="4" fill="#5598e7"/><text x="530.0" y="441.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>ミューテーションテスト / 学ぶ: 中（3）</title><rect x="586" y="416" width="104" height="40" rx="4" fill="#2a78d6"/><text x="638.0" y="441.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>ミューテーションテスト / 読む: 中（3）</title><rect x="694" y="416" width="104" height="40" rx="4" fill="#2a78d6"/><text x="746.0" y="441.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>ミューテーションテスト / 待つ: 重い（4）</title><rect x="802" y="416" width="104" height="40" rx="4" fill="#1c5cab"/><text x="854.0" y="441.0" font-size="12.5" fill="#ffffff" text-anchor="middle">重い</text></g>
+<text x="924" y="441.0" font-size="13" fill="#33332f">テストの質を測る</text>
+<text x="250" y="485.0" font-size="13.5" fill="#1a1a19" text-anchor="end">エージェントのブラウザ確認</text>
+<g><title>エージェントのブラウザ確認 / 作る: とても軽い（1）</title><rect x="262" y="460" width="104" height="40" rx="4" fill="#86b6ef"/><text x="314.0" y="485.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<g><title>エージェントのブラウザ確認 / 動かす: 中（3）</title><rect x="370" y="460" width="104" height="40" rx="4" fill="#2a78d6"/><text x="422.0" y="485.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>エージェントのブラウザ確認 / 保つ: とても軽い（1）</title><rect x="478" y="460" width="104" height="40" rx="4" fill="#86b6ef"/><text x="530.0" y="485.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<g><title>エージェントのブラウザ確認 / 学ぶ: 軽い（2）</title><rect x="586" y="460" width="104" height="40" rx="4" fill="#5598e7"/><text x="638.0" y="485.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>エージェントのブラウザ確認 / 読む: 中（3）</title><rect x="694" y="460" width="104" height="40" rx="4" fill="#2a78d6"/><text x="746.0" y="485.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>エージェントのブラウザ確認 / 待つ: 軽い（2）</title><rect x="802" y="460" width="104" height="40" rx="4" fill="#5598e7"/><text x="854.0" y="485.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<text x="924" y="485.0" font-size="13" fill="#33332f">中（その時だけ）</text>
+<text x="250" y="529.0" font-size="13.5" fill="#1a1a19" text-anchor="end">合成監視</text>
+<g><title>合成監視 / 作る: 軽い（2）</title><rect x="262" y="504" width="104" height="40" rx="4" fill="#5598e7"/><text x="314.0" y="529.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>合成監視 / 動かす: 軽い（2）</title><rect x="370" y="504" width="104" height="40" rx="4" fill="#5598e7"/><text x="422.0" y="529.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">軽い</text></g>
+<g><title>合成監視 / 保つ: 中（3）</title><rect x="478" y="504" width="104" height="40" rx="4" fill="#2a78d6"/><text x="530.0" y="529.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>合成監視 / 学ぶ: 中（3）</title><rect x="586" y="504" width="104" height="40" rx="4" fill="#2a78d6"/><text x="638.0" y="529.0" font-size="12.5" fill="#ffffff" text-anchor="middle">中</text></g>
+<g><title>合成監視 / 読む: とても軽い（1）</title><rect x="694" y="504" width="104" height="40" rx="4" fill="#86b6ef"/><text x="746.0" y="529.0" font-size="12.5" fill="#1a1a19" text-anchor="middle">とても軽い</text></g>
+<g><title>合成監視 / 待つ: —</title><rect x="802" y="504" width="104" height="40" rx="4" fill="#f0efec"/><text x="854.0" y="529.0" font-size="12.5" fill="#6b6b66" text-anchor="middle">—</text></g>
+<text x="924" y="529.0" font-size="13" fill="#33332f">強い（本番）</text>
+<text x="20" y="579" font-size="12.5" fill="#55554f">凡例</text>
+<rect x="64" y="566" width="28" height="18" rx="3" fill="#86b6ef"/>
+<text x="98" y="579.5" font-size="12.5" fill="#33332f">とても軽い</text>
+<rect x="189" y="566" width="28" height="18" rx="3" fill="#5598e7"/>
+<text x="223" y="579.5" font-size="12.5" fill="#33332f">軽い</text>
+<rect x="275" y="566" width="28" height="18" rx="3" fill="#2a78d6"/>
+<text x="309" y="579.5" font-size="12.5" fill="#33332f">中</text>
+<rect x="348" y="566" width="28" height="18" rx="3" fill="#1c5cab"/>
+<text x="382" y="579.5" font-size="12.5" fill="#33332f">重い</text>
+<rect x="434" y="566" width="28" height="18" rx="3" fill="#104281"/>
+<text x="468" y="579.5" font-size="12.5" fill="#33332f">とても重い</text>
+<rect x="559" y="566" width="28" height="18" rx="3" fill="#f0efec"/>
+<text x="593" y="579.5" font-size="12.5" fill="#33332f">当てはまらない</text>
+<text x="20" y="614" font-size="12" fill="#6b6b66">同じ内容の表: notes/testing/design/cost-and-cognitive-load.md の「2. テストの種類ごとの目安」</text>
+</svg>
