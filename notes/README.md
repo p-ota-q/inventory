@@ -11,6 +11,7 @@ notes/
 ├── azure/              # Azure での実装メモ
 ├── coding-ai/          # AI コーディングツール・モデル関連
 ├── dnp/                # 生成 AI の活用事例
+├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── prompt/             # AI に渡すプロンプトの下書き
 ├── testing/            # テストの考え方・E2E・CI（AI エージェント時代）
 ├── web-security/       # Web セキュリティ・認証の基礎
@@ -50,6 +51,16 @@ notes/
 | ドキュメント | 概要 |
 |-------------|------|
 | [生成AIユースケース.md](dnp/生成AIユースケース.md) | GitHub Copilot Agent による Dependabot 対応の自動化の記録 |
+
+### gemini-customization/ — Gemini アプリのカスタマイズ
+
+事実（`facts/`）と考察（`design/`）を分けている。入口は [gemini-customization/README.md](gemini-customization/README.md)。
+
+| ドキュメント | 概要 |
+|-------------|------|
+| [facts/app-personalization.md](gemini-customization/facts/app-personalization.md) | 事実: アプリのカスタマイズ機能（Gemini への指示・メモリー・スキル・Gems の廃止・Live・末尾の提案） |
+| [facts/models-and-prompting.md](gemini-customization/facts/models-and-prompting.md) | 事実: アプリで選べるモデル・利用上限・公式の書き方の指針（Gemini 3・4） |
+| [design/layering.md](gemini-customization/design/layering.md) | 考察: どの層で何を直すか（困りごとと層の対応・指示とスキルの分け方・調整の回し方） |
 
 ### prompt/ — プロンプトの下書き
 
