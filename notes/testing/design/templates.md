@@ -67,6 +67,7 @@ id: S-12
 title: 記録を編集する
 figma: https://www.figma.com/design/<ファイル>?node-id=1-234
 status: draft   # draft → approved（approved になるまでテストにしない）
+critical: true  # 重要な流れか（PO が決める）。true の流れだけ E2E にする
 ---
 
 ## ルール

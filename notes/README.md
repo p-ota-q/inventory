@@ -75,6 +75,7 @@ notes/
 
 | ドキュメント | 概要 |
 |-------------|------|
+| [design/e2e-scope.md](testing/design/e2e-scope.md) | 考察: AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の判断基準） |
 | [design/test-strategy.md](testing/design/test-strategy.md) | 考察: AI エージェント時代のテスト設計（期待値を誰が決め、何で守るか・層ごとの役割・E2E をどこまで増やすか） |
 | [design/ci-pipeline.md](testing/design/ci-pipeline.md) | 考察: CI とテスト環境の設計（6 段階・Compose / Testcontainers / エミュレーター / クラウドの選び方・テストの完全性の検査） |
 | [design/auth-test-design.md](testing/design/auth-test-design.md) | 考察: 認証・認可のテスト設計（Cognito・Entra ID・Easy Auth・ALB・BFF） |

@@ -17,6 +17,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   - 人が決めた受け入れ基準から作る**受け入れテスト**（E2E・API）を、エージェントが変えられない場所で守る
   - 内部テスト（ユニット・統合）は AI に任せ、質はミューテーションで測る
   - E2E は「エージェントの確認用（使い捨て）」と「CI の回帰用（資産）」に分ける
+  - E2E にするのは「**E2E でしか確かめられないつなぎ目**」かつ「**重要な流れ**（入口・目的・お金・戻せない・権限の境界）」だけ。1 つの流れにつき正常 1 ＋ 代表の失敗 0〜1。業務ルールの正しさは受け入れテスト、分岐の網羅は AI のユニットテストへ
   - FE と BE のリポジトリが分かれているなら、PR の E2E は既存の動線だけ。新機能は契約とモックで進め、両方がそろってから統合環境で E2E
   - テストは開発チームが持ち、期待値は PO とリファインメントで決める。完了の定義にテストを入れ、スプリントレビューで動くものを見せる
   - 企業では、社内のネットワークとライセンス、セキュリティを先に確認する
@@ -28,7 +29,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 
 ## 読む順番
 
-1. 全体をつかむ: [テスト設計（考察）](design/test-strategy.md)
+1. 全体をつかむ: [テスト設計（考察）](design/test-strategy.md) → [E2E の範囲（何を E2E にするか）](design/e2e-scope.md)
 2. 根拠を見る: [従来のテスト戦略](facts/classic-test-strategies.md) → [AI エージェント時代のテスト](facts/ai-agent-era-testing.md)
 3. 作る: [E2E の実装方法](facts/e2e-tools-and-architectures.md)・[認証のある E2E](facts/e2e-authentication.md) → [CI の設計](design/ci-pipeline.md)・[認証のテスト設計](design/auth-test-design.md)
 4. 運用する: [シナリオの作り方](design/scenario-workflow.md)・[AI が書いたテストのレビュー](design/reviewing-ai-tests.md)・[エージェントへの指示](design/agent-instructions.md)
@@ -61,6 +62,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 
 | ドキュメント | 概要 |
 |---|---|
+| [e2e-scope.md](design/e2e-scope.md) | AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の 5 つの条件と判定の問い・1 つの流れで何を確かめるか・判断表・例・削る判断） |
 | [test-strategy.md](design/test-strategy.md) | AI エージェント時代のテスト設計（何が変わったか・原則・層ごとの役割・E2E をどこまで増やすか・アーキテクチャ別の配分・始め方・弱いところ） |
 | [ci-pipeline.md](design/ci-pipeline.md) | CI とテスト環境の設計（6 段階・環境の選び方・Compose と Testcontainers とエミュレーターとクラウド・テストデータ・テストの完全性の検査・flaky・GitHub Actions の例） |
 | [auth-test-design.md](design/auth-test-design.md) | 認証・認可のテスト設計（認証の 5 段階・構成ごとのやり方・MSAL の sessionStorage・役割 × API の表・テスト用アカウント・エージェントと資格情報） |
@@ -81,6 +83,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [two-loops.svg](images/two-loops.svg) | エージェントのループと人のループ |
 | [oracle-matrix.svg](images/oracle-matrix.svg) | 期待値を誰が決め、テストを誰が書くか |
 | [cost-heatmap.svg](images/cost-heatmap.svg) | テストの種類ごとのコストの目安 |
+| [e2e-scope-matrix.svg](images/e2e-scope-matrix.svg) | E2E にするかどうかの判断（つなぎ目か × 重要な流れか） |
 | [version-matrix.svg](images/version-matrix.svg) | FE と BE の版の組み合わせと、どこで確かめるか |
 
 ---

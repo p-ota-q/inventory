@@ -11,6 +11,7 @@
 - **形の議論は定義の違い**（Fowler、2021 年）: 「ユニットテスト」が sociable（本物の協力者を使う）か solitary（協力者をモックにする）かで、同じものが別の層に数えられる
 - **分類の軸はほかにもある**: Google のテストサイズ（小・中・大）、Microsoft の L0〜L3、Kent Beck の Test Desiderata（良いテストの 12 の性質）
 - **E2E の評価**: 「遅い・不安定・原因を特定しにくい」とされてきた（Google、2015 年）。一方で「テストが実際の使われ方に近いほど自信が得られる」（Dodds）という原則もある
+- **何を重く確かめるかの考え方**: ISTQB はリスクを「影響と起こりやすさ」で表し、リスクの高いところにテストの力を多く割く（リスクベースのテスト）。Google は、利用者が目的を果たすための一連の操作を **Critical User Journey（CUJ）** と呼び、業務への影響の順に並べて信頼性の目標を決める
 
 ![テストの形の比較](../images/test-shapes.svg)
 
@@ -175,6 +176,28 @@
 | 高レベルのテストで見つけたバグは、低レベルのテストで再現してから直す | [Fowler](https://martinfowler.com/bliki/TestPyramid.html) |
 | カバレッジは「テストされていない場所を探す」のに役立つが、テストの良さを示す数値としてはほとんど役に立たない | [Fowler: TestCoverage](https://martinfowler.com/bliki/TestCoverage.html) |
 | 必要な情報が得られるいちばん低いレベルでテストする | [Microsoft](https://learn.microsoft.com/devops/develop/shift-left-make-testing-fast-reliable) |
+
+---
+
+## 重要な流れとリスク
+
+### リスクベースのテスト（ISTQB）
+
+| 用語 | 意味 |
+|---|---|
+| リスク | 将来、悪い結果を生みうる要因。ふつうは**影響**と**起こりやすさ**で表す |
+| リスクのレベル | 影響と起こりやすさで決まるリスクの重要さ。高・中・低のような定性的な表し方も、数値の表し方もある |
+| リスクベースのテスト | テストの活動と資源の選び方・優先順位を、リスクの種類とレベルに基づいて決める。リスクが高いほど、多くの力を割く |
+
+- 出典: ISTQB の用語集（[第三者のサイトによる引用](https://softwaretestpilot.com/istqb/glossary/risk-level)）、[Wikipedia: Risk-based testing](https://en.wikipedia.org/wiki/Risk-based_testing)。正確な文言は ISTQB の公式の用語集で確かめる
+
+### Critical User Journey（Google）
+
+- CUJ は「利用者が、ある結果を得るためにサービスと行う一連のやり取り」
+- 信頼性の目標（SLO）を作る最初の手順は、**CUJ を書き出し、業務への影響の順に並べる**こと
+- プロダクト・開発・SRE のチームが、対象の CUJ について共通の理解を持つことが鍵とされる
+- CUJ は、利用者の目的と、そのための手順（開始の条件、成功と失敗の条件）として表す
+- 出典: [Google Cloud: A practical guide to setting SLOs](https://cloud.google.com/blog/products/management-tools/practical-guide-to-setting-slos)、[Google Cloud: How to design good SLOs](https://cloud.google.com/blog/products/devops-sre/how-to-design-good-slos-according-to-google-sres)、[Google SRE: Product-Focused Reliability for SRE](https://sre.google/resources/practices-and-processes/product-focused-reliability-for-sre/)
 
 ---
 

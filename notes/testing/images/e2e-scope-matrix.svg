@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 660" width="980" height="660" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif">
+<title>E2E にするかどうかの判断：つなぎ目か × 重要な流れか</title>
+<rect width="980" height="660" fill="#fcfcfb"/>
+<text x="20" y="32" font-size="18" font-weight="700" fill="#1a1a19">E2E にするかどうかの判断</text>
+<text x="20" y="56" font-size="12.5" fill="#55554f">2 つの問いの両方に「はい」のものだけを E2E にする。考察（design/e2e-scope.md）。</text>
+<text x="20" y="82" font-size="12.5" font-weight="700" fill="#55554f">E2E でしか確かめられない「つなぎ目」か ↓</text>
+<text x="156" y="183.0" font-size="15" font-weight="700" fill="#33332f" text-anchor="end">はい</text>
+<text x="156" y="205.0" font-size="11.5" fill="#6b6b66" text-anchor="end">画面・配信・API・DB・</text>
+<text x="156" y="223.0" font-size="11.5" fill="#6b6b66" text-anchor="end">外部をまたぐ</text>
+<g><title>E2E にしない / エージェントのブラウザでの確認と、 / スプリントレビューで見る / 例: プロフィールの編集、 / お知らせの一覧</title>
+<rect x="170" y="92" width="385" height="210" rx="8" fill="#ffffff" stroke="#a8a7a1" stroke-width="2.5"/>
+<rect x="170" y="92" width="9" height="210" rx="3" fill="#a8a7a1"/>
+<text x="196" y="132" font-size="17" font-weight="700" fill="#1a1a19">E2E にしない</text>
+<text x="196" y="164" font-size="13" fill="#33332f">エージェントのブラウザでの確認と、</text>
+<text x="196" y="186" font-size="13" fill="#33332f">スプリントレビューで見る</text>
+<text x="196" y="242" font-size="12" fill="#6b6b66">例: プロフィールの編集、</text>
+<text x="196" y="262" font-size="12" fill="#6b6b66">お知らせの一覧</text>
+</g>
+<g><title>E2E / 重要な流れの「つながり」を確かめる / 正常 1 本 ＋ 代表の失敗 0〜1 本 / 例: ログイン → ホーム、予約する、 / 取り消す、他人のデータが見えない</title>
+<rect x="567" y="92" width="385" height="210" rx="8" fill="#ffffff" stroke="#2a78d6" stroke-width="2.5"/>
+<rect x="567" y="92" width="9" height="210" rx="3" fill="#2a78d6"/>
+<text x="593" y="132" font-size="17" font-weight="700" fill="#1a1a19">E2E</text>
+<text x="593" y="164" font-size="13" fill="#33332f">重要な流れの「つながり」を確かめる</text>
+<text x="593" y="186" font-size="13" fill="#33332f">正常 1 本 ＋ 代表の失敗 0〜1 本</text>
+<text x="593" y="242" font-size="12" fill="#6b6b66">例: ログイン → ホーム、予約する、</text>
+<text x="593" y="262" font-size="12" fill="#6b6b66">取り消す、他人のデータが見えない</text>
+</g>
+<text x="156" y="405.0" font-size="15" font-weight="700" fill="#33332f" text-anchor="end">いいえ</text>
+<text x="156" y="427.0" font-size="11.5" fill="#6b6b66" text-anchor="end">計算・規則・分岐・</text>
+<text x="156" y="445.0" font-size="11.5" fill="#6b6b66" text-anchor="end">表示の出し分け</text>
+<g><title>ユニットテスト（AI が書く） / 実装の分岐を網羅してよい / 質はミューテーションで測る / 例: 計算・書式・入力の検証の関数</title>
+<rect x="170" y="314" width="385" height="210" rx="8" fill="#ffffff" stroke="#eb6834" stroke-width="2.5"/>
+<rect x="170" y="314" width="9" height="210" rx="3" fill="#eb6834"/>
+<text x="196" y="354" font-size="17" font-weight="700" fill="#1a1a19">ユニットテスト（AI が書く）</text>
+<text x="196" y="386" font-size="13" fill="#33332f">実装の分岐を網羅してよい</text>
+<text x="196" y="408" font-size="13" fill="#33332f">質はミューテーションで測る</text>
+<text x="196" y="464" font-size="12" fill="#6b6b66">例: 計算・書式・入力の検証の関数</text>
+</g>
+<g><title>受け入れテスト（API・UI 部品） / PO の例の表で「正しさ」を確かめる / 期待値は AI に変えさせない / 例: 料金・期限・上限のルール、 / 役割 × API の表</title>
+<rect x="567" y="314" width="385" height="210" rx="8" fill="#ffffff" stroke="#1baf7a" stroke-width="2.5"/>
+<rect x="567" y="314" width="9" height="210" rx="3" fill="#1baf7a"/>
+<text x="593" y="354" font-size="17" font-weight="700" fill="#1a1a19">受け入れテスト（API・UI 部品）</text>
+<text x="593" y="386" font-size="13" fill="#33332f">PO の例の表で「正しさ」を確かめる</text>
+<text x="593" y="408" font-size="13" fill="#33332f">期待値は AI に変えさせない</text>
+<text x="593" y="464" font-size="12" fill="#6b6b66">例: 料金・期限・上限のルール、</text>
+<text x="593" y="484" font-size="12" fill="#6b6b66">役割 × API の表</text>
+</g>
+<text x="362.5" y="556" font-size="15" font-weight="700" fill="#33332f" text-anchor="middle">影響が小さい</text>
+<text x="362.5" y="576" font-size="11.5" fill="#6b6b66" text-anchor="middle">重要な流れの一覧に無い</text>
+<text x="759.5" y="556" font-size="15" font-weight="700" fill="#33332f" text-anchor="middle">影響が大きい</text>
+<text x="759.5" y="576" font-size="11.5" fill="#6b6b66" text-anchor="middle">重要な流れ（入口・目的・お金・戻せない・権限の境界）</text>
+<text x="561.0" y="600" font-size="12.5" font-weight="700" fill="#55554f" text-anchor="middle">壊れたときの影響 →</text>
+<text x="20" y="632" font-size="12.5" fill="#33332f">判定の問い：「本番で壊れていたら、その日のうちにリリースを止める、または直すか？」（PO が答える）</text>
+</svg>

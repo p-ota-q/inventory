@@ -24,7 +24,7 @@
 
 ![期待値を誰が決め、テストを誰が書くか](../images/oracle-matrix.svg)
 
-関連: [CI の設計](ci-pipeline.md)、[分かれたリポジトリの E2E](split-repos-e2e.md)、[コスト・学習・保守・認知負荷](cost-and-cognitive-load.md)、[認証のテスト設計](auth-test-design.md)、[シナリオの作り方](scenario-workflow.md)、[AI が書いたテストのレビュー](reviewing-ai-tests.md)、[エージェントへの指示](agent-instructions.md)
+関連: [E2E の範囲](e2e-scope.md)、[CI の設計](ci-pipeline.md)、[分かれたリポジトリの E2E](split-repos-e2e.md)、[コスト・学習・保守・認知負荷](cost-and-cognitive-load.md)、[認証のテスト設計](auth-test-design.md)、[シナリオの作り方](scenario-workflow.md)、[AI が書いたテストのレビュー](reviewing-ai-tests.md)、[エージェントへの指示](agent-instructions.md)
 
 ---
 
@@ -88,6 +88,8 @@
 ## 4. E2E をどこまで増やすか
 
 ### 選ぶ基準
+
+- 詳しい判断基準（「主要な動線」の 5 つの条件、判定の問い、判断表、例）は [E2E の範囲](e2e-scope.md) にまとめた
 
 - **失敗したら利用者や業務がすぐ困る動線** × **役割（権限）**
   - 例: ログイン、主な登録・更新、決済、権限で見えてはいけない画面
