@@ -6,6 +6,9 @@
     <!-- 常時表示（アンビエント）の間もアプリを前に残すため -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- 「進行中のアクティビティ」は通知に結び付いているので、通知の許可が要る -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
