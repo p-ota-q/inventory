@@ -1,0 +1,17 @@
+{
+  "package_id": "io.github.otato.g2remote",
+  "edition": "202601",
+  "name": "G2 Watch Remote",
+  "version": "0.1.0",
+  "min_app_version": "2.2.10",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Reads Pixel Watch input from the companion bridge app on this phone (127.0.0.1 only).",
+      "whitelist": []
+    }
+  ],
+  "supported_languages": ["en"]
+}

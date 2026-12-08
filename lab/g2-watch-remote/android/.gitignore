@@ -1,0 +1,14 @@
+# Gradle / Android Studio
+.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+
+# 署名の鍵（スマホと Watch で共有するデバッグ用の鍵 debug.keystore だけはコミットする）
+*.jks
+*.keystore
+!/debug.keystore
