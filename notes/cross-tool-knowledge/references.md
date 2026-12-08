@@ -1,0 +1,209 @@
+# 参考文献
+
+このフォルダーの文書で使った資料の一覧。分野ごとに、発行元と資料の種類を付けた。
+
+- 調べた日: 2026-12-08
+- 調べ方: Web 検索で探し、検索結果の抜粋で内容を確かめた。**全文を読んでいないページがある**。数字や提供時期を引用するときは、元のページで確かめる
+- 種類の見方
+  - **公式**: 製品を出している会社のドキュメント・ヘルプ
+  - **ベンダー**: 製品を出している会社のブログ・発表・比較記事（自社に有利な書き方になりやすい）
+  - **報道**: ニュースサイト
+  - **論文**: arXiv など
+  - **コミュニティ**: フォーラム・個人や他社のブログ・解説サイト
+  - **事例**: 企業のテックブログ・プレスリリース
+
+---
+
+## 1. 問題の大きさ・置き場所の方針
+
+使ったところ: [facts/problem-and-cases.md](facts/problem-and-cases.md)
+
+| 資料 | 発行元 | 種類 |
+|---|---|---|
+| [How top teams work smarter（State of Teams 2025）](https://www.atlassian.com/blog/state-of-teams-2025) | Atlassian | ベンダー |
+| [Atlassian: AI could help workers stop wasting 2.4 billion hours searching for information](https://www.unleash.ai/artificial-intelligence/atlassian-ai-could-help-workers-stop-wasting-2-4-billion-hours-searching-for-information-every-year/) | UNLEASH | 報道 |
+| [Australian workers waste time searching for information](https://itbrief.com.au/story/australian-workers-waste-time-searching-for-information) | IT Brief Australia | 報道 |
+| [Backstage 101](https://backstage.spotify.com/backstage-101) | Spotify | ベンダー |
+| [Backstage（The Pragmatic Engineer）](https://newsletter.pragmaticengineer.com/p/backstage?open=false) | The Pragmatic Engineer | コミュニティ |
+| [Open edX のドキュメント方針](https://openedx.atlassian.net/wiki/x/RIAsuQ) | Open edX | 事例 |
+| [Confluence と Jira の連携](https://atlassian.com/ja/software/confluence/jira-integration) | Atlassian | ベンダー |
+| [ナレッジ管理のガイド](https://www.atlassian.com/ja/collections/teamwork/guides/knowledge-management) | Atlassian | ベンダー |
+
+---
+
+## 2. 横断検索・業務 AI
+
+使ったところ: [facts/search-and-ai.md](facts/search-and-ai.md)
+
+| 資料 | 発行元 | 種類 |
+|---|---|---|
+| [Rovo のコネクタ一覧](https://www.atlassian.com/software/rovo/connectors?tab=development) | Atlassian | 公式 |
+| [Rovo の GitHub コネクタ](https://www.atlassian.com/ja/software/rovo/connectors/github) | Atlassian | 公式 |
+| [Manage connector details（Rovo）](https://support.atlassian.com/rovo/docs/manage-rovo-connectors/) | Atlassian | 公式 |
+| [Admin connectors setup and governance](https://www.atlassian.com/blog/ai-at-work/admin-connectors-setup-and-governance) | Atlassian | ベンダー |
+| [GitHub in Rovo for software teams](https://www.atlassian.com/blog/context/rovo-github-software-teams) | Atlassian | ベンダー |
+| [How Atlassian connects your organizational memory across tools, teams, and decisions](https://www.atlassian.com/blog/company-news/closing-the-ai-context-gap) | Atlassian | ベンダー |
+| [What agent-ready knowledge bases require](https://www.atlassian.com/blog/context/ai-strategy-context-graph) | Atlassian | ベンダー |
+| [About Connectors](https://docs.glean.com/connectors/about) | Glean | 公式 |
+| [Knowledge Graph](https://docs.glean.com/security/knowledge-graph) | Glean | 公式 |
+| [Search・Knowledge Graph・Connectors の FAQ](https://docs.glean.com/administration/search/faq) | Glean | 公式 |
+| [Set up and manage Slack enterprise search](https://slack.com/help/articles/39044407124755-Set-up-and-manage-Slack-enterprise-search) | Slack | 公式 |
+| [Slack enterprise search: uncover knowledge, work smarter](https://slack.com/intl/en-ie/blog/news/slack-enterprise-search-uncover-knowledge-work-smarter) | Slack | ベンダー |
+| [Custom enterprise search connectors](https://slack.dev/custom-ent-search/) | Slack | 公式 |
+| [Microsoft 365 Copilot のコネクタ一覧](https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/connectors-gallery-microsoft) | Microsoft | 公式 |
+| [Jira Cloud コネクタ](https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/jira-cloud-overview) | Microsoft | 公式 |
+| [Self-serve 同期コネクタ（韓国語）](https://microsoft.github.io/mwkorea/copilot/SelfServeSyncConnectors/) | Microsoft Korea | ベンダー |
+| [Gemini Enterprise のコネクタ](https://cloud.google.com/gemini-enterprise/connectors) | Google Cloud | 公式 |
+| [Introduction to connectors and data stores](https://docs.cloud.google.com/agentspace/docs/introduction-to-connectors-and-data-stores) | Google Cloud | 公式 |
+| [Connect your Google apps and third-party data](https://support.google.com/g/answer/16550932?hl=en) | Google | 公式 |
+| [Connect Google Workspace and Gemini to Jira, Confluence, and Rovo](https://www.atlassian.com/partnerships/google/guide) | Atlassian | ベンダー |
+| [Gemini connectors](https://zapier.com/blog/gemini-connectors/) | Zapier | コミュニティ |
+| [Amazon Q Business のコネクタ一覧](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/connectors-list.html) | AWS | 公式 |
+| [Confluence Cloud コネクタ](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/confluence-cloud-overview.md) | AWS | 公式 |
+| [Amazon Q Business の FAQ](https://aws.amazon.com/es/q/business/faqs/) | AWS | 公式 |
+| [Onyx Connectors](https://onyx.app/connectors) | Onyx | 公式 |
+| [Onyx のコネクタの説明](https://docs.onyx.app/admins/connectors) | Onyx | 公式 |
+| [Why Onyx thinks its open source solution will win enterprise search](https://www.techcrunch.com/2025/03/12/why-onyx-thinks-its-open-source-solution-will-win-enterprise-search/) | TechCrunch | 報道 |
+| [How do enterprise AI agents get company context from GitHub, Jira, Slack and Confluence?](https://getunblocked.com/answers/enterprise-ai-agents-company-context-github-jira-slack-confluence/) | Unblocked | ベンダー |
+| [Integrations for AI coding agents](https://getunblocked.com/integrations/) | Unblocked | ベンダー |
+
+---
+
+## 3. MCP サーバー
+
+使ったところ: [facts/search-and-ai.md](facts/search-and-ai.md)
+
+| 資料 | 発行元 | 種類 |
+|---|---|---|
+| [Atlassian Rovo MCP Server](https://www.atlassian.com/platform/remote-mcp-server) | Atlassian | 公式 |
+| [Atlassian Rovo MCP の GA](https://www.atlassian.com/blog/announcements/atlassian-rovo-mcp-ga) | Atlassian | ベンダー |
+| [アトラシアン、リモート MCP サーバーを発表](https://www.atlassian.com/ja/blog/remote-mcp-server) | Atlassian | ベンダー |
+| [atlassian/atlassian-mcp-server](https://github.com/atlassian/atlassian-mcp-server) | Atlassian | 公式 |
+| [Atlassian MCP Server GA（MindStudio）](https://www.mindstudio.ai/blog/atlassian-mcp-server-ga-claude-reads-writes-jira-confluence-compass-oauth) | MindStudio | コミュニティ |
+| [How to set up the Figma desktop MCP server](https://help.figma.com/hc/en-us/articles/35281186390679-Figma-MCP-collection-How-to-setup-the-Figma-desktop-MCP-server) | Figma | 公式 |
+| [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide) | Figma | 公式 |
+| [Design context, everywhere you build](https://www.figma.com/blog/design-context-everywhere-you-build/) | Figma | ベンダー |
+| [github/github-mcp-server](https://github.com/github/github-mcp-server) | GitHub | 公式 |
+| [GitHub MCP server now supports GitHub Projects and more](https://github.blog/changelog/2025-10-14-github-mcp-server-now-supports-github-projects-and-more/) | GitHub | 公式 |
+| [GitLab MCP server tools](https://docs.gitlab.com/user/model_context_protocol/mcp_server_tools/) | GitLab | 公式 |
+| [GitLab MCP server merge request tools](https://docs.gitlab.com/user/model_context_protocol/mcp_server_tools_merge_requests/) | GitLab | 公式 |
+| [GitLab MCP サーバーの GA（日本語）](https://about.gitlab.com/ja-jp/blog/mcp-server-ga/) | GitLab | ベンダー |
+| [Feedback issue: GitLab MCP Server](https://gitlab.com/gitlab-org/gitlab/-/issues/630189) | GitLab | 公式 |
+| [mcp-atlassian の解説（日本語）](https://www.x-cmd.com/ja/install/mcp-atlassian) | x-cmd | コミュニティ |
+
+---
+
+## 4. ナレッジグラフ・研究
+
+使ったところ: [facts/search-and-ai.md](facts/search-and-ai.md)
+
+| 資料 | 発行元 | 種類 |
+|---|---|---|
+| [arXiv 2510.10942](https://arxiv.org/abs/2510.10942) | arXiv | 論文 |
+| [Efficient Knowledge Graph Construction and Retrieval from Unstructured Text for Large-Scale RAG Systems（arXiv 2507.03226）](https://arxiv.org/abs/2507.03226v3) | SAP（arXiv） | 論文 |
+| [Benchmarking Deep Search over Heterogeneous Enterprise Data（arXiv 2506.23139）](https://arxiv.org/html/2506.23139v1) | arXiv | 論文 |
+| [Why enterprise AI search fails and what knowledge graphs actually fix](https://community.atlassian.com/forums/discussion/3276721/why-enterprise-ai-search-fails-and-what-knowledge-graphs-actually-fix) | Atlassian Community | コミュニティ |
+
+---
+
+## 5. ツール同士の連携・同期
+
+使ったところ: [facts/linking-and-sync.md](facts/linking-and-sync.md)
+
+| 資料 | 発行元 | 種類 |
+|---|---|---|
+| [Jira development panel](https://docs.gitlab.com/integration/jira/development_panel) | GitLab | 公式 |
+| [Integrate GitLab with Jira](https://support.atlassian.com/jira-cloud-administration/docs/integrate-gitlab-with-jira/) | Atlassian | 公式 |
+| [Figma for Jira（Atlassian Marketplace）](https://marketplace.atlassian.com/apps/1217865/figma-for-jira) | Figma | 公式 |
+| [Figma for Jira（Figma ヘルプ）](https://help.figma.com/hc/en-us/articles/360039827834) | Figma | 公式 |
+| [Integrate Figma with Jira](https://support.atlassian.com/jira-cloud-administration/docs/integrate-figma-with-jira) | Atlassian | 公式 |
+| [Keep design and dev in sync with Figma for Jira](https://community.atlassian.com/forums/discussion/2595042/keep-design-and-dev-in-sync-with-figma-for-jira) | Atlassian Community | コミュニティ |
+| [Jira x Figma plugin should preserve dev mode URL parameter](https://forum.figma.com/suggest-a-feature-11/jira-x-figma-plugin-should-preserve-dev-mode-url-parameter-22396) | Figma Forum | コミュニティ |
+| [GitLab + Jira Two-Way Sync（Unito）](https://marketplace.atlassian.com/apps/1218054/sync-jira-with-gitlab) | Unito | ベンダー |
+| [GitHub + Jira Two-Way Sync（Unito）](https://marketplace.atlassian.com/apps/1218053/sync-jira-with-github) | Unito | ベンダー |
+| [Exalate Connector for Jira GitHub Integration](https://marketplace.atlassian.com/apps/1221082/exalate-connector-for-jira-github-integration) | Exalate | ベンダー |
+| [How To Set up a Two-Way Jira GitHub Integration](https://community.atlassian.com/forums/App-Central-articles/How-To-Set-up-a-Two-Way-Jira-GitHub-Integration/ba-p/2692144) | Atlassian Community | コミュニティ |
+| [Add Figma dev resources for new Jira issues](https://zapier.com/apps/figma/integrations/jira-software-cloud/255669972/add-figma-dev-resources-for-new-jira-issues) | Zapier | ベンダー |
+
+---
+
+## 6. 議事録・意思決定
+
+使ったところ: [facts/linking-and-sync.md](facts/linking-and-sync.md)
+
+| 資料 | 発行元 | 種類 |
+|---|---|---|
+| [Loom AI-powered meeting notes](https://www.atlassian.com/blog/ai-at-work/loom-ai-powered-meeting-notes) | Atlassian | ベンダー |
+| [Turn meetings and bugs into action](https://www.atlassian.com/blog/loom/turn-meetings-and-bugs-into-action) | Atlassian | ベンダー |
+| [Use Loom with Jira and Confluence](https://support.atlassian.com/loom/docs/use-loom-with-jira-and-confluence/) | Atlassian | 公式 |
+| [LOOM-251（機能の要望）](https://jira.atlassian.com/browse/LOOM-251) | Atlassian | 公式 |
+| [Architecture Decision Record](https://www.martinfowler.com/bliki/ArchitectureDecisionRecord.html) | Martin Fowler | コミュニティ |
+| [MADR](https://github.com/adr/madr) | ADR GitHub organization | コミュニティ |
+| [ADR の次の一歩と資料](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/resources.html) | AWS | 公式 |
+| [Architecture decision records](https://www.redhat.com/architect/architecture-decision-records) | Red Hat | コミュニティ |
+| [What Is an Architecture Decision Record (ADR)?](https://www.qodo.ai/glossary/what-is-an-architecture-decision-record/) | Qodo | ベンダー |
+
+---
+
+## 7. 個人でできる入口
+
+使ったところ: [facts/linking-and-sync.md](facts/linking-and-sync.md)
+
+| 資料 | 発行元 | 種類 |
+|---|---|---|
+| [Search Jira from your Browser](https://community.atlassian.com/forums/Jira-articles/Search-Jira-from-your-Browser/ba-p/1608833) | Atlassian Community | コミュニティ |
+| [raycast/extensions](https://github.com/raycast/extensions) | Raycast | 公式 |
+| [Atlassian Data Center（Raycast 拡張）](https://raycast.com/tofrankie/atlassian-data-center) | Raycast Store | コミュニティ |
+| [Search Confluence or Jira with Raycast](https://dev.to/frankie/search-confluence-or-jira-with-raycast-3eep) | DEV Community | コミュニティ |
+
+---
+
+## 8. 開発者ポータル
+
+使ったところ: [facts/portals-and-analytics.md](facts/portals-and-analytics.md)
+
+| 資料 | 発行元 | 種類 |
+|---|---|---|
+| [Port vs Cortex vs Backstage](https://getdx.com/blog/port-vs-cortex-vs-backstage) | DX | ベンダー |
+| [What is Cortex, and how does it compare to alternatives](https://getdx.com/blog/cortex-and-alternatives) | DX | ベンダー |
+| [Top Backstage alternatives](https://www.port.io/blog/top-backstage-alternatives) | Port | ベンダー |
+| [What is Port?](https://www.cortex.io/post/what-is-port) | Cortex | ベンダー |
+
+---
+
+## 9. データ分析・開発生産性
+
+使ったところ: [facts/portals-and-analytics.md](facts/portals-and-analytics.md)
+
+| 資料 | 発行元 | 種類 |
+|---|---|---|
+| [Announcing Faros Community Edition](https://www.faros.ai/blog/announcing-faros-community-edition-the-open-source-engops-platform) | Faros AI | ベンダー |
+| [faros-ai（GitHub）](https://github.com/faros-ai) | Faros AI | 公式 |
+| [How did Airbyte become a game-changer for Faros?](https://airbyte.com/success-stories/faros-ai) | Airbyte | ベンダー |
+| [How we learned to stop worrying and love data movement with Airbyte](https://dev.to/thomasgerber/how-we-learned-to-stop-worrying-and-love-data-movement-with-airbyte-51ba) | DEV Community（Faros AI の人） | コミュニティ |
+| [Jira dbt Package](https://fivetran.com/docs/transformations/data-models/jira) | Fivetran | 公式 |
+| [Atlassian Analytics とは](https://www.atlassian.com/ja/platform/analytics/what-is-atlassian-analytics) | Atlassian | 公式 |
+| [Team DevOps effectiveness scorecard dashboard template](https://support.atlassian.com/ja/analytics/docs/team-devops-effectiveness-scorecard-dashboard-template/) | Atlassian | 公式 |
+| [Findy Team+ の報道](https://codezine.jp/news/detail/27028) | CodeZine | 報道 |
+| [Findy Team+ の報道](https://codezine.jp/news/detail/28513) | CodeZine | 報道 |
+| [Atlassian acquires DX](https://www.atlassian.com/blog/announcements/atlassian-acquires-dx) | Atlassian | ベンダー |
+| [Atlassian acquires DX, a developer productivity platform, for $1B](https://techcrunch.com/2025/09/18/atlassian-acquires-dx-a-developer-productivity-platform-for-1b) | TechCrunch | 報道 |
+| [Atlassian acquires developer productivity startup DX](https://siliconangle.com/2025/09/18/atlassian-acquires-developer-productivity-startup-dx-1b/) | SiliconANGLE | 報道 |
+| [Atlassian Completes Acquisition of DX](https://www.nasdaq.com/press-release/atlassian-completes-acquisition-dx-advancing-engineering-intelligence-enterprises) | Nasdaq（プレスリリース） | ベンダー |
+
+---
+
+## 10. 国内の事例
+
+使ったところ: [facts/problem-and-cases.md](facts/problem-and-cases.md)
+
+| 資料 | 発行元 | 種類 |
+|---|---|---|
+| [SeekAI を全従業員に本格導入](https://www.lycorp.co.jp/ja/news/release/008806/) | LINEヤフー | 事例 |
+| [LINEヤフーの SeekAI の報道](https://www.watch.impress.co.jp/docs/news/1607695.html) | Impress Watch | 報道 |
+| [生成 AI 活用の義務化を前提とした新しい働き方](https://www.lycorp.co.jp/ja/news/release/018121/) | LINEヤフー | 事例 |
+| [LINEヤフーの SeekAI の紹介](https://aismiley.co.jp/ai_news/line-yahoo-introduced-seekai-to-all-employees/) | AIsmiley | 報道 |
+| [Slack 上で LLM を活用する社内チャットボット「しぇるぱ」](https://blog.kinto-technologies.com/posts/torii-sherpa_slack) | KINTO テクノロジーズ | 事例 |
+| [社内情報管理のための RAG 構築 - どのように検証していくべきか](https://dev.classmethod.jp/articles/enterprise-rag-evaluation-design/) | クラスメソッド | 事例 |
+| [RAG を使った社内情報を回答できる生成 AI ボットで業務効率化してみた](https://dev.classmethod.jp/articles/improve-work-efficiency-with-generateive-ai-chatbot-using-rag/) | クラスメソッド | 事例 |
+| [自社サービスの知識を Claude Code に覚えさせたかったので MCP サーバーを作ってみた](https://dev.classmethod.jp/articles/growthpack-mcp/) | クラスメソッド | 事例 |

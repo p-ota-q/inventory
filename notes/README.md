@@ -10,6 +10,7 @@ notes/
 ├── aws/                # AWS での実装メモ
 ├── azure/              # Azure での実装メモ
 ├── coding-ai/          # AI コーディングツール・モデル関連
+├── cross-tool-knowledge/  # ツールをまたいだ情報の見つけやすさ（横断検索・MCP・連携・分析）
 ├── dnp/                # 生成 AI の活用事例
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── prompt/             # AI に渡すプロンプトの下書き
@@ -45,6 +46,20 @@ notes/
 | [ai-coding-tools-comparison.md](coding-ai/ai-coding-tools-comparison.md) | AI コーディングツール比較（Copilot / Cursor / Claude Code） |
 | [claude-code-meeting-questions.md](coding-ai/claude-code-meeting-questions.md) | Claude Code 導入検討 — AWS営業打ち合わせ質問集 |
 | [github-copilot-harness.md](coding-ai/github-copilot-harness.md) | VS Code の Copilot ハーネス調査（Local と Copilot の違い・組み込み GitHub MCP・セキュリティ） |
+
+### cross-tool-knowledge/ — ツールをまたいだ情報の見つけやすさ
+
+Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、散らばった情報を見つけやすくする方法。事実（`facts/`）と考察（`design/`）を分けている。入口は [cross-tool-knowledge/README.md](cross-tool-knowledge/README.md)、出典は [references.md](cross-tool-knowledge/references.md)。
+
+| ドキュメント | 概要 |
+|-------------|------|
+| [design/solutions.md](cross-tool-knowledge/design/solutions.md) | 考察: 解決策の一覧（「見つからない」の 4 種類・30 の案・選ぶ軸・落とし穴） |
+| [design/getting-started.md](cross-tool-knowledge/design/getting-started.md) | 考察: 始め方（進める順番・正の置き場所の表・Jira キーの約束・玄関ページ・リンク欠損率・週次ダイジェスト） |
+| [facts/problem-and-cases.md](cross-tool-knowledge/facts/problem-and-cases.md) | 事実: 問題の大きさ・置き場所の方針の例・国内の事例 |
+| [facts/search-and-ai.md](cross-tool-knowledge/facts/search-and-ai.md) | 事実: 横断検索・業務 AI・公式の MCP サーバー・ナレッジグラフ |
+| [facts/linking-and-sync.md](cross-tool-knowledge/facts/linking-and-sync.md) | 事実: Jira × GitLab・Figma for Jira・両方向の同期・議事録と ADR・個人の入口 |
+| [facts/portals-and-analytics.md](cross-tool-knowledge/facts/portals-and-analytics.md) | 事実: 開発者ポータル・データ分析・開発生産性の SaaS |
+| [references.md](cross-tool-knowledge/references.md) | 参考文献 |
 
 ### dnp/ — 生成 AI の活用事例
 
