@@ -3,6 +3,8 @@
 Even Realities G2 の自作 Hub アプリを、Pixel Watch から操作するための最小構成。
 R1 リングと同じ 5 種類の操作（タップ・ダブルタップ・上下スワイプ・長押し）を、Watch から送る。
 
+作った経過（何を作ったか・どう確かめたか・Claude Code にどこまで任せたか）は [docs/devlog.md](docs/devlog.md) に書いている。
+
 ## まとめ
 
 - **作ったもの**: Watch アプリ（`android/wear`）→ スマホのブリッジ（`android/phone`、127.0.0.1 の HTTP）→ Hub アプリ（`hub`）
@@ -187,7 +189,8 @@ adb で測ると、PC に対して Watch は 2.1〜2.3 秒遅れ、スマホは 
 
 ```sh
 # 端末の時計と PC の時計の差（ms）を測る（-s には adb devices の名前を入れる）
-b=$(date +%s%3N); t=$(adb -s <端末> shell 'date +%s%N' | tr -d ''); a=$(date +%s%3N)
+b=$(date +%s%3N); t=$(adb -s <端末> shell 'date +%s%N' | tr -d '
+'); a=$(date +%s%3N)
 echo $(( t/1000000 - (a+b)/2 ))
 ```
 
