@@ -30,8 +30,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         lifecycle.addObserver(ambientObserver)
         val sender = RemoteSender(applicationContext)
+        val modeStore = ModeStore(applicationContext)
         setContent {
-            RemoteScreen(sender = sender, ambient = ambient.value)
+            RemoteScreen(sender = sender, modeStore = modeStore, ambient = ambient.value)
         }
     }
 }
