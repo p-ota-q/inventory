@@ -1,6 +1,6 @@
 package io.github.otato.g2remote.wear
 
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -60,7 +60,7 @@ private const val PRESS_FLASH_MILLIS = 150L
  * 外すと、手首を上げた直後や起動直後に、手首の回転がシステムの「戻る」に回り、アプリが閉じてしまった。
  */
 @Composable
-fun RemoteScreen(sender: RemoteSender, ambient: Boolean) {
+fun RemoteScreen(sender: RemoteSender, ambient: Boolean, onExit: () -> Unit) {
     val scope = rememberCoroutineScope()
     var lastSent by remember { mutableStateOf<RemoteInput?>(null) }
     var lastResult by remember { mutableStateOf<SendResult?>(null) }
@@ -70,9 +70,14 @@ fun RemoteScreen(sender: RemoteSender, ambient: Boolean) {
         scope.launch { lastResult = sender.send(input) }
     }
 
-    // 手首の回転がアプリに届かず、システムの「戻る」として来たときの受け皿。
-    // アプリを閉じずに、手首の回転として扱う（その代わり、右へのスワイプではアプリを閉じられない。文字盤に戻るときはリューズを押す）
-    BackHandler { send(WatchGesture.DISMISS.input) }
+    // システムの「戻る」の受け取り。来かたで分ける（2026-12-09、右へのスワイプでも閉じられなくなっていたため）。
+    // - 右へのスワイプ（指の動きの途中経過が届く）→ リモコンを閉じる
+    // - 途中経過なしの「戻る」（手首の回転がアプリに届かず、システムの「戻る」になったとき）→ 閉じずに G2 の「戻る」を送る
+    PredictiveBackHandler { progress ->
+        var swiped = false
+        progress.collect { swiped = true }
+        if (swiped) onExit() else send(WatchGesture.DISMISS.input)
+    }
 
     MaterialTheme {
         GestureSurface(send = send) {

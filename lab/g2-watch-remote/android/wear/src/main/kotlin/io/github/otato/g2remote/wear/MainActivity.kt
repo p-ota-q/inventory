@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
         lifecycle.addObserver(ambientObserver)
         val sender = RemoteSender(applicationContext)
         setContent {
-            RemoteScreen(sender = sender, ambient = ambient.value)
+            RemoteScreen(sender = sender, ambient = ambient.value, onExit = ::exitRemote)
         }
         notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
@@ -52,11 +52,19 @@ class MainActivity : ComponentActivity() {
         handleStop(intent)
     }
 
-    /** 通知の「終了」から開かれたら、進行中のアクティビティを消してアプリを閉じる */
+    /** 通知の「終了」から開かれたら、閉じる */
     private fun handleStop(intent: Intent?): Boolean {
         if (intent?.action != RemoteOngoingActivity.ACTION_STOP) return false
+        exitRemote()
+        return true
+    }
+
+    /**
+     * リモコンを閉じる（右へのスワイプ・通知の「終了」）。進行中のアクティビティも消す。
+     * リューズを押して文字盤に戻ったときは閉じない（進行中のアイコンから 1 回で戻れる）。
+     */
+    private fun exitRemote() {
         RemoteOngoingActivity.stop(applicationContext)
         finishAndRemoveTask()
-        return true
     }
 }
