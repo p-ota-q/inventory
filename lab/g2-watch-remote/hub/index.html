@@ -14,6 +14,21 @@
       h1 {
         font-size: 1.2rem;
       }
+      h2 {
+        font-size: 1rem;
+        margin-top: 1.5em;
+      }
+      input {
+        font-size: 1.1rem;
+        font-family: ui-monospace, monospace;
+        padding: 6px 8px;
+        width: 10em;
+      }
+      button {
+        font-size: 1rem;
+        padding: 6px 14px;
+        margin-left: 8px;
+      }
       #log {
         padding-left: 1.2em;
         font-family: ui-monospace, monospace;
@@ -25,6 +40,16 @@
     <h1>G2 Watch Remote</h1>
     <p>操作は G2 の画面で行います。ここには、ブリッジの状態と届いた入力を出します。</p>
     <p id="status">ブリッジ: connecting</p>
+
+    <h2>ブリッジとの合言葉</h2>
+    <p>通知（LINE・道案内）を読むのに使います。スマホのブリッジの画面に出ている合言葉を、1 回だけ貼り付けてください。</p>
+    <p>
+      <input id="token" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <button id="save-token" type="button">保存</button>
+    </p>
+    <p id="token-status">通知: 読み込み中</p>
+
+    <h2>記録</h2>
     <ol id="log"></ol>
     <script type="module" src="/src/main.ts"></script>
   </body>

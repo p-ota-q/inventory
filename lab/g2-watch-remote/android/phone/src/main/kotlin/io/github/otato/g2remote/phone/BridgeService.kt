@@ -55,7 +55,13 @@ class BridgeService : Service(), MessageClient.OnMessageReceivedListener {
     }
 
     private fun startBridge() {
-        val handler = BridgeHttpHandler(Bridge.queue, onPoll = Bridge::markPolled)
+        val settings = BridgeSettings(applicationContext)
+        val handler = BridgeHttpHandler(
+            Bridge.queue,
+            onPoll = Bridge::markPolled,
+            notifications = Bridge.notifications::snapshot,
+            token = { settings.token },
+        )
         val newServer = LoopbackHttpServer(RemoteProtocol.BRIDGE_PORT, handler, scope)
         try {
             newServer.start()

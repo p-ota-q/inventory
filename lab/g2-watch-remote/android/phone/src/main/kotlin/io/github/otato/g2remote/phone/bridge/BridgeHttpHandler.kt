@@ -53,11 +53,18 @@ data class HttpResponse(
  *
  * - `GET /events?after=<番号>&wait=<ミリ秒>`: [after] より新しい操作を返す（なければ最大 wait まで待つ）
  * - `GET /health`: 動いているかの確認
+ * - `GET /notifications?token=<合言葉>`: 受け取った通知（LINE・道案内）
+ *
+ * 127.0.0.1 は、スマホの中のほかのアプリからも読める。通知には個人のメッセージが入るので、
+ * `/notifications` だけは合言葉（ブリッジの画面に出る。G2 のアプリに 1 回だけ入れる）がないと答えない。
+ * 操作（`/events`）は個人の情報を含まないので、合言葉なしで答える。
  */
 class BridgeHttpHandler(
     private val queue: InputQueue,
     /** Hub アプリから問い合わせが来たとき（ブリッジ画面の「最終アクセス」の表示に使う） */
     private val onPoll: () -> Unit = {},
+    private val notifications: () -> NotificationSnapshot = { NotificationSnapshot(0, emptyList(), null) },
+    private val token: () -> String = { "" },
 ) {
     suspend fun handle(request: HttpRequest): HttpResponse {
         if (request.method == "OPTIONS") return HttpResponse(204, "No Content")
@@ -65,8 +72,18 @@ class BridgeHttpHandler(
         return when (request.path) {
             "/health" -> HttpResponse(200, "OK", """{"ok":true}""")
             "/events" -> events(request)
+            "/notifications" -> notifications(request)
             else -> HttpResponse(404, "Not Found", """{"error":"not_found"}""")
         }
+    }
+
+    private fun notifications(request: HttpRequest): HttpResponse {
+        val expected = token()
+        val given = request.query["token"].orEmpty()
+        val ok = expected.isNotEmpty() &&
+            java.security.MessageDigest.isEqual(expected.toByteArray(), given.toByteArray())
+        if (!ok) return HttpResponse(401, "Unauthorized", """{"error":"token"}""")
+        return HttpResponse(200, "OK", notifications().toJson())
     }
 
     private suspend fun events(request: HttpRequest): HttpResponse {

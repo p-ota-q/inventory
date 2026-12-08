@@ -56,6 +56,30 @@ class BridgeHttpHandlerTest {
     }
 
     @Test
+    fun 通知は合言葉が合うときだけ返す() = runTest {
+        val store = NotificationStore().apply {
+            upsert(BridgeNotification("k", NotificationApp.LINE, "まこ", "おはよう", 10, navigation = false))
+        }
+        val withToken = BridgeHttpHandler(queue, notifications = store::snapshot, token = { "abc123" })
+
+        assertEquals(401, withToken.handle(HttpRequest("GET", "/notifications", emptyMap())).status)
+        assertEquals(401, withToken.handle(HttpRequest("GET", "/notifications", mapOf("token" to "wrong"))).status)
+        val ok = withToken.handle(HttpRequest("GET", "/notifications", mapOf("token" to "abc123")))
+        assertEquals(200, ok.status)
+        assertTrue(""""title":"まこ"""" in ok.body)
+
+        // 合言葉がまだ決まっていないときは、誰にも返さない
+        val noToken = BridgeHttpHandler(queue, notifications = store::snapshot, token = { "" })
+        assertEquals(401, noToken.handle(HttpRequest("GET", "/notifications", mapOf("token" to ""))).status)
+    }
+
+    @Test
+    fun 日本語の本文の長さはバイト数で数える() {
+        val text = HttpResponse(200, "OK", "あ").toBytes().decodeToString()
+        assertTrue("Content-Length: 3\r\n" in text)
+    }
+
+    @Test
     fun 応答にはCORSの許可と長さが入る() {
         val text = HttpResponse(200, "OK", """{"ok":true}""").toBytes().decodeToString()
         assertTrue(text.startsWith("HTTP/1.1 200 OK\r\n"))

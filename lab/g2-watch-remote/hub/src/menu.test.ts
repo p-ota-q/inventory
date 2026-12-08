@@ -11,14 +11,16 @@ import {
   initialState,
   reduce,
   tick,
+  withNotes,
   type AppState,
 } from './menu';
+import type { BridgeNote } from './notifications';
 import { MAX_LINES, pageCount, render } from './render';
 
 const T0 = 1_000_000;
 
 function press(state: AppState, input: RemoteInput, source: InputSource = 'watch', now = T0) {
-  return reduce(state, { input, source }, { now, pageCount: (id) => pageCount(id, state) });
+  return reduce(state, { input, source }, { now, pageCount: (page) => pageCount(page, state) });
 }
 
 function run(inputs: RemoteInput[], source: InputSource = 'watch', start = initialState(T0)): AppState {
@@ -27,12 +29,27 @@ function run(inputs: RemoteInput[], source: InputSource = 'watch', start = initi
 
 const ROOT_COUNT = ROOT_MENU.items.length;
 const indexOf = (label: string) => ROOT_MENU.items.findIndex((item) => 'label' in item && item.label === label);
-const TEST_MENU = indexOf('表示のテスト');
+const NOTES_MENU = indexOf('通知');
+const NAV_PAGE = indexOf('道案内');
 const SETTINGS_MENU = indexOf('設定');
+const CHECK_MENU = indexOf('確認用');
 
 /** 一番上のメニューで、指定の位置まで手で動かして決定する */
 function open(index: number, start = initialState(T0)): AppState {
   return run([...Array(index).fill('scroll_down'), 'tap'], 'watch', start);
+}
+
+/** 確認用 → 長い文（「← 戻る」「入力ログ」「ブリッジの状態」「文字の種類」の次）。3 ページある */
+function openLongPage(): AppState {
+  return run(['scroll_down', 'scroll_down', 'scroll_down', 'scroll_down', 'tap'], 'watch', open(CHECK_MENU));
+}
+
+function note(key: string, title: string, text: string, postedAt = T0): BridgeNote {
+  return { key, app: 'line', title, text, postedAt };
+}
+
+function withMessages(state: AppState, messages: BridgeNote[], navigation: BridgeNote | null = null): AppState {
+  return withNotes(state, { status: 'ok', messages, navigation });
 }
 
 describe('メニューの操作', () => {
@@ -43,31 +60,29 @@ describe('メニューの操作', () => {
 
   it('下の階層では先頭に「← 戻る」があり、決定すると前の位置に戻る', () => {
     expect(entriesOf(initialState(T0)).some((entry) => entry.kind === 'back')).toBe(false);
-    const inSub = open(TEST_MENU);
+    const inSub = open(CHECK_MENU);
     expect(entriesOf(inSub)[0].kind).toBe('back');
     const back = press(inSub, 'tap').state;
     expect(back.stack).toHaveLength(1);
-    expect(currentFrame(back).cursor).toBe(TEST_MENU);
+    expect(currentFrame(back).cursor).toBe(CHECK_MENU);
   });
 
   it('ページでは、決定で次のページ、最後のページで決定するとメニューに戻る', () => {
-    // 表示のテスト → 長い文（「← 戻る」「文字の種類」の次）。3 ページある
-    let state = run(['scroll_down', 'scroll_down', 'tap'], 'watch', open(TEST_MENU));
-    expect(state.page).toEqual({ id: 'long', index: 0 });
+    let state = openLongPage();
+    expect(state.page).toEqual({ id: 'long', index: 0, param: undefined });
     state = run(['tap', 'tap'], 'watch', state);
     expect(state.page?.index).toBe(2);
     state = press(state, 'tap').state;
     expect(state.page).toBeNull();
-    expect(currentFrame(state).cursor).toBe(2);
+    expect(currentFrame(state).cursor).toBe(4);
   });
 
   it('ページでは、戻るでもメニューに戻る', () => {
-    const state = run(['scroll_down', 'scroll_down', 'tap', 'double_tap'], 'watch', open(TEST_MENU));
-    expect(state.page).toBeNull();
+    expect(press(openLongPage(), 'double_tap').state.page).toBeNull();
   });
 
   it('R1 と Watch で、同じ操作は同じ動きになる', () => {
-    const inputs: RemoteInput[] = ['scroll_down', 'scroll_down', 'tap', 'scroll_down', 'tap', 'tap', 'double_tap'];
+    const inputs: RemoteInput[] = ['scroll_up', 'tap', 'scroll_down', 'tap', 'tap', 'double_tap'];
     const byRing = run(inputs, 'ring');
     const byWatch = run(inputs, 'watch');
     expect(byWatch.stack).toEqual(byRing.stack);
@@ -89,6 +104,51 @@ describe('メニューの操作', () => {
   });
 });
 
+describe('通知', () => {
+  it('通知の一覧は、ブリッジから読んだ通知から作る', () => {
+    const state = open(NOTES_MENU, withMessages(initialState(T0), [note('a', 'まこ', 'おはよう'), note('b', '母', '帰りは？')]));
+    const entries = entriesOf(state);
+    expect(entries.map((entry) => entry.kind)).toEqual(['back', 'page', 'page']);
+    expect(entries[1]).toMatchObject({ label: 'まこ: おはよう', page: 'note', param: 'a' });
+  });
+
+  it('通知がないときは、理由の行だけを出す（選んでも何も起きない）', () => {
+    const empty = open(NOTES_MENU, withNotes(initialState(T0), { status: 'no-token', messages: [], navigation: null }));
+    expect(entriesOf(empty)[1]).toEqual({ kind: 'label', label: '合言葉が未設定（スマホで入れる）' });
+    const pressed = run(['scroll_down', 'tap'], 'watch', empty);
+    expect(pressed.page).toBeNull();
+    expect(pressed.stack).toHaveLength(2);
+  });
+
+  it('通知を決定すると、その通知のページが開く', () => {
+    const state = run(['scroll_down', 'tap'], 'watch', open(NOTES_MENU, withMessages(initialState(T0), [note('a', 'まこ', 'おはよう')])));
+    expect(state.page).toEqual({ id: 'note', index: 0, param: 'a' });
+    expect(render(state, { bridge: 'connected' }).split('\n').slice(1, 3)).toEqual(['まこ', 'おはよう']);
+  });
+
+  it('一覧を開いている間に通知が減っても、カーソルがはみ出さない', () => {
+    let state = open(NOTES_MENU, withMessages(initialState(T0), [note('a', 'A', '1'), note('b', 'B', '2'), note('c', 'C', '3')]));
+    state = run(['scroll_down', 'scroll_down', 'scroll_down'], 'watch', state);
+    expect(currentFrame(state).cursor).toBe(3);
+    state = withMessages(state, [note('a', 'A', '1')]);
+    expect(currentFrame(state).cursor).toBe(1);
+  });
+
+  it('道案内のページに、いまの案内が出る。ナビ中でなければ案内の文', () => {
+    const nav: BridgeNote = { key: 'n', app: 'maps', title: '200 m', text: '中央通りを右折', postedAt: T0 };
+    const withNav = open(NAV_PAGE, withMessages(initialState(T0), [], nav));
+    expect(render(withNav, { bridge: 'connected' }).split('\n').slice(1, 3)).toEqual(['200 m', '中央通りを右折']);
+    const noNav = open(NAV_PAGE);
+    expect(render(noNav, { bridge: 'connected' }).split('\n')[1]).toBe('ナビ中ではない');
+  });
+
+  it('ナビ中は、メニューの一番下の行に道案内を出す', () => {
+    const nav: BridgeNote = { key: 'n', app: 'maps', title: '200 m', text: '中央通りを右折', postedAt: T0 };
+    const lines = render(withMessages(initialState(T0), [], nav), { bridge: 'connected' }).split('\n');
+    expect(lines[MAX_LINES - 1]).toBe('ナビ: 200 m 中央通りを右折');
+  });
+});
+
 describe('自動送り', () => {
   const interval = initialState(T0).auto.intervalMs;
 
@@ -104,7 +164,7 @@ describe('自動送り', () => {
   it('決定するだけで、下の階層に入って「← 戻る」で戻れる（手首もリューズも使わない）', () => {
     let state = initialState(T0);
     let now = T0;
-    for (let i = 0; i < TEST_MENU; i++) {
+    for (let i = 0; i < CHECK_MENU; i++) {
       now += interval;
       state = tick(state, now);
     }
@@ -117,11 +177,11 @@ describe('自動送り', () => {
   });
 
   it('自動送りの直後の決定は、動く前の項目に当てる', () => {
-    const moved = tick(initialState(T0), T0 + interval); // 0 → 1
+    const moved = tick(initialState(T0), T0 + interval); // 0（通知）→ 1（道案内）
     const justAfter = press(moved, 'tap', 'watch', T0 + interval + SELECT_GRACE_MS - 1).state;
-    expect(justAfter.page).toEqual({ id: 'log', index: 0 }); // 0 番目（入力ログ）
+    expect(justAfter.stack).toHaveLength(2); // 0 番目の「通知」を開いた
     const later = press(moved, 'tap', 'watch', T0 + interval + SELECT_GRACE_MS).state;
-    expect(later.page).toEqual({ id: 'bridge', index: 0 }); // 1 番目（ブリッジの状態）
+    expect(later.page).toEqual({ id: 'nav', index: 0, param: undefined }); // 1 番目の「道案内」
   });
 
   it('手で動かしたあとは、しばらく止まる', () => {
@@ -131,7 +191,7 @@ describe('自動送り', () => {
   });
 
   it('ページを読んでいる間は止まる', () => {
-    const state = open(0);
+    const state = open(NAV_PAGE);
     expect(state.page).not.toBeNull();
     expect(tick(state, T0 + 60_000)).toBe(state);
   });
@@ -162,14 +222,14 @@ describe('自動送り', () => {
 
 describe('表示', () => {
   it('メニューは、見出し・カーソル・最後の入力を出す', () => {
-    const state = run(['scroll_down', 'scroll_down']);
+    const state = run(['scroll_down', 'scroll_down'], 'watch', withMessages(initialState(T0), [note('a', 'A', '1')]));
     expect(render(state, { bridge: 'connected' }).split('\n')).toEqual([
       'G2 リモコン　ブリッジ OK　自動',
-      '  入力ログ',
-      '  ブリッジの状態',
-      '> 表示のテスト >',
-      '  設定 >',
+      '  通知（1） >',
+      '  道案内',
+      '> 設定 >',
       '  使い方',
+      '  確認用 >',
       '最後: Watch 下',
     ]);
   });
@@ -181,11 +241,14 @@ describe('表示', () => {
   });
 
   it('どの画面も 7 行に収める（はみ出すとスワイプが毎回届かなくなる）', () => {
-    const base = run(Array(LOG_SIZE).fill('scroll_down'));
-    const screens: AppState[] = [base, open(TEST_MENU), open(SETTINGS_MENU)];
-    for (const id of ['log', 'bridge', 'howto', 'font', 'long'] as const) {
+    const long = 'とても長いメッセージ。'.repeat(20);
+    const notes = Array.from({ length: 8 }, (_, i) => note(`k${i}`, `送り主${i}`, long));
+    const base = withMessages(run(Array(LOG_SIZE).fill('scroll_down')), notes, note('n', '200 m', long));
+    const screens: AppState[] = [base, open(CHECK_MENU, base), open(SETTINGS_MENU, base), open(NOTES_MENU, base)];
+    for (const id of ['log', 'bridge', 'howto', 'font', 'long', 'nav'] as const) {
       for (let index = 0; index < 4; index++) screens.push({ ...base, page: { id, index } });
     }
+    for (let index = 0; index < 8; index++) screens.push({ ...base, page: { id: 'note', index, param: 'k0' } });
     for (const screen of screens) {
       expect(render(screen, { bridge: 'connecting' }).split('\n').length).toBeLessThanOrEqual(MAX_LINES);
     }

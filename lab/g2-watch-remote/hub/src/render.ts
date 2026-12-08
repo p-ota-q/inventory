@@ -1,6 +1,7 @@
 import type { BridgeState } from './bridge-client';
 import type { InputSource, ReceivedInput, RemoteInput } from './input';
-import { currentFrame, entriesOf, type AppState, type MenuEntry, type PageId } from './menu';
+import { currentFrame, entriesOf, type AppState, type MenuEntry, type PageRef } from './menu';
+import type { BridgeNote, NotificationAppId } from './notifications';
 
 /**
  * G2 に出す文字を組み立てる。
@@ -8,7 +9,7 @@ import { currentFrame, entriesOf, type AppState, type MenuEntry, type PageId } f
  * - 日本語は実機の G2 で出ることを確かめた（2026-12-08）。カーソルは ASCII の「>」。
  *   「<」は「く」に見えるので、戻るは「←」にした（実機で出なくても「戻る」は読める）
  * - 中身が画面（576×288）に収まっていないと、スワイプが「端に着いた」ときにしか届かなくなる。
- *   1 画面は 7 行まで、1 行は全角 20 字くらいまでにする
+ *   1 画面は 7 行まで、1 行は全角 20 字（[LINE_UNITS]）までにする。長い文はこちらで折り返す
  */
 
 export interface RenderContext {
@@ -17,6 +18,9 @@ export interface RenderContext {
 
 /** 1 画面の行数の上限（見出し 1 行 ＋ 中身 ＋ 下の案内 1 行） */
 export const MAX_LINES = 7;
+
+/** 1 行の幅（半角 1、全角 2 で数える）。全角なら 20 字 */
+export const LINE_UNITS = 40;
 
 /** メニューで一度に見せる項目の数 */
 const VISIBLE_ENTRIES = 5;
@@ -47,21 +51,76 @@ const BRIDGE_LABELS: Record<BridgeState, string> = {
   offline: 'なし',
 };
 
+const APP_LABELS: Record<NotificationAppId, string> = {
+  line: 'LINE',
+  maps: 'Google Maps',
+  test: 'テスト',
+};
+
 export function describeInput(received: ReceivedInput): string {
   return `${SOURCE_LABELS[received.source]} ${INPUT_LABELS[received.input]}`;
+}
+
+/** 表示の幅（半角 1、全角 2） */
+function charUnits(char: string): number {
+  const code = char.codePointAt(0) ?? 0;
+  // 半角の英数字・記号と、半角カナ
+  return code < 0x7f || (code >= 0xff61 && code <= 0xff9f) ? 1 : 2;
+}
+
+/** 決まった幅に収まるよう、文を行に分ける（改行は残す） */
+export function wrapText(text: string, maxUnits = LINE_UNITS): string[] {
+  const lines: string[] = [];
+  for (const paragraph of text.split('\n')) {
+    let line = '';
+    let units = 0;
+    for (const char of paragraph) {
+      const width = charUnits(char);
+      if (units + width > maxUnits) {
+        lines.push(line);
+        line = '';
+        units = 0;
+      }
+      line += char;
+      units += width;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+/** 決まった幅を超える分は切って「..」を付ける */
+export function truncate(text: string, maxUnits: number): string {
+  let units = 0;
+  let result = '';
+  for (const char of text.replace(/\n/g, ' ')) {
+    const width = charUnits(char);
+    if (units + width > maxUnits - 2) return `${result}..`;
+    result += char;
+    units += width;
+  }
+  return result;
 }
 
 function seconds(ms: number): string {
   return `${ms / 1000} 秒`;
 }
 
+function clock(time: number): string {
+  const date = new Date(time);
+  return `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
 /** メニューの項目の表示名（設定は、いまの値を出す） */
 export function entryLabel(entry: MenuEntry, state: AppState): string {
   switch (entry.kind) {
     case 'back':
-    case 'page':
+    case 'label':
       return entry.label;
+    case 'page':
+      return truncate(entry.label, LINE_UNITS - 2);
     case 'menu':
+      if (entry.menu.source === 'notifications') return `${entry.label}（${state.notes.messages.length}） >`;
       return `${entry.label} >`;
     case 'setting':
       return entry.setting === 'auto'
@@ -72,6 +131,14 @@ export function entryLabel(entry: MenuEntry, state: AppState): string {
 
 export function render(state: AppState, context: RenderContext): string {
   return (state.page ? renderPage(state, state.page, context) : renderMenu(state, context)).join('\n');
+}
+
+/** メニューの一番下の行: 案内 → 道案内 → 最後の操作 の順に出す */
+function bottomLine(state: AppState): string {
+  if (state.notice) return state.notice;
+  const nav = state.notes.navigation;
+  if (nav) return truncate(`ナビ: ${nav.title} ${nav.text}`, LINE_UNITS);
+  return state.log[0] ? `最後: ${describeInput(state.log[0])}` : '';
 }
 
 function renderMenu(state: AppState, context: RenderContext): string[] {
@@ -89,7 +156,7 @@ function renderMenu(state: AppState, context: RenderContext): string[] {
     lines.push(`${mark} ${entryLabel(entry, state)}`);
   });
   while (lines.length < MAX_LINES - 1) lines.push('');
-  lines.push(state.notice ?? (state.log[0] ? `最後: ${describeInput(state.log[0])}` : ''));
+  lines.push(bottomLine(state));
   return lines;
 }
 
@@ -98,8 +165,30 @@ interface PageContent {
   body: string[];
 }
 
-function pageContent(id: PageId, state: AppState, context: RenderContext): PageContent {
-  switch (id) {
+function findNote(state: AppState, key: string | undefined): BridgeNote | undefined {
+  return state.notes.messages.find((note) => note.key === key);
+}
+
+function pageContent(page: PageRef, state: AppState, context: RenderContext): PageContent {
+  switch (page.id) {
+    case 'note': {
+      const note = findNote(state, page.param);
+      if (!note) return { title: '通知', body: ['（この通知はもうない）'] };
+      return {
+        title: `${APP_LABELS[note.app]} ${clock(note.postedAt)}`,
+        body: wrapText(`${note.title}\n${note.text}`),
+      };
+    }
+    case 'nav': {
+      const nav = state.notes.navigation;
+      if (!nav) {
+        return {
+          title: '道案内',
+          body: ['ナビ中ではない', 'Google Maps でナビを始めると', 'ここに出る'],
+        };
+      }
+      return { title: `道案内 ${clock(nav.postedAt)}`, body: wrapText(`${nav.title}\n${nav.text}`) };
+    }
     case 'log':
       return {
         title: '入力ログ（新しい順）',
@@ -156,13 +245,13 @@ function pageContent(id: PageId, state: AppState, context: RenderContext): PageC
 }
 
 /** ページの数（[reduce] が「最後のページで決定したらメニューへ」を決めるのに使う） */
-export function pageCount(id: PageId, state: AppState): number {
-  const content = pageContent(id, state, { bridge: 'connected' });
+export function pageCount(page: PageRef, state: AppState): number {
+  const content = pageContent(page, state, { bridge: 'connected' });
   return Math.max(1, Math.ceil(content.body.length / PAGE_BODY_LINES));
 }
 
-function renderPage(state: AppState, page: { id: PageId; index: number }, context: RenderContext): string[] {
-  const content = pageContent(page.id, state, context);
+function renderPage(state: AppState, page: PageRef, context: RenderContext): string[] {
+  const content = pageContent(page, state, context);
   const count = Math.max(1, Math.ceil(content.body.length / PAGE_BODY_LINES));
   const index = ((page.index % count) + count) % count;
   const body = content.body.slice(index * PAGE_BODY_LINES, (index + 1) * PAGE_BODY_LINES);

@@ -13,14 +13,21 @@ data class BridgeStatus(
     /** Hub アプリが最後に問い合わせてきた時刻。画面を消しても問い合わせが続くかを確かめるために出す */
     val lastPollAtMillis: Long? = null,
     val error: String? = null,
+    /** 通知を受け取る仕組みがつながっているか（「通知へのアクセス」が許可されているか） */
+    val listenerConnected: Boolean = false,
+    /** ためている通知の数（道案内を除く） */
+    val notificationCount: Int = 0,
+    /** 道案内が出ているか */
+    val navigating: Boolean = false,
 )
 
 /**
- * アプリの中で 1 つだけ持つ、ブリッジの入れ物（操作の待ち行列と、画面に出す状態）。
- * サービス（BridgeService）と画面（MainActivity）の両方から使う。
+ * アプリの中で 1 つだけ持つ、ブリッジの入れ物（操作の待ち行列・通知・画面に出す状態）。
+ * サービス（BridgeService・BridgeNotificationListener）と画面（MainActivity）から使う。
  */
 object Bridge {
     val queue = InputQueue()
+    val notifications = NotificationStore()
 
     private val mutableStatus = MutableStateFlow(BridgeStatus())
     val status: StateFlow<BridgeStatus> = mutableStatus.asStateFlow()
@@ -36,5 +43,17 @@ object Bridge {
 
     fun markRunning(running: Boolean, error: String? = null) {
         mutableStatus.update { it.copy(running = running, error = error) }
+    }
+
+    fun markListenerConnected(connected: Boolean) {
+        mutableStatus.update { it.copy(listenerConnected = connected) }
+    }
+
+    /** 通知が変わったら呼ぶ（画面の件数を更新する） */
+    fun notificationsChanged() {
+        val snapshot = notifications.snapshot()
+        mutableStatus.update {
+            it.copy(notificationCount = snapshot.messages.size, navigating = snapshot.navigation != null)
+        }
     }
 }

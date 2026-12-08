@@ -8,9 +8,10 @@ import {
   TextContainerUpgrade,
   waitForEvenAppBridge,
 } from '@evenrealities/even_hub_sdk';
-import { BRIDGE_BASE_URL, BridgeClient, type BridgeEvent, type BridgeState } from './bridge-client';
+import { BridgeClient, type BridgeEvent, type BridgeState } from './bridge-client';
 import { inputFromHubEvent, type ReceivedInput } from './input';
-import { DEFAULT_AUTO_ADVANCE, initialState, reduce, tick, type AutoAdvance } from './menu';
+import { DEFAULT_AUTO_ADVANCE, initialState, reduce, tick, withNotes, type AutoAdvance } from './menu';
+import { NotificationsClient } from './notifications';
 import { describeInput, pageCount, render } from './render';
 
 /** G2 に出すのは、画面いっぱいの文字のコンテナ 1 つ。入力もここで受ける */
@@ -18,6 +19,17 @@ const MAIN = { id: 1, name: 'main' } as const;
 
 const phoneStatus = document.getElementById('status');
 const phoneLog = document.getElementById('log');
+const tokenInput = document.getElementById('token') as HTMLInputElement | null;
+const tokenSave = document.getElementById('save-token');
+const tokenStatus = document.getElementById('token-status');
+
+const TOKEN_STATUS_LABELS: Record<string, string> = {
+  loading: '通知: 読み込み中',
+  ok: '通知: 読めています',
+  'no-token': '通知: 合言葉を入れてください',
+  'bad-token': '通知: 合言葉が違います',
+  offline: '通知: ブリッジにつながりません',
+};
 
 /** スマホ側（Even アプリの中の WebView）にも、状態と入力を出す。確かめやすくするため */
 function logOnPhone(message: string): void {
@@ -36,8 +48,8 @@ function logOnPhone(message: string): void {
 async function diagnoseBridge(): Promise<void> {
   logOnPhone(`診断: ページ ${location.origin} / ${navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0] ?? '?'}`);
   const probes: [string, string, RequestInit][] = [
-    ['cors 127.0.0.1', `${BRIDGE_BASE_URL}/health`, {}],
-    ['no-cors 127.0.0.1', `${BRIDGE_BASE_URL}/health`, { mode: 'no-cors' }],
+    ['cors 127.0.0.1', 'http://127.0.0.1:8787/health', {}],
+    ['no-cors 127.0.0.1', 'http://127.0.0.1:8787/health', { mode: 'no-cors' }],
     ['cors localhost', 'http://localhost:8787/health', {}],
   ];
   for (const [label, url, init] of probes) {
@@ -64,6 +76,25 @@ const AUTO_ADVANCE_KEY = 'g2remote.autoAdvance';
 /** 自動送りを進めるかを確かめる間隔（ミリ秒） */
 const TICK_MS = 100;
 
+/** ブリッジとの合言葉の保存先（Even アプリの保存領域） */
+const TOKEN_KEY = 'g2remote.token';
+
+/**
+ * 合言葉を読む。開発中は、ページの URL の `?token=` でも渡せる（渡されたら保存する）
+ */
+async function loadToken(bridge: EvenAppBridge): Promise<string | null> {
+  const fromUrl = new URLSearchParams(location.search).get('token');
+  if (fromUrl) {
+    void bridge.setLocalStorage(TOKEN_KEY, fromUrl);
+    return fromUrl;
+  }
+  try {
+    return (await bridge.getLocalStorage(TOKEN_KEY)) || null;
+  } catch {
+    return null;
+  }
+}
+
 async function loadAutoAdvance(bridge: EvenAppBridge): Promise<AutoAdvance> {
   try {
     const raw = await bridge.getLocalStorage(AUTO_ADVANCE_KEY);
@@ -83,6 +114,7 @@ async function main(): Promise<void> {
   const bridge = await waitForEvenAppBridge();
   let state = initialState(Date.now(), await loadAutoAdvance(bridge));
   let bridgeState: BridgeState = 'connecting';
+  let token = await loadToken(bridge);
 
   const mainText = (): TextContainerProperty =>
     new TextContainerProperty({
@@ -141,7 +173,7 @@ async function main(): Promise<void> {
   async function handle(received: ReceivedInput): Promise<void> {
     logOnPhone(describeInput(received));
     const before = state;
-    const result = reduce(state, received, { now: Date.now(), pageCount: (id) => pageCount(id, before) });
+    const result = reduce(state, received, { now: Date.now(), pageCount: (page) => pageCount(page, before) });
     state = result.state;
     if (state.auto !== before.auto) {
       void bridge.setLocalStorage(AUTO_ADVANCE_KEY, JSON.stringify(state.auto));
@@ -178,6 +210,28 @@ async function main(): Promise<void> {
     onError: (message) => logOnPhone(`ブリッジのエラー: ${message}`),
   });
 
+  // 通知（LINE・道案内）: ブリッジに決まった間隔で問い合わせる
+  const notifications = new NotificationsClient({
+    getToken: () => token,
+    onSnapshot: (snapshot) => {
+      state = withNotes(state, { ...state.notes, messages: snapshot.messages, navigation: snapshot.navigation });
+      void draw();
+    },
+    onStatus: (status) => {
+      state = withNotes(state, { ...state.notes, status });
+      if (tokenStatus) tokenStatus.textContent = TOKEN_STATUS_LABELS[status];
+      void draw();
+    },
+  });
+
+  // スマホ側の画面: 合言葉を入れて保存する
+  if (tokenInput) tokenInput.value = token ?? '';
+  tokenSave?.addEventListener('click', () => {
+    token = tokenInput?.value.trim() || null;
+    void bridge.setLocalStorage(TOKEN_KEY, token ?? '');
+    void notifications.refresh(true);
+  });
+
   bridge.onEvenHubEvent((event) => {
     if (event.sysEvent?.eventType === OsEventTypeList.FOREGROUND_ENTER_EVENT) {
       // 前に戻ったら、ブリッジのやり直しの待ちを打ち切る
@@ -194,6 +248,7 @@ async function main(): Promise<void> {
   });
 
   client.start();
+  notifications.start();
 }
 
 main().catch((error: unknown) => {

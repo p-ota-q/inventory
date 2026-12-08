@@ -1,4 +1,5 @@
 import { isFromGlasses, type ReceivedInput } from './input';
+import type { BridgeNote, NotificationStatus } from './notifications';
 
 /**
  * G2 に出すメニューの動き（表示とは分けて、入力 → 次の状態だけを決める）。
@@ -19,40 +20,43 @@ import { isFromGlasses, type ReceivedInput } from './input';
  * 終了の確認は Even の画面で出て、Watch からは答えられないため。
  */
 
-export type PageId = 'log' | 'bridge' | 'howto' | 'font' | 'long';
+/** note: 通知 1 件（param に通知の key）、nav: 道案内 */
+export type PageId = 'log' | 'bridge' | 'howto' | 'font' | 'long' | 'note' | 'nav';
 export type SettingId = 'auto' | 'speed';
+
+export interface PageRef {
+  id: PageId;
+  /** 何ページ目か（表示のときにページ数で割った余りを使う） */
+  index: number;
+  param?: string;
+}
 
 export interface MenuNode {
   title: string;
   items: MenuItem[];
+  /** 項目を、データから作るメニュー（notifications: ブリッジが受け取った通知の一覧） */
+  source?: 'notifications';
 }
 
 export type MenuItem =
-  | { kind: 'page'; label: string; page: PageId }
+  | { kind: 'page'; label: string; page: PageId; param?: string }
   | { kind: 'menu'; label: string; menu: MenuNode }
-  | { kind: 'setting'; setting: SettingId };
+  | { kind: 'setting'; setting: SettingId }
+  /** 選べない、案内だけの行（通知がまだないときなど） */
+  | { kind: 'label'; label: string };
 
 /** 画面に並ぶ項目（下の階層では、先頭に「← 戻る」が入る） */
 export type MenuEntry = MenuItem | { kind: 'back'; label: string };
 
 export const BACK_ENTRY: MenuEntry = { kind: 'back', label: '← 戻る' };
 
+export const NOTIFICATIONS_MENU: MenuNode = { title: '通知', items: [], source: 'notifications' };
+
 export const ROOT_MENU: MenuNode = {
   title: 'G2 リモコン',
   items: [
-    { kind: 'page', label: '入力ログ', page: 'log' },
-    { kind: 'page', label: 'ブリッジの状態', page: 'bridge' },
-    {
-      kind: 'menu',
-      label: '表示のテスト',
-      menu: {
-        title: '表示のテスト',
-        items: [
-          { kind: 'page', label: '文字の種類', page: 'font' },
-          { kind: 'page', label: '長い文（ページ送り）', page: 'long' },
-        ],
-      },
-    },
+    { kind: 'menu', label: '通知', menu: NOTIFICATIONS_MENU },
+    { kind: 'page', label: '道案内', page: 'nav' },
     {
       kind: 'menu',
       label: '設定',
@@ -65,6 +69,19 @@ export const ROOT_MENU: MenuNode = {
       },
     },
     { kind: 'page', label: '使い方', page: 'howto' },
+    {
+      kind: 'menu',
+      label: '確認用',
+      menu: {
+        title: '確認用',
+        items: [
+          { kind: 'page', label: '入力ログ', page: 'log' },
+          { kind: 'page', label: 'ブリッジの状態', page: 'bridge' },
+          { kind: 'page', label: '文字の種類', page: 'font' },
+          { kind: 'page', label: '長い文（ページ送り）', page: 'long' },
+        ],
+      },
+    },
   ],
 };
 
@@ -92,11 +109,18 @@ export interface MenuFrame {
   cursor: number;
 }
 
+/** ブリッジから読んだ通知 */
+export interface NotesState {
+  status: NotificationStatus;
+  messages: BridgeNote[];
+  navigation: BridgeNote | null;
+}
+
 export interface AppState {
   /** 開いているメニューの重なり。先頭が一番上の階層 */
   stack: MenuFrame[];
-  /** 開いているページ。index は何ページ目か（表示のときにページ数で割った余りを使う） */
-  page: { id: PageId; index: number } | null;
+  /** 開いているページ */
+  page: PageRef | null;
   /** 新しいものが先頭。最大 [LOG_SIZE] 件 */
   log: ReceivedInput[];
   /** 一時的な案内（次の操作で消える） */
@@ -108,6 +132,7 @@ export interface AppState {
   manualAt: number;
   /** 直前の自動送り（時刻と、動く前のカーソルの位置） */
   lastAuto: { at: number; previousCursor: number } | null;
+  notes: NotesState;
 }
 
 export type Effect = 'none' | 'exit';
@@ -116,7 +141,7 @@ export type Effect = 'none' | 'exit';
 export interface ReduceEnv {
   now: number;
   /** ページの数（中身は表示の側で決まるので、外から渡す） */
-  pageCount: (id: PageId) => number;
+  pageCount: (page: PageRef) => number;
 }
 
 export const LOG_SIZE = 5;
@@ -131,6 +156,7 @@ export function initialState(now: number, auto: AutoAdvance = DEFAULT_AUTO_ADVAN
     changedAt: now,
     manualAt: Number.NEGATIVE_INFINITY,
     lastAuto: null,
+    notes: { status: 'loading', messages: [], navigation: null },
   };
 }
 
@@ -138,10 +164,30 @@ export function currentFrame(state: AppState): MenuFrame {
   return state.stack[state.stack.length - 1];
 }
 
+const NOTES_STATUS_LABELS: Record<NotificationStatus, string> = {
+  loading: '読み込み中',
+  ok: '通知はまだない',
+  'no-token': '合言葉が未設定（スマホで入れる）',
+  'bad-token': '合言葉が違う（スマホで入れ直す）',
+  offline: 'ブリッジにつながらない',
+};
+
+function itemsOf(menu: MenuNode, state: AppState): MenuItem[] {
+  if (menu.source !== 'notifications') return menu.items;
+  const { messages, status } = state.notes;
+  if (messages.length === 0) return [{ kind: 'label', label: NOTES_STATUS_LABELS[status] }];
+  return messages.map((note) => ({
+    kind: 'page' as const,
+    label: `${note.title}: ${note.text.split('\n')[0]}`,
+    page: 'note' as const,
+    param: note.key,
+  }));
+}
+
 /** いまのメニューに並ぶ項目 */
 export function entriesOf(state: AppState): MenuEntry[] {
-  const frame = currentFrame(state);
-  return state.stack.length > 1 ? [BACK_ENTRY, ...frame.menu.items] : frame.menu.items;
+  const items = itemsOf(currentFrame(state).menu, state);
+  return state.stack.length > 1 ? [BACK_ENTRY, ...items] : items;
 }
 
 function withCursor(state: AppState, cursor: number): AppState {
@@ -164,6 +210,16 @@ function toggleAuto(state: AppState): AppState {
   return { ...state, auto: { ...state.auto, enabled }, notice: `自動送り: ${enabled ? 'オン' : 'オフ'}` };
 }
 
+/**
+ * ブリッジから読んだ通知を入れる。通知の一覧を開いているときは、数が減ってもカーソルがはみ出さないようにする
+ */
+export function withNotes(state: AppState, notes: NotesState): AppState {
+  const next = { ...state, notes };
+  const length = entriesOf(next).length;
+  const { cursor } = currentFrame(next);
+  return cursor < length ? next : withCursor(next, Math.max(0, length - 1));
+}
+
 export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv): { state: AppState; effect: Effect } {
   const { now } = env;
   const log = [received, ...state.log].slice(0, LOG_SIZE);
@@ -175,7 +231,7 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
   if (received.input === 'long_press') return changed(toggleAuto(base));
 
   if (state.page) {
-    const count = Math.max(1, env.pageCount(state.page.id));
+    const count = Math.max(1, env.pageCount(state.page));
     const index = wrap(state.page.index, count);
     switch (received.input) {
       case 'tap':
@@ -203,18 +259,20 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
       // 自動送りの直後なら、動く前の項目を決定する
       const target =
         state.lastAuto && now - state.lastAuto.at < SELECT_GRACE_MS ? state.lastAuto.previousCursor : cursor;
-      const at = withCursor(base, target);
-      const entry = entries[target];
+      const at = withCursor(base, Math.min(target, entries.length - 1));
+      const entry = entries[Math.min(target, entries.length - 1)];
       switch (entry.kind) {
         case 'back':
           return changed({ ...at, stack: at.stack.slice(0, -1) });
         case 'page':
-          return changed({ ...at, page: { id: entry.page, index: 0 } });
+          return changed({ ...at, page: { id: entry.page, index: 0, param: entry.param } });
         case 'menu':
           return changed({ ...at, stack: [...at.stack, { menu: entry.menu, cursor: 0 }] });
         case 'setting':
           if (entry.setting === 'auto') return changed(toggleAuto(at));
           return changed({ ...at, auto: { ...at.auto, intervalMs: nextInterval(at.auto.intervalMs) } });
+        case 'label':
+          return none(at);
       }
       break;
     }
