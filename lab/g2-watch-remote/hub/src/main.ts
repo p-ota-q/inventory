@@ -1,12 +1,13 @@
 import {
   CreateStartUpPageContainer,
   OsEventTypeList,
+  RebuildPageContainer,
   StartUpPageCreateResult,
   TextContainerProperty,
   TextContainerUpgrade,
   waitForEvenAppBridge,
 } from '@evenrealities/even_hub_sdk';
-import { BridgeClient, type BridgeEvent, type BridgeState } from './bridge-client';
+import { BRIDGE_BASE_URL, BridgeClient, type BridgeEvent, type BridgeState } from './bridge-client';
 import { inputFromHubEvent, type ReceivedInput } from './input';
 import { initialState, reduce } from './menu';
 import { describeInput, render } from './render';
@@ -26,6 +27,28 @@ function logOnPhone(message: string): void {
   while (phoneLog.children.length > 30) phoneLog.lastElementChild?.remove();
 }
 
+/**
+ * ブリッジに届かないときの切り分け（結果はスマホ側のページに出す）。
+ * - cors だけ失敗して no-cors が通る → CORS やローカル ネットワークへのアクセスの制限（ブラウザ側）
+ * - どちらも失敗 → 通信そのものが止められている（Even アプリの制限、またはブリッジが止まっている）
+ */
+async function diagnoseBridge(): Promise<void> {
+  logOnPhone(`診断: ページ ${location.origin} / ${navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0] ?? '?'}`);
+  const probes: [string, string, RequestInit][] = [
+    ['cors 127.0.0.1', `${BRIDGE_BASE_URL}/health`, {}],
+    ['no-cors 127.0.0.1', `${BRIDGE_BASE_URL}/health`, { mode: 'no-cors' }],
+    ['cors localhost', 'http://localhost:8787/health', {}],
+  ];
+  for (const [label, url, init] of probes) {
+    try {
+      const response = await fetch(url, { cache: 'no-store', ...init });
+      logOnPhone(`診断 ${label}: 通った（${response.type} ${response.status}）`);
+    } catch (error) {
+      logOnPhone(`診断 ${label}: 失敗（${String(error)}）`);
+    }
+  }
+}
+
 function fromBridge(event: BridgeEvent): ReceivedInput {
   return {
     input: event.input,
@@ -39,29 +62,33 @@ async function main(): Promise<void> {
   let state = initialState();
   let bridgeState: BridgeState = 'connecting';
 
+  const mainText = (): TextContainerProperty =>
+    new TextContainerProperty({
+      xPosition: 0,
+      yPosition: 0,
+      width: 576,
+      height: 288,
+      borderWidth: 0,
+      borderColor: 0,
+      paddingLength: 8,
+      containerID: MAIN.id,
+      containerName: MAIN.name,
+      content: render(state, { bridge: bridgeState }),
+      isEventCapture: 1,
+    });
+
   const created = await bridge.createStartUpPageContainer(
-    new CreateStartUpPageContainer({
-      containerTotalNum: 1,
-      textObject: [
-        new TextContainerProperty({
-          xPosition: 0,
-          yPosition: 0,
-          width: 576,
-          height: 288,
-          borderWidth: 0,
-          borderColor: 0,
-          paddingLength: 8,
-          containerID: MAIN.id,
-          containerName: MAIN.name,
-          content: render(state, { bridge: bridgeState }),
-          isEventCapture: 1,
-        }),
-      ],
-    }),
+    new CreateStartUpPageContainer({ containerTotalNum: 1, textObject: [mainText()] }),
   );
   if (created !== StartUpPageCreateResult.success) {
-    logOnPhone(`G2 の画面を作れませんでした（${created}）`);
-    return;
+    // 最初の画面は 1 回しか作れない。開発中にページを読み込み直したときは、作り直しで置き換える
+    const rebuilt = await bridge.rebuildPageContainer(
+      new RebuildPageContainer({ containerTotalNum: 1, textObject: [mainText()] }),
+    );
+    if (!rebuilt) {
+      logOnPhone(`G2 の画面を作れませんでした（${created}）`);
+      return;
+    }
   }
 
   // 書き換えが重なったら、終わってから最新の状態で 1 回だけ書き直す（リューズを速く回したとき用）
@@ -100,14 +127,20 @@ async function main(): Promise<void> {
     await draw();
   }
 
+  let diagnosed = false;
   const client = new BridgeClient({
     onInput: (event) => void handle(fromBridge(event)),
     onState: (next) => {
       bridgeState = next;
       if (phoneStatus) phoneStatus.textContent = `ブリッジ: ${next}`;
       logOnPhone(`ブリッジ: ${next}`);
+      if (next === 'offline' && !diagnosed) {
+        diagnosed = true;
+        void diagnoseBridge();
+      }
       void draw();
     },
+    onError: (message) => logOnPhone(`ブリッジのエラー: ${message}`),
   });
 
   bridge.onEvenHubEvent((event) => {

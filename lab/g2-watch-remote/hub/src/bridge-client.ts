@@ -3,8 +3,11 @@ import { REMOTE_INPUTS, type RemoteInput } from './input';
 /**
  * スマホのブリッジ（android/phone）の待ち受け先。
  * 番号は android/protocol の RemoteProtocol.BRIDGE_PORT と同じにする。
+ *
+ * 127.0.0.1 ではなく localhost と書く。Even アプリ（2.5.0、Pixel 9a）で確かめたところ、
+ * 同じブリッジでも `http://127.0.0.1:8787` は通信ごと止められ、`http://localhost:8787` は通った（2026-12-08）。
  */
-export const BRIDGE_BASE_URL = 'http://127.0.0.1:8787';
+export const BRIDGE_BASE_URL = 'http://localhost:8787';
 
 export type BridgeState = 'connecting' | 'connected' | 'offline';
 
@@ -49,6 +52,8 @@ export function parseBatch(json: unknown): BridgeBatch | null {
 export interface BridgeClientOptions {
   onInput: (event: BridgeEvent) => void;
   onState: (state: BridgeState) => void;
+  /** つながらなかったときの理由（同じ理由が続くときは最初の 1 回だけ） */
+  onError?: (message: string) => void;
   baseUrl?: string;
   /** ブリッジに待ってもらう時間（ミリ秒）。ブリッジ側の上限は 25 秒 */
   waitMs?: number;
@@ -70,6 +75,7 @@ export class BridgeClient {
   private state: BridgeState = 'connecting';
   private request: AbortController | null = null;
   private wakeUp: (() => void) | null = null;
+  private lastError: string | null = null;
 
   constructor(private readonly options: BridgeClientOptions) {
     this.baseUrl = options.baseUrl ?? BRIDGE_BASE_URL;
@@ -118,11 +124,17 @@ export class BridgeClient {
         const batch = parseBatch(await response.json());
         if (!batch) throw new Error('ブリッジの答えの形が違います');
         failures = 0;
+        this.lastError = null;
         this.setState('connected');
         for (const event of batch.events) this.options.onInput(event);
         after = batch.next;
-      } catch {
+      } catch (error) {
         if (!this.running) break;
+        const message = String(error);
+        if (message !== this.lastError) {
+          this.lastError = message;
+          this.options.onError?.(message);
+        }
         failures += 1;
         this.setState('offline');
         await this.sleep(Math.min(1_000 * 2 ** (failures - 1), 10_000));
