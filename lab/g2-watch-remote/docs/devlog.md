@@ -109,3 +109,19 @@ Claude Code が、スイッチ 2 つで操作するアクセシビリティの�
 
 - シミュレーターの画面で、「<」が「く」に見え、「< 戻る」が「く戻る」と読めた。Claude Code がスクリーンショットを見て気づき、「←」に変えた
 - Claude Code が Python の編集スクリプトを標準入力で渡したところ、Windows では cp932 として読まれ、日本語を含む置き換えが一致しなかった（ファイルは書き換わらずに止まったので、壊れはしなかった）。ファイルに書いてから UTF-8 で実行するか、編集ツールを使う
+
+### 検討してやめたこと: WowMouse のような自前のジェスチャー認識
+
+「WowMouse を参考に、ジェスチャーで Even を操作できないか。精度が悪くなりそうならやめる」と相談した。Claude Code が調べた結果、やめて、Watch の標準のジェスチャー（ダブルピンチ・手首の回転）で進めることにした。
+
+| 調べたこと | わかったこと |
+|---|---|
+| WowMouse のしくみ | Watch の動きのセンサーでカーソルを動かし、軽いピンチでクリック。ピンチを続ける判定には心拍の光学センサーで腱の動きを見る（[TechCrunch](https://techcrunch.com/2024/02/26/doublepoint-launches-its-wowmouse-gesture-touch-control-app-for-pixel-watch-2/)、[Android Central](https://www.androidcentral.com/wearables/doublepoint-wowmouse-app-ces-2024)） |
+| 精度 | 会社の発表では、止まっていて 97%、歩いて 95%（[Digital Trends](https://www.digitaltrends.com/wearables/wowmouse-app-apple-watch-doublepoint-gesture-click-mac-smart-home-control/)）。第三者の試しでは、手首を振る操作が Pixel Watch で 10 回中 3 回しか反応しなかった（[Beebom](https://beebom.com/wowmouse-update-control-tv-with-flick-of-wrist/amp/)） |
+| 開発者向け | Python・Web・Unity の SDK はあるが、Android（Kotlin）の SDK は見つからない。専用の Watch アプリ（WatchBridge）から Bluetooth で受け取る形（[touch-sdk（PyPI）](https://pypi.org/project/touch-sdk/)、[touch-sdk（npm）](https://www.npmjs.com/package/touch-sdk)） |
+
+やめた理由:
+
+- 専門の会社の認識でも、Pixel Watch で手首を振る操作は外れやすかった。自前で作ると、それより精度は下がりそう。歩いているときの誤反応も心配
+- WowMouse 自体は、PC やスマホのマウスになるもので、G2 の画面は動かせない
+- ピンチ（クリック）は、Pixel Watch の標準のダブルピンチがすでにある。片手モードで「次へ・決定」は足りている
