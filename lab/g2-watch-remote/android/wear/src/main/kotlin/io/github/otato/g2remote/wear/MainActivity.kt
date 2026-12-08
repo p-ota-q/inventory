@@ -41,9 +41,8 @@ class MainActivity : ComponentActivity() {
         if (handleStop(intent)) return
         lifecycle.addObserver(ambientObserver)
         val sender = RemoteSender(applicationContext)
-        val modeStore = ModeStore(applicationContext)
         setContent {
-            RemoteScreen(sender = sender, modeStore = modeStore, ambient = ambient.value)
+            RemoteScreen(sender = sender, ambient = ambient.value)
         }
         notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }

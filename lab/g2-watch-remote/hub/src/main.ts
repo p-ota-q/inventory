@@ -1,5 +1,6 @@
 import {
   CreateStartUpPageContainer,
+  EvenAppBridge,
   OsEventTypeList,
   RebuildPageContainer,
   StartUpPageCreateResult,
@@ -9,8 +10,8 @@ import {
 } from '@evenrealities/even_hub_sdk';
 import { BRIDGE_BASE_URL, BridgeClient, type BridgeEvent, type BridgeState } from './bridge-client';
 import { inputFromHubEvent, type ReceivedInput } from './input';
-import { initialState, reduce } from './menu';
-import { describeInput, render } from './render';
+import { DEFAULT_AUTO_ADVANCE, initialState, reduce, tick, type AutoAdvance } from './menu';
+import { describeInput, pageCount, render } from './render';
 
 /** G2 に出すのは、画面いっぱいの文字のコンテナ 1 つ。入力もここで受ける */
 const MAIN = { id: 1, name: 'main' } as const;
@@ -57,9 +58,30 @@ function fromBridge(event: BridgeEvent): ReceivedInput {
   };
 }
 
+/** 自動送りの設定の保存先（Even アプリの保存領域） */
+const AUTO_ADVANCE_KEY = 'g2remote.autoAdvance';
+
+/** 自動送りを進めるかを確かめる間隔（ミリ秒） */
+const TICK_MS = 100;
+
+async function loadAutoAdvance(bridge: EvenAppBridge): Promise<AutoAdvance> {
+  try {
+    const raw = await bridge.getLocalStorage(AUTO_ADVANCE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<AutoAdvance>;
+      if (typeof saved.enabled === 'boolean' && typeof saved.intervalMs === 'number') {
+        return { enabled: saved.enabled, intervalMs: saved.intervalMs };
+      }
+    }
+  } catch {
+    // 読めなければ、決まりの値で始める
+  }
+  return DEFAULT_AUTO_ADVANCE;
+}
+
 async function main(): Promise<void> {
   const bridge = await waitForEvenAppBridge();
-  let state = initialState();
+  let state = initialState(Date.now(), await loadAutoAdvance(bridge));
   let bridgeState: BridgeState = 'connecting';
 
   const mainText = (): TextContainerProperty =>
@@ -118,14 +140,27 @@ async function main(): Promise<void> {
 
   async function handle(received: ReceivedInput): Promise<void> {
     logOnPhone(describeInput(received));
-    const result = reduce(state, received);
+    const before = state;
+    const result = reduce(state, received, { now: Date.now(), pageCount: (id) => pageCount(id, before) });
     state = result.state;
+    if (state.auto !== before.auto) {
+      void bridge.setLocalStorage(AUTO_ADVANCE_KEY, JSON.stringify(state.auto));
+    }
     if (result.effect === 'exit') {
       // 1: Even の終了の確認を出す（一番上の画面では 1 を使う決まり）。取り消されたら、そのまま続ける
       await bridge.shutDownPageContainer(1);
     }
     await draw();
   }
+
+  // 自動送り: 時間がたったらカーソルを 1 つ進める（進めるかどうかは tick が決める）
+  setInterval(() => {
+    const next = tick(state, Date.now());
+    if (next !== state) {
+      state = next;
+      void draw();
+    }
+  }, TICK_MS);
 
   let diagnosed = false;
   const client = new BridgeClient({

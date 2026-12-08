@@ -1,14 +1,13 @@
 package io.github.otato.g2remote.wear
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,25 +20,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.CompactButton
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.TextButton
-import androidx.wear.compose.material3.TextButtonDefaults
 import androidx.wear.compose.material3.onehandedgesture.OneHandedGestureAction
 import androidx.wear.compose.material3.onehandedgesture.oneHandedGesture
 import androidx.wear.compose.material3.onehandedgesture.rememberOneHandedGestureConfiguration
-import io.github.otato.g2remote.protocol.OperationMode
 import io.github.otato.g2remote.protocol.RemoteInput
 import io.github.otato.g2remote.protocol.WatchGesture
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.min
 
 /**
  * リューズをどれだけ回したら 1 回のスクロールにするか（px）。
@@ -47,21 +46,22 @@ import kotlinx.coroutines.launch
  */
 private const val ROTARY_STEP_PX = 60f
 
+/** 押した場所を明るくしておく時間（ミリ秒） */
+private const val PRESS_FLASH_MILLIS = 150L
+
 /**
- * 操作と、G2 での意味の対応:
- * - ダブルピンチ・手首の回転 → 操作の形（[OperationMode]）による
- *   - 両手: ピンチ＝タップ（選ぶ）、手首＝ダブルタップ（戻る）
- *   - 片手: ピンチ＝下（次へ）、手首＝タップ（決定）
- * - 真ん中のボタン → タップ、「戻る」→ ダブルタップ、「長押し」→ 長押し
- * - リューズ / ▲▼ → スワイプ（上下に動かす）。時計回りで上（2026-12-08、実機で本人の好みに合わせた）
+ * リモコンの画面。
+ *
+ * - ダブルピンチ＝決定、手首の回転＝戻る（Pixel Watch 本来の意味のまま。モードで変えない）
+ * - 画面は真ん中・上・下・左・右の 5 つに大きく分け、見ずに押せるようにする（[PadZone]）
+ * - リューズ → 上下（時計回りで上。2026-12-08、実機で本人の好みに合わせた）
  *
  * ジェスチャーの受け取りは、常時表示（アンビエント）の間も外さない（画面の中身だけを切り替える）。
  * 外すと、手首を上げた直後や起動直後に、手首の回転がシステムの「戻る」に回り、アプリが閉じてしまった。
  */
 @Composable
-fun RemoteScreen(sender: RemoteSender, modeStore: ModeStore, ambient: Boolean) {
+fun RemoteScreen(sender: RemoteSender, ambient: Boolean) {
     val scope = rememberCoroutineScope()
-    var mode by remember { mutableStateOf(modeStore.load()) }
     var lastSent by remember { mutableStateOf<RemoteInput?>(null) }
     var lastResult by remember { mutableStateOf<SendResult?>(null) }
     val send: (RemoteInput) -> Unit = { input ->
@@ -69,27 +69,17 @@ fun RemoteScreen(sender: RemoteSender, modeStore: ModeStore, ambient: Boolean) {
         lastResult = null
         scope.launch { lastResult = sender.send(input) }
     }
-    val sendGesture: (WatchGesture) -> Unit = { gesture -> send(mode.inputFor(gesture)) }
 
     // 手首の回転がアプリに届かず、システムの「戻る」として来たときの受け皿。
-    // アプリを閉じずに、手首の回転として扱う（その代わり、右へのスワイプではアプリを閉じられない。閉じるときはリューズを押す）
-    BackHandler { sendGesture(WatchGesture.DISMISS) }
+    // アプリを閉じずに、手首の回転として扱う（その代わり、右へのスワイプではアプリを閉じられない。文字盤に戻るときはリューズを押す）
+    BackHandler { send(WatchGesture.DISMISS.input) }
 
     MaterialTheme {
-        GestureSurface(sendGesture = sendGesture, send = send) {
+        GestureSurface(send = send) {
             if (ambient) {
-                AmbientContent(mode)
+                AmbientContent()
             } else {
-                Buttons(
-                    send = send,
-                    mode = mode,
-                    onToggleMode = {
-                        mode = mode.toggled()
-                        modeStore.save(mode)
-                        lastSent = null
-                    },
-                    status = statusText(mode, lastSent, lastResult),
-                )
+                Pad(send = send, status = statusText(lastSent, lastResult))
             }
         }
     }
@@ -97,11 +87,7 @@ fun RemoteScreen(sender: RemoteSender, modeStore: ModeStore, ambient: Boolean) {
 
 /** ジェスチャーとリューズを受け取る、画面いっぱいの入れ物 */
 @Composable
-private fun GestureSurface(
-    sendGesture: (WatchGesture) -> Unit,
-    send: (RemoteInput) -> Unit,
-    content: @Composable () -> Unit,
-) {
+private fun GestureSurface(send: (RemoteInput) -> Unit, content: @Composable () -> Unit) {
     val haptics = LocalHapticFeedback.current
     val focusRequester = remember { FocusRequester() }
     var rotaryAccumulated by remember { mutableFloatStateOf(0f) }
@@ -113,16 +99,16 @@ private fun GestureSurface(
             .fillMaxSize()
             .oneHandedGesture(
                 gestureConfiguration = primaryGesture,
-                onGestureLabel = "G2 を操作",
+                onGestureLabel = "G2 で決定",
                 enabledInAmbient = true,
-                onGesture = { sendGesture(WatchGesture.PRIMARY) },
+                onGesture = { send(WatchGesture.PRIMARY.input) },
             )
-            // 手首の回転は、ふつうは「戻る」（アプリを閉じる）。ここでは G2 の操作に使う
+            // 手首の回転は、ふつうは「戻る」（アプリを閉じる）。ここでは G2 の「戻る」に使う
             .oneHandedGesture(
                 gestureConfiguration = dismissGesture,
-                onGestureLabel = "G2 を操作",
+                onGestureLabel = "G2 で戻る",
                 enabledInAmbient = true,
-                onGesture = { sendGesture(WatchGesture.DISMISS) },
+                onGesture = { send(WatchGesture.DISMISS.input) },
             )
             .onRotaryScrollEvent { event ->
                 rotaryAccumulated += event.verticalScrollPixels
@@ -149,93 +135,131 @@ private fun GestureSurface(
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 }
 
+/**
+ * 5 つに分けた操作の画面。どこを押したかは振動でもわかるようにする（真ん中だけ強め）。
+ */
 @Composable
-private fun Buttons(
-    send: (RemoteInput) -> Unit,
-    mode: OperationMode,
-    onToggleMode: () -> Unit,
-    status: String,
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        // 操作の形の切り替え（押すたびに 両手 ⇔ 片手）。選んだ形は覚えておく
-        CompactButton(
-            onClick = onToggleMode,
-            colors = if (mode == OperationMode.ONE_HAND) {
-                ButtonDefaults.buttonColors()
-            } else {
-                ButtonDefaults.filledTonalButtonColors()
+private fun Pad(send: (RemoteInput) -> Unit, status: String) {
+    val haptics = LocalHapticFeedback.current
+    var pressed by remember { mutableStateOf<PadZone?>(null) }
+    LaunchedEffect(pressed) {
+        if (pressed != null) {
+            delay(PRESS_FLASH_MILLIS)
+            pressed = null
+        }
+    }
+
+    val lineColor = MaterialTheme.colorScheme.outlineVariant
+    val centerColor = MaterialTheme.colorScheme.primaryContainer
+    val flashColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    val zone = padZoneAt(offset.x, offset.y, size.width.toFloat(), size.height.toFloat())
+                    pressed = zone
+                    haptics.performHapticFeedback(
+                        if (zone == PadZone.CENTER) HapticFeedbackType.Confirm else HapticFeedbackType.SegmentTick,
+                    )
+                    send(zone.input)
+                }
             },
-        ) {
-            Text("${mode.label}モード", style = MaterialTheme.typography.labelSmall)
-        }
-        RemoteButton("▲", 38.dp) { send(RemoteInput.SCROLL_UP) }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RemoteButton("戻る", 42.dp) { send(RemoteInput.DOUBLE_TAP) }
-            TextButton(
-                onClick = { send(RemoteInput.TAP) },
-                colors = TextButtonDefaults.filledTextButtonColors(),
-                modifier = Modifier.size(56.dp),
-            ) {
-                Text("タップ", style = MaterialTheme.typography.labelMedium)
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val radius = min(size.width, size.height) / 2
+            val centerRadius = radius * PAD_CENTER_RATIO
+            // 押した場所を一瞬明るくする（上下左右は 90 度の扇形。0 度は右で、時計回り）
+            pressed?.let { zone ->
+                val start = when (zone) {
+                    PadZone.RIGHT -> -45f
+                    PadZone.DOWN -> 45f
+                    PadZone.LEFT -> 135f
+                    PadZone.UP -> 225f
+                    PadZone.CENTER -> null
+                }
+                if (start != null) {
+                    drawArc(
+                        color = flashColor,
+                        startAngle = start,
+                        sweepAngle = 90f,
+                        useCenter = true,
+                        topLeft = Offset(center.x - radius, center.y - radius),
+                        size = Size(radius * 2, radius * 2),
+                    )
+                }
             }
-            RemoteButton("長押し", 42.dp) { send(RemoteInput.LONG_PRESS) }
+            // 斜めの区切り線
+            listOf(Offset(1f, 1f), Offset(-1f, 1f), Offset(1f, -1f), Offset(-1f, -1f)).forEach { dir ->
+                val unit = 0.7071f
+                drawLine(
+                    color = lineColor,
+                    start = Offset(center.x + dir.x * unit * centerRadius, center.y + dir.y * unit * centerRadius),
+                    end = Offset(center.x + dir.x * unit * radius, center.y + dir.y * unit * radius),
+                    strokeWidth = 2f,
+                )
+            }
+            drawCircle(color = if (pressed == PadZone.CENTER) flashColor else centerColor, radius = centerRadius)
         }
-        RemoteButton("▼", 38.dp) { send(RemoteInput.SCROLL_DOWN) }
+
+        ZoneLabel(PadZone.UP, Alignment.TopCenter, Modifier.padding(top = 26.dp))
+        ZoneLabel(PadZone.LEFT, Alignment.CenterStart, Modifier.padding(start = 20.dp))
+        ZoneLabel(PadZone.RIGHT, Alignment.CenterEnd, Modifier.padding(end = 14.dp))
         Text(
-            text = status,
-            style = MaterialTheme.typography.labelSmall,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 32.dp),
+            text = PadZone.CENTER.label,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.align(Alignment.Center),
         )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp),
+        ) {
+            Text(PadZone.DOWN.label, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = status,
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
 @Composable
-private fun RemoteButton(label: String, size: Dp, onClick: () -> Unit) {
-    TextButton(
-        onClick = onClick,
-        colors = TextButtonDefaults.filledTonalTextButtonColors(),
-        modifier = Modifier.size(size),
-    ) {
-        Text(label, style = MaterialTheme.typography.labelSmall)
-    }
+private fun androidx.compose.foundation.layout.BoxScope.ZoneLabel(
+    zone: PadZone,
+    alignment: Alignment,
+    modifier: Modifier,
+) {
+    Text(
+        text = zone.label,
+        style = MaterialTheme.typography.titleMedium,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.align(alignment).then(modifier),
+    )
 }
 
 /** 常時表示の間は、焼き付きと電池を抑えるため、文字だけにする（ジェスチャーは受け取る） */
 @Composable
-private fun AmbientContent(mode: OperationMode) {
-    Text(
-        text = "G2 リモコン\n${mode.label}モード",
-        style = MaterialTheme.typography.labelMedium,
-        textAlign = TextAlign.Center,
-    )
+private fun AmbientContent() {
+    Text("G2 リモコン", style = MaterialTheme.typography.labelMedium, color = Color.Gray)
 }
 
 /** どの操作が届いたか・送れたかを、失敗したときも出す（実機でジェスチャーを確かめるため） */
-private fun statusText(mode: OperationMode, lastSent: RemoteInput?, result: SendResult?): String = when {
-    lastSent == null -> gestureHint(mode)
+private fun statusText(lastSent: RemoteInput?, result: SendResult?): String = when {
+    lastSent == null -> "ピンチ=決定 手首=戻る"
     result == null -> "送信中: ${label(lastSent)}"
     result is SendResult.Sent -> "送信: ${label(lastSent)}"
-    // 丸い画面の下のほうは幅が狭いので、2 行目は短くする
-    result is SendResult.NoBridge -> "${label(lastSent)}: 送れません\nブリッジなし"
-    else -> "${label(lastSent)}: 送れません"
-}
-
-private fun gestureHint(mode: OperationMode): String = when (mode) {
-    OperationMode.STANDARD -> "ピンチ=タップ\n手首=戻る"
-    OperationMode.ONE_HAND -> "ピンチ=次へ\n手首=決定"
+    result is SendResult.NoBridge -> "ブリッジなし"
+    else -> "送れません"
 }
 
 private fun label(input: RemoteInput): String = when (input) {
-    RemoteInput.TAP -> "タップ"
+    RemoteInput.TAP -> "決定"
     RemoteInput.DOUBLE_TAP -> "戻る"
     RemoteInput.SCROLL_UP -> "上"
     RemoteInput.SCROLL_DOWN -> "下"
-    RemoteInput.LONG_PRESS -> "長押し"
+    RemoteInput.LONG_PRESS -> "自動送り"
 }

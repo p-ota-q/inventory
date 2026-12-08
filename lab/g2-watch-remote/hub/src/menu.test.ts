@@ -1,76 +1,162 @@
 import { describe, expect, it } from 'vitest';
 import type { InputSource, RemoteInput } from './input';
-import { LOG_SIZE, ROOT_MENU, currentFrame, entriesOf, initialState, reduce, type AppState } from './menu';
-import { MAX_LINES, render } from './render';
+import {
+  AUTO_INTERVALS_MS,
+  LOG_SIZE,
+  MANUAL_PAUSE_MS,
+  ROOT_MENU,
+  SELECT_GRACE_MS,
+  currentFrame,
+  entriesOf,
+  initialState,
+  reduce,
+  tick,
+  type AppState,
+} from './menu';
+import { MAX_LINES, pageCount, render } from './render';
 
-function press(state: AppState, input: RemoteInput, source: InputSource = 'watch') {
-  return reduce(state, { input, source });
+const T0 = 1_000_000;
+
+function press(state: AppState, input: RemoteInput, source: InputSource = 'watch', now = T0) {
+  return reduce(state, { input, source }, { now, pageCount: (id) => pageCount(id, state) });
 }
 
-function run(inputs: RemoteInput[], source: InputSource = 'watch', start = initialState()): AppState {
+function run(inputs: RemoteInput[], source: InputSource = 'watch', start = initialState(T0)): AppState {
   return inputs.reduce((state, input) => press(state, input, source).state, start);
 }
 
 const ROOT_COUNT = ROOT_MENU.items.length;
-/** 一番上の「表示のテスト」（下の階層）の位置 */
-const TEST_MENU_INDEX = ROOT_MENU.items.findIndex((item) => item.kind === 'menu');
+const indexOf = (label: string) => ROOT_MENU.items.findIndex((item) => 'label' in item && item.label === label);
+const TEST_MENU = indexOf('表示のテスト');
+const SETTINGS_MENU = indexOf('設定');
 
-describe('メニュー', () => {
-  it('下は末尾の次で先頭に戻り、上は先頭の前で末尾に行く', () => {
+/** 一番上のメニューで、指定の位置まで手で動かして決定する */
+function open(index: number, start = initialState(T0)): AppState {
+  return run([...Array(index).fill('scroll_down'), 'tap'], 'watch', start);
+}
+
+describe('メニューの操作', () => {
+  it('手で動かすと、末尾の次で先頭に戻り、先頭の前で末尾に行く', () => {
     expect(currentFrame(run(Array(ROOT_COUNT).fill('scroll_down'))).cursor).toBe(0);
     expect(currentFrame(run(['scroll_up'])).cursor).toBe(ROOT_COUNT - 1);
   });
 
-  it('一番上の階層には「← 戻る」を置かず、下の階層では先頭に置く', () => {
-    expect(entriesOf(initialState()).some((entry) => entry.kind === 'back')).toBe(false);
-    const inSub = run([...Array(TEST_MENU_INDEX).fill('scroll_down'), 'tap']);
+  it('下の階層では先頭に「← 戻る」があり、決定すると前の位置に戻る', () => {
+    expect(entriesOf(initialState(T0)).some((entry) => entry.kind === 'back')).toBe(false);
+    const inSub = open(TEST_MENU);
     expect(entriesOf(inSub)[0].kind).toBe('back');
+    const back = press(inSub, 'tap').state;
+    expect(back.stack).toHaveLength(1);
+    expect(currentFrame(back).cursor).toBe(TEST_MENU);
   });
 
-  it('「次へ」と「決定」だけで、下の階層に入って戻れる。戻ると前の位置にいる', () => {
-    // 片手モード: ピンチ＝下、手首＝タップ
-    let state = run([...Array(TEST_MENU_INDEX).fill('scroll_down'), 'tap']);
-    expect(state.stack).toHaveLength(2);
-    expect(currentFrame(state).cursor).toBe(0); // 「← 戻る」
-    state = press(state, 'tap').state;
-    expect(state.stack).toHaveLength(1);
-    expect(currentFrame(state).cursor).toBe(TEST_MENU_INDEX);
-  });
-
-  it('「次へ」と「決定」だけで、ページを開いて、送って、戻れる', () => {
-    // 表示のテスト → 長い文（「← 戻る」「文字の種類」の次）
-    let state = run([...Array(TEST_MENU_INDEX).fill('scroll_down'), 'tap', 'scroll_down', 'scroll_down', 'tap']);
+  it('ページでは、決定で次のページ、最後のページで決定するとメニューに戻る', () => {
+    // 表示のテスト → 長い文（「← 戻る」「文字の種類」の次）。3 ページある
+    let state = run(['scroll_down', 'scroll_down', 'tap'], 'watch', open(TEST_MENU));
     expect(state.page).toEqual({ id: 'long', index: 0 });
-    state = press(state, 'scroll_down').state;
-    expect(state.page?.index).toBe(1);
+    state = run(['tap', 'tap'], 'watch', state);
+    expect(state.page?.index).toBe(2);
     state = press(state, 'tap').state;
     expect(state.page).toBeNull();
     expect(currentFrame(state).cursor).toBe(2);
   });
 
+  it('ページでは、戻るでもメニューに戻る', () => {
+    const state = run(['scroll_down', 'scroll_down', 'tap', 'double_tap'], 'watch', open(TEST_MENU));
+    expect(state.page).toBeNull();
+  });
+
   it('R1 と Watch で、同じ操作は同じ動きになる', () => {
-    const inputs: RemoteInput[] = ['scroll_down', 'scroll_down', 'tap', 'scroll_down', 'tap', 'scroll_down', 'double_tap'];
+    const inputs: RemoteInput[] = ['scroll_down', 'scroll_down', 'tap', 'scroll_down', 'tap', 'tap', 'double_tap'];
     const byRing = run(inputs, 'ring');
     const byWatch = run(inputs, 'watch');
     expect(byWatch.stack).toEqual(byRing.stack);
     expect(byWatch.page).toEqual(byRing.page);
   });
 
-  it('ダブルタップは一つ上に戻る。一番上では、G2 からなら終了、Watch からなら案内だけ', () => {
-    const inSub = run([...Array(TEST_MENU_INDEX).fill('scroll_down'), 'tap']);
-    expect(press(inSub, 'double_tap').state.stack).toHaveLength(1);
-    expect(press(initialState(), 'double_tap', 'ring').effect).toBe('exit');
-    const fromWatch = press(initialState(), 'double_tap', 'watch');
+  it('一番上の画面の戻るは、G2 からなら終了、Watch からなら案内だけ', () => {
+    expect(press(initialState(T0), 'double_tap', 'ring').effect).toBe('exit');
+    const fromWatch = press(initialState(T0), 'double_tap', 'watch');
     expect(fromWatch.effect).toBe('none');
     expect(fromWatch.state.notice).not.toBeNull();
-    // 案内は次の操作で消える
     expect(press(fromWatch.state, 'scroll_down').state.notice).toBeNull();
   });
 
   it('入力の記録は新しい順に、決まった数だけ残す', () => {
-    const state = run([...Array(LOG_SIZE + 2).fill('long_press'), 'scroll_down']);
+    const state = run([...Array(LOG_SIZE + 2).fill('scroll_up'), 'scroll_down']);
     expect(state.log).toHaveLength(LOG_SIZE);
     expect(state.log[0]).toEqual({ input: 'scroll_down', source: 'watch' });
+  });
+});
+
+describe('自動送り', () => {
+  const interval = initialState(T0).auto.intervalMs;
+
+  it('間隔がたつと、カーソルが 1 つ進む。末尾の次は先頭', () => {
+    let state = initialState(T0);
+    expect(tick(state, T0 + interval - 1)).toBe(state);
+    state = tick(state, T0 + interval);
+    expect(currentFrame(state).cursor).toBe(1);
+    for (let i = 2; i <= ROOT_COUNT; i++) state = tick(state, T0 + interval * i);
+    expect(currentFrame(state).cursor).toBe(0);
+  });
+
+  it('決定するだけで、下の階層に入って「← 戻る」で戻れる（手首もリューズも使わない）', () => {
+    let state = initialState(T0);
+    let now = T0;
+    for (let i = 0; i < TEST_MENU; i++) {
+      now += interval;
+      state = tick(state, now);
+    }
+    now += 1_000; // 自動送りの直後ではない
+    state = press(state, 'tap', 'watch', now).state;
+    expect(state.stack).toHaveLength(2);
+    expect(currentFrame(state).cursor).toBe(0); // 「← 戻る」
+    state = press(state, 'tap', 'watch', now + 100).state;
+    expect(state.stack).toHaveLength(1);
+  });
+
+  it('自動送りの直後の決定は、動く前の項目に当てる', () => {
+    const moved = tick(initialState(T0), T0 + interval); // 0 → 1
+    const justAfter = press(moved, 'tap', 'watch', T0 + interval + SELECT_GRACE_MS - 1).state;
+    expect(justAfter.page).toEqual({ id: 'log', index: 0 }); // 0 番目（入力ログ）
+    const later = press(moved, 'tap', 'watch', T0 + interval + SELECT_GRACE_MS).state;
+    expect(later.page).toEqual({ id: 'bridge', index: 0 }); // 1 番目（ブリッジの状態）
+  });
+
+  it('手で動かしたあとは、しばらく止まる', () => {
+    const state = press(initialState(T0), 'scroll_down', 'watch', T0).state;
+    expect(tick(state, T0 + MANUAL_PAUSE_MS - 1)).toBe(state);
+    expect(currentFrame(tick(state, T0 + MANUAL_PAUSE_MS)).cursor).toBe(2);
+  });
+
+  it('ページを読んでいる間は止まる', () => {
+    const state = open(0);
+    expect(state.page).not.toBeNull();
+    expect(tick(state, T0 + 60_000)).toBe(state);
+  });
+
+  it('設定や長押しでオフにすると、止まる', () => {
+    // 設定の先頭は「← 戻る」なので、1 つ下の「自動送り」を決定する
+    const settings = run(['scroll_down', 'tap'], 'watch', open(SETTINGS_MENU));
+    expect(settings.auto.enabled).toBe(false);
+    expect(tick(settings, T0 + 60_000)).toBe(settings);
+
+    const viaLongPress = press(initialState(T0), 'long_press', 'ring').state;
+    expect(viaLongPress.auto.enabled).toBe(false);
+    expect(viaLongPress.notice).toBe('自動送り: オフ');
+    expect(press(viaLongPress, 'long_press').state.auto.enabled).toBe(true);
+  });
+
+  it('設定の「速さ」を決定するたびに、間隔が順に変わる', () => {
+    let state = run(['scroll_down', 'scroll_down'], 'watch', open(SETTINGS_MENU));
+    const seen: number[] = [];
+    for (let i = 0; i < AUTO_INTERVALS_MS.length; i++) {
+      state = press(state, 'tap').state;
+      seen.push(state.auto.intervalMs);
+    }
+    expect([...seen].sort((a, b) => a - b)).toEqual([...AUTO_INTERVALS_MS]);
+    expect(currentFrame(state).cursor).toBe(2); // 決定しても、同じ項目にいる
   });
 });
 
@@ -78,40 +164,30 @@ describe('表示', () => {
   it('メニューは、見出し・カーソル・最後の入力を出す', () => {
     const state = run(['scroll_down', 'scroll_down']);
     expect(render(state, { bridge: 'connected' }).split('\n')).toEqual([
-      'G2 リモコン　ブリッジ OK',
+      'G2 リモコン　ブリッジ OK　自動',
       '  入力ログ',
       '  ブリッジの状態',
       '> 表示のテスト >',
+      '  設定 >',
       '  使い方',
-      '',
       '最後: Watch 下',
     ]);
   });
 
-  it('下の階層では「← 戻る」が先頭に出る', () => {
-    const state = run([...Array(TEST_MENU_INDEX).fill('scroll_down'), 'tap']);
-    const lines = render(state, { bridge: 'offline' }).split('\n');
-    expect(lines[0]).toBe('表示のテスト　ブリッジ なし');
-    expect(lines[1]).toBe('> ← 戻る');
-  });
-
-  it('複数ページの見出しにページ数が出て、最後の次は最初に戻る', () => {
-    let state = run([...Array(TEST_MENU_INDEX).fill('scroll_down'), 'tap', 'scroll_down', 'scroll_down', 'tap']);
-    expect(render(state, { bridge: 'connected' }).split('\n')[0]).toBe('長い文（1/3）');
-    state = run(['scroll_down', 'scroll_down', 'scroll_down'], 'watch', state);
-    expect(render(state, { bridge: 'connected' }).split('\n')[0]).toBe('長い文（1/3）');
+  it('設定には、いまの値が出る', () => {
+    const lines = render(open(SETTINGS_MENU), { bridge: 'offline' }).split('\n');
+    expect(lines[0]).toBe('設定　ブリッジ なし　自動');
+    expect(lines.slice(1, 4)).toEqual(['> ← 戻る', '  自動送り: オン', '  自動送りの速さ: 1.5 秒']);
   });
 
   it('どの画面も 7 行に収める（はみ出すとスワイプが毎回届かなくなる）', () => {
-    let state = run(Array(LOG_SIZE).fill('tap').flatMap(() => ['tap', 'tap'] as RemoteInput[]));
-    const screens: AppState[] = [state];
+    const base = run(Array(LOG_SIZE).fill('scroll_down'));
+    const screens: AppState[] = [base, open(TEST_MENU), open(SETTINGS_MENU)];
     for (const id of ['log', 'bridge', 'howto', 'font', 'long'] as const) {
-      for (let index = 0; index < 3; index++) screens.push({ ...state, page: { id, index } });
+      for (let index = 0; index < 4; index++) screens.push({ ...base, page: { id, index } });
     }
-    state = run([...Array(TEST_MENU_INDEX).fill('scroll_down'), 'tap']);
-    screens.push(state);
     for (const screen of screens) {
-      expect(render(screen, { bridge: 'offline' }).split('\n').length).toBeLessThanOrEqual(MAX_LINES);
+      expect(render(screen, { bridge: 'connecting' }).split('\n').length).toBeLessThanOrEqual(MAX_LINES);
     }
   });
 });

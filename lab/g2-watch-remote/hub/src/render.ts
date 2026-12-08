@@ -1,11 +1,12 @@
 import type { BridgeState } from './bridge-client';
 import type { InputSource, ReceivedInput, RemoteInput } from './input';
-import { currentFrame, entriesOf, type AppState, type PageId } from './menu';
+import { currentFrame, entriesOf, type AppState, type MenuEntry, type PageId } from './menu';
 
 /**
  * G2 に出す文字を組み立てる。
  *
- * - 日本語は実機の G2 で出ることを確かめた（2026-12-08）。カーソルは ASCII の「>」。「<」は「く」に見えるので、戻るは「←」にした（実機で出なくても「戻る」は読める）
+ * - 日本語は実機の G2 で出ることを確かめた（2026-12-08）。カーソルは ASCII の「>」。
+ *   「<」は「く」に見えるので、戻るは「←」にした（実機で出なくても「戻る」は読める）
  * - 中身が画面（576×288）に収まっていないと、スワイプが「端に着いた」ときにしか届かなくなる。
  *   1 画面は 7 行まで、1 行は全角 20 字くらいまでにする
  */
@@ -33,8 +34,8 @@ const SOURCE_LABELS: Record<InputSource, string> = {
 };
 
 const INPUT_LABELS: Record<RemoteInput, string> = {
-  tap: 'タップ',
-  double_tap: 'ダブルタップ',
+  tap: '決定',
+  double_tap: '戻る',
   scroll_up: '上',
   scroll_down: '下',
   long_press: '長押し',
@@ -50,6 +51,25 @@ export function describeInput(received: ReceivedInput): string {
   return `${SOURCE_LABELS[received.source]} ${INPUT_LABELS[received.input]}`;
 }
 
+function seconds(ms: number): string {
+  return `${ms / 1000} 秒`;
+}
+
+/** メニューの項目の表示名（設定は、いまの値を出す） */
+export function entryLabel(entry: MenuEntry, state: AppState): string {
+  switch (entry.kind) {
+    case 'back':
+    case 'page':
+      return entry.label;
+    case 'menu':
+      return `${entry.label} >`;
+    case 'setting':
+      return entry.setting === 'auto'
+        ? `自動送り: ${state.auto.enabled ? 'オン' : 'オフ'}`
+        : `自動送りの速さ: ${seconds(state.auto.intervalMs)}`;
+  }
+}
+
 export function render(state: AppState, context: RenderContext): string {
   return (state.page ? renderPage(state, state.page, context) : renderMenu(state, context)).join('\n');
 }
@@ -62,11 +82,11 @@ function renderMenu(state: AppState, context: RenderContext): string[] {
     Math.max(0, frame.cursor - VISIBLE_ENTRIES + 1),
     Math.max(0, entries.length - VISIBLE_ENTRIES),
   );
-  const lines = [`${frame.menu.title}　ブリッジ ${BRIDGE_LABELS[context.bridge]}`];
+  const auto = state.auto.enabled ? '　自動' : '';
+  const lines = [`${frame.menu.title}　ブリッジ ${BRIDGE_LABELS[context.bridge]}${auto}`];
   entries.slice(start, start + VISIBLE_ENTRIES).forEach((entry, offset) => {
     const mark = start + offset === frame.cursor ? '>' : ' ';
-    const suffix = entry.kind === 'menu' ? ' >' : '';
-    lines.push(`${mark} ${entry.label}${suffix}`);
+    lines.push(`${mark} ${entryLabel(entry, state)}`);
   });
   while (lines.length < MAX_LINES - 1) lines.push('');
   lines.push(state.notice ?? (state.log[0] ? `最後: ${describeInput(state.log[0])}` : ''));
@@ -96,16 +116,20 @@ function pageContent(id: PageId, state: AppState, context: RenderContext): PageC
       };
     case 'howto':
       return {
-        title: 'Watch での操作',
+        title: '使い方',
         body: [
-          '両手モード',
-          'ピンチ: タップ　手首: 戻る',
-          'リューズ: 上下',
-          '',
-          '片手モード',
-          'ピンチ: 次へ　手首: 決定',
+          'カーソルは自動で動く',
+          '選びたい所で決定する',
           '戻るはメニューの「← 戻る」',
-          'ページは ピンチで次へ',
+          '自動送りは 設定 で変える',
+          'Watch: ピンチ=決定',
+          'Watch: 手首の回転=戻る',
+          'Watch: リューズ=上下',
+          'Watch の右: 自動送り',
+          'R1: タップ=決定',
+          'R1: ダブルタップ=戻る',
+          'R1: スワイプ=上下',
+          'R1: 長押し=自動送り',
         ],
       };
     case 'font':
@@ -117,13 +141,13 @@ function pageContent(id: PageId, state: AppState, context: RenderContext): PageC
       return {
         title: '長い文',
         body: [
-          '1. ピンチで次のページへ進む',
-          '2. 最後のページの次は',
-          '3. 最初のページに戻る',
-          '4. 手首の回転でメニューへ',
+          '1. 決定で次のページへ進む',
+          '2. 最後のページで決定すると',
+          '3. メニューに戻る',
+          '4. 戻るでも、メニューに戻る',
           '5. R1 なら下へスワイプで次',
-          '6. タップでメニューへ戻る',
-          '7. ページ数は見出しに出る',
+          '6. ページを読んでいる間は',
+          '7. 自動送りは止まる',
           '8. ここが最後のページ',
           '9. （おわり）',
         ],
@@ -131,13 +155,19 @@ function pageContent(id: PageId, state: AppState, context: RenderContext): PageC
   }
 }
 
+/** ページの数（[reduce] が「最後のページで決定したらメニューへ」を決めるのに使う） */
+export function pageCount(id: PageId, state: AppState): number {
+  const content = pageContent(id, state, { bridge: 'connected' });
+  return Math.max(1, Math.ceil(content.body.length / PAGE_BODY_LINES));
+}
+
 function renderPage(state: AppState, page: { id: PageId; index: number }, context: RenderContext): string[] {
   const content = pageContent(page.id, state, context);
-  const pageCount = Math.max(1, Math.ceil(content.body.length / PAGE_BODY_LINES));
-  const index = ((page.index % pageCount) + pageCount) % pageCount;
+  const count = Math.max(1, Math.ceil(content.body.length / PAGE_BODY_LINES));
+  const index = ((page.index % count) + count) % count;
   const body = content.body.slice(index * PAGE_BODY_LINES, (index + 1) * PAGE_BODY_LINES);
-  const lines = [pageCount > 1 ? `${content.title}（${index + 1}/${pageCount}）` : content.title, ...body];
+  const lines = [count > 1 ? `${content.title}（${index + 1}/${count}）` : content.title, ...body];
   while (lines.length < MAX_LINES - 1) lines.push('');
-  lines.push(pageCount > 1 ? '下で次のページ　タップで戻る' : 'タップで戻る');
+  lines.push(index + 1 < count ? '決定で次へ　戻るでメニュー' : '決定・戻るでメニュー');
   return lines;
 }
