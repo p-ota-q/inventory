@@ -31,7 +31,7 @@ flowchart LR
 
 | 端末 | Tailscale 上の名前 | 役割 | 状態 |
 |---|---|---|---|
-| 据え置き PC（ASUS Vivobook 16、Windows 11 Pro） | `ota-note-asus` | 接続される側 | Tailscale（無人モード）、RDP 有効（Tailscale からのみ） |
+| 据え置き PC（ASUS Vivobook 16、Windows 11 Pro） | `ota-note-asus` | 接続される側 | Tailscale（無人モード）、RDP 有効（Tailscale からのみ）、再起動のあと自動でサインインしてすぐロック |
 | 持ち運び用ノート PC（Surface） | `ota-surface` | 接続する側 | Tailscale 導入済み |
 | スマホ（Pixel 9a） | `pixel-9a` | 接続する側 | Tailscale 導入済み（使うときだけ VPN をオンにする） |
 
@@ -165,6 +165,8 @@ flowchart LR
 |---|---|
 | `start-claude-remote-control.ps1` | `claude remote-control` を起動し、終了したら 30 秒後に起動し直す。プロセスが残ったままサーバーとの接続が 5 分ない場合も、切れたとみなして起動し直す。`-Stop` で止める。ログは `%LOCALAPPDATA%\ClaudeRemoteControl\launcher.log` |
 | `register-claude-remote-control.ps1` | 上をサインイン時に起動するタスクを登録する（管理者権限は不要）。3 日で止まる既定の制限を外し、二重起動しないようにしてある |
+| `lock-after-autologon.ps1` | 再起動のあとの自動サインインで開いた画面をすぐロックする（下の「6.」）。本体の画面のセッションで、起動してから 10 分以内のときだけロックする |
+| `register-lock-after-autologon.ps1` | 上をサインインしたらすぐ、ウィンドウを出さずに起動するタスク「Lock after autologon」を登録する（管理者権限は不要） |
 
 初回の準備:
 
@@ -209,7 +211,7 @@ Get-Content "$env:LOCALAPPDATA\ClaudeRemoteControl\launcher.log" -Tail 20
 補足:
 
 - スマホから始めたセッションの権限確認（ファイル編集やコマンド実行の許可）は、スマホのアプリに出る。まとめて許可したいときは、`start-claude-remote-control.ps1` の `claude remote-control` に `--permission-mode acceptEdits` などを付ける
-- サインインしていないと動かない。再起動のあとは、Windows にサインインするまでスマホから使えない（下の「あとでやること」の自動サインインの設定を参照）
+- サインインしていないと動かない。再起動のあとは、下の「6.」の自動サインインでサインインし、その 30 秒後に起動する
 - 止まってしまったときは、RDP で入ってタスクを起動し直す
 - `Stop-ScheduledTask` は使わない。タスクが起動したウィンドウ（conhost）だけが閉じて、中の claude が動いたまま取り残される（2026-11-11 に実際に起きた）。取り残されたものは、次に起動したときに自動で止める
 - Claude デスクトップアプリは自動で更新され、そのときに再起動する。デスクトップアプリのセッションは、再起動の間だけ Remote Control が切れて、起動後につながり直す。`claude remote-control` の待ち受けは別のプロセスなので影響を受けない
@@ -220,7 +222,7 @@ Get-Content "$env:LOCALAPPDATA\ClaudeRemoteControl\launcher.log" -Tail 20
 
 - **`claude remote-control` のセッション**：待ち受けが止まってから**約 4 時間以内**に待ち受けを起動し直すと、止まる前のセッションがすべて戻ってくる（`claude remote-control` の仕様）。待ち受けはサインインの 30 秒後に自動で起動するので、4 時間以内にサインインすれば何もしなくてよい。4 時間を過ぎると戻らず、新しいセッションだけになる
 - **4 時間を過ぎたセッション**：会話の記録は残っているので、RDP で入って `C:\dev\inv` で `claude --resume` を実行し、選べば続けられる
-- **デスクトップアプリのセッション**：アプリを起動してセッションを開き直すと、同じ claude.ai のセッションにつながり直す。アプリのスタートアップはオフなので、自動では起動しない（「あとでやること」を参照）
+- **デスクトップアプリのセッション**：アプリを起動してセッションを開き直すと、同じ claude.ai のセッションにつながり直す。アプリのスタートアップはオフ（2026-12-09 に確認）なので、自動でサインインしてもアプリは起動しない（「あとでやること」を参照）
 
 実際の記録:
 
@@ -228,8 +230,11 @@ Get-Content "$env:LOCALAPPDATA\ClaudeRemoteControl\launcher.log" -Tail 20
 |---|---|---|
 | 2026-11-12 2:29 | Windows Update の再起動。起動の約 20 秒後にサインインしていた（夜中なので、更新後の自動サインインと思われる）。待ち受けは 2:30 に起動 | 4 時間以内なので戻る条件を満たしていた |
 | 2026-11-14 3:29、3:30 | Windows Update の再起動が 2 回続いた（2 回目は更新の仕上げ）。2 回目のあとは自動でサインインせず、19:40 にサインインするまで約 16 時間止まっていた | 4 時間を過ぎたので戻らなかった |
+| 2026-11-21 2:30、2:32 | Windows Update の再起動が 2 回続いた。自動でサインインせず、11/22 0:06 にサインインするまで約 22 時間止まっていた | 4 時間を過ぎたので戻らなかった |
+| 2026-12-09 5:00、5:02 | Windows Update（12 月のセキュリティ更新 KB5135566）の再起動が 2 回続いた。自動でサインインせず、9:45 に RDP で入るまで約 4 時間 45 分止まっていた | 4 時間を過ぎたので戻らなかった |
 
-再起動そのものを減らすため、下の「6.」でサインイン中の自動再起動を止める。
+更新のあとの自動サインイン（Windows の「更新後にサインイン情報を使って自動で設定を完了する」と思われる）は、11/12 の 1 回しか働かなかった。理由は分かっていない。
+確実に戻るよう、下の「6.」で再起動のたびに自動でサインインするようにした（2026-12-09）。
 
 #### スマホへの通知
 
@@ -246,11 +251,68 @@ Remote Control につながっているセッションは、スマホの Claude 
 - スマホ側では、Claude アプリの通知を許可し、「設定 → アプリ → Claude → アプリのバッテリー使用量」を「制限なし」にしておく（電池の最適化で通知が遅れるため）
 - `/config` に「No mobile registered」と出たら、スマホで Claude アプリを一度開く
 
-### 6. Windows Update の自動再起動を止める
+### 6. 再起動のあと自動でサインインする
 
-Windows Update は更新を入れたあと、アクティブ時間（今は 8 時〜2 時）の外で自動で再起動する。再起動すると Claude のセッションが止まるので、サインインしている間は自動で再起動しないようにする。
+Windows Update は更新を入れたあと、アクティブ時間（今は 8 時〜2 時）の外で自動で再起動する。
+サインインしないと待ち受けが起動せず、4 時間を過ぎるとセッションが戻らなくなるので、再起動のたびに自動でサインインし、すぐ画面をロックするようにした（2026-12-09）。
 
-「ターミナル (管理者)」で次を実行する（Microsoft の「Manage device restarts after updates」にある組み合わせ）。
+```mermaid
+flowchart LR
+  boot["再起動"] --> auto["自動サインイン<br/>（netplwiz で設定）"]
+  auto -->|"すぐ"| lock["Lock after autologon<br/>画面をロック"]
+  auto -->|"30 秒後"| rc["Claude Remote Control (inv)<br/>待ち受けを起動"]
+  rc --> back["止まる前のセッションが戻る<br/>（止まってから 4 時間以内）"]
+```
+
+| 案 | 再起動のあと | 引き換えになること |
+|---|---|---|
+| **自動でサインインする（採用）** | 停電を含め、どの再起動でも 1 分ほどで待ち受けが戻る | Microsoft アカウントのパスワードが PC の中（LSA シークレット）に暗号化して保存される。管理者権限があれば取り出せる |
+| サインイン中は自動で再起動しない（不採用。下の「検討した別案」） | 再起動の回数が減る | 更新を反映するには自分で再起動が要る。停電などの再起動では今までどおり止まる |
+
+どちらの案でも、再起動の瞬間に進んでいた作業（ターン）は途中で切れる。戻ったセッションで、もう一度頼み直す。
+
+手順:
+
+1. ロックするタスクを登録する（管理者権限は不要）。**自動サインインより先に登録しておく**
+
+   ```powershell
+   pwsh -File C:\dev\inv\scripts\windows\register-lock-after-autologon.ps1
+   pwsh -File C:\dev\inv\scripts\windows\lock-after-autologon.ps1 -DryRun   # 判定だけ確かめる。RDP の中なら「ロックしない」と出る
+   ```
+
+2. `Win + R` → `netplwiz` を開き、「ユーザーがこのコンピューターを使うには、ユーザー名とパスワードの入力が必要」のチェックを外して「OK」。
+   チェックボックスが出ないときは、「Microsoft アカウント用に Windows Hello サインインのみを許可する」がオンに戻っている（上の「4.」の 3 でオフにしたもの）
+3. 「自動サインイン」の画面で、ユーザー名に **Microsoft アカウントのメールアドレス（`@` 以降も）**、パスワードに Microsoft アカウントのパスワードを入れる。
+   それで自動サインインしないときは、コマンド プロンプトの `set username` で出る名前を入れる
+4. 下の確認コマンドで設定を確かめてから、再起動して確かめる
+
+ロックの判定（`lock-after-autologon.ps1`）:
+
+- 本体の画面（コンソール）のセッションで、Windows が起動してから 10 分以内のサインインだけロックする
+- RDP で入ったとき、あとで本体の前でサインインし直したときはロックしない
+- 結果は待ち受けと同じ `launcher.log` に「ロック:」「ロックしない:」で残る
+
+確認コマンド（PowerShell）:
+
+```powershell
+# AutoAdminLogon が 1 なら自動サインインが有効。DefaultPassword が空なら、パスワードはレジストリに平文で置かれていない
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' |
+  Select-Object AutoAdminLogon, DefaultUserName, DefaultDomainName, DefaultPassword
+
+# 再起動のあと：SESSIONNAME が console の行があり、ログの「ロック:」のあとに「起動:」が並んでいればよい
+query user
+Get-Content "$env:LOCALAPPDATA\ClaudeRemoteControl\launcher.log" -Tail 5
+```
+
+注意:
+
+- 起動してから画面がロックされるまでの数秒間は、本体の画面が開いたままになる。蓋を閉じて家に置いているので許容している
+- Microsoft アカウントのパスワードを変えたら、netplwiz でもう一度設定する。古いパスワードのままだと自動サインインに失敗する
+- 元に戻すとき: netplwiz でチェックを付け直し、`pwsh -File C:\dev\inv\scripts\windows\register-lock-after-autologon.ps1 -Unregister`
+
+#### 検討した別案: サインイン中は自動で再起動しない
+
+再起動そのものを減らす案。2026-12-09 に、自動サインインだけにすることにして採用しなかった。入れる場合は「ターミナル (管理者)」で次を実行する（Microsoft の「Manage device restarts after updates」にある組み合わせ）。
 
 ```powershell
 $au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
@@ -261,12 +323,9 @@ Set-ItemProperty -Path $au -Name AUOptions -Value 4 -Type DWord
 Set-ItemProperty -Path $au -Name NoAutoRebootWithLoggedOnUsers -Value 1 -Type DWord
 ```
 
-注意:
-
-- **再起動は、自分でするまで行われない。** セキュリティ更新は再起動するまで効かないので、Windows Update に「再起動が必要」と出たら、作業の切れ目に自分で再起動する（このときは 4 時間以内にサインインすればセッションが戻る）
-- **RDP で入ったあとは、接続中だけがサインイン中とみなされる。** RDP を切断したままにすると、サインインしていない扱いになって再起動されることがある。使い終わったら、本体側でサインインし直しておくと確実
-- Microsoft の文書には、この設定は説明どおりに動かないことがあると書かれている。効いているかは、次に更新が入ったときに確かめる
-- 設定画面の Windows Update に「一部の設定は組織によって管理されています」と出るようになる
+- 再起動は自分でするまで行われない。セキュリティ更新は再起動するまで効かない
+- RDP を切断したままにすると、サインインしていない扱いになって再起動されることがある
+- Microsoft の文書には、この設定は説明どおりに動かないことがあると書かれている
 - 元に戻すとき: `Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Name AUOptions, NoAutoRebootWithLoggedOnUsers`
 
 ## 接続する側の設定
@@ -339,14 +398,16 @@ Windows 11 Home は標準のリモートデスクトップ（RDP）で接続さ�
 - [x] RDP を有効にし、Tailscale 経由だけで接続できるようにする
 - [ ] Surface とスマホから RDP で接続できるか確かめる
 - [ ] Tailscale 管理画面の Machines で `ota-note-asus` の「…」→ **Disable key expiry**（初期設定では約 180 日でログインし直しが必要になり、外から接続できなくなるため）
-- [ ] 「設定 → アプリ → スタートアップ」で Claude をオンにする（再起動後に自動で起動させる）
+- [ ] 「設定 → アプリ → スタートアップ」で Claude をオンにする（再起動後に自動で起動させる。2026-12-09 時点でオフ）
 - [x] `claude remote-control` をサインイン時に自動で起動するタスクを登録する（2026-11-11）
 - [x] `claude auth login` で CLI にサインインする（2026-11-11）
 - [x] スマホの Claude アプリに、待ち受けのセッション（`ota-note-asus-...`）が出ることを確かめる（2026-11-11）
 - [x] PC を再起動し、サインイン後に待ち受けが自動で起動してつながるか確かめる（2026-11-12、11-14 の Windows Update の再起動で確認）
-- [ ] 「設定 → アカウント → サインイン オプション」で「更新後にサインイン情報を使って自動で設定を完了する」がオンか確かめる（11/12 の再起動では自動でサインインしていたので、オンと思われる）
+- [x] 「更新後にサインイン情報を使って自動で設定を完了する」に頼るのをやめ、上の「6.」の自動サインインにする（11/12 の 1 回しか働かなかったため。2026-12-09）
 - [x] 「設定 → Windows Update → 詳細オプション」でアクティブ時間を設定する（8 時〜2 時。2026-11-14 に確認）
-- [ ] 上の「6.」のコマンドで、サインイン中は Windows Update が自動で再起動しないようにする
+- [x] 再起動の直後に画面をロックするタスク「Lock after autologon」を登録する（2026-12-09）
+- [ ] netplwiz で自動サインインを設定する（上の「6.」）
+- [ ] 再起動して、自動でサインインしてロックされ、待ち受けとセッションが戻るか確かめる
 
 ## うまくつながらないとき
 
@@ -356,7 +417,7 @@ Windows 11 Home は標準のリモートデスクトップ（RDP）で接続さ�
 | スマホから届かない | スマホの Tailscale アプリで VPN がオンになっているか |
 | RDP で「ユーザー名またはパスワードが正しくありません」 | 据え置き PC で一度パスワードでサインインしたか。ユーザー名に `MicrosoftAccount\` を付けているか。「Windows Hello サインインのみ」がオンに戻っていないか |
 | RDP で「リモート コンピューターに接続できません」 | 接続する側の Tailscale がつながっているか。PC 名の代わりに Tailscale の IP アドレス（`tailscale status` で確認）でも試す |
-| 再起動後に Claude が動いていない | Claude アプリはサインインして起動するまで動かない（上の「あとでやること」を参照） |
+| 再起動後に Claude が動いていない | `query user` に console の行があるか（自動でサインインしたか）。なければ netplwiz の設定を見る（パスワードを変えたあとは設定し直しが要る）。デスクトップアプリは、スタートアップがオフだと自動では起動しない |
 | 再起動のあと、スマホで前のセッションを続けられない | 待ち受けが止まってから 4 時間を過ぎている。RDP で入って `claude --resume` で続けるか、新しいセッションで始める（「PC が再起動したときのセッション」を参照） |
 | スマホのアプリにフォルダが出ない | `Get-ScheduledTask -TaskName 'Claude Remote Control (inv)'` が Running か。`launcher.log` に終了や「接続が 5 分ない」が並んでいたら、最小化されたウィンドウを開いて見る（未サインインなら `claude auth login`、`Enable Remote Control? (y/n)` が出ていたら `y` と Enter） |
 | スマホで Remote Control が切れた | デスクトップアプリのセッションなら、アプリの自動更新による再起動の可能性が高い（アプリが起動し直せばつながり直す）。`claude remote-control` の待ち受けなら、5 分以内に自動で起動し直す（つながっている間は、サーバーへの接続が常に 1 本残るので、それがなくなったら切れたとみなしている）。`launcher.log` に「接続が 5 分ない」と出ていれば、それが働いた記録。何度も並んでいたら、ウィンドウを開いて確認やエラーが出ていないか見る |
