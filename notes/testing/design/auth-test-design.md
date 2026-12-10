@@ -16,7 +16,7 @@
 
 - **企業では**: テスト用テナントの作成や条件付きアクセスの除外は、社内の情報セキュリティの決まりに従う。テスト用アカウントは社員の入退社と同じように棚卸しする（[チーム・企業の視点](team-and-enterprise-review.md)）
 
-関連: [テスト設計](test-strategy.md)、[CI の設計](ci-pipeline.md)
+関連: [テスト設計](test-strategy.md)、[CI の設計](ci-pipeline.md)、[会員登録・初期設定・メールのテスト](signup-onboarding-email-tests.md)
 
 ---
 

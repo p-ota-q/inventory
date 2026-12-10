@@ -105,6 +105,7 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 | [design/test-strategy.md](testing/design/test-strategy.md) | 考察: AI エージェント時代のテスト設計（期待値を誰が決め、何で守るか・層ごとの役割・E2E をどこまで増やすか） |
 | [design/ci-pipeline.md](testing/design/ci-pipeline.md) | 考察: CI とテスト環境の設計（6 段階・Compose / Testcontainers / エミュレーター / クラウドの選び方・テストの完全性の検査） |
 | [design/auth-test-design.md](testing/design/auth-test-design.md) | 考察: 認証・認可のテスト設計（Cognito・Entra ID・Easy Auth・ALB・BFF） |
+| [design/signup-onboarding-email-tests.md](testing/design/signup-onboarding-email-tests.md) | 考察: 会員登録・初期設定・メールのテスト設計（受信箱の選び方・確認コードの通し方・使い捨てのユーザー） |
 | [design/scenario-workflow.md](testing/design/scenario-workflow.md) | 考察: シナリオの作り方（Example Mapping・Figma の遷移と状態から） |
 | [design/reviewing-ai-tests.md](testing/design/reviewing-ai-tests.md) | 考察: AI が書いたテストのレビュー |
 | [design/agent-instructions.md](testing/design/agent-instructions.md) | 考察: エージェントへの指示とガードレール（Claude Code の例） |
@@ -118,6 +119,7 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 | [facts/e2e-authentication.md](testing/facts/e2e-authentication.md) | 事実: 認証・認可のある E2E |
 | [facts/test-environments.md](testing/facts/test-environments.md) | 事実: テスト環境の選択肢 |
 | [facts/test-quality-techniques.md](testing/facts/test-quality-techniques.md) | 事実: テストの品質を測る技法 |
+| [facts/signup-and-email-testing.md](testing/facts/signup-and-email-testing.md) | 事実: 会員登録・初期設定・メールのテスト（Mailpit・SES・Cognito・CAPTCHA のテスト用キー） |
 | [facts/scenario-sources.md](testing/facts/scenario-sources.md) | 事実: シナリオの材料（技法・Figma・AI のツール） |
 | [facts/costs-and-human-factors.md](testing/facts/costs-and-human-factors.md) | 事実: テストのコストと人の側面（CI の料金・保守・flaky・認知負荷・学習） |
 | [facts/split-repositories.md](testing/facts/split-repositories.md) | 事実: リポジトリが分かれているときに使える仕組み（契約テスト・モック・フラグ・互換性・CI の連携） |
