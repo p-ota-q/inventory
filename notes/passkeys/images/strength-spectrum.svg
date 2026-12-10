@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="530" viewBox="0 0 1000 530" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif">
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e57373"/>
+      <stop offset="0.5" stop-color="#ffd54f"/>
+      <stop offset="1" stop-color="#66bb6a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="530" fill="#ffffff"/>
+
+  <!-- タイトル -->
+  <text x="500" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">ログイン方式の強さの並び</text>
+
+  <!-- 弱い→強いの矢印 -->
+  <rect x="36" y="56" width="908" height="10" rx="5" fill="url(#bar)"/>
+  <polygon points="944,50 964,61 944,72" fill="#66bb6a"/>
+  <text x="36" y="88" font-size="13" fill="#555">弱い</text>
+  <text x="964" y="88" text-anchor="end" font-size="13" fill="#555">強い</text>
+
+  <!-- 見出しの箱 -->
+  <g font-size="15" font-weight="bold" fill="#222" text-anchor="middle">
+    <rect x="36" y="100" width="176" height="60" rx="8" fill="#f8cfcb" stroke="#d9a39d"/>
+    <text x="124" y="126">パスワード</text>
+    <text x="124" y="148">だけ</text>
+
+    <rect x="224" y="100" width="176" height="60" rx="8" fill="#fbe0c8" stroke="#dcb48f"/>
+    <text x="312" y="126">パスワード ＋</text>
+    <text x="312" y="148">SMS・メールのコード</text>
+
+    <rect x="412" y="100" width="176" height="60" rx="8" fill="#fcf0c8" stroke="#d8c78a"/>
+    <text x="500" y="126">パスワード ＋</text>
+    <text x="500" y="148">認証アプリのコード</text>
+
+    <rect x="600" y="100" width="176" height="60" rx="8" fill="#d6efd9" stroke="#9cc9a2"/>
+    <text x="688" y="126">パスキー</text>
+    <text x="688" y="148">（同期する）</text>
+
+    <rect x="788" y="100" width="176" height="60" rx="8" fill="#bfe3c6" stroke="#86bf90"/>
+    <text x="876" y="126">パスキー</text>
+    <text x="876" y="148">（端末に固定）</text>
+  </g>
+
+  <!-- 行 1: フィッシング -->
+  <text x="36" y="188" font-size="13" fill="#666">偽サイトに入力すると（フィッシング）</text>
+  <g font-size="14" text-anchor="middle" fill="#222">
+    <rect x="36" y="196" width="176" height="38" rx="6" fill="#fdecea" stroke="#e8c4c0"/>
+    <text x="124" y="220">× 盗まれる</text>
+    <rect x="224" y="196" width="176" height="38" rx="6" fill="#fdecea" stroke="#e8c4c0"/>
+    <text x="312" y="220">× その場で中継される</text>
+    <rect x="412" y="196" width="176" height="38" rx="6" fill="#fdecea" stroke="#e8c4c0"/>
+    <text x="500" y="220">× その場で中継される</text>
+    <rect x="600" y="196" width="176" height="38" rx="6" fill="#e8f5e9" stroke="#b9dcbc"/>
+    <text x="688" y="220">○ 署名が作られない</text>
+    <rect x="788" y="196" width="176" height="38" rx="6" fill="#e8f5e9" stroke="#b9dcbc"/>
+    <text x="876" y="220">○ 署名が作られない</text>
+  </g>
+
+  <!-- 行 2: 漏えい・使い回し -->
+  <text x="36" y="262" font-size="13" fill="#666">サーバーからの漏えい・ほかのサービスでの使い回し</text>
+  <g font-size="14" text-anchor="middle" fill="#222">
+    <rect x="36" y="270" width="176" height="38" rx="6" fill="#fdecea" stroke="#e8c4c0"/>
+    <text x="124" y="294">× そのまま使われる</text>
+    <rect x="224" y="270" width="176" height="38" rx="6" fill="#fff6e0" stroke="#e6d6a8"/>
+    <text x="312" y="294">△ 2 つ目が要る</text>
+    <rect x="412" y="270" width="176" height="38" rx="6" fill="#fff6e0" stroke="#e6d6a8"/>
+    <text x="500" y="294">△ 2 つ目が要る</text>
+    <rect x="600" y="270" width="176" height="38" rx="6" fill="#e8f5e9" stroke="#b9dcbc"/>
+    <text x="688" y="294">○ 公開鍵しかない</text>
+    <rect x="788" y="270" width="176" height="38" rx="6" fill="#e8f5e9" stroke="#b9dcbc"/>
+    <text x="876" y="294">○ 公開鍵しかない</text>
+  </g>
+
+  <!-- 行 3: 主な弱点 -->
+  <text x="36" y="336" font-size="13" fill="#666">残る主な弱点</text>
+  <g font-size="13" text-anchor="middle" fill="#222">
+    <rect x="36" y="344" width="176" height="54" rx="6" fill="#f7f7f7" stroke="#d6d6d6"/>
+    <text x="124" y="366">フィッシング・漏えい</text>
+    <text x="124" y="386">使い回し</text>
+    <rect x="224" y="344" width="176" height="54" rx="6" fill="#f7f7f7" stroke="#d6d6d6"/>
+    <text x="312" y="366">コードの中継</text>
+    <text x="312" y="386">電話番号の乗っ取り</text>
+    <rect x="412" y="344" width="176" height="54" rx="6" fill="#f7f7f7" stroke="#d6d6d6"/>
+    <text x="500" y="366">コードの中継</text>
+    <text x="500" y="386">（電話番号は使わない）</text>
+    <rect x="600" y="344" width="176" height="54" rx="6" fill="#f7f7f7" stroke="#d6d6d6"/>
+    <text x="688" y="366">同期先の Google・Apple</text>
+    <text x="688" y="386">アカウントの乗っ取り</text>
+    <rect x="788" y="344" width="176" height="54" rx="6" fill="#f7f7f7" stroke="#d6d6d6"/>
+    <text x="876" y="366">なくすと使えない</text>
+    <text x="876" y="386">（予備のキーが要る）</text>
+  </g>
+
+  <!-- 行 4: NIST -->
+  <text x="36" y="426" font-size="13" fill="#666">NIST SP 800-63B-4 での扱い</text>
+  <g font-size="13" text-anchor="middle" fill="#222">
+    <rect x="36" y="434" width="176" height="36" rx="6" fill="#f7f7f7" stroke="#d6d6d6"/>
+    <text x="124" y="457">単独なら 15 文字以上</text>
+    <rect x="224" y="434" width="176" height="36" rx="6" fill="#f7f7f7" stroke="#d6d6d6"/>
+    <text x="312" y="457">電話網は「制限付き」</text>
+    <rect x="412" y="434" width="176" height="36" rx="6" fill="#f7f7f7" stroke="#d6d6d6"/>
+    <text x="500" y="457">手入力なので耐性なし</text>
+    <rect x="600" y="434" width="176" height="36" rx="6" fill="#f7f7f7" stroke="#d6d6d6"/>
+    <text x="688" y="457">AAL2 まで</text>
+    <rect x="788" y="434" width="176" height="36" rx="6" fill="#f7f7f7" stroke="#d6d6d6"/>
+    <text x="876" y="457">AAL3 でも使える</text>
+  </g>
+
+  <!-- 括弧: フィッシング耐性 -->
+  <g stroke-width="2" fill="none">
+    <polyline points="36,482 36,490 588,490 588,482" stroke="#c62828"/>
+    <polyline points="600,482 600,490 964,490 964,482" stroke="#2e7d32"/>
+  </g>
+  <text x="312" y="514" text-anchor="middle" font-size="14" font-weight="bold" fill="#c62828">フィッシング耐性なし（NIST）</text>
+  <text x="782" y="514" text-anchor="middle" font-size="14" font-weight="bold" fill="#2e7d32">フィッシング耐性あり（NIST）</text>
+</svg>

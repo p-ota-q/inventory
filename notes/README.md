@@ -13,6 +13,7 @@ notes/
 ├── cross-tool-knowledge/  # ツールをまたいだ情報の見つけやすさ（横断検索・MCP・連携・分析）
 ├── dnp/                # 生成 AI の活用事例
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
+├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
 ├── prompt/             # AI に渡すプロンプトの下書き
 ├── testing/            # テストの考え方・E2E・CI（AI エージェント時代）
 ├── web-security/       # Web セキュリティ・認証の基礎
@@ -76,6 +77,16 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 | [facts/app-personalization.md](gemini-customization/facts/app-personalization.md) | 事実: アプリのカスタマイズ機能（Gemini への指示・メモリー・スキル・Gems の廃止・Live・末尾の提案） |
 | [facts/models-and-prompting.md](gemini-customization/facts/models-and-prompting.md) | 事実: アプリで選べるモデル・利用上限・公式の書き方の指針（Gemini 3・4） |
 | [design/layering.md](gemini-customization/design/layering.md) | 考察: どの層で何を直すか（困りごとと層の対応・指示とスキルの分け方・調整の回し方） |
+
+### passkeys/ — パスキーとパスワード（ログイン方式の違い）
+
+パスワード・ワンタイムコード・パスキーの違いと、「数字の PIN は桁が少なくて弱いのでは？」への答え。事実（`facts/`）と考察（`design/`）を分けている。入口は [passkeys/README.md](passkeys/README.md)。
+
+| ドキュメント | 概要 |
+|-------------|------|
+| [design/pin-and-choices.md](passkeys/design/pin-and-choices.md) | 考察: 数字の PIN は弱いのか（「数字の PIN」3 種類・桁数の計算・攻撃者に必要なもの・方式の強さの並び・おすすめの設定・サービスを作る側の注意） |
+| [facts/mechanisms.md](passkeys/facts/mechanisms.md) | 事実: ログイン方式の仕組み（パスワード・ワンタイムコード・パスキー・Windows Hello の PIN・同期と端末固定・NIST SP 800-63B-4） |
+| [facts/recent-events.md](passkeys/facts/recent-events.md) | 事実: 最近の出来事（証券口座の乗っ取りの件数・証券業界での必須化・Google と Apple のアカウント経由の悪用・Windows Hello の PIN の総当たりの研究） |
 
 ### prompt/ — プロンプトの下書き
 
