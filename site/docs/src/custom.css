@@ -13,9 +13,17 @@
   letter-spacing: 0.02em;
 }
 
-/* 見出しは文節の切れ目で折り返し、行の長さをそろえる（対応していないブラウザでは今までどおり） */
-.sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)) {
+/*
+ * 見出し（ページのタイトルも）は、語の途中で折らず、文節の切れ目で折り返す。
+ * - Chrome などは auto-phrase で文節を見つける
+ * - ほかのブラウザ（iPhone の Safari など）は、src/components/Head.astro が文節の切れ目に <wbr> を入れ、
+ *   keep-all でそこ（と空白）だけで折る
+ * - それでも 1 行に入らない長い語だけは、はみ出さないよう、どこででも折る（overflow-wrap: anywhere）
+ */
+:is(.sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)), h1#_top) {
+  word-break: keep-all;
   word-break: auto-phrase;
+  overflow-wrap: anywhere;
   text-wrap: balance;
   letter-spacing: 0.01em;
 }

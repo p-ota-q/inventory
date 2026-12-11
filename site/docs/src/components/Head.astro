@@ -15,3 +15,65 @@ import Default from '@astrojs/starlight/components/Head.astro';
     await mermaid.run({ nodes: [...blocks] });
   }
 </script>
+
+<script>
+  // 見出しの文節の切れ目に <wbr> を入れる（折り返してよい所を示す。custom.css の keep-all と組で使う）。
+  // word-break: auto-phrase に対応していないブラウザ（iPhone の Safari など）でも、「テスト設計」のような語の途中で折れないようにする。
+  // 区切りはブラウザの辞書（Intl.Segmenter）で語に分け、助詞・送り仮名・閉じかっこは前の語に、開きかっこは次の語に付けて文節にする。
+  // 空白のない英字の並び・続くカタカナ・1 字の漢字も前に付ける。
+  if ('Segmenter' in Intl) {
+    const segmenter = new Intl.Segmenter('ja', { granularity: 'word' });
+    const hiragana = /^[\p{Script=Hiragana}ー]+$/u;
+    const katakana = /^[\p{Script=Katakana}ー]+$/u;
+    const closing = /^[、。，．）」』】〕〉》）\])}・：；！？!?:;,.…ー〜]+$/u;
+    const opening = /[（「『【〔〈《（[({]$/u;
+    const ascii = /[\x21-\x7e]$/; // 「web-security」「AI-DLC」のような英字の語は分けない
+    const kanji = /^\p{Script=Han}$/u; // 1 字の漢字（「週|次」「同|梱」）は前に付ける
+
+    /** 文を文節に分ける。空白はそのまま残す（空白ではもともと折れるので、その前後には <wbr> を入れない） */
+    const phrases = (text: string): string[] => {
+      const out: string[] = [];
+      let prev = '';
+      for (const { segment } of segmenter.segment(text)) {
+        const last = out.length - 1;
+        const join =
+          last >= 0 &&
+          !/\s$/.test(out[last]) &&
+          !/^\s/.test(segment) &&
+          (hiragana.test(segment) ||
+            closing.test(segment) ||
+            opening.test(out[last]) ||
+            (katakana.test(prev) && katakana.test(segment)) ||
+            (ascii.test(out[last]) && /^[\x21-\x7e]/.test(segment)) ||
+            (kanji.test(segment) && !/\p{Script=Hiragana}$/u.test(out[last])));
+        if (join) out[last] += segment;
+        else out.push(segment);
+        prev = segment;
+      }
+      return out;
+    };
+
+    const headings = document.querySelectorAll<HTMLElement>(
+      '.sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(.not-content *), h1#_top',
+    );
+    for (const heading of headings) {
+      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT, {
+        // コードと、画面に出ない文字（見出しへのリンクの読み上げ用）には入れない
+        acceptNode: (node) =>
+          node.parentElement?.closest('code, .sr-only') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+      });
+      const texts: Text[] = [];
+      while (walker.nextNode()) texts.push(walker.currentNode as Text);
+      for (const text of texts) {
+        const parts = phrases(text.data);
+        if (parts.length < 2) continue;
+        const fragment = document.createDocumentFragment();
+        parts.forEach((part, i) => {
+          if (i > 0 && !/\s$/.test(parts[i - 1]) && !/^\s/.test(part)) fragment.append(document.createElement('wbr'));
+          fragment.append(part);
+        });
+        text.replaceWith(fragment);
+      }
+    }
+  }
+</script>
