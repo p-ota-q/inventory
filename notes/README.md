@@ -7,9 +7,14 @@
 > ブラウザやスマホで読むなら、検索と目次のある [ドキュメントサイト](https://p-ota-q.github.io/inventory/docs/) が便利です（push すると自動で更新されます）。
 <!-- /github-only -->
 
+## 書き方
+
+スマホでも読みやすく書くための目安は、[notes の書き方](writing-guide.md) にまとめている。
+書いたあとは `python3 site/docs/style_check.py 書いたファイル.md` で確かめられる。
+
 ## ディレクトリ構成
 
-```
+```text
 notes/
 ├── ai-use-cases/       # 生成 AI の活用事例
 ├── aws/                # AWS での実装メモ
@@ -30,149 +35,137 @@ notes/
 
 ### ai-use-cases/ — 生成 AI の活用事例
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [生成AIユースケース.md](ai-use-cases/生成AIユースケース.md) | GitHub Copilot Agent による Dependabot 対応の自動化の記録 |
+- [生成AIユースケース.md](ai-use-cases/生成AIユースケース.md): GitHub Copilot Agent による Dependabot 対応の自動化の記録
 
 ### aws/ — AWS での実装
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [cognito-spa-auth.md](aws/cognito-spa-auth.md) | Cognito を使う SPA（S3 ＋ CloudFront）のトークンの扱いと構成の選び方（Cognito と CloudFront の前提知識・構成ごとのメリットとデメリット・ログイン状態の保持） |
-| [bff-and-alb-auth.md](aws/bff-and-alb-auth.md) | Cognito ＋ SPA で BFF・ALB を使う（Lambda の BFF・API サーバーが BFF を兼ねる形・ALB の Cognito 認証・CloudFront で同じオリジンにするときの注意点） |
+- [cognito-spa-auth.md](aws/cognito-spa-auth.md): Cognito を使う SPA（S3 ＋ CloudFront）のトークンの扱いと構成の選び方。
+  扱う内容: Cognito と CloudFront の前提知識・構成ごとのメリットとデメリット・ログイン状態の保持
+- [bff-and-alb-auth.md](aws/bff-and-alb-auth.md): Cognito ＋ SPA で BFF・ALB を使う。
+  扱う内容: Lambda の BFF・API サーバーが BFF を兼ねる形・ALB の Cognito 認証・CloudFront で同じオリジンにするときの注意点
 
 ### azure/ — Azure での実装
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [easy-auth-token-relay.md](azure/easy-auth-token-relay.md) | App Service の Easy Auth と nginx でトークンを中継する（トークンの扱い方の案の比較・nginx の設定・同じイメージで複数環境・`/.auth/me` を Front Door で遮断） |
-| [internal-spa-platform-auth.md](azure/internal-spa-platform-auth.md) | 社内共通 UI ライブラリへの認証の組み込み（Easy Auth ＋ APIM ＋ AKS・アプリ登録の設計・APIM ポリシー・Vue と Axios のライブラリ・移行手順） |
+- [easy-auth-token-relay.md](azure/easy-auth-token-relay.md): App Service の Easy Auth と nginx でトークンを中継する。
+  扱う内容: トークンの扱い方の案の比較・nginx の設定・同じイメージで複数環境・`/.auth/me` を Front Door で遮断
+- [internal-spa-platform-auth.md](azure/internal-spa-platform-auth.md): 社内共通 UI ライブラリへの認証の組み込み（Easy Auth ＋ APIM ＋ AKS・アプリ登録の設計・APIM ポリシー・Vue と Axios のライブラリ・移行手順）
 
 ### coding-ai/ — AI コーディングツール・モデル
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [models-overview.md](coding-ai/models-overview.md) | GitHub Copilot 対応 AI モデル一覧（全モデル横断比較） |
-| [models-anthropic-claude.md](coding-ai/models-anthropic-claude.md) | Anthropic Claude モデル比較（Opus / Sonnet / Haiku） |
-| [models-openai-gpt.md](coding-ai/models-openai-gpt.md) | OpenAI GPT モデル比較（GPT-4.1 〜 GPT-5.4） |
-| [models-google-gemini.md](coding-ai/models-google-gemini.md) | Google Gemini モデル比較（2.5 Pro / 3 Flash / 3.1 Pro） |
-| [ai-coding-tools-comparison.md](coding-ai/ai-coding-tools-comparison.md) | AI コーディングツール比較（Copilot / Cursor / Claude Code） |
-| [claude-code-meeting-questions.md](coding-ai/claude-code-meeting-questions.md) | Claude Code 導入検討 — AWS営業打ち合わせ質問集 |
-| [github-copilot-harness.md](coding-ai/github-copilot-harness.md) | VS Code の Copilot ハーネス調査（Local と Copilot の違い・組み込み GitHub MCP・セキュリティ） |
+- [models-overview.md](coding-ai/models-overview.md): GitHub Copilot 対応 AI モデル一覧（全モデル横断比較）
+- [models-anthropic-claude.md](coding-ai/models-anthropic-claude.md): Anthropic Claude モデル比較（Opus / Sonnet / Haiku）
+- [models-openai-gpt.md](coding-ai/models-openai-gpt.md): OpenAI GPT モデル比較（GPT-4.1 〜 GPT-5.4）
+- [models-google-gemini.md](coding-ai/models-google-gemini.md): Google Gemini モデル比較（2.5 Pro / 3 Flash / 3.1 Pro）
+- [ai-coding-tools-comparison.md](coding-ai/ai-coding-tools-comparison.md): AI コーディングツール比較（Copilot / Cursor / Claude Code）
+- [claude-code-meeting-questions.md](coding-ai/claude-code-meeting-questions.md): Claude Code 導入検討 — AWS営業打ち合わせ質問集
+- [github-copilot-harness.md](coding-ai/github-copilot-harness.md): VS Code の Copilot ハーネス調査（Local と Copilot の違い・組み込み GitHub MCP・セキュリティ）
 
 ### cross-tool-knowledge/ — ツールをまたいだ情報の見つけやすさ
 
-Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、散らばった情報を見つけやすくする方法。事実（`facts/`）と考察（`design/`）を分けている。入口は [cross-tool-knowledge/README.md](cross-tool-knowledge/README.md)、出典は [references.md](cross-tool-knowledge/references.md)。
+Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、散らばった情報を見つけやすくする方法。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [cross-tool-knowledge/README.md](cross-tool-knowledge/README.md)、出典は [references.md](cross-tool-knowledge/references.md)。
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [design/solutions.md](cross-tool-knowledge/design/solutions.md) | 考察: 解決策の一覧（「見つからない」の 4 種類・30 の案・選ぶ軸・落とし穴） |
-| [design/getting-started.md](cross-tool-knowledge/design/getting-started.md) | 考察: 始め方（進める順番・正の置き場所の表・Jira キーの約束・玄関ページ・リンク欠損率・週次ダイジェスト） |
-| [facts/problem-and-cases.md](cross-tool-knowledge/facts/problem-and-cases.md) | 事実: 問題の大きさ・置き場所の方針の例・国内の事例 |
-| [facts/search-and-ai.md](cross-tool-knowledge/facts/search-and-ai.md) | 事実: 横断検索・業務 AI・公式の MCP サーバー・ナレッジグラフ |
-| [facts/linking-and-sync.md](cross-tool-knowledge/facts/linking-and-sync.md) | 事実: Jira × GitLab・Figma for Jira・両方向の同期・議事録と ADR・個人の入口 |
-| [facts/portals-and-analytics.md](cross-tool-knowledge/facts/portals-and-analytics.md) | 事実: 開発者ポータル・データ分析・開発生産性の SaaS |
-| [references.md](cross-tool-knowledge/references.md) | 参考文献 |
+- [design/solutions.md](cross-tool-knowledge/design/solutions.md): 考察: 解決策の一覧（「見つからない」の 4 種類・30 の案・選ぶ軸・落とし穴）
+- [design/getting-started.md](cross-tool-knowledge/design/getting-started.md): 考察: 始め方（進める順番・正の置き場所の表・Jira キーの約束・玄関ページ・リンク欠損率・週次ダイジェスト）
+- [facts/problem-and-cases.md](cross-tool-knowledge/facts/problem-and-cases.md): 事実: 問題の大きさ・置き場所の方針の例・国内の事例
+- [facts/search-and-ai.md](cross-tool-knowledge/facts/search-and-ai.md): 事実: 横断検索・業務 AI・公式の MCP サーバー・ナレッジグラフ
+- [facts/linking-and-sync.md](cross-tool-knowledge/facts/linking-and-sync.md): 事実: Jira × GitLab・Figma for Jira・両方向の同期・議事録と ADR・個人の入口
+- [facts/portals-and-analytics.md](cross-tool-knowledge/facts/portals-and-analytics.md): 事実: 開発者ポータル・データ分析・開発生産性の SaaS
+- [references.md](cross-tool-knowledge/references.md): 参考文献
 
 ### figma/ — Figma（プラン・製品・AI・プロトタイプ）
 
-Figma でプロトタイプを作ることを考えるための下調べ。今は事実（`facts/`）だけを置いている。入口は [figma/README.md](figma/README.md)、出典は [references.md](figma/references.md)。
+Figma でプロトタイプを作ることを考えるための下調べ。
+今は事実（`facts/`）だけを置いている。
+入口は [figma/README.md](figma/README.md)、出典は [references.md](figma/references.md)。
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [facts/plans-and-pricing.md](figma/facts/plans-and-pricing.md) | 事実: プランと料金（席の種類・米ドルの料金・円での支払い・2025-03 の改定・Starter の制限・プランの違い・Education） |
-| [facts/products.md](figma/facts/products.md) | 事実: 製品（Design・FigJam・Dev Mode・Slides・Make・Sites・Draw・Buzz・Motion・Specs・Weave・code layers・発表の時期） |
-| [facts/ai-tools.md](figma/facts/ai-tools.md) | 事実: AI 機能とクレジット（席ごとの量・追加購入・機能ごとの消費量・Figma の agent・MCP サーバーの回数の上限） |
-| [facts/prototyping.md](figma/facts/prototyping.md) | 事実: プロトタイプの機能（きっかけと動作・変数と条件分岐・見せ方・共有とパスワード・Make のプロトタイプ・プランごとの制約） |
-| [references.md](figma/references.md) | 参考文献 |
+- [facts/plans-and-pricing.md](figma/facts/plans-and-pricing.md): 事実: プランと料金（席の種類・米ドルの料金・円での支払い・2025-03 の改定・Starter の制限・プランの違い・Education）
+- [facts/products.md](figma/facts/products.md): 事実: 製品（Design・FigJam・Dev Mode・Slides・Make・Sites・Draw・Buzz・Motion・Specs・Weave・code layers・発表の時期）
+- [facts/ai-tools.md](figma/facts/ai-tools.md): 事実: AI 機能とクレジット（席ごとの量・追加購入・機能ごとの消費量・Figma の agent・MCP サーバーの回数の上限）
+- [facts/prototyping.md](figma/facts/prototyping.md): 事実: プロトタイプの機能（きっかけと動作・変数と条件分岐・見せ方・共有とパスワード・Make のプロトタイプ・プランごとの制約）
+- [references.md](figma/references.md): 参考文献
 
 ### gemini-customization/ — Gemini アプリのカスタマイズ
 
-事実（`facts/`）と考察（`design/`）を分けている。入口は [gemini-customization/README.md](gemini-customization/README.md)。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [gemini-customization/README.md](gemini-customization/README.md)。
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [facts/app-personalization.md](gemini-customization/facts/app-personalization.md) | 事実: アプリのカスタマイズ機能（Gemini への指示・メモリー・スキル・Gems の廃止・Live・末尾の提案） |
-| [facts/models-and-prompting.md](gemini-customization/facts/models-and-prompting.md) | 事実: アプリで選べるモデル・利用上限・公式の書き方の指針（Gemini 3・4） |
-| [design/layering.md](gemini-customization/design/layering.md) | 考察: どの層で何を直すか（困りごとと層の対応・指示とスキルの分け方・調整の回し方） |
+- [facts/app-personalization.md](gemini-customization/facts/app-personalization.md): 事実: アプリのカスタマイズ機能（Gemini への指示・メモリー・スキル・Gems の廃止・Live・末尾の提案）
+- [facts/models-and-prompting.md](gemini-customization/facts/models-and-prompting.md): 事実: アプリで選べるモデル・利用上限・公式の書き方の指針（Gemini 3・4）
+- [design/layering.md](gemini-customization/design/layering.md): 考察: どの層で何を直すか（困りごとと層の対応・指示とスキルの分け方・調整の回し方）
 
 ### passkeys/ — パスキーとパスワード（ログイン方式の違い）
 
-パスワード・ワンタイムコード・パスキーの違いと、「数字の PIN は桁が少なくて弱いのでは？」への答え。事実（`facts/`）と考察（`design/`）を分けている。入口は [passkeys/README.md](passkeys/README.md)。
+パスワード・ワンタイムコード・パスキーの違いと、「数字の PIN は桁が少なくて弱いのでは？」への答え。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [passkeys/README.md](passkeys/README.md)。
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [design/pin-and-choices.md](passkeys/design/pin-and-choices.md) | 考察: 数字の PIN は弱いのか（「数字の PIN」3 種類・桁数の計算・攻撃者に必要なもの・方式の強さの並び・おすすめの設定・サービスを作る側の注意） |
-| [facts/mechanisms.md](passkeys/facts/mechanisms.md) | 事実: ログイン方式の仕組み（パスワード・ワンタイムコード・パスキー・Windows Hello の PIN・同期と端末固定・NIST SP 800-63B-4） |
-| [facts/recent-events.md](passkeys/facts/recent-events.md) | 事実: 最近の出来事（証券口座の乗っ取りの件数・証券業界での必須化・Google と Apple のアカウント経由の悪用・Windows Hello の PIN の総当たりの研究） |
+- [design/pin-and-choices.md](passkeys/design/pin-and-choices.md): 考察: 数字の PIN は弱いのか（「数字の PIN」3 種類・桁数の計算・攻撃者に必要なもの・方式の強さの並び・おすすめの設定・サービスを作る側の注意）
+- [facts/mechanisms.md](passkeys/facts/mechanisms.md): 事実: ログイン方式の仕組み（パスワード・ワンタイムコード・パスキー・Windows Hello の PIN・同期と端末固定・NIST SP 800-63B-4）
+- [facts/recent-events.md](passkeys/facts/recent-events.md): 事実: 最近の出来事（証券口座の乗っ取りの件数・証券業界での必須化・Google と Apple のアカウント経由の悪用・Windows Hello の PIN の総当たりの研究）
 
 ### prompt/ — プロンプトの下書き
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [AppService_アクセストークン.md](prompt/AppService_アクセストークン.md) | App Service（Easy Auth）のトークンを API Management で検証する Vue アプリを、`lab/` に作らせるプロンプト |
-| [デザインシステム.md](prompt/デザインシステム.md) | （未記入） |
+- [AppService_アクセストークン.md](prompt/AppService_アクセストークン.md): App Service（Easy Auth）のトークンを API Management で検証する Vue アプリを、`lab/` に作らせるプロンプト
+- [デザインシステム.md](prompt/デザインシステム.md): （未記入）
 
 ### testing/ — テスト（AI エージェント時代のテスト設計）
 
-事実（`facts/`）と考察（`design/`）を分けている。入口は [testing/README.md](testing/README.md)。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [testing/README.md](testing/README.md)。
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [design/e2e-scope.md](testing/design/e2e-scope.md) | 考察: AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の判断基準） |
-| [design/test-strategy.md](testing/design/test-strategy.md) | 考察: AI エージェント時代のテスト設計（期待値を誰が決め、何で守るか・層ごとの役割・E2E をどこまで増やすか） |
-| [design/ci-pipeline.md](testing/design/ci-pipeline.md) | 考察: CI とテスト環境の設計（6 段階・Compose / Testcontainers / エミュレーター / クラウドの選び方・テストの完全性の検査） |
-| [design/auth-test-design.md](testing/design/auth-test-design.md) | 考察: 認証・認可のテスト設計（Cognito・Entra ID・Easy Auth・ALB・BFF） |
-| [design/signup-onboarding-email-tests.md](testing/design/signup-onboarding-email-tests.md) | 考察: 会員登録・初期設定・メールのテスト設計（受信箱の選び方・確認コードの通し方・使い捨てのユーザー） |
-| [design/scenario-workflow.md](testing/design/scenario-workflow.md) | 考察: シナリオの作り方（Example Mapping・Figma の遷移と状態から） |
-| [design/reviewing-ai-tests.md](testing/design/reviewing-ai-tests.md) | 考察: AI が書いたテストのレビュー |
-| [design/agent-instructions.md](testing/design/agent-instructions.md) | 考察: エージェントへの指示とガードレール（Claude Code の例） |
-| [design/team-and-enterprise-review.md](testing/design/team-and-enterprise-review.md) | 考察: チーム開発・企業での開発の視点（テストはチームが持つ・スプリントレビューと完了の定義・社内の制約・セキュリティ・非機能） |
-| [design/split-repos-e2e.md](testing/design/split-repos-e2e.md) | 考察: FE と BE のリポジトリが分かれているときの E2E（契約・モック・フラグ・統合環境） |
-| [design/cost-and-cognitive-load.md](testing/design/cost-and-cognitive-load.md) | 考察: コスト・学習・保守・認知負荷から見たテスト設計（ランナー代の試算・保守と認知負荷の下げ方） |
-| [design/templates.md](testing/design/templates.md) | 考察: テンプレート集（テスト方針・受け入れ基準・PR・バグ） |
-| [facts/classic-test-strategies.md](testing/facts/classic-test-strategies.md) | 事実: 従来のテスト戦略（ピラミッド・トロフィー・ハニカムなど） |
-| [facts/ai-agent-era-testing.md](testing/facts/ai-agent-era-testing.md) | 事実: AI エージェント時代のテスト（発言・調査・ツールの動き） |
-| [facts/e2e-tools-and-architectures.md](testing/facts/e2e-tools-and-architectures.md) | 事実: E2E の実装方法とアーキテクチャごとの勧め |
-| [facts/e2e-authentication.md](testing/facts/e2e-authentication.md) | 事実: 認証・認可のある E2E |
-| [facts/test-environments.md](testing/facts/test-environments.md) | 事実: テスト環境の選択肢 |
-| [facts/test-quality-techniques.md](testing/facts/test-quality-techniques.md) | 事実: テストの品質を測る技法 |
-| [facts/signup-and-email-testing.md](testing/facts/signup-and-email-testing.md) | 事実: 会員登録・初期設定・メールのテスト（Mailpit・SES・Cognito・CAPTCHA のテスト用キー） |
-| [facts/scenario-sources.md](testing/facts/scenario-sources.md) | 事実: シナリオの材料（技法・Figma・AI のツール） |
-| [facts/costs-and-human-factors.md](testing/facts/costs-and-human-factors.md) | 事実: テストのコストと人の側面（CI の料金・保守・flaky・認知負荷・学習） |
-| [facts/split-repositories.md](testing/facts/split-repositories.md) | 事実: リポジトリが分かれているときに使える仕組み（契約テスト・モック・フラグ・互換性・CI の連携） |
-| [facts/team-and-enterprise.md](testing/facts/team-and-enterprise.md) | 事実: チーム・企業での開発に関わる条件（ライセンス・ネットワーク・セキュリティ・規制・スクラム） |
-| [facts/glossary.md](testing/facts/glossary.md) | 用語集 |
+- [design/e2e-scope.md](testing/design/e2e-scope.md): 考察: AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の判断基準）
+- [design/test-strategy.md](testing/design/test-strategy.md): 考察: AI エージェント時代のテスト設計（期待値を誰が決め、何で守るか・層ごとの役割・E2E をどこまで増やすか）
+- [design/ci-pipeline.md](testing/design/ci-pipeline.md): 考察: CI とテスト環境の設計（6 段階・Compose / Testcontainers / エミュレーター / クラウドの選び方・テストの完全性の検査）
+- [design/auth-test-design.md](testing/design/auth-test-design.md): 考察: 認証・認可のテスト設計（Cognito・Entra ID・Easy Auth・ALB・BFF）
+- [design/signup-onboarding-email-tests.md](testing/design/signup-onboarding-email-tests.md): 考察: 会員登録・初期設定・メールのテスト設計（受信箱の選び方・確認コードの通し方・使い捨てのユーザー）
+- [design/scenario-workflow.md](testing/design/scenario-workflow.md): 考察: シナリオの作り方（Example Mapping・Figma の遷移と状態から）
+- [design/reviewing-ai-tests.md](testing/design/reviewing-ai-tests.md): 考察: AI が書いたテストのレビュー
+- [design/agent-instructions.md](testing/design/agent-instructions.md): 考察: エージェントへの指示とガードレール（Claude Code の例）
+- [design/team-and-enterprise-review.md](testing/design/team-and-enterprise-review.md): 考察: チーム開発・企業での開発の視点（テストはチームが持つ・スプリントレビューと完了の定義・社内の制約・セキュリティ・非機能）
+- [design/split-repos-e2e.md](testing/design/split-repos-e2e.md): 考察: FE と BE のリポジトリが分かれているときの E2E（契約・モック・フラグ・統合環境）
+- [design/cost-and-cognitive-load.md](testing/design/cost-and-cognitive-load.md): 考察: コスト・学習・保守・認知負荷から見たテスト設計（ランナー代の試算・保守と認知負荷の下げ方）
+- [design/templates.md](testing/design/templates.md): 考察: テンプレート集（テスト方針・受け入れ基準・PR・バグ）
+- [facts/classic-test-strategies.md](testing/facts/classic-test-strategies.md): 事実: 従来のテスト戦略（ピラミッド・トロフィー・ハニカムなど）
+- [facts/ai-agent-era-testing.md](testing/facts/ai-agent-era-testing.md): 事実: AI エージェント時代のテスト（発言・調査・ツールの動き）
+- [facts/e2e-tools-and-architectures.md](testing/facts/e2e-tools-and-architectures.md): 事実: E2E の実装方法とアーキテクチャごとの勧め
+- [facts/e2e-authentication.md](testing/facts/e2e-authentication.md): 事実: 認証・認可のある E2E
+- [facts/test-environments.md](testing/facts/test-environments.md): 事実: テスト環境の選択肢
+- [facts/test-quality-techniques.md](testing/facts/test-quality-techniques.md): 事実: テストの品質を測る技法
+- [facts/signup-and-email-testing.md](testing/facts/signup-and-email-testing.md): 事実: 会員登録・初期設定・メールのテスト（Mailpit・SES・Cognito・CAPTCHA のテスト用キー）
+- [facts/scenario-sources.md](testing/facts/scenario-sources.md): 事実: シナリオの材料（技法・Figma・AI のツール）
+- [facts/costs-and-human-factors.md](testing/facts/costs-and-human-factors.md): 事実: テストのコストと人の側面（CI の料金・保守・flaky・認知負荷・学習）
+- [facts/split-repositories.md](testing/facts/split-repositories.md): 事実: リポジトリが分かれているときに使える仕組み（契約テスト・モック・フラグ・互換性・CI の連携）
+- [facts/team-and-enterprise.md](testing/facts/team-and-enterprise.md): 事実: チーム・企業での開発に関わる条件（ライセンス・ネットワーク・セキュリティ・規制・スクラム）
+- [facts/glossary.md](testing/facts/glossary.md): 用語集
 
 ### upstream-prototyping/ — AI 時代の上流工程とプロトタイプ
 
-要件定義・デザイン・プロトタイプを AI で速くする事例と、デザイナーのデザインを AI で動くプロトタイプにして得意先との会議で使う案。事実（`facts/`）と考察（`design/`）を分けている。入口は [upstream-prototyping/README.md](upstream-prototyping/README.md)、出典は [references.md](upstream-prototyping/references.md)。
+要件定義・デザイン・プロトタイプを AI で速くする事例と、デザイナーのデザインを AI で動くプロトタイプにして得意先との会議で使う案。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [upstream-prototyping/README.md](upstream-prototyping/README.md)、出典は [references.md](upstream-prototyping/references.md)。
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [design/ideas.md](upstream-prototyping/design/ideas.md) | 考察: できることの案 50 個（作り方・文脈の渡し方・会議での使い方・見せ方と共有・AI の制約への対応・運用の仕組み） |
-| [design/by-environment.md](upstream-prototyping/design/by-environment.md) | 考察: 使える道具（Figma だけ〜自作の道具）と共有のルール（URL・ファイル・画面共有）ごとの進め方 |
-| [design/in-house-vs-figma.md](upstream-prototyping/design/in-house-vs-figma.md) | 考察: Figma で作るか、自作のプロトタイプの道具を持つか（比較・8 つの問い・進め方） |
-| [design/choosing-by-company.md](upstream-prototyping/design/choosing-by-company.md) | 考察: 会社の条件ごとの選び方（6 つの問い・見せ方の決め方・会社の型 9 つ・始め方・落とし穴） |
-| [facts/company-cases.md](upstream-prototyping/facts/company-cases.md) | 事実: 事例（メルカリ・DeNA・LINE ヤフー・NTT データ・Goodpatch・AI-DLC・Shopify・Figma・Uber・Atlassian・Anthropic など） |
-| [facts/in-house-tools.md](upstream-prototyping/facts/in-house-tools.md) | 事実: 自作のプロトタイプの環境（Reddit・Zalando・GOV.UK）と Make kit |
-| [facts/tools-and-context.md](upstream-prototyping/facts/tools-and-context.md) | 事実: 道具・文脈の渡し方（Figma MCP・Code Connect・Code to Canvas・Storybook MCP）・共有と管理の仕組み |
-| [references.md](upstream-prototyping/references.md) | 参考文献 |
+- [design/ideas.md](upstream-prototyping/design/ideas.md): 考察: できることの案 50 個（作り方・文脈の渡し方・会議での使い方・見せ方と共有・AI の制約への対応・運用の仕組み）
+- [design/by-environment.md](upstream-prototyping/design/by-environment.md): 考察: 使える道具（Figma だけ〜自作の道具）と共有のルール（URL・ファイル・画面共有）ごとの進め方
+- [design/in-house-vs-figma.md](upstream-prototyping/design/in-house-vs-figma.md): 考察: Figma で作るか、自作のプロトタイプの道具を持つか（比較・8 つの問い・進め方）
+- [design/choosing-by-company.md](upstream-prototyping/design/choosing-by-company.md): 考察: 会社の条件ごとの選び方（6 つの問い・見せ方の決め方・会社の型 9 つ・始め方・落とし穴）
+- [facts/company-cases.md](upstream-prototyping/facts/company-cases.md): 事実: 事例（メルカリ・DeNA・LINE ヤフー・NTT データ・Goodpatch・AI-DLC・Shopify・Figma・Uber・Atlassian・Anthropic など）
+- [facts/in-house-tools.md](upstream-prototyping/facts/in-house-tools.md): 事実: 自作のプロトタイプの環境（Reddit・Zalando・GOV.UK）と Make kit
+- [facts/tools-and-context.md](upstream-prototyping/facts/tools-and-context.md): 事実: 道具・文脈の渡し方（Figma MCP・Code Connect・Code to Canvas・Storybook MCP）・共有と管理の仕組み
+- [references.md](upstream-prototyping/references.md): 参考文献
 
 ### web-security/ — Web セキュリティ・認証の基礎
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [oauth-oidc-basics.md](web-security/oauth-oidc-basics.md) | 前提知識: OAuth 2.0 と OpenID Connect の基礎（トークンの種類・JWT の検証・認可コードフロー ＋ PKCE・公開クライアントと機密クライアント） |
-| [origin-cookie-cors-csrf.md](web-security/origin-cookie-cors-csrf.md) | 前提知識: オリジンとサイト・クッキーが送られる条件・CORS・CSRF、BFF や API を同じオリジンに置く理由 |
-| [xss.md](web-security/xss.md) | XSS の種類・Vue / React でも起きる書き方・社内アプリでの経路・対策（エスケープ・リンター・CSP・依存の管理） |
-| [spa-token-storage.md](web-security/spa-token-storage.md) | SPA のトークンの置き場所（localStorage と sessionStorage の違い・ログイン状態をどこまで保持するか・XSS 以外の漏れ方・IP 制限があるときのリスクの見積もり） |
-| [httponly-cookie.md](web-security/httponly-cookie.md) | HttpOnly クッキーとは何か・使える場面と使えない場面・属性・CSRF |
-| [spa-auth-architecture.md](web-security/spa-auth-architecture.md) | SPA の認証構成パターン（ブラウザで完結・トークン仲介型・BFF・S3 などの静的ホスティング・API を同じオリジンに置くか分けるか・Azure と AWS での対応） |
+- [oauth-oidc-basics.md](web-security/oauth-oidc-basics.md): 前提知識: OAuth 2.0 と OpenID Connect の基礎（トークンの種類・JWT の検証・認可コードフロー ＋ PKCE・公開クライアントと機密クライアント）
+- [origin-cookie-cors-csrf.md](web-security/origin-cookie-cors-csrf.md): 前提知識: オリジンとサイト・クッキーが送られる条件・CORS・CSRF、BFF や API を同じオリジンに置く理由
+- [xss.md](web-security/xss.md): XSS の種類・Vue / React でも起きる書き方・社内アプリでの経路・対策（エスケープ・リンター・CSP・依存の管理）
+- [spa-token-storage.md](web-security/spa-token-storage.md): SPA のトークンの置き場所（localStorage と sessionStorage の違い・ログイン状態をどこまで保持するか・XSS 以外の漏れ方・IP 制限があるときのリスクの見積もり）
+- [httponly-cookie.md](web-security/httponly-cookie.md): HttpOnly クッキーとは何か・使える場面と使えない場面・属性・CSRF
+- [spa-auth-architecture.md](web-security/spa-auth-architecture.md): SPA の認証構成パターン（ブラウザで完結・トークン仲介型・BFF・S3 などの静的ホスティング・API を同じオリジンに置くか分けるか・Azure と AWS での対応）
 
 ### windows/ — Windows の設定・運用
 
-| ドキュメント | 概要 |
-|-------------|------|
-| [keyboard-layout-per-device.md](windows/keyboard-layout-per-device.md) | 内蔵キーボードと外付けキーボードで配列（JIS / US）を分ける方法 |
-| [remote-access-with-tailscale.md](windows/remote-access-with-tailscale.md) | 据え置き PC にスマホ・ノート PC から接続する（Tailscale・電源設定・Pro + RDP・Remote Control の常駐と通知・Windows Update の自動再起動の止め方・方式の比較） |
+- [keyboard-layout-per-device.md](windows/keyboard-layout-per-device.md): 内蔵キーボードと外付けキーボードで配列（JIS / US）を分ける方法
+- [remote-access-with-tailscale.md](windows/remote-access-with-tailscale.md): 据え置き PC にスマホ・ノート PC から接続する。
+  扱う内容: Tailscale・電源設定・Pro + RDP・Remote Control の常駐と通知・Windows Update の自動再起動の止め方・方式の比較

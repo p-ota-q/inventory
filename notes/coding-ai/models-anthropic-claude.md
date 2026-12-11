@@ -1,11 +1,13 @@
 # Anthropic Claude モデル比較
 
 > 最終更新: 2026年4月14日  
-> 公式ドキュメント: https://platform.claude.com/docs/en/docs/about-claude/models
+> 公式ドキュメント: [Claude のモデル概要](https://platform.claude.com/docs/en/docs/about-claude/models)
 
 ## モデルファミリー概要
 
-Claudeは Anthropic が開発した大規模言語モデルファミリー。現行のClaude 4世代では、用途に応じた3つのモデルラインが提供されている。すべてのモデルがテキスト・画像入力、テキスト出力、多言語対応、ビジョンをサポート。
+Claudeは Anthropic が開発した大規模言語モデルファミリー。
+現行のClaude 4世代では、用途に応じた3つのモデルラインが提供されている。
+すべてのモデルがテキスト・画像入力、テキスト出力、多言語対応、ビジョンをサポート。
 
 ## 現行モデル比較
 
@@ -54,13 +56,17 @@ Claudeは Anthropic が開発した大規模言語モデルファミリー。現
 - **用途**: 簡単なコード補完、定型的な質問、大量処理（バッチ）、コスト重視の用途
 - **GitHub Copilotでの倍率**: 0.33x（3リクエストで1回分の消費）
 
-## Extended Thinking と Adaptive Thinking
+## Extended / Adaptive Thinking
 
 ### Extended Thinking
-3モデルすべてが対応。通常の応答に加えて、モデルが内部で段階的な推論プロセスを実行してから回答する機能。数学、論理パズル、複雑な分析など、深い推論が必要なタスクで精度が向上する。
+3モデルすべてが対応。
+通常の応答に加えて、モデルが内部で段階的な推論プロセスを実行してから回答する機能。
+数学、論理パズル、複雑な分析など、深い推論が必要なタスクで精度が向上する。
 
 ### Adaptive Thinking
-Opus 4.6 と Sonnet 4.6 のみ対応。タスクの複雑さに応じて推論の深さを自動的に調整する機能。簡単な質問には即座に回答し、複雑な問題には時間をかけて推論する。
+Opus 4.6 と Sonnet 4.6 のみ対応。
+タスクの複雑さに応じて推論の深さを自動的に調整する機能。
+簡単な質問には即座に回答し、複雑な問題には時間をかけて推論する。
 
 ## 使い分けの目安
 
@@ -84,7 +90,7 @@ Opus 4.6 と Sonnet 4.6 のみ対応。タスクの複雑さに応じて推論�
 
 ## 参考リンク
 
-- モデル概要: https://platform.claude.com/docs/en/docs/about-claude/models
-- 料金: https://platform.claude.com/docs/en/about-claude/pricing
-- Claude Code: https://code.claude.com/docs/en/overview
-- Claude Code 製品ページ: https://www.claude.com/product/claude-code
+- [モデル概要](https://platform.claude.com/docs/en/docs/about-claude/models)
+- [料金](https://platform.claude.com/docs/en/about-claude/pricing)
+- [Claude Code](https://code.claude.com/docs/en/overview)
+- [Claude Code 製品ページ](https://www.claude.com/product/claude-code)

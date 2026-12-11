@@ -1,21 +1,32 @@
 # ツールをまたいだ情報の見つけやすさ
 
 Confluence（議事録）・FigJam（プロダクトバックログ）・Figma（デザイン）・GitHub／GitLab（コード・ドキュメント）・Jira（チケット）を、**役割ごとに使い分けたまま**、散らばった情報を見つけやすくする方法の調査。
-**事実（facts/）と考察（design/）を分けている**。出典は [参考文献](references.md) にまとめた。
+**事実（facts/）と考察（design/）を分けている**。
+出典は [参考文献](references.md) にまとめた。
 
 ## まとめ
 
 - **業界の流れは「一つにまとめる」ではなく「つなぐ層を足す」**（事実）
-  - Atlassian（Rovo・Teamwork Graph）、Glean、Slack、Microsoft 365 Copilot、Gemini Enterprise、Amazon Q Business が、コネクタで GitHub・Figma・Confluence・Jira などを横断する製品を出している。OSS の Onyx もある
-  - 方式は**インデックス型**（先に取り込む）と**フェデレーテッド型**（検索のたびに問い合わせる、Slack）。権限は「元のツールの権限に従う」が共通の約束
+  - コネクタで GitHub・Figma・Confluence・Jira などを横断する製品が出ている。
+    出しているのは Atlassian（Rovo・Teamwork Graph）、Glean、Slack、Microsoft 365 Copilot、Gemini Enterprise、Amazon Q Business。
+    OSS の Onyx もある
+  - 方式は**インデックス型**（先に取り込む）と**フェデレーテッド型**（検索のたびに問い合わせる、Slack）。
+    権限は「元のツールの権限に従う」が共通の約束
   - Atlassian・Figma・GitHub・GitLab が、AI エージェントに直接つなぐ公式の MCP サーバーを出している
 - **ツール同士のリンクは、Jira キーを書くだけでかなりできる**（事実）
-  - ブランチ名・コミット・MR に Jira キーを書くと、Jira の開発パネルに出る。Figma for Jira で、デザインと課題が両方向につながる
-  - 標準の GitHub for Jira はリンクだけで、同期はしない。同期には Unito・Exalate などを使う
-- **探す時間は大きい**（事実）: Atlassian の調査（知識労働者 12,000 人）では、答えを探すのに時間の約 25% を使っている。ベンダー自身の調査
-- **「見つからない」は 4 種類**（考察）: 探す・たどる・俯瞰する・気づく。チャットボットや横断検索が効くのは主に「探す」。「俯瞰する」にはデータ分析やダッシュボード、「気づく」には AI の週次ダイジェストが要る
-- **土台は約束**（考察）: 正の置き場所の表・Jira キーを全ツールに通す約束・玄関ページ。費用はほぼゼロで、上に載せる AI や分析の精度も上がる
-- **難しいのは技術より、権限・鮮度・どれが正か**（考察）: 横断検索は古い情報も横断する。約束とセットにしないと、かえって迷う
+  - ブランチ名・コミット・MR に Jira キーを書くと、Jira の開発パネルに出る。
+    Figma for Jira で、デザインと課題が両方向につながる
+  - 標準の GitHub for Jira はリンクだけで、同期はしない。
+    同期には Unito・Exalate などを使う
+- **探す時間は大きい**（事実）: Atlassian の調査（知識労働者 12,000 人）では、答えを探すのに時間の約 25% を使っている。
+  ベンダー自身の調査
+- **「見つからない」は 4 種類**（考察）: 探す・たどる・俯瞰する・気づく。
+  チャットボットや横断検索が効くのは主に「探す」。
+  「俯瞰する」にはデータ分析やダッシュボード、「気づく」には AI の週次ダイジェストが要る
+- **土台は約束**（考察）: 正の置き場所の表・Jira キーを全ツールに通す約束・玄関ページ。
+  費用はほぼゼロで、上に載せる AI や分析の精度も上がる
+- **難しいのは技術より、権限・鮮度・どれが正か**（考察）: 横断検索は古い情報も横断する。
+  約束とセットにしないと、かえって迷う
 - **散らばり具合は「リンク欠損率」で測れる**（考察・筆者の案）: Jira キーのない MR、Figma のリンクがない Ready のチケットなどの割合
 
 ```mermaid
@@ -63,31 +74,34 @@ flowchart TB
 
 ### facts/ — 事実（出典つき、推測を入れない）
 
-| ドキュメント | 概要 |
-|---|---|
-| [problem-and-cases.md](facts/problem-and-cases.md) | 問題の大きさ（State of Teams 2025）・Backstage の始まり・置き場所の方針の例（Open edX）・国内の事例（LINEヤフー・KINTO・クラスメソッド） |
-| [search-and-ai.md](facts/search-and-ai.md) | 横断検索・業務 AI の製品（Rovo・Glean・Slack・Microsoft・Gemini・Amazon Q・Onyx・Unblocked）・インデックス型とフェデレーテッド型・公式の MCP サーバー（Atlassian・Figma・GitHub・GitLab）・ナレッジグラフと GraphRAG の研究 |
-| [linking-and-sync.md](facts/linking-and-sync.md) | Jira × GitLab の開発パネルと Smart Commits・Figma for Jira・両方向の同期（Unito・Exalate）・議事録から Jira へ・ADR・ブラウザのサイト検索と Raycast |
-| [portals-and-analytics.md](facts/portals-and-analytics.md) | 開発者ポータル（Backstage・Port・Cortex・Compass）・データ分析（Faros Community Edition・Fivetran の dbt・Atlassian Analytics）・開発生産性の SaaS（Findy Team+・DX の買収） |
+- [problem-and-cases.md](facts/problem-and-cases.md): 問題の大きさ（State of Teams 2025）・Backstage の始まり・置き場所の方針の例（Open edX）・国内の事例（LINEヤフー・KINTO・クラスメソッド）
+- [search-and-ai.md](facts/search-and-ai.md): 横断検索・業務 AI の製品（Rovo・Glean・Slack・Microsoft・Gemini・Amazon Q・Onyx・Unblocked）・インデックス型とフェデレーテッド型・
+  公式の MCP サーバー（Atlassian・Figma・GitHub・GitLab）・ナレッジグラフと GraphRAG の研究
+- [linking-and-sync.md](facts/linking-and-sync.md): Jira × GitLab の開発パネルと Smart Commits・Figma for Jira・
+  両方向の同期（Unito・Exalate）・議事録から Jira へ・ADR・ブラウザのサイト検索と Raycast
+- [portals-and-analytics.md](facts/portals-and-analytics.md): 開発者ポータル（Backstage・Port・Cortex・Compass）・
+  データ分析（Faros Community Edition・Fivetran の dbt・Atlassian Analytics）・開発生産性の SaaS（Findy Team+・DX の買収）
 
 ### design/ — 考察（推測を含む）
 
-| ドキュメント | 概要 |
-|---|---|
-| [solutions.md](design/solutions.md) | 解決策の一覧（「見つからない」の 4 種類・土台／探す／たどる／俯瞰する／気づく／考え方の 30 の案・選ぶ軸・落とし穴） |
-| [getting-started.md](design/getting-started.md) | 始め方（進める順番・正の置き場所の表・Jira キーの約束・玄関ページのテンプレート・完了の定義・リンク欠損率の計り方・週次ダイジェストの骨組み・基盤ごとの選び方） |
+- [solutions.md](design/solutions.md): 解決策の一覧（「見つからない」の 4 種類・土台／探す／たどる／俯瞰する／気づく／考え方の 30 の案・選ぶ軸・落とし穴）
+- [getting-started.md](design/getting-started.md): 始め方（進める順番・正の置き場所の表・Jira キーの約束・玄関ページのテンプレート・完了の定義・リンク欠損率の計り方・週次ダイジェストの骨組み・基盤ごとの選び方）
 
 ### その他
 
-| ドキュメント | 概要 |
-|---|---|
-| [references.md](references.md) | 参考文献（分野ごと・発行元と資料の種類つき） |
+- [references.md](references.md): 参考文献（分野ごと・発行元と資料の種類つき）
 
 ---
 
 ## 調べた範囲と限界
 
-- 調べた日: 2026-12-08。AI 製品のコネクタ・MCP サーバー・料金・提供時期は月単位で変わるので、使う前に公式のドキュメントで確かめる
-- Web 検索の結果の抜粋で内容を確かめた。全文を読んでいないページがある
-- 出典の多くはベンダー自身の資料。効果（時間の削減など）の独立した検証は見つからなかった
-- 見つからなかったもの: Confluence・Figma・FigJam・GitHub・Jira をすべて横断した国内の導入事例、Jira・Confluence・PR を結んだ GraphRAG の実運用の事例、「リンク欠損率」のような散らばり具合の指標を使っている事例
+- 調べた日: 2026-12-08。
+  AI 製品のコネクタ・MCP サーバー・料金・提供時期は月単位で変わるので、使う前に公式のドキュメントで確かめる
+- Web 検索の結果の抜粋で内容を確かめた。
+  全文を読んでいないページがある
+- 出典の多くはベンダー自身の資料。
+  効果（時間の削減など）の独立した検証は見つからなかった
+- 見つからなかったもの
+  - Confluence・Figma・FigJam・GitHub・Jira をすべて横断した国内の導入事例
+  - Jira・Confluence・PR を結んだ GraphRAG の実運用の事例
+  - 「リンク欠損率」のような散らばり具合の指標を使っている事例

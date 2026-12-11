@@ -1,12 +1,17 @@
-# 据え置き PC にスマホ・ノート PC からリモート接続する（Tailscale + RDP + Remote Control）
+# 据え置き PC にスマホ・ノート PC からリモート接続する
+
+Tailscale + RDP + Remote Control
 
 ## 概要
 
 蓋を閉じて据え置きにしたノート PC に、持ち運び用のノート PC やスマホから接続するための設定メモ。
 
-- 端末どうしは **Tailscale** でつなぐ。ルーターのポートを開けずに、家の外からでも自分の端末だけで閉じたネットワークを作れる
-- PC の画面そのものは、**Windows 11 Pro 標準のリモートデスクトップ（RDP）** で操作する。受け付けるのは Tailscale からの接続だけにしてある
-- Claude のセッションは **Remote Control** で、スマホやノート PC からそのまま続ける。`claude remote-control` を常駐させてあるので、スマホから新しいセッションも始められる
+- 端末どうしは **Tailscale** でつなぐ。
+  ルーターのポートを開けずに、家の外からでも自分の端末だけで閉じたネットワークを作れる
+- PC の画面そのものは、**Windows 11 Pro 標準のリモートデスクトップ（RDP）** で操作する。
+  受け付けるのは Tailscale からの接続だけにしてある
+- Claude のセッションは **Remote Control** で、スマホやノート PC からそのまま続ける。
+  `claude remote-control` を常駐させてあるので、スマホから新しいセッションも始められる
 
 > このリポジトリは公開されているため、Tailscale の IP アドレス、tailnet 名、アカウントのメールアドレスはここに書かない。
 > 必要なときは Tailscale の管理画面（Machines）か、各端末で `tailscale status` を実行して確認する。
@@ -29,11 +34,18 @@ flowchart LR
 
 ## 端末と現在の状態
 
-| 端末 | Tailscale 上の名前 | 役割 | 状態 |
-|---|---|---|---|
-| 据え置き PC（ASUS Vivobook 16、Windows 11 Pro） | `ota-note-asus` | 接続される側 | Tailscale（無人モード）、RDP 有効（Tailscale からのみ）、再起動のあと自動でサインインしてすぐロック |
-| 持ち運び用ノート PC（Surface） | `ota-surface` | 接続する側 | Tailscale 導入済み |
-| スマホ（Pixel 9a） | `pixel-9a` | 接続する側 | Tailscale 導入済み（使うときだけ VPN をオンにする） |
+- **据え置き PC（ASUS Vivobook 16、Windows 11 Pro）**
+  - Tailscale 上の名前: `ota-note-asus`
+  - 役割: 接続される側
+  - 状態: Tailscale（無人モード）、RDP 有効（Tailscale からのみ）、再起動のあと自動でサインインしてすぐロック
+- **持ち運び用ノート PC（Surface）**
+  - Tailscale 上の名前: `ota-surface`
+  - 役割: 接続する側
+  - 状態: Tailscale 導入済み
+- **スマホ（Pixel 9a）**
+  - Tailscale 上の名前: `pixel-9a`
+  - 役割: 接続する側
+  - 状態: Tailscale 導入済み（使うときだけ VPN をオンにする）
 
 MagicDNS が有効なので、tailnet の中では IP アドレスの代わりに `ota-note-asus` のような名前で接続できる。
 
@@ -77,7 +89,8 @@ powercfg /q SCHEME_CURRENT SUB_SLEEP
    & 'C:\Program Files\Tailscale\tailscale.exe' up --unattended
    ```
 
-   無人モードにしておくと、Windows からサインアウトしたときや、再起動してまだサインインしていないときでも Tailscale がつながったままになる。据え置き PC では必須。
+   無人モードにしておくと、Windows からサインアウトしたときや、再起動してまだサインインしていないときでも Tailscale がつながったままになる。
+   据え置き PC では必須。
    あとから切り替える場合は `tailscale set --unattended` でもよい。
 
 3. 確認する
@@ -93,11 +106,13 @@ powercfg /q SCHEME_CURRENT SUB_SLEEP
 
 Home は RDP で接続される側になれないため、Pro にした。
 
-1. BitLocker の回復キーが Microsoft アカウントに保存されているか確認する（https://account.microsoft.com/devices/recoverykey）。Pro にするとドライブの暗号化が BitLocker の扱いになるため
+1. BitLocker の回復キーが Microsoft アカウントに保存されているか確認する（[Microsoft アカウントの回復キーのページ](https://account.microsoft.com/devices/recoverykey)）。
+   Pro にするとドライブの暗号化が BitLocker の扱いになるため
 2. 「設定 → システム → ライセンス認証 → Windows のエディションをアップグレード → Microsoft Store を開く」から購入する（約 1.4 万円）
-3. 再起動すると Pro になる。アプリやデータはそのまま残る
+3. 再起動すると Pro になる。
+   アプリやデータはそのまま残る
 
-### 4. リモートデスクトップ（RDP）を Tailscale 限定で有効にする
+### 4. RDP を Tailscale 限定で有効にする
 
 「ターミナル (管理者)」で次をまとめて実行する。
 **ファイアウォールを先に絞ってから RDP を有効にする**ので、Wi-Fi の LAN から接続できる状態が一瞬もできない。
@@ -115,12 +130,14 @@ Enable-NetFirewallRule -Name RemoteDesktop-UserMode-In-TCP,RemoteDesktop-UserMod
 Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\PasswordLess\Device' -Name DevicePasswordLessBuildVersion -Value 0
 ```
 
-そのあと `Win + L` でロックし、「サインイン オプション」の鍵のアイコンから **Microsoft アカウントのパスワードで一度サインインする**。RDP では PIN や顔認証が使えず、パスワードを PC に覚えさせておく必要があるため。
+そのあと `Win + L` でロックし、「サインイン オプション」の鍵のアイコンから **Microsoft アカウントのパスワードで一度サインインする**。
+RDP では PIN や顔認証が使えず、パスワードを PC に覚えさせておく必要があるため。
 
 補足:
 
 - 使わない「シャドウ」（画面を横から見る機能）と WebSocket 経由の規則は、無効のまま同じ範囲に絞ってある
-- Tailscale 自身も「Tailscale-In」という規則を作り、この PC の Tailscale アドレス宛ての受信をすべて許可している。tailnet には自分の端末しかないので問題ないが、ほかの人を tailnet に招待するときは Tailscale の ACL で絞る
+- Tailscale 自身も「Tailscale-In」という規則を作り、この PC の Tailscale アドレス宛ての受信をすべて許可している。
+  tailnet には自分の端末しかないので問題ないが、ほかの人を tailnet に招待するときは Tailscale の ACL で絞る
 
 確認コマンド（PowerShell、管理者でなくてよい）:
 
@@ -144,11 +161,14 @@ Get-NetFirewallRule -Name 'RemoteDesktop*' | ForEach-Object {
 - セッションは claude.ai/code や Claude アプリ（スマホ）からそのまま続けられる
 - 「作業中はスリープさせない」もオン（ただしこれは蓋を閉じたときのスリープは止めないので、上の電源設定が必要）
 
-#### スマホから新しいセッションを始める（`claude remote-control` の常駐）
+#### スマホから新しいセッションを始める
+
+`claude remote-control` の常駐
 
 デスクトップアプリの設定だけでは、PC で始めたセッションを続けることしかできない。
 スマホから**新しい**セッションを始めるために、CLI の `claude remote-control` をサインイン時に自動で起動して、`C:\dev\inv` で待ち受けさせている。
-待ち受けている間は、スマホの Claude アプリ（Code）にこのフォルダが出て、そこから新しいセッションを始められる。処理は据え置き PC の上で動く。
+待ち受けている間は、スマホの Claude アプリ（Code）にこのフォルダが出て、そこから新しいセッションを始められる。
+処理は据え置き PC の上で動く。
 
 ```mermaid
 flowchart LR
@@ -161,17 +181,22 @@ flowchart LR
 
 使っているスクリプト（`scripts/windows/`）:
 
-| ファイル | 役割 |
-|---|---|
-| `start-claude-remote-control.ps1` | `claude remote-control` を起動し、終了したら 30 秒後に起動し直す。プロセスが残ったままサーバーとの接続が 5 分ない場合も、切れたとみなして起動し直す。`-Stop` で止める。ログは `%LOCALAPPDATA%\ClaudeRemoteControl\launcher.log` |
-| `register-claude-remote-control.ps1` | 上をサインイン時に起動するタスクを登録する（管理者権限は不要）。3 日で止まる既定の制限を外し、二重起動しないようにしてある |
-| `lock-after-autologon.ps1` | 再起動のあとの自動サインインで開いた画面をすぐロックする（下の「6.」）。本体の画面のセッションで、起動してから 10 分以内のときだけロックする |
-| `register-lock-after-autologon.ps1` | 上をサインインしたらすぐ、ウィンドウを出さずに起動するタスク「Lock after autologon」を登録する（管理者権限は不要） |
-| `resume-claude-session.ps1` | 止まったセッションを PC に残っている会話の記録から開き直し、スマホから続けられるようにする（下の「PC が再起動したときのセッション」）。`-List` で記録の一覧を出す |
+- `start-claude-remote-control.ps1`: `claude remote-control` を起動し、終了したら 30 秒後に起動し直す。
+  プロセスが残ったままサーバーとの接続が 5 分ない場合も、切れたとみなして起動し直す。
+  `-Stop` で止める。
+  ログは `%LOCALAPPDATA%\ClaudeRemoteControl\launcher.log`
+- `register-claude-remote-control.ps1`: 上をサインイン時に起動するタスクを登録する（管理者権限は不要）。
+  3 日で止まる既定の制限を外し、二重起動しないようにしてある
+- `lock-after-autologon.ps1`: 再起動のあとの自動サインインで開いた画面をすぐロックする（下の「6.」）。
+  本体の画面のセッションで、起動してから 10 分以内のときだけロックする
+- `register-lock-after-autologon.ps1`: 上をサインインしたらすぐ、ウィンドウを出さずに起動するタスク「Lock after autologon」を登録する（管理者権限は不要）
+- `resume-claude-session.ps1`: 止まったセッションを PC に残っている会話の記録から開き直し、スマホから続けられるようにする（下の「PC が再起動したときのセッション」）。
+  `-List` で記録の一覧を出す
 
 初回の準備:
 
-1. CLI でサインインする。**デスクトップアプリとは別にサインインが必要**（未サインインだと `You must be logged in to use Remote Control.` で終了する）
+1. CLI でサインインする。
+   **デスクトップアプリとは別にサインインが必要**（未サインインだと `You must be logged in to use Remote Control.` で終了する）
 
    ```powershell
    claude auth login
@@ -188,7 +213,8 @@ flowchart LR
    **答えるまでサーバーに登録されず、スマホに出てこない**（アプリには「`claude remote-control` を実行して」と表示される）。
    ウィンドウは最小化で起動するため、この確認が出ていることに気づきにくい。
    答えは `~/.claude.json` に保存される（`remoteDialogSeen`）ので、聞かれるのは最初の 1 回だけ（2026-11-11 に回答済み）
-4. ウィンドウに `✔ Connected · inventory · main` と出ればつながっている。スマホの Claude アプリの Code に、`ota-note-asus-...` という名前のセッションが出る
+4. ウィンドウに `✔ Connected · inventory · main` と出ればつながっている。
+   スマホの Claude アプリの Code に、`ota-note-asus-...` という名前のセッションが出る
 
 ほかのフォルダでも待ち受けたいときは、フォルダごとにタスクを登録する（1 フォルダにつき 1 プロセス）。
 初めてのフォルダは、先に一度 `claude` を起動して「信頼する」を選んでおく。
@@ -197,7 +223,8 @@ flowchart LR
 pwsh -File C:\dev\inv\scripts\windows\register-claude-remote-control.ps1 -WorkDir C:\dev\isucon2026 -TaskName 'Claude Remote Control (isucon2026)'
 ```
 
-> 親フォルダの `C:\dev` で待ち受ければ全リポジトリを 1 つで扱えるが、そのセッションでは各リポジトリの `.claude` の設定（isucon2026 のガードなど）や、`C:\dev\inv` のメモリが読み込まれない。そのため、リポジトリごとに待ち受けている。
+> 親フォルダの `C:\dev` で待ち受ければ全リポジトリを 1 つで扱えるが、そのセッションでは各リポジトリの `.claude` の設定（isucon2026 のガードなど）や、`C:\dev\inv` のメモリが読み込まれない。
+> そのため、リポジトリごとに待ち受けている。
 
 止める・確認する:
 
@@ -211,19 +238,30 @@ Get-Content "$env:LOCALAPPDATA\ClaudeRemoteControl\launcher.log" -Tail 20
 
 補足:
 
-- スマホから始めたセッションの権限確認（ファイル編集やコマンド実行の許可）は、スマホのアプリに出る。まとめて許可したいときは、`start-claude-remote-control.ps1` の `claude remote-control` に `--permission-mode acceptEdits` などを付ける
-- サインインしていないと動かない。再起動のあとは、下の「6.」の自動サインインでサインインし、その 30 秒後に起動する
+- スマホから始めたセッションの権限確認（ファイル編集やコマンド実行の許可）は、スマホのアプリに出る。
+  まとめて許可したいときは、`start-claude-remote-control.ps1` の `claude remote-control` に `--permission-mode acceptEdits` などを付ける
+- サインインしていないと動かない。
+  再起動のあとは、下の「6.」の自動サインインでサインインし、その 30 秒後に起動する
 - 止まってしまったときは、RDP で入ってタスクを起動し直す
-- `Stop-ScheduledTask` は使わない。タスクが起動したウィンドウ（conhost）だけが閉じて、中の claude が動いたまま取り残される（2026-11-11 に実際に起きた）。取り残されたものは、次に起動したときに自動で止める
-- Claude デスクトップアプリは自動で更新され、そのときに再起動する。デスクトップアプリのセッションは、再起動の間だけ Remote Control が切れて、起動後につながり直す。`claude remote-control` の待ち受けは別のプロセスなので影響を受けない
+- `Stop-ScheduledTask` は使わない。
+  タスクが起動したウィンドウ（conhost）だけが閉じて、中の claude が動いたまま取り残される（2026-11-11 に実際に起きた）。
+  取り残されたものは、次に起動したときに自動で止める
+- Claude デスクトップアプリは自動で更新され、そのときに再起動する。
+  デスクトップアプリのセッションは、再起動の間だけ Remote Control が切れて、起動後につながり直す。
+  `claude remote-control` の待ち受けは別のプロセスなので影響を受けない
 
 #### PC が再起動したときのセッション
 
 再起動すると、PC で動いていた Claude のセッションはすべて止まる（会話の記録は PC に残る）。
 
-- **`claude remote-control` のセッション**：待ち受けが止まってから**約 4 時間以内**に待ち受けを起動し直すと、止まる前のセッションがすべて戻ってくる（`claude remote-control` の仕様）。待ち受けはサインインの 30 秒後に自動で起動するので、4 時間以内にサインインすれば何もしなくてよい。4 時間を過ぎると戻らず、新しいセッションだけになる
-- **4 時間を過ぎたセッション**：会話の記録は PC に残っているので、`resume-claude-session.ps1` で開き直す（下の「止まったセッションを開き直す」）。待ち受けで始めたセッションは、`ota-note-asus-...` とは別の新しいセッションとしてアプリに出る
-- **デスクトップアプリのセッション**：アプリを起動してセッションを開き直すと、同じ claude.ai のセッションにつながり直す。PC の前にいないときは、`resume-claude-session.ps1` でも同じセッションに戻せる。アプリのスタートアップはオフ（2026-12-09 に確認）なので、自動でサインインしてもアプリは起動しない（「あとでやること」を参照）
+- **`claude remote-control` のセッション**：待ち受けが止まってから**約 4 時間以内**に待ち受けを起動し直すと、止まる前のセッションがすべて戻ってくる（`claude remote-control` の仕様）。
+  待ち受けはサインインの 30 秒後に自動で起動するので、4 時間以内にサインインすれば何もしなくてよい。
+  4 時間を過ぎると戻らず、新しいセッションだけになる
+- **4 時間を過ぎたセッション**：会話の記録は PC に残っているので、`resume-claude-session.ps1` で開き直す（下の「止まったセッションを開き直す」）。
+  待ち受けで始めたセッションは、`ota-note-asus-...` とは別の新しいセッションとしてアプリに出る
+- **デスクトップアプリのセッション**：アプリを起動してセッションを開き直すと、同じ claude.ai のセッションにつながり直す。
+  PC の前にいないときは、`resume-claude-session.ps1` でも同じセッションに戻せる。
+  アプリのスタートアップはオフ（2026-12-09 に確認）なので、自動でサインインしてもアプリは起動しない（「あとでやること」を参照）
 
 #### 止まったセッションを開き直す
 
@@ -237,17 +275,27 @@ pwsh -File C:\dev\inv\scripts\windows\resume-claude-session.ps1 -List
 pwsh -File C:\dev\inv\scripts\windows\resume-claude-session.ps1 -SessionId <ID> -Name 'G2 Watch リモコン（再開）'
 ```
 
-- `claude --resume <ID> --remote-control <名前>` を、記録に残っている作業フォルダで、タスク スケジューラ経由で最小化したウィンドウで起動する。Claude のセッションの中から直接起動すると、そのセッションが終わるときに一緒に止まることがある（ジョブ オブジェクトに入っている）ため
+- `claude --resume <ID> --remote-control <名前>` を、記録に残っている作業フォルダで、タスク スケジューラ経由で最小化したウィンドウで起動する。
+  Claude のセッションの中から直接起動すると、そのセッションが終わるときに一緒に止まることがある（ジョブ オブジェクトに入っている）ため
 - `claude remote-control --session-id <ID>` で元のセッションにつなぎ直す方法もあるが、同じフォルダで待ち受けが動いていると「already served」で断られるので使っていない
-- Claude は前の会話を読み込んだ状態で始まる。ただしアプリには「PC の Claude Code が古いので前のメッセージは表示しない」と出て、前のメッセージは見えない
+- Claude は前の会話を読み込んだ状態で始まる。
+  ただしアプリには「PC の Claude Code が古いので前のメッセージは表示しない」と出て、前のメッセージは見えない
 - 閉じるときは、タスクバーの「Claude Resume - ...」のウィンドウを閉じる
 
-**起動時の確認で止まる**（2026-12-09 に実際に起きた）。ウィンドウに確認が出ると、答えるまでスマホから使えない。アプリにはセッションが出るので、つながったように見える。スクリプトは起動後に画面を読み、次のように答える。
+**起動時の確認で止まる**（2026-12-09 に実際に起きた）。
+ウィンドウに確認が出ると、答えるまでスマホから使えない。
+アプリにはセッションが出るので、つながったように見える。
+スクリプトは起動後に画面を読み、次のように答える。
 
-| 確認 | 出るとき | 答え方 |
-|---|---|---|
-| Resume this conversation? | しばらく使っていない大きな会話（例: 2 日、798k トークン）。続けると 5 時間ごとの利用上限の何 % を使うかが出る（例: 約 15%） | Resume（初期値）。使う割合はスクリプトが表示する |
-| Claude in Chrome extension detected | Chrome に拡張機能が入っていて、まだ答えていないとき | `--no-chrome` を付けて出ないようにしている。出たら初期値（使わない）で答える |
+- **Resume this conversation?**
+  - 出るとき: しばらく使っていない大きな会話（例: 2 日、798k トークン）。
+    続けると 5 時間ごとの利用上限の何 % を使うかが出る（例: 約 15%）
+  - 答え方: Resume（初期値）。
+    使う割合はスクリプトが表示する
+- **Claude in Chrome extension detected**
+  - 出るとき: Chrome に拡張機能が入っていて、まだ答えていないとき
+  - 答え方: `--no-chrome` を付けて出ないようにしている。
+    出たら初期値（使わない）で答える
 
 実際に開き直したセッション（2026-12-09）:
 
@@ -261,14 +309,26 @@ pwsh -File C:\dev\inv\scripts\windows\resume-claude-session.ps1 -SessionId <ID> 
 
 実際の記録:
 
-| 日時 | 何が起きたか | セッション |
-|---|---|---|
-| 2026-11-12 2:29 | Windows Update の再起動。起動の約 20 秒後にサインインしていた（夜中なので、更新後の自動サインインと思われる）。待ち受けは 2:30 に起動 | 4 時間以内なので戻る条件を満たしていた |
-| 2026-11-14 3:29、3:30 | Windows Update の再起動が 2 回続いた（2 回目は更新の仕上げ）。2 回目のあとは自動でサインインせず、19:40 にサインインするまで約 16 時間止まっていた | 4 時間を過ぎたので戻らなかった |
-| 2026-11-21 2:30、2:32 | Windows Update の再起動が 2 回続いた。自動でサインインせず、11/22 0:06 にサインインするまで約 22 時間止まっていた | 4 時間を過ぎたので戻らなかった |
-| 2026-12-09 5:00、5:02 | Windows Update（12 月のセキュリティ更新 KB5135566）の再起動が 2 回続いた。自動でサインインせず、9:45 に RDP で入るまで約 4 時間 45 分止まっていた | 4 時間を過ぎたので戻らなかった |
+- **2026-11-12 2:29**
+  - 何が起きたか: Windows Update の再起動。
+    起動の約 20 秒後にサインインしていた（夜中なので、更新後の自動サインインと思われる）。
+    待ち受けは 2:30 に起動
+  - セッション: 4 時間以内なので戻る条件を満たしていた
+- **2026-11-14 3:29、3:30**
+  - 何が起きたか: Windows Update の再起動が 2 回続いた（2 回目は更新の仕上げ）。
+    2 回目のあとは自動でサインインせず、19:40 にサインインするまで約 16 時間止まっていた
+  - セッション: 4 時間を過ぎたので戻らなかった
+- **2026-11-21 2:30、2:32**
+  - 何が起きたか: Windows Update の再起動が 2 回続いた。
+    自動でサインインせず、11/22 0:06 にサインインするまで約 22 時間止まっていた
+  - セッション: 4 時間を過ぎたので戻らなかった
+- **2026-12-09 5:00、5:02**
+  - 何が起きたか: Windows Update（12 月のセキュリティ更新 KB5135566）の再起動が 2 回続いた。
+    自動でサインインせず、9:45 に RDP で入るまで約 4 時間 45 分止まっていた
+  - セッション: 4 時間を過ぎたので戻らなかった
 
-更新のあとの自動サインイン（Windows の「更新後にサインイン情報を使って自動で設定を完了する」と思われる）は、11/12 の 1 回しか働かなかった。理由は分かっていない。
+更新のあとの自動サインイン（Windows の「更新後にサインイン情報を使って自動で設定を完了する」と思われる）は、11/12 の 1 回しか働かなかった。
+理由は分かっていない。
 確実に戻るよう、下の「6.」で再起動のたびに自動でサインインするようにした（2026-12-09）。
 
 #### スマホへの通知
@@ -276,12 +336,11 @@ pwsh -File C:\dev\inv\scripts\windows\resume-claude-session.ps1 -SessionId <ID> 
 Remote Control につながっているセッションは、スマホの Claude アプリに通知を送れる（デスクトップアプリのセッションからも届くことを確認済み、2026-11-11）。
 `~/.claude/settings.json` で次の 2 つをオンにしてある（`/config` の表示名はかっこ内）。
 
-| 設定 | 通知が来るとき |
-|---|---|
-| `inputNeededNotifEnabled`（Push when actions required） | コマンドの実行許可を求められたとき、Claude から質問されたとき |
-| `agentPushNotifEnabled`（Push when Claude decides） | 長い作業が終わったときなど、Claude が知らせるべきと判断したとき |
+- `inputNeededNotifEnabled`（Push when actions required）: コマンドの実行許可を求められたとき、Claude から質問されたとき
+- `agentPushNotifEnabled`（Push when Claude decides）: 長い作業が終わったときなど、Claude が知らせるべきと判断したとき
 
-- 「回答が終わるたびに通知」という設定はない。確実に欲しいときはプロンプトに「終わったら通知して」と書く
+- 「回答が終わるたびに通知」という設定はない。
+  確実に欲しいときはプロンプトに「終わったら通知して」と書く
 - PC でそのセッションを操作している間は送られない
 - スマホ側では、Claude アプリの通知を許可し、「設定 → アプリ → Claude → アプリのバッテリー使用量」を「制限なし」にしておく（電池の最適化で通知が遅れるため）
 - `/config` に「No mobile registered」と出たら、スマホで Claude アプリを一度開く
@@ -299,16 +358,22 @@ flowchart LR
   rc --> back["止まる前のセッションが戻る<br/>（止まってから 4 時間以内）"]
 ```
 
-| 案 | 再起動のあと | 引き換えになること |
-|---|---|---|
-| **自動でサインインする（採用）** | 停電を含め、どの再起動でも 1 分ほどで待ち受けが戻る | Microsoft アカウントのパスワードが PC の中（LSA シークレット）に暗号化して保存される。管理者権限があれば取り出せる |
-| サインイン中は自動で再起動しない（不採用。下の「検討した別案」） | 再起動の回数が減る | 更新を反映するには自分で再起動が要る。停電などの再起動では今までどおり止まる |
+- **自動でサインインする（採用）**
+  - 再起動のあと: 停電を含め、どの再起動でも 1 分ほどで待ち受けが戻る
+  - 引き換えになること: Microsoft アカウントのパスワードが PC の中（LSA シークレット）に暗号化して保存される。
+    管理者権限があれば取り出せる
+- **サインイン中は自動で再起動しない（不採用。下の「検討した別案」）**
+  - 再起動のあと: 再起動の回数が減る
+  - 引き換えになること: 更新を反映するには自分で再起動が要る。
+    停電などの再起動では今までどおり止まる
 
-どちらの案でも、再起動の瞬間に進んでいた作業（ターン）は途中で切れる。戻ったセッションで、もう一度頼み直す。
+どちらの案でも、再起動の瞬間に進んでいた作業（ターン）は途中で切れる。
+戻ったセッションで、もう一度頼み直す。
 
 手順:
 
-1. ロックするタスクを登録する（管理者権限は不要）。**自動サインインより先に登録しておく**
+1. ロックするタスクを登録する（管理者権限は不要）。
+   **自動サインインより先に登録しておく**
 
    ```powershell
    pwsh -File C:\dev\inv\scripts\windows\register-lock-after-autologon.ps1
@@ -341,13 +406,17 @@ Get-Content "$env:LOCALAPPDATA\ClaudeRemoteControl\launcher.log" -Tail 5
 
 注意:
 
-- 起動してから画面がロックされるまでの数秒間は、本体の画面が開いたままになる。蓋を閉じて家に置いているので許容している
-- Microsoft アカウントのパスワードを変えたら、netplwiz でもう一度設定する。古いパスワードのままだと自動サインインに失敗する
+- 起動してから画面がロックされるまでの数秒間は、本体の画面が開いたままになる。
+  蓋を閉じて家に置いているので許容している
+- Microsoft アカウントのパスワードを変えたら、netplwiz でもう一度設定する。
+  古いパスワードのままだと自動サインインに失敗する
 - 元に戻すとき: netplwiz でチェックを付け直し、`pwsh -File C:\dev\inv\scripts\windows\register-lock-after-autologon.ps1 -Unregister`
 
 #### 検討した別案: サインイン中は自動で再起動しない
 
-再起動そのものを減らす案。2026-12-09 に、自動サインインだけにすることにして採用しなかった。入れる場合は「ターミナル (管理者)」で次を実行する（Microsoft の「Manage device restarts after updates」にある組み合わせ）。
+再起動そのものを減らす案。
+2026-12-09 に、自動サインインだけにすることにして採用しなかった。
+入れる場合は「ターミナル (管理者)」で次を実行する（Microsoft の「Manage device restarts after updates」にある組み合わせ）。
 
 ```powershell
 $au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
@@ -358,10 +427,15 @@ Set-ItemProperty -Path $au -Name AUOptions -Value 4 -Type DWord
 Set-ItemProperty -Path $au -Name NoAutoRebootWithLoggedOnUsers -Value 1 -Type DWord
 ```
 
-- 再起動は自分でするまで行われない。セキュリティ更新は再起動するまで効かない
+- 再起動は自分でするまで行われない。
+  セキュリティ更新は再起動するまで効かない
 - RDP を切断したままにすると、サインインしていない扱いになって再起動されることがある
 - Microsoft の文書には、この設定は説明どおりに動かないことがあると書かれている
-- 元に戻すとき: `Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Name AUOptions, NoAutoRebootWithLoggedOnUsers`
+- 元に戻すとき:
+
+  ```powershell
+  Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Name AUOptions, NoAutoRebootWithLoggedOnUsers
+  ```
 
 ## 接続する側の設定
 
@@ -385,7 +459,8 @@ Set-ItemProperty -Path $au -Name NoAutoRebootWithLoggedOnUsers -Value 1 -Type DW
 2. `Win + R` → `mstsc` で「リモート デスクトップ接続」を開く
 3. コンピューターに `ota-note-asus` と入れて「接続」
 4. ユーザー名は `MicrosoftAccount\<Microsoft アカウントのメールアドレス>`、パスワードは Microsoft アカウントのパスワード
-5. 初回は「リモート コンピューターの ID を識別できません」と出る。自己署名の証明書のためで、Tailscale 経由なら「このコンピューターへの接続について今後確認しない」にチェックして「はい」でよい
+5. 初回は「リモート コンピューターの ID を識別できません」と出る。
+   自己署名の証明書のためで、Tailscale 経由なら「このコンピューターへの接続について今後確認しない」にチェックして「はい」でよい
 
 Microsoft Store の「Windows App」を使っても同じように接続できる。
 
@@ -396,36 +471,64 @@ Microsoft Store の「Windows App」を使っても同じように接続でき�
 3. 「+」→「PC を追加」で、PC 名に `ota-note-asus`、ユーザー アカウントに Microsoft アカウントのメールアドレスとパスワードを登録する
 4. 追加した PC をタップして接続する（初回の証明書の確認は「接続」でよい）
 
-スマホでは、タッチ操作とマウス ポインター操作を画面上部のバーで切り替えられる。長文を打つなら Bluetooth キーボードがあると快適。
+スマホでは、タッチ操作とマウス ポインター操作を画面上部のバーで切り替えられる。
+長文を打つなら Bluetooth キーボードがあると快適。
 
 ### 使うときの注意
 
-- **作業を終えるときは、ウィンドウを閉じる（切断する）だけにする。** 「サインアウト」すると、Claude を含むアプリがすべて閉じてしまう
-- RDP で接続している間、据え置き PC 側の画面はロックされる。戻ったら普通にサインインすれば、同じ画面の続きから使える
-- 同時に使えるのは 1 つの接続だけ。スマホからつなぐと、Surface の接続は切れる（画面はそのまま引き継がれる）
+- **作業を終えるときは、ウィンドウを閉じる（切断する）だけにする。**
+  「サインアウト」すると、Claude を含むアプリがすべて閉じてしまう
+- RDP で接続している間、据え置き PC 側の画面はロックされる。
+  戻ったら普通にサインインすれば、同じ画面の続きから使える
+- 同時に使えるのは 1 つの接続だけ。
+  スマホからつなぐと、Surface の接続は切れる（画面はそのまま引き継がれる）
 
 ## リモートデスクトップ方式の比較
 
 Windows 11 Home は標準のリモートデスクトップ（RDP）で接続される側になれないため、次の中から選んだ（2026-11 時点の情報）。
 
-**結論: Windows 11 Pro + RDP にした。** 長く開発機として使ううえで、操作性、モニターなしで動くこと、安全性のどれも一番だったため。
+**結論: Windows 11 Pro + RDP にした。**
+長く開発機として使ううえで、操作性、モニターなしで動くこと、安全性のどれも一番だったため。
 
-- Microsoft Store のアップグレード（約 1.4 万円）は**この PC 専用で、次の PC には引き継げない**。この PC を使う間の利用料と考える
+- Microsoft Store のアップグレード（約 1.4 万円）は**この PC 専用で、次の PC には引き継げない**。
+  この PC を使う間の利用料と考える
 - 次の PC は、買うときに Pro のモデルを選ぶ（BTO なら約 9 千〜1 万円の追加が相場）
 - 次の PC にも同じライセンスを移したい場合だけ、パッケージ版（約 2.2 万円〜、一度に 1 台まで移せる）を選ぶ
 - 接続する側（Surface など）は Home のままでよい
 
-| | Windows 11 Pro + RDP | RustDesk | Chrome リモート デスクトップ | Parsec |
-|---|---|---|---|---|
-| 費用 | Pro へのアップグレード 約 1.4 万円（買い切り） | 無料（オープンソース） | 無料 | 個人利用は無料 |
-| ノート PC からの操作性 | ◎ 接続側の画面サイズに合わせて表示、日本語入力も PC 側でそのまま | ○ | ○ | ◎ とても滑らか |
-| スマホからの操作性 | △ 解像度が固定の選択肢のみ、文字が小さいという報告あり | ○ Ctrl / Alt / Shift / Win などの特殊キー表示あり | △ アプリが Web 版になり不安定との評価 | × Android 版は公式に「実験的」 |
-| モニターなしで使えるか | ◎ 不要（専用の画面を作る） | △ ダミープラグか仮想ディスプレイが要る | △ 同左 | ○ 無料の仮想ディスプレイ機能あり |
-| 安全性 | ◎ Tailscale の中だけで完結、外部サーバーを使わない | ○ Tailscale 経由で直接接続できる。初期設定では公開 ID サーバーにも登録されるので強いパスワードが必須 | ○ Google アカウント + PIN。Google のサーバーを経由 | ○ Parsec アカウント。Parsec のサーバーで仲介 |
+- **費用**
+  - Windows 11 Pro + RDP: Pro へのアップグレード 約 1.4 万円（買い切り）
+  - RustDesk: 無料（オープンソース）
+  - Chrome リモート デスクトップ: 無料
+  - Parsec: 個人利用は無料
+- **ノート PC からの操作性**
+  - Windows 11 Pro + RDP: ◎ 接続側の画面サイズに合わせて表示、日本語入力も PC 側でそのまま
+  - RustDesk: ○
+  - Chrome リモート デスクトップ: ○
+  - Parsec: ◎ とても滑らか
+- **スマホからの操作性**
+  - Windows 11 Pro + RDP: △ 解像度が固定の選択肢のみ、文字が小さいという報告あり
+  - RustDesk: ○ Ctrl / Alt / Shift / Win などの特殊キー表示あり
+  - Chrome リモート デスクトップ: △ アプリが Web 版になり不安定との評価
+  - Parsec: × Android 版は公式に「実験的」
+- **モニターなしで使えるか**
+  - Windows 11 Pro + RDP: ◎ 不要（専用の画面を作る）
+  - RustDesk: △ ダミープラグか仮想ディスプレイが要る
+  - Chrome リモート デスクトップ: △ 同左
+  - Parsec: ○ 無料の仮想ディスプレイ機能あり
+- **安全性**
+  - Windows 11 Pro + RDP: ◎ Tailscale の中だけで完結、外部サーバーを使わない
+  - RustDesk: ○ Tailscale 経由で直接接続できる。
+    初期設定では公開 ID サーバーにも登録されるので強いパスワードが必須
+  - Chrome リモート デスクトップ: ○ Google アカウント + PIN。
+    Google のサーバーを経由
+  - Parsec: ○ Parsec アカウント。
+    Parsec のサーバーで仲介
 
 メモ:
 
-- 画面をそのまま映す方式（RustDesk / Chrome / Parsec）は、蓋を閉じてモニターも外すと映す画面がなくなり、真っ黒になることがある。HDMI ダミープラグ（千円前後）を挿せば解決する
+- 画面をそのまま映す方式（RustDesk / Chrome / Parsec）は、蓋を閉じてモニターも外すと映す画面がなくなり、真っ黒になることがある。
+  HDMI ダミープラグ（千円前後）を挿せば解決する
 
 ## あとでやること
 
@@ -446,19 +549,34 @@ Windows 11 Home は標準のリモートデスクトップ（RDP）で接続さ�
 
 ## うまくつながらないとき
 
-| 症状 | 確認すること |
-|---|---|
-| 管理画面で据え置き PC が offline | PC の電源アダプターが抜けてスリープしていないか。蓋を開けるか電源ボタンで復帰する |
-| スマホから届かない | スマホの Tailscale アプリで VPN がオンになっているか |
-| RDP で「ユーザー名またはパスワードが正しくありません」 | 据え置き PC で一度パスワードでサインインしたか。ユーザー名に `MicrosoftAccount\` を付けているか。「Windows Hello サインインのみ」がオンに戻っていないか |
-| RDP で「リモート コンピューターに接続できません」 | 接続する側の Tailscale がつながっているか。PC 名の代わりに Tailscale の IP アドレス（`tailscale status` で確認）でも試す |
-| 再起動後に Claude が動いていない | `query user` に console の行があるか（自動でサインインしたか）。なければ netplwiz の設定を見る（パスワードを変えたあとは設定し直しが要る）。デスクトップアプリは、スタートアップがオフだと自動では起動しない |
-| 再起動のあと、スマホで前のセッションを続けられない | 待ち受けが止まってから 4 時間を過ぎている。`resume-claude-session.ps1` で開き直す（「止まったセッションを開き直す」を参照） |
-| 開き直したセッションに送っても動かない | PC のウィンドウで確認が出たまま止まっている（「止まったセッションを開き直す」の表）。RDP でタスクバーの「Claude Resume - ...」を開いて答える |
-| CLI で「this sign-in can end at any time from now until ...」と出る | CLI のサインインに期限が近い（2026-12-09 に「12-10 まで」と出た）。切れると待ち受けも動かなくなる。期限の前に `claude auth login` でサインインし直す。無人で動かす用途には `claude setup-token` を使うよう案内される |
-| スマホのアプリにフォルダが出ない | `Get-ScheduledTask -TaskName 'Claude Remote Control (inv)'` が Running か。`launcher.log` に終了や「接続が 5 分ない」が並んでいたら、最小化されたウィンドウを開いて見る（未サインインなら `claude auth login`、`Enable Remote Control? (y/n)` が出ていたら `y` と Enter） |
-| スマホで Remote Control が切れた | デスクトップアプリのセッションなら、アプリの自動更新による再起動の可能性が高い（アプリが起動し直せばつながり直す）。`claude remote-control` の待ち受けなら、5 分以内に自動で起動し直す（つながっている間は、サーバーへの接続が常に 1 本残るので、それがなくなったら切れたとみなしている）。`launcher.log` に「接続が 5 分ない」と出ていれば、それが働いた記録。何度も並んでいたら、ウィンドウを開いて確認やエラーが出ていないか見る |
-| 半年ほどたって急につながらない | key expiry が切れている。管理画面で再認証し、Disable key expiry にする |
+- **管理画面で据え置き PC が offline**: PC の電源アダプターが抜けてスリープしていないか。
+  蓋を開けるか電源ボタンで復帰する
+- **スマホから届かない**: スマホの Tailscale アプリで VPN がオンになっているか
+- **RDP で「ユーザー名またはパスワードが正しくありません」**: 据え置き PC で一度パスワードでサインインしたか。
+  ユーザー名に `MicrosoftAccount\` を付けているか。
+  「Windows Hello サインインのみ」がオンに戻っていないか
+- **RDP で「リモート コンピューターに接続できません」**: 接続する側の Tailscale がつながっているか。
+  PC 名の代わりに Tailscale の IP アドレス（`tailscale status` で確認）でも試す
+- **再起動後に Claude が動いていない**: `query user` に console の行があるか（自動でサインインしたか）。
+  なければ netplwiz の設定を見る（パスワードを変えたあとは設定し直しが要る）。
+  デスクトップアプリは、スタートアップがオフだと自動では起動しない
+- **再起動のあと、スマホで前のセッションを続けられない**: 待ち受けが止まってから 4 時間を過ぎている。
+  `resume-claude-session.ps1` で開き直す（「止まったセッションを開き直す」を参照）
+- **開き直したセッションに送っても動かない**: PC のウィンドウで確認が出たまま止まっている（「止まったセッションを開き直す」の表）。
+  RDP でタスクバーの「Claude Resume - ...」を開いて答える
+- **CLI で「this sign-in can end at any time from now until ...」と出る**: CLI のサインインに期限が近い（2026-12-09 に「12-10 まで」と出た）。
+  切れると待ち受けも動かなくなる。
+  期限の前に `claude auth login` でサインインし直す。
+  無人で動かす用途には `claude setup-token` を使うよう案内される
+- **スマホのアプリにフォルダが出ない**: `Get-ScheduledTask -TaskName 'Claude Remote Control (inv)'` が Running か。
+  `launcher.log` に終了や「接続が 5 分ない」が並んでいたら、最小化されたウィンドウを開いて見る。
+  未サインインなら `claude auth login`、`Enable Remote Control? (y/n)` が出ていたら `y` と Enter
+- **スマホで Remote Control が切れた**: デスクトップアプリのセッションなら、アプリの自動更新による再起動の可能性が高い（アプリが起動し直せばつながり直す）。
+  `claude remote-control` の待ち受けなら、5 分以内に自動で起動し直す（つながっている間は、サーバーへの接続が常に 1 本残るので、それがなくなったら切れたとみなしている）。
+  `launcher.log` に「接続が 5 分ない」と出ていれば、それが働いた記録。
+  何度も並んでいたら、ウィンドウを開いて確認やエラーが出ていないか見る
+- **半年ほどたって急につながらない**: key expiry が切れている。
+  管理画面で再認証し、Disable key expiry にする
 
 ## 参考
 

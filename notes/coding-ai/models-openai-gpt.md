@@ -1,11 +1,13 @@
 # OpenAI GPT モデル比較
 
 > 最終更新: 2026年4月14日  
-> 公式ドキュメント: https://openai.com/index/introducing-gpt-5/
+> 公式ドキュメント: [Introducing GPT-5](https://openai.com/index/introducing-gpt-5/)
 
 ## モデルファミリー概要
 
-OpenAI が開発する GPT ファミリー。GitHub Copilot では GPT-4.1 から GPT-5.4 まで複数のモデルが利用可能。GPT-5 は2つのモデル（高速応答用 + 複雑問題用）とルーター機能からなる統合システム。
+OpenAI が開発する GPT ファミリー。
+GitHub Copilot では GPT-4.1 から GPT-5.4 まで複数のモデルが利用可能。
+GPT-5 は2つのモデル（高速応答用 + 複雑問題用）とルーター機能からなる統合システム。
 
 ## GitHub Copilot で利用可能なモデル
 
@@ -19,7 +21,8 @@ OpenAI が開発する GPT ファミリー。GitHub Copilot では GPT-4.1 か�
 | GPT-5.4 | GA | 1x | 最新のフラッグシップ |
 | GPT-5.4 mini | GA | 0.33x | 5.4の小型版、コスト効率良好 |
 
-**注**: GPT-5.1 は 2026年4月15日にリタイア予定。後継は GPT-5.3-Codex。
+**注**: GPT-5.1 は 2026年4月15日にリタイア予定。
+後継は GPT-5.3-Codex。
 
 ## GPT-5 の特徴（公式発表に基づく）
 
@@ -46,7 +49,8 @@ GPT-5 は単一モデルではなく、以下の2つのモデルとルーター�
 
 ## Codex モデルについて
 
-GPT-5.2-Codex、GPT-5.3-Codex はコーディングタスクに特化したファインチューニング版。GitHub Copilot のエージェントモードやクラウドエージェントでの利用に最適化されている。
+GPT-5.2-Codex、GPT-5.3-Codex はコーディングタスクに特化したファインチューニング版。
+GitHub Copilot のエージェントモードやクラウドエージェントでの利用に最適化されている。
 
 ## Raptor mini / Goldeneye
 
@@ -70,6 +74,6 @@ GPT-5.2-Codex、GPT-5.3-Codex はコーディングタスクに特化したフ�
 
 ## 参考リンク
 
-- GPT-5 発表: https://openai.com/index/introducing-gpt-5/
-- OpenAI API モデル一覧: https://platform.openai.com/docs/models
-- GitHub Copilot 対応モデル: https://docs.github.com/en/copilot/reference/ai-models/supported-models
+- [GPT-5 発表](https://openai.com/index/introducing-gpt-5/)
+- [OpenAI API モデル一覧](https://platform.openai.com/docs/models)
+- [GitHub Copilot 対応モデル](https://docs.github.com/en/copilot/reference/ai-models/supported-models)

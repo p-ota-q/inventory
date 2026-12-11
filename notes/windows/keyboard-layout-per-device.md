@@ -45,7 +45,7 @@
 
 1. レジストリエディターを起動（`Win + R` → `regedit`）
 2. 以下のパスをたどる:
-   ```
+   ```text
    HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Enum\<デバイスインスタンスパス>\Device Parameters
    ```
 3. `Device Parameters` 内で右クリック →「新規」→「DWORD (32ビット) 値」を2つ作成する
