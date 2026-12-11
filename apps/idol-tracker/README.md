@@ -5,7 +5,7 @@
 
 ## しくみ
 
-```
+```text
 GitHub Actions（手動 or 毎週月曜）
   1. 検索     固定URL ＋「項目 × クエリテンプレート」で検索API
   2. 取得     robots.txt を守って本文を取得（X/Instagram等は本文を取らない）
@@ -20,7 +20,8 @@ GitHub Actions（手動 or 毎週月曜）
 GitHub Pages（docs/）が docs/data/*.json を読んで表示
 ```
 
-AIは「どこを探すか」には使わず、「取得したページから項目を抜き出す」ことだけに使います。探索範囲はプログラムと `config/` のチェックリストで固定しているので、AI任せによる取りこぼしが起きにくく、起きても収集レポートで空欄として見えます。
+AIは「どこを探すか」には使わず、「取得したページから項目を抜き出す」ことだけに使います。
+探索範囲はプログラムと `config/` のチェックリストで固定しているので、AI任せによる取りこぼしが起きにくく、起きても収集レポートで空欄として見えます。
 
 ### 信頼度のルール
 
@@ -34,32 +35,46 @@ AIは「どこを探すか」には使わず、「取得したページから項
 
 ## セットアップ
 
-このアプリは inventory モノレポの `apps/idol-tracker/` にあります。ワークフローはリポジトリ直下の `.github/workflows/idol-tracker-*.yml` に置いてあり、いずれも `apps/idol-tracker` をカレントディレクトリとして動きます。
+このアプリは inventory モノレポの `apps/idol-tracker/` にあります。
+ワークフローはリポジトリ直下の `.github/workflows/idol-tracker-*.yml` に置いてあり、いずれも `apps/idol-tracker` をカレントディレクトリとして動きます。
 
-1. **Settings → Pages** で Source に「GitHub Actions」を選びます（この操作だけは画面から行う必要があります。`configure-pages` の `enablement` による自動有効化は `GITHUB_TOKEN` の権限では失敗します）。リポジトリ共通の `pages` ワークフローが `apps/idol-tracker/docs` を `/idol-tracker/` に配信するので、数分で `https://<ユーザー名>.github.io/inventory/idol-tracker/` が開けるようになります（配信の設定はリポジトリ直下の `site/pages.json`）（モノレポではブランチ配信の `/docs` が使えないため、この方式です）。
+1. **Settings → Pages** で Source に「GitHub Actions」を選びます。
+   この操作だけは画面から行う必要があります。
+   `configure-pages` の `enablement` による自動有効化は `GITHUB_TOKEN` の権限では失敗します。
+   リポジトリ共通の `pages` ワークフローが `apps/idol-tracker/docs` を `/idol-tracker/` に配信します。
+   数分で `https://<ユーザー名>.github.io/inventory/idol-tracker/` が開けるようになります。
+   配信の設定はリポジトリ直下の `site/pages.json` です。
+   モノレポではブランチ配信の `/docs` が使えないため、この方式です。
 2. **Settings → Secrets and variables → Actions** に登録します（収集を動かすときだけ必要。表示だけなら不要）。
    - `ANTHROPIC_API_KEY`（AI抽出用）
    - `BRAVE_API_KEY`（検索用。Google を使う場合は `GOOGLE_API_KEY` と `GOOGLE_CSE_ID` を登録し、Variables に `SEARCH_PROVIDER=google`）
 3. **Settings → Actions → General** の一番下で「Allow GitHub Actions to create and approve pull requests」をオンにします。
 4. **Actions → idol-tracker collect → Run workflow** を実行します。
 
-検索APIとClaude APIの無料枠・料金は変わることがあるので、各サービスの公式ページで確認してください。費用の大部分はAI抽出なので、`max_pages_per_person`（1人あたりの取得ページ数）とモデル（Variables の `EXTRACT_MODEL`）で調整できます。
+検索APIとClaude APIの無料枠・料金は変わることがあるので、各サービスの公式ページで確認してください。
+費用の大部分はAI抽出なので、`max_pages_per_person`（1人あたりの取得ページ数）とモデル（Variables の `EXTRACT_MODEL`）で調整できます。
 
 ## 人物を追加する
 
 Actions → idol-tracker collect → Run workflow に次を入れます。
 
-| 入力 | 例 | メモ |
-|---|---|---|
-| name | 調べたい人の名前 | 検索に使う表記 |
-| slug | 半角英数と_ | URLとファイル名に使うID。ハロプロなら公式プロフィールURLの末尾に合わせると、公式ページを検索に頼らず必ず取りに行きます |
-| group | angerme | `apps/idol-tracker/config/groups.yaml` のキー |
+- **name**
+  - 例: 調べたい人の名前
+  - メモ: 検索に使う表記
+- **slug**
+  - 例: 半角英数と_
+  - メモ: URLとファイル名に使うID。
+    ハロプロなら公式プロフィールURLの末尾に合わせると、公式ページを検索に頼らず必ず取りに行きます
+- **group**
+  - 例: angerme
+  - メモ: `apps/idol-tracker/config/groups.yaml` のキー
 
 別のグループの人を調べるときは、先に `config/groups.yaml` にグループと固定URL（`seed_urls`）を、`config/sources.yaml` にそのグループの公式ドメインを追加してください。
 
 ## 手で直す・足す
 
-`manual/<slug>.yaml` に書いた内容は自動収集の結果と統合されます。自動収集の値より優先したいときは `pin: true` を付けます。
+`manual/<slug>.yaml` に書いた内容は自動収集の結果と統合されます。
+自動収集の値より優先したいときは `pin: true` を付けます。
 
 ```yaml
 sources:
@@ -75,7 +90,8 @@ claims:
 
 ## 取りこぼしを減らす工夫
 
-- **チェックリスト**：`config/fields.yaml` に項目と検索クエリを定義。空欄は収集レポートに「未取得」と出ます。
+- **チェックリスト**：`config/fields.yaml` に項目と検索クエリを定義。
+  空欄は収集レポートに「未取得」と出ます。
 - **固定URL**：公式プロフィールなど、検索順位に関係なく必ず読むページを `seed_urls` に指定。
 - **公式優先の取得順**：公式 → 報道 → 百科 → その他 → ファン の順に本文を取得。
 - **ページ分割**：長いページは重なりつきで分割して1片ずつ抽出。
@@ -103,7 +119,7 @@ cd docs && python -m http.server          # http://localhost:8000 で表示確�
 
 `apps/idol-tracker/` の中身です。
 
-```
+```text
 config/     fields.yaml（チェックリスト）sources.yaml（ソース種別）groups.yaml（グループと固定URL）
 pipeline/   search → fetch → extract → merge → coverage、collect.py が全体を実行
 manual/     手入力データ（初期データの川名凜さん分を同梱）
@@ -114,7 +130,7 @@ tests/      判定ロジックと収集フローのテスト
 
 ワークフローだけはリポジトリ直下にあります。
 
-```
+```text
 .github/workflows/idol-tracker-collect.yml   収集して収集レポート付きPRを作る（手動・毎週月曜）
 .github/workflows/idol-tracker-check.yml     テストと表示用データの再生成を確認
 .github/workflows/pages.yml                  docs/ を GitHub Pages の /idol-tracker/ に配信（リポジトリ共通。site/ を参照）
@@ -122,6 +138,8 @@ tests/      判定ロジックと収集フローのテスト
 
 ## 注意
 
-- 同梱の川名凜さんの初期データは 2026年9月15日時点の検索結果から作ったものです。○未確認の項目は、公式発表で裏付けが取れるまで参考程度に見てください。
+- 同梱の川名凜さんの初期データは 2026年9月15日時点の検索結果から作ったものです。
+  ○未確認の項目は、公式発表で裏付けが取れるまで参考程度に見てください。
 - 本文や画像は保存・公開せず、事実・短い引用・URLだけを残します。
-- 公式に公表されていない個人的な情報は、収集対象や手入力に含めないでください。公開リポジトリの内容は誰でも見られます。
+- 公式に公表されていない個人的な情報は、収集対象や手入力に含めないでください。
+  公開リポジトリの内容は誰でも見られます。

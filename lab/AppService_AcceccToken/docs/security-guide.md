@@ -8,7 +8,9 @@
 
 ## 主要なセキュリティ脅威
 
-### 1. XSS (Cross-Site Scripting) 攻撃
+### 1. XSS 攻撃
+
+（Cross-Site Scripting）
 
 #### 概要
 XSS 攻撃は、攻撃者が悪意のあるスクリプトをウェブページに挿入し、ユーザーのブラウザ上で実行させる攻撃手法です。
@@ -16,7 +18,7 @@ XSS 攻撃は、攻撃者が悪意のあるスクリプトをウェブページ�
 #### 攻撃の仕組み
 
 **格納型 XSS (Stored XSS)**
-```
+```text
 1. 攻撃者が掲示板などに悪意のあるスクリプトを投稿
 2. スクリプトがデータベースに保存される
 3. 他のユーザーがそのページを閲覧
@@ -24,7 +26,7 @@ XSS 攻撃は、攻撃者が悪意のあるスクリプトをウェブページ�
 ```
 
 **反射型 XSS (Reflected XSS)**
-```
+```text
 1. 攻撃者が悪意のあるURLを作成（例: ?q=<script>...</script>）
 2. ユーザーがそのURLをクリック
 3. サーバーがパラメータをそのまま HTML に埋め込んで返す
@@ -32,7 +34,7 @@ XSS 攻撃は、攻撃者が悪意のあるスクリプトをウェブページ�
 ```
 
 **DOM ベース XSS**
-```
+```text
 1. 攻撃者が悪意のあるURLを作成
 2. クライアントサイドの JavaScript が URL パラメータを使って DOM を操作
 3. スクリプトが実行され、トークンが盗まれる
@@ -69,7 +71,7 @@ const token = window.appState.token;
 
 HTTP ヘッダーで CSP を設定し、インラインスクリプトの実行を禁止します。
 
-```
+```text
 Content-Security-Policy: 
   default-src 'self'; 
   script-src 'self'; 
@@ -136,7 +138,8 @@ const encryptedToken = await encryptToken(token, sessionKey);
 sessionStorage.setItem('token', encryptedToken);
 ```
 
-**注意**: この方法でも、XSS 攻撃が成功すれば復号化できるため、完全な対策にはなりません。CSP と組み合わせることが重要です。
+**注意**: この方法でも、XSS 攻撃が成功すれば復号化できるため、完全な対策にはなりません。
+CSP と組み合わせることが重要です。
 
 **4. HttpOnly Cookie の使用**
 
@@ -157,7 +160,7 @@ Vue3 では `{{ }}` を使うことで自動的にエスケープされますが
 <div v-html="sanitizeInput(userInput)"></div>
 ```
 
-#### SessionStorage / Ref 方式のセキュリティリスクと対策
+#### SessionStorage / Ref 方式のリスクと対策
 
 **リスク評価**:
 - 🔴 **XSS 攻撃に対して脆弱**: JavaScript からアクセス可能なため、XSS が成功するとトークンが盗まれる
@@ -168,7 +171,7 @@ Vue3 では `{{ }}` を使うことで自動的にエスケープされますが
 
 CSP を適切に設定することで、XSS 攻撃のリスクを大幅に軽減できます。
 
-```
+```text
 Content-Security-Policy: 
   default-src 'self'; 
   script-src 'self'; 
@@ -355,18 +358,21 @@ describe('Token Management', () => {
 3. **セキュリティ監査を定期的に実施する**
 4. **ドキュメントとテストを充実させる**
 
-**結論**: 社内向けUIライブラリとして、SessionStorage 方式は適切です。特に CSP を厳格に設定すれば、十分なセキュリティレベルを確保できます。
+**結論**: 社内向けUIライブラリとして、SessionStorage 方式は適切です。
+特に CSP を厳格に設定すれば、十分なセキュリティレベルを確保できます。
 
 ---
 
-### 2. CSRF (Cross-Site Request Forgery) 攻撃
+### 2. CSRF 攻撃
+
+（Cross-Site Request Forgery）
 
 #### 概要
 CSRF 攻撃は、ユーザーが意図しないリクエストを攻撃者が作成したウェブページから送信させる攻撃手法です。
 
 #### 攻撃の仕組み
 
-```
+```text
 1. ユーザーが正規サイトにログインしてセッションを確立
 2. ユーザーが攻撃者のサイトにアクセス
 3. 攻撃者のサイトから正規サイトへのリクエストが自動送信される
@@ -390,7 +396,7 @@ CSRF 攻撃は、ユーザーが意図しないリクエストを攻撃者が作
 
 HttpOnly Cookie を使う場合、CSRF 攻撃に対して脆弱になります：
 
-```
+```text
 正規のリクエスト: ブラウザが自動的に Cookie を付与
 攻撃のリクエスト: ブラウザが自動的に Cookie を付与（区別できない！）
 ```
@@ -418,7 +424,7 @@ axios.post('/api/data', data, {
 
 Cookie に `SameSite` 属性を設定します。
 
-```
+```text
 Set-Cookie: session=abc123; SameSite=Strict; HttpOnly; Secure
 ```
 
@@ -508,12 +514,13 @@ const shouldRefreshToken = (tokenData: TokenData): boolean => {
 
 ### 概要
 
-HttpOnly Cookie は、JavaScript からアクセスできない Cookie です。これにより、XSS 攻撃からトークンを保護できます。
+HttpOnly Cookie は、JavaScript からアクセスできない Cookie です。
+これにより、XSS 攻撃からトークンを保護できます。
 
 ### 設定方法
 
 **サーバーサイドでの設定**
-```
+```text
 Set-Cookie: access_token=abc123; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=3600
 ```
 
@@ -583,12 +590,17 @@ const response = await axios.get('/api/data', {
 
 ### 方式別の推奨対策
 
-| 方式 | 追加の推奨対策 |
-|------|--------------|
-| **LocalStorage / SessionStorage / IndexedDB** | • CSP を厳格に設定<br>• 定期的なセキュリティ監査<br>• トークンの暗号化保存（可能な場合） |
-| **Ref 状態管理 / Web Worker** | • CSP を厳格に設定<br>• グローバルスコープへの露出を避ける |
-| **HttpOnly Cookie** | • CSRF トークンの実装<br>• SameSite=Strict の設定<br>• Origin ヘッダーの検証 |
-| **BFF パターン** | • BFF のセキュリティ強化<br>• API ゲートウェイの監視<br>• レート制限の実装 |
+- **LocalStorage / SessionStorage / IndexedDB**: • CSP を厳格に設定
+  • 定期的なセキュリティ監査
+  • トークンの暗号化保存（可能な場合）
+- **Ref 状態管理 / Web Worker**: • CSP を厳格に設定
+  • グローバルスコープへの露出を避ける
+- **HttpOnly Cookie**: • CSRF トークンの実装
+  • SameSite=Strict の設定
+  • Origin ヘッダーの検証
+- **BFF パターン**: • BFF のセキュリティ強化
+  • API ゲートウェイの監視
+  • レート制限の実装
 
 ### セキュリティチェックリスト
 

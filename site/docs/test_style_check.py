@@ -108,6 +108,19 @@ class MainTest(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(style_check.main([str(path), '--strict']), 1)
 
+    def test_folder_skips_files_not_on_site(self) -> None:
+        lab = style_check.REPO_ROOT / 'lab'
+        files = {f.resolve() for f in style_check.iter_markdown([str(lab)])}
+        self.assertIn((lab / 'README.md').resolve(), files)
+        self.assertFalse(any('skills' in f.parts or f.name == 'CLAUDE.md' for f in files))
+        # ファイルを名指ししたときは、載せないファイルでも調べる
+        skill = next((lab / 'typescript').rglob('SKILL.md'))
+        self.assertEqual(style_check.iter_markdown([str(skill)]), [skill])
+        # リポジトリの外は、exclude に当てない
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'CLAUDE.md').write_text('# a\n', encoding='utf-8')
+            self.assertEqual(len(style_check.iter_markdown([tmp], ['*/CLAUDE.md', 'CLAUDE.md'])), 1)
+
     def test_exit_code(self) -> None:
         guide = str(Path(__file__).resolve().parents[2] / 'notes' / 'writing-guide.md')
         with contextlib.redirect_stdout(io.StringIO()):

@@ -20,7 +20,7 @@ GitHub Pages（`https://p-ota-q.github.io/inventory/`）に配信するサイト
 | いつ | 何が | すること |
 |---|---|---|
 | `main` に push | `pages.yml` | サイト全体を組み立てて配信する。どのフォルダの変更でも必ず組み立て直すので、対象のフォルダを書き足す作業はない |
-| どのブランチでも push | `docs-check.yml` | 組み立てのテストと、文書のリンク切れ（ファイル・見出し）の検査、`notes/` の書き方の検査。壊れていれば失敗にする（配信は止めない） |
+| どのブランチでも push | `docs-check.yml` | 組み立てのテストと、文書のリンク切れ（ファイル・見出し）の検査、`notes/`・`lab/`・`learning/`・`apps/` の書き方の検査。壊れていれば失敗にする（配信は止めない） |
 | 月に 1 回 | Dependabot（`.github/dependabot.yml`） | `docs/` の npm パッケージを上げる PR を作る。docs-check が通れば取り込んでよい |
 
 ## ページを追加する
