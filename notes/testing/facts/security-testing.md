@@ -1,18 +1,24 @@
 # セキュリティテスト（シフトレフト・シフトライト）
 
-> **事実のまとめ**。開発の流れの中で脆弱性を見つけるテストの種類・基準・道具と、AI がコードを書く時代に出てきた事実を、出典つきで並べる。使い方の考察は [design/security-testing.md](../design/security-testing.md) に分ける。
+> **事実のまとめ**。
+> 開発の流れの中で脆弱性を見つけるテストの種類・基準・道具と、AI がコードを書く時代に出てきた事実を、出典つきで並べる。
+> 使い方の考察は [design/security-testing.md](../design/security-testing.md) に分ける。
 > 調べた日: 2026-12-11
 
 ## まとめ
 
-- **種類**: 依存（SCA）・コード（SAST）・シークレット・動いているアプリ（DAST）・ファジング・人による診断（ペネトレーションテスト）。見るものと見えないものが違うので、組み合わせる
+- **種類**: 依存（SCA）・コード（SAST）・シークレット・動いているアプリ（DAST）・ファジング・人による診断（ペネトレーションテスト）。
+  見るものと見えないものが違うので、組み合わせる
 - **基準**:
-  - **OWASP Top 10:2025** で、「ソフトウェアのサプライチェーンの失敗」（A03）と「例外的な状況の扱いの誤り」（A10）が新しく入った。SSRF はアクセス制御の不備（A01）にまとめられた
+  - **OWASP Top 10:2025** で、「ソフトウェアのサプライチェーンの失敗」（A03）と「例外的な状況の扱いの誤り」（A10）が新しく入った。
+    SSRF はアクセス制御の不備（A01）にまとめられた
   - 何を確かめるかの一覧は **OWASP ASVS 5.0**（2025-05）、確かめ方は **WSTG**（v4.2）
   - LLM を組み込んだアプリには **OWASP Top 10 for LLM Applications 2025**
 - **AI の時代の事実**:
-  - Veracode（2025-07）: 100 以上の LLM に 80 の課題を書かせると、**45%** で OWASP Top 10 の脆弱性が入った。大きいモデルほど安全というわけではなかった
-  - LLM は**存在しないパッケージ**を勧めることがある（商用のモデルで平均 5.2%、OSS のモデルで 21.7%）。その名前で悪意のあるパッケージを登録される危険がある
+  - Veracode（2025-07）: 100 以上の LLM に 80 の課題を書かせると、**45%** で OWASP Top 10 の脆弱性が入った。
+    大きいモデルほど安全というわけではなかった
+  - LLM は**存在しないパッケージ**を勧めることがある（商用のモデルで平均 5.2%、OSS のモデルで 21.7%）。
+    その名前で悪意のあるパッケージを登録される危険がある
   - 2025-09、npm で自分を広げるワーム（Shai-Hulud）が 500 以上のパッケージを汚染し、開発者の資格情報を盗んだ（CISA）
   - AI によるセキュリティレビュー（Claude Code の `/security-review`、GitHub の Copilot Autofix）が出てきた
 - **GitHub**: 公開リポジトリでは、コードスキャン（CodeQL）・シークレットのスキャン・プッシュの保護・依存関係のレビューが標準で使える
@@ -33,7 +39,8 @@
 | ファジング | 大量のでたらめな入力で、落ちる・止まる・壊れるところを探す | 夜間・長時間 | 正しく動いているが危ない仕様 | Go の `go test -fuzz`、OSS-Fuzz |
 | ペネトレーションテスト | 人が攻撃者の目で、組み合わせ・業務のロジックを突く | リリース前・定期 | 毎回の変更（高くて頻繁にできない） | 人（Burp Suite など） |
 
-- 「シフトレフト」は、これらを開発の早い段階（左）に寄せる考え方。「シフトライト」は、本番での監視・WAF・バグバウンティなど、出した後（右）でも見つける考え方
+- 「シフトレフト」は、これらを開発の早い段階（左）に寄せる考え方。
+  「シフトライト」は、本番での監視・WAF・バグバウンティなど、出した後（右）でも見つける考え方
 - この表は下の各出典と一般的な分類をまとめたもの
 
 ---
@@ -59,14 +66,19 @@
 
 ### 何を確かめるか・どう確かめるか
 
-| 文書 | 内容 | 版 |
-|---|---|---|
-| ASVS（Application Security Verification Standard） | アプリが満たすべきセキュリティの要件の一覧。レベル分けされていて、受け入れ基準やテストの観点にできる | 5.0.0（2025-05） |
-| WSTG（Web Security Testing Guide） | Web アプリのセキュリティを確かめる手順の手引き | v4.2 |
+- **ASVS（Application Security Verification Standard）**
+  - 内容: アプリが満たすべきセキュリティの要件の一覧。
+    レベル分けされていて、受け入れ基準やテストの観点にできる
+  - 版: 5.0.0（2025-05）
+- **WSTG（Web Security Testing Guide）**
+  - 内容: Web アプリのセキュリティを確かめる手順の手引き
+  - 版: v4.2
 
 出典: [OWASP ASVS](https://github.com/OWASP/ASVS)、[OWASP WSTG](https://owasp.org/www-project-web-security-testing-guide/)
 
-### LLM アプリのリスク（OWASP Top 10 for LLM Applications 2025）
+### LLM アプリのリスク
+
+OWASP Top 10 for LLM Applications 2025
 
 | 番号 | リスク |
 |---|---|
@@ -89,12 +101,15 @@
 
 ### ZAP（DAST）
 
-| スキャン | 内容 |
-|---|---|
-| ベースライン（`zap-baseline.py`） | クローラーを 1 分（既定）動かし、**受け身の検査だけ**をする。攻撃はしない。公式は「CI/CD で、本番のサイトに対してでも動かせる」としている |
-| API（`zap-api-scan.py`） | OpenAPI・SOAP・GraphQL の定義を読み込み、**能動的な検査（攻撃）**をする。API 向けに調整されている（XSS などは探さない） |
+- **ベースライン（`zap-baseline.py`）**: クローラーを 1 分（既定）動かし、**受け身の検査だけ**をする。
+  攻撃はしない。
+  公式は「CI/CD で、本番のサイトに対してでも動かせる」としている
+- **API（`zap-api-scan.py`）**: OpenAPI・SOAP・GraphQL の定義を読み込み、**能動的な検査（攻撃）**をする。
+  API 向けに調整されている（XSS などは探さない）
 
-- ルールごとに `IGNORE`・`WARN`・`FAIL` を設定ファイルで決められる。既定はすべて `WARN`。終了コードは FAIL があれば 1、WARN だけなら 2
+- ルールごとに `IGNORE`・`WARN`・`FAIL` を設定ファイルで決められる。
+  既定はすべて `WARN`。
+  終了コードは FAIL があれば 1、WARN だけなら 2
 - 能動的な検査は攻撃と同じなので、**自分が許可を得た環境**にだけ向ける（これは一般的な注意で、上の公式ページには書かれていない）
 
 ```bash
@@ -115,14 +130,17 @@ docker run -v "$(pwd):/zap/wrk/:rw" -t ghcr.io/zaproxy/zaproxy:stable \
 ### ファジング（Go の例）
 
 - Go は 1.18 から、標準のツールでファジングできる（`func FuzzXxx(f *testing.F)`）
-- `f.Add` で与えた種（シード）は、普段の `go test` で**普通のテストとして**動く。`go test -fuzz=FuzzXxx` でファジングを始める
+- `f.Add` で与えた種（シード）は、普段の `go test` で**普通のテストとして**動く。
+  `go test -fuzz=FuzzXxx` でファジングを始める
 - 見つかった失敗の入力は最小化され、`testdata/fuzz/FuzzXxx/` に保存され、**以後は回帰テストとして毎回動く**
 - 見つけるもの: パニック・テストの失敗・`os.Exit` やスタックオーバーフロー・1 回 1 秒を超える実行（デッドロックや無限ループ）
 - 出典: [Go Fuzzing](https://go.dev/doc/security/fuzz/)
 
 ### AI によるセキュリティレビュー
 
-- Claude Code の `/security-review`（2025-08-06 発表）: コミット前にコードベースの脆弱性を探して説明し、直すこともできる。GitHub Actions 版は PR ごとに自動でレビューし、行にコメントする。SQL インジェクション・XSS・認証と認可の欠陥・危ないデータの扱い・依存の脆弱性を見るとしている
+- Claude Code の `/security-review`（2025-08-06 発表）: コミット前にコードベースの脆弱性を探して説明し、直すこともできる。
+  GitHub Actions 版は PR ごとに自動でレビューし、行にコメントする。
+  SQL インジェクション・XSS・認証と認可の欠陥・危ないデータの扱い・依存の脆弱性を見るとしている
 - 出典: [Claude: Automate security reviews with Claude Code](https://claude.com/resources/articles/automate-security-reviews-with-claude-code)
 - 発表は、ほかのツール（SAST・DAST）との関係や、見逃しの率には触れていない
 
@@ -130,9 +148,9 @@ docker run -v "$(pwd):/zap/wrk/:rw" -t ghcr.io/zaproxy/zaproxy:stable \
 
 ## 4. AI がコードを書く時代の事実
 
-| 事実 | 出典 |
-|---|---|
-| 100 以上の LLM に 80 の課題を書かせると、45% で OWASP Top 10 の脆弱性が入った。Java は 70% 超。XSS（CWE-80）は 86%、ログのインジェクション（CWE-117）は 88% で防げなかった。「大きいモデルが小さいモデルより大きく良いわけではない」 | [Veracode（2025-07-30）](https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/)。2025-10 の更新でも「大きく新しいモデルでも安全性は良くならなかった」としている（[ブログ](https://www.veracode.com/blog/2025-genai-code-security-report/)）。ベンダーの調査 |
-| 16 の LLM で 57.6 万件のコードを作ると、存在しないパッケージ名が、商用のモデルで平均 5.2%、OSS のモデルで 21.7% 出た。重複を除いて 20 万 5 千以上の名前 | [Spracklen ほか（USENIX Security 2025）](https://arxiv.org/abs/2406.10279v3) |
-| 2025-09、npm で自分を広げるワーム「Shai-Hulud」が 500 以上のパッケージを汚染。GitHub の個人アクセストークンやクラウドの鍵を盗み、盗んだ開発者として別のパッケージに広がった。CISA は、版の固定・資格情報の入れ替え・フィッシングに強い MFA・シークレットのスキャンと Dependabot の有効化などを勧めた | [CISA](https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem) |
-| エージェントが開いたページや Issue の本文に埋め込まれた指示に従う（間接のプロンプトインジェクション） | [team-and-enterprise.md](team-and-enterprise.md#4-ai-エージェントのセキュリティ) にまとめた |
+- **100 以上の LLM に 80 の課題を書かせると、45% で OWASP Top 10 の脆弱性が入った。Java は 70% 超。XSS（CWE-80）は 86%、ログのインジェクション（CWE-117）は 88% で防げなかった。「大きいモデルが小さいモデルより大きく良いわけではない」**: [Veracode（2025-07-30）](https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/)。
+  2025-10 の更新でも「大きく新しいモデルでも安全性は良くならなかった」としている（[ブログ](https://www.veracode.com/blog/2025-genai-code-security-report/)）。
+  ベンダーの調査
+- **16 の LLM で 57.6 万件のコードを作ると、存在しないパッケージ名が、商用のモデルで平均 5.2%、OSS のモデルで 21.7% 出た。重複を除いて 20 万 5 千以上の名前**: [Spracklen ほか（USENIX Security 2025）](https://arxiv.org/abs/2406.10279v3)
+- **2025-09、npm で自分を広げるワーム「Shai-Hulud」が 500 以上のパッケージを汚染。GitHub の個人アクセストークンやクラウドの鍵を盗み、盗んだ開発者として別のパッケージに広がった。CISA は、版の固定・資格情報の入れ替え・フィッシングに強い MFA・シークレットのスキャンと Dependabot の有効化などを勧めた**: [CISA](https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem)
+- **エージェントが開いたページや Issue の本文に埋め込まれた指示に従う（間接のプロンプトインジェクション）**: [team-and-enterprise.md](team-and-enterprise.md#4-ai-エージェントのセキュリティ) にまとめた

@@ -5,7 +5,8 @@
 
 ## モデル一覧サマリー
 
-GitHub Copilot で利用可能な全モデルの横断比較。倍率はチャットでのプレミアムリクエスト消費量を示す（0x = 無料、0.25x〜0.33x = 低コスト、1x = 標準、3x+ = 高コスト）。
+GitHub Copilot で利用可能な全モデルの横断比較。
+倍率はチャットでのプレミアムリクエスト消費量を示す（0x = 無料、0.25x〜0.33x = 低コスト、1x = 標準、3x+ = 高コスト）。
 
 ## 全モデル比較表
 
@@ -36,14 +37,12 @@ GitHub Copilot で利用可能な全モデルの横断比較。倍率はチャ�
 
 プレミアムリクエスト消費が少ない順（コスト効率が高い順）:
 
-| 倍率 | モデル |
-|------|--------|
-| **0x（無料）** | GPT-4.1, GPT-5 mini, Raptor mini |
-| **0.25x** | Grok Code Fast 1 |
-| **0.33x** | Claude Haiku 4.5, GPT-5.4 mini, Gemini 3 Flash |
-| **1x** | Claude Sonnet 4/4.5/4.6, GPT-5.2, GPT-5.2/5.3-Codex, GPT-5.4, Gemini 2.5 Pro, Gemini 3.1 Pro |
-| **3x** | Claude Opus 4.5, Claude Opus 4.6 |
-| **30x** | Claude Opus 4.6 (fast mode) |
+- **0x（無料）**: GPT-4.1, GPT-5 mini, Raptor mini
+- **0.25x**: Grok Code Fast 1
+- **0.33x**: Claude Haiku 4.5, GPT-5.4 mini, Gemini 3 Flash
+- **1x**: Claude Sonnet 4/4.5/4.6, GPT-5.2, GPT-5.2/5.3-Codex, GPT-5.4, Gemini 2.5 Pro, Gemini 3.1 Pro
+- **3x**: Claude Opus 4.5, Claude Opus 4.6
+- **30x**: Claude Opus 4.6 (fast mode)
 
 ## プランごとの月額と含まれるプレミアムリクエスト
 
@@ -53,7 +52,8 @@ GitHub Copilot で利用可能な全モデルの横断比較。倍率はチャ�
 | Pro | $10 | 300回/月（追加購入可） | GPT-5 mini でのチャット・エージェントは無制限、インライン補完も無制限 |
 | Pro+ | $39 | 1,500回/月（Proの5倍、追加購入可） | GPT-5.4, Opus 4.6 fast 等の上位モデルにもアクセス可 |
 
-> **注**: プレミアムリクエストは倍率で重み付きカウントされる。例: Opus 4.6（3x）を1回使用 = 3回分消費。
+> **注**: プレミアムリクエストは倍率で重み付きカウントされる。
+> 例: Opus 4.6（3x）を1回使用 = 3回分消費。
 
 ## 用途別おすすめモデル
 

@@ -5,7 +5,9 @@
 
 ## モデルファミリー概要
 
-Google が開発する Gemini ファミリー。テキスト、画像、動画、音声などマルチモーダル対応が強み。GitHub Copilot では Gemini 2.5 Pro、Gemini 3 Flash、Gemini 3.1 Pro が利用可能。
+Google が開発する Gemini ファミリー。
+テキスト、画像、動画、音声などマルチモーダル対応が強み。
+GitHub Copilot では Gemini 2.5 Pro、Gemini 3 Flash、Gemini 3.1 Pro が利用可能。
 
 ## GitHub Copilot で利用可能なモデル
 
@@ -41,7 +43,9 @@ Google が開発する Gemini ファミリー。テキスト、画像、動画�
 - 推論を必要とするタスクに強い
 - GA（一般公開）済みで安定性が高い
 
-## Gemini ファミリーの全体像（GitHub Copilot 対象外含む）
+## Gemini ファミリーの全体像
+
+GitHub Copilot 対象外含む
 
 | カテゴリ | モデル | 特徴 |
 |----------|--------|------|
@@ -75,7 +79,8 @@ Google が開発する Gemini ファミリー。テキスト、画像、動画�
 | ステータス | GA |
 | プラン | Free含む全プラン |
 
-xAI が開発するGrokファミリーのコーディング特化モデル。0.25xと非常に低コストで利用可能。
+xAI が開発するGrokファミリーのコーディング特化モデル。
+0.25xと非常に低コストで利用可能。
 
 ## 参考リンク
 

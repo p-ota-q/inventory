@@ -1,6 +1,8 @@
 # AI が書いたテストのレビュー
 
-> **考察（推測を含む）**。AI が書いたテストを、少ない手間で見るための観点とチェックリスト。根拠の事実は [AI エージェント時代のテスト](../facts/ai-agent-era-testing.md)・[テストの品質を測る技法](../facts/test-quality-techniques.md)。
+> **考察（推測を含む）**。
+> AI が書いたテストを、少ない手間で見るための観点とチェックリスト。
+> 根拠の事実は [AI エージェント時代のテスト](../facts/ai-agent-era-testing.md)・[テストの品質を測る技法](../facts/test-quality-techniques.md)。
 > 書いた日: 2026-12-03
 
 ## まとめ
@@ -8,8 +10,10 @@
 - **見る順番**: ① テストの差分（削除・スキップ・期待値の変更）→ ② 受け入れ基準との対応 → ③ 証拠（実行の出力・録画）→ ④ コード
 - **機械に任せる**: 削除・スキップ・`only`・アサーションの無いテスト・`sleep`・基準画像の更新・リトライの増加の検出、変更部分のミューテーションテスト
 - **人が見る**: 期待値の出どころ（実装の出力をそのまま期待値にしていないか）、テストの対象そのものをモックにしていないか、失敗すべきときに失敗するか
-- **いちばん効く質問**: 「**このテストは、どんなバグがあれば失敗しますか？**」。答えられないテストは消すか直す
-- **わざと壊してみる**: 実装を少し壊して（または別のエージェントに壊させて）、テストが失敗することを確かめる。ミューテーションテストの手動版
+- **いちばん効く質問**: 「**このテストは、どんなバグがあれば失敗しますか？**」。
+  答えられないテストは消すか直す
+- **わざと壊してみる**: 実装を少し壊して（または別のエージェントに壊させて）、テストが失敗することを確かめる。
+  ミューテーションテストの手動版
 
 関連: [テスト設計](test-strategy.md)、[CI の設計（テストの完全性の検査）](ci-pipeline.md#5-テストの完全性の検査ai-の時代に足すもの)
 
@@ -30,17 +34,33 @@
 
 ## 2. 赤信号（機械で見つける）
 
-| 赤信号 | 例 | 検出 |
-|---|---|---|
-| テストの削除・スキップ | `it.skip`・`test.fixme`・`@Disabled`・ファイルの削除 | 差分の検査（[CI の設計](ci-pipeline.md)） |
-| 限定 | `it.only`・`test.only` | リント（eslint-plugin-playwright の `no-focused-test`、eslint-plugin-jest の `no-focused-tests`） |
-| スキップ（リント） | `test.skip` | リント（eslint-plugin-playwright の `no-skipped-test`） |
-| アサーションが無い | テストの中に `expect` が無い | リント（`expect-expect`） |
-| 意味の弱いアサーション | `toBeDefined()`・`toBeTruthy()` だけ、`expect(true).toBe(true)` | 差分の検査・レビュー |
-| 固定の待ち | `waitForTimeout(3000)`・`sleep` | リント（`no-wait-for-timeout`） |
-| 基準画像・スナップショットの一括更新 | `-snapshots/` の大量の差分 | 差分の検査 |
-| リトライ・タイムアウトの水増し | `retries: 5`・`timeout: 120000` | 差分の検査 |
-| 例外の握りつぶし | `try { ... } catch {}` の中にアサーション | レビュー |
+- **テストの削除・スキップ**
+  - 例: `it.skip`・`test.fixme`・`@Disabled`・ファイルの削除
+  - 検出: 差分の検査（[CI の設計](ci-pipeline.md)）
+- **限定**
+  - 例: `it.only`・`test.only`
+  - 検出: リント（eslint-plugin-playwright の `no-focused-test`、eslint-plugin-jest の `no-focused-tests`）
+- **スキップ（リント）**
+  - 例: `test.skip`
+  - 検出: リント（eslint-plugin-playwright の `no-skipped-test`）
+- **アサーションが無い**
+  - 例: テストの中に `expect` が無い
+  - 検出: リント（`expect-expect`）
+- **意味の弱いアサーション**
+  - 例: `toBeDefined()`・`toBeTruthy()` だけ、`expect(true).toBe(true)`
+  - 検出: 差分の検査・レビュー
+- **固定の待ち**
+  - 例: `waitForTimeout(3000)`・`sleep`
+  - 検出: リント（`no-wait-for-timeout`）
+- **基準画像・スナップショットの一括更新**
+  - 例: `-snapshots/` の大量の差分
+  - 検出: 差分の検査
+- **リトライ・タイムアウトの水増し**
+  - 例: `retries: 5`・`timeout: 120000`
+  - 検出: 差分の検査
+- **例外の握りつぶし**
+  - 例: `try { ... } catch {}` の中にアサーション
+  - 検出: レビュー
 
 ---
 
@@ -113,7 +133,8 @@ expect(orderService.place(order)).resolves.toBeTruthy();
 
 - 実装の重要な行を 1 つ変えて（`>` を `>=` に、条件を反転、早期の `return` を消す）、テストが**失敗する**ことを確かめる
 - 別のエージェントに「テストを通したまま壊せるか」を試させる（作る役と壊す役を分ける）
-- 機械でやるなら、ミューテーションテスト（Stryker・PIT・mutmut）。PR では変更部分だけ（増分）
+- 機械でやるなら、ミューテーションテスト（Stryker・PIT・mutmut）。
+  PR では変更部分だけ（増分）
 
 ---
 
