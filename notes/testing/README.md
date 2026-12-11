@@ -1,6 +1,6 @@
 # テスト（AI エージェント時代のテスト設計）
 
-AI エージェントにコードとテストを書かせる時代の、テストの考え方・E2E・認証・環境・CI・シナリオの作り方をまとめたフォルダー。
+AI エージェントにコードとテストを書かせる時代の、テストの考え方・E2E・認証・環境・CI・シナリオの作り方と、AI 機能の評価・セキュリティ・性能とアクセシビリティ・テストの運用をまとめたフォルダー。
 **事実（facts/）と考察（design/）を分けている**。
 
 ## まとめ
@@ -23,8 +23,33 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   - テストは開発チームが持ち、期待値は PO とリファインメントで決める。完了の定義にテストを入れ、スプリントレビューで動くものを見せる
   - 企業では、社内のネットワークとライセンス、セキュリティを先に確認する
   - コストは「作る・動かす・保つ・学ぶ・読む・待つ」で比べる。ランナー代より人の時間（flaky・保守・レビュー）のほうが高くつく
+  - アプリの中で AI が動く機能は、決定的な部分を普通のテストで、出力の良さを **evals**（実際の失敗から 20〜50 件、合否の採点、率で見る）で守る
+  - セキュリティは、速い検査（依存・SAST・シークレット）を PR に、重い検査（DAST・ファジング・人の診断）を右に置く。直した脆弱性は攻撃を再現するテストにする
+  - 性能とアクセシビリティは、数字と例にしてから自動化し、揺れに強いしきい値にする。アクセシビリティの自動の検査で見つかるのは一部
 
 ![二重のループ](images/two-loops.svg)
+
+---
+
+## どの場面で何を読むか
+
+| 場面 | まず読む | 次に読む |
+|---|---|---|
+| AI にコードとテストを書かせ始める | [テスト設計](design/test-strategy.md) | [エージェントへの指示](design/agent-instructions.md)・[テンプレート集](design/templates.md) |
+| 何を E2E にするか迷う | [E2E の範囲](design/e2e-scope.md) | [E2E の実装方法](facts/e2e-tools-and-architectures.md) |
+| AI が書いたテストの PR をレビューする | [AI が書いたテストのレビュー](design/reviewing-ai-tests.md) | [テストの品質を測る技法](facts/test-quality-techniques.md) |
+| ログインのある画面・API をテストする | [認証のテスト設計](design/auth-test-design.md) | [認証のある E2E](facts/e2e-authentication.md) |
+| 会員登録・メール・初期設定をテストする | [会員登録・初期設定・メールのテスト](design/signup-onboarding-email-tests.md) | [事実](facts/signup-and-email-testing.md) |
+| CI とテスト環境を組む | [CI の設計](design/ci-pipeline.md) | [テスト環境の選択肢](facts/test-environments.md) |
+| FE と BE のリポジトリが分かれている | [分かれたリポジトリの E2E](design/split-repos-e2e.md) | [事実](facts/split-repositories.md) |
+| 要件や Figma からシナリオを作る | [シナリオの作り方](design/scenario-workflow.md) | [シナリオの材料](facts/scenario-sources.md) |
+| **アプリに LLM・エージェントの機能を入れる** | [AI 機能のテスト設計](design/llm-feature-testing.md) | [AI 機能の評価（evals）](facts/llm-evals.md) |
+| **脆弱性を直す・セキュリティの検査を CI に入れる** | [セキュリティテストの設計](design/security-testing.md) | [セキュリティテストの事実](facts/security-testing.md) |
+| **応答の遅さ・負荷・アクセシビリティを確かめる** | [性能とアクセシビリティのテスト設計](design/nonfunctional-tests.md) | [事実](facts/performance-and-accessibility.md) |
+| **flaky が多い・CI が遅い** | [テストの運用](design/test-operations.md) | [flaky の原因・テストの選択](facts/flaky-and-test-selection.md)・[CI の設計（flaky の扱い）](design/ci-pipeline.md#6-flaky-の扱い) |
+| チーム・企業で運用する | [チーム開発・企業での開発の視点](design/team-and-enterprise-review.md) | [事実](facts/team-and-enterprise.md) |
+| 費用と人の負担を説明する | [コスト・学習・保守・認知負荷](design/cost-and-cognitive-load.md) | [事実](facts/costs-and-human-factors.md) |
+| 言葉の意味を確かめる | [用語集](facts/glossary.md) | — |
 
 ---
 
@@ -37,7 +62,8 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 5. チーム・企業で運用するなら: [チーム開発・企業での開発の視点](design/team-and-enterprise-review.md)（事実は [team-and-enterprise.md](facts/team-and-enterprise.md)）
 6. FE と BE のリポジトリが分かれているなら: [分かれたリポジトリの E2E](design/split-repos-e2e.md)（事実は [split-repositories.md](facts/split-repositories.md)）
 7. コストと人の負担を見る: [コスト・学習・保守・認知負荷](design/cost-and-cognitive-load.md)（事実は [costs-and-human-factors.md](facts/costs-and-human-factors.md)）
-8. 始める: [テンプレート集](design/templates.md)
+8. 広げる（場面に応じて）: [AI 機能のテスト](design/llm-feature-testing.md)・[セキュリティテスト](design/security-testing.md)・[性能とアクセシビリティ](design/nonfunctional-tests.md)・[テストの運用（flaky・選択・トレース）](design/test-operations.md)
+9. 始める: [テンプレート集](design/templates.md)
 
 ---
 
@@ -58,6 +84,10 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [costs-and-human-factors.md](facts/costs-and-human-factors.md) | テストのコストと人の側面（GitHub Actions・Azure Pipelines・CodeBuild・Firebase Test Lab・Playwright Workspaces の料金、保守と flaky のコスト、トークン、DevEx と Team Topologies の認知負荷、AI と学習の研究） |
 | [split-repositories.md](facts/split-repositories.md) | リポジトリが分かれているときに使える仕組み（Pact の pending・WIP・can-i-deploy、Prism・MSW・HAR のモック、フィーチャーフラグのテスト、expand と contract、repository_dispatch） |
 | [team-and-enterprise.md](facts/team-and-enterprise.md) | チーム・企業での開発に関わる事実（Docker Desktop のライセンス、ランナーのプライベートネットワーク、プロキシ、Actions のセキュリティ、成果物の保存期間、プロンプトインジェクション、Claude Code の管理設定、アクセシビリティの規制、スクラムガイドのスプリントレビューと完了の定義、Three Amigos） |
+| [llm-evals.md](facts/llm-evals.md) | AI 機能（LLM・エージェント）の評価（用語・採点の 3 つの方法と LLM の採点の偏り・pass@k と pass^k・Anthropic と OpenAI の勧め・誤りの分析・promptfoo と Inspect） |
+| [security-testing.md](facts/security-testing.md) | セキュリティテスト（SCA・SAST・シークレット・DAST・ファジング・人の診断、OWASP Top 10:2025・ASVS 5.0・WSTG・LLM Top 10、ZAP、GitHub の機能、AI の生成コードの脆弱性・存在しないパッケージ・npm のワーム） |
+| [performance-and-accessibility.md](facts/performance-and-accessibility.md) | 性能とアクセシビリティ（負荷のテストの種類・k6 のしきい値・Azure Load Testing・Core Web Vitals・Lighthouse CI・WCAG 2.2 と ISO/IEC 40500:2025・自動の検査で見つかる量・aria snapshot） |
+| [flaky-and-test-selection.md](facts/flaky-and-test-selection.md) | flaky の原因と対策（Fowler）・Playwright の flaky と選択の機能・テストの選択（Meta の予測による選択）・トレースを使ったテスト |
 | [glossary.md](facts/glossary.md) | 用語集 |
 
 ### design/ — 考察（推測を含む）
@@ -76,6 +106,10 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [split-repos-e2e.md](design/split-repos-e2e.md) | FE と BE のリポジトリが分かれているときの E2E（版の組み合わせ・新機能の進め方・E2E をいつ書くか・各リポジトリの CI・E2E の置き場所・契約・AI エージェント） |
 | [cost-and-cognitive-load.md](design/cost-and-cognitive-load.md) | コスト・学習・保守・認知負荷から見たテスト設計（6 つのコスト・種類ごとの目安・ランナー代の試算・保守と学習と認知負荷の下げ方・見る指標・E2E を足す前のチェック） |
 | [templates.md](design/templates.md) | テンプレート集（テスト方針 1 枚・受け入れ基準・PR の説明・バグから再現テスト・完了の定義とスプリントレビュー） |
+| [llm-feature-testing.md](design/llm-feature-testing.md) | AI 機能のテスト設計（普通のテストと evals の分け方・始め方・採点の選び方・CI での回し方と promptfoo の例・エージェント機能・LLM Top 10 の守り方・evals をエージェントに作らせるとき） |
+| [security-testing.md](design/security-testing.md) | セキュリティテストの設計（段階ごとに何を回すか・脆弱性の対応を回帰テストにする・受け入れ基準・AI の時代に足すもの・落とす基準・手を動かして学ぶ） |
+| [nonfunctional-tests.md](design/nonfunctional-tests.md) | 性能とアクセシビリティのテスト設計（期待値の決め方・どこで何を回すか・揺れに強くする・k6 の例・アクセシビリティの 3 段と Playwright の例・AI に任せるとき） |
+| [test-operations.md](design/test-operations.md) | テストの運用（flaky を原因で直す・エージェントに直させるとき・回すテストの選び方・トレースの 2 つの使い方・結果をデータとして見る） |
 
 ### images/ — 図
 
@@ -88,11 +122,13 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [cost-heatmap.svg](images/cost-heatmap.svg) | テストの種類ごとのコストの目安 |
 | [e2e-scope-matrix.svg](images/e2e-scope-matrix.svg) | E2E にするかどうかの判断（つなぎ目か × 重要な流れか） |
 | [version-matrix.svg](images/version-matrix.svg) | FE と BE の版の組み合わせと、どこで確かめるか |
+| [llm-feature-layers.svg](images/llm-feature-layers.svg) | AI 機能のテストの層（普通のテストと evals） |
+| [security-shift-left-right.svg](images/security-shift-left-right.svg) | セキュリティテストの置き場所（シフトレフトとシフトライト） |
 
 ---
 
 ## 調べた範囲と限界
 
-- 調べた日: 2026-12-03。AI のツール（MCP・CLI・Agents）は変化が速いので、使う前に公式ドキュメントで確かめる
+- 調べた日: 2026-12-03（AI 機能の評価・セキュリティ・性能とアクセシビリティ・テストの運用は 2026-12-11）。AI のツール（MCP・CLI・Agents）は変化が速いので、使う前に公式ドキュメントで確かめる
 - 二次情報しか見つからなかったものは、本文にそう書いた
 - 「AI の時代には E2E を増やすべき」と明言する有力な一次情報は見つからなかった。E2E の扱いは考察（design/）で述べている

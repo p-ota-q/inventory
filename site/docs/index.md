@@ -44,6 +44,17 @@
 - CI で回す: [CI とテスト環境の設計](../../notes/testing/design/ci-pipeline.md)
 - フロントとバックのリポジトリが別: [分かれたリポジトリの E2E](../../notes/testing/design/split-repos-e2e.md)
 
+### アプリに AI（LLM・エージェント）の機能を入れて、品質を確かめたい
+
+1. 考え方と CI への入れ方: [AI 機能のテスト設計](../../notes/testing/design/llm-feature-testing.md)
+2. 根拠: [AI 機能の評価（evals）](../../notes/testing/facts/llm-evals.md)
+
+### テストを広げたい（セキュリティ・性能・アクセシビリティ・flaky）
+
+- 脆弱性の検査と、直した穴を回帰テストにする: [セキュリティテストの設計](../../notes/testing/design/security-testing.md)
+- 負荷・画面の速さ・アクセシビリティ: [性能とアクセシビリティのテスト設計](../../notes/testing/design/nonfunctional-tests.md)
+- flaky が多い・CI が遅い: [テストの運用](../../notes/testing/design/test-operations.md)
+
 ### AI コーディングツールやモデルを選びたい
 
 1. ツール: [AI コーディングツール比較](../../notes/coding-ai/ai-coding-tools-comparison.md)（Copilot / Cursor / Claude Code）
