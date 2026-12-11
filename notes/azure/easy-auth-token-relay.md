@@ -107,7 +107,9 @@ sequenceDiagram
   - 値: 有効
 - **クライアントシークレット**
   - 値: 使えるなら、マネージド ID をフェデレーション資格情報にする
-  - 理由: シークレットの期限切れ対応をなくせる（対応状況は要確認）
+  - 理由: シークレットの期限切れ対応をなくせる。
+    手順は [Use a managed identity instead of a secret](https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-provider-aad) にある（ユーザー割り当てのマネージド ID と、アプリ設定 `OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID`）。
+    社員向け（workforce）の構成だけで使える
 - アプリ設定 `API_HOST`
   - 値: API のホスト名
   - 理由: nginx の中継先
