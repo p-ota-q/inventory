@@ -1,7 +1,8 @@
 # AIコーディングツール比較
 
 > 最終更新: 2026年4月14日  
-> 公式ドキュメントをもとに調査。料金・機能は変更される可能性があります。
+> 公式ドキュメントをもとに調査。
+> 料金・機能は変更される可能性があります。
 
 ## ツール一覧
 
@@ -19,7 +20,9 @@
 **公式ドキュメント**: https://docs.github.com/copilot
 
 ### 概要
-GitHub/Microsoft が提供するAIコーディングアシスタント。VS Code、Visual Studio、JetBrains、Xcode、Neovim、Eclipse など幅広いIDEに対応。GitHub上でのコードレビューやIssueのトリアージまで統合されている。
+GitHub/Microsoft が提供するAIコーディングアシスタント。
+VS Code、Visual Studio、JetBrains、Xcode、Neovim、Eclipse など幅広いIDEに対応。
+GitHub上でのコードレビューやIssueのトリアージまで統合されている。
 
 ### 主な機能
 - **インライン補完**: コード入力中のリアルタイム補完（コンテキスト対応）
@@ -50,7 +53,9 @@ VS Code, Visual Studio, JetBrains IDEs, Xcode, Neovim, Eclipse, Raycast, SQL Ser
 **公式ドキュメント**: https://cursor.com/docs
 
 ### 概要
-Anysphere社が開発したAI特化型コードエディタ。VS Code をフォークしており、VS Code の拡張機能がそのまま使える。独自のTabモデルによる高精度な自動補完と、エージェント型開発が特徴。
+Anysphere社が開発したAI特化型コードエディタ。
+VS Code をフォークしており、VS Code の拡張機能がそのまま使える。
+独自のTabモデルによる高精度な自動補完と、エージェント型開発が特徴。
 
 ### 主な機能
 - **Tab補完**: 独自に特化したモデルにより、次のアクションを高速・高精度で予測
@@ -84,7 +89,9 @@ GitHub, Slackとの連携あり
 **公式ドキュメント**: https://code.claude.com/docs/en/overview
 
 ### 概要
-Anthropic社が開発したエージェント型コーディングツール。ターミナルCLIが中心で、VS Code・JetBrains・デスクトップアプリ・Webブラウザからも利用可能。コードベース全体を読み取り、ファイル編集やコマンド実行を自律的に行う。
+Anthropic社が開発したエージェント型コーディングツール。
+ターミナルCLIが中心で、VS Code・JetBrains・デスクトップアプリ・Webブラウザからも利用可能。
+コードベース全体を読み取り、ファイル編集やコマンド実行を自律的に行う。
 
 ### 主な機能
 - **エージェント型開発**: コードベースを理解した上で、機能構築・バグ修正・リファクタリングを自律実行
@@ -116,7 +123,8 @@ Anthropic社が開発したエージェント型コーディングツール。�
 
 **公式サイト**: https://antigravity.dev/
 
-> ⚠️ 2026年4月14日現在、公式サイトにアクセスできない状態です。情報が確認でき次第追記します。
+> ⚠️ 2026年4月14日現在、公式サイトにアクセスできない状態です。
+> 情報が確認でき次第追記します。
 
 ---
 

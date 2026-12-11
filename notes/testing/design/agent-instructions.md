@@ -1,6 +1,11 @@
-# エージェントへの指示とガードレール（Claude Code の例）
+# エージェントへの指示とガードレール
 
-> **考察（推測を含む）**。[テスト設計](test-strategy.md)の原則を、Claude Code の設定に落とした例。ほかのエージェント（Copilot・Codex など）でも、考え方は同じ。設定の書き方は変わることがあるので、使う前に公式ドキュメントで確かめる。
+Claude Code の例
+
+> **考察（推測を含む）**。
+> [テスト設計](test-strategy.md)の原則を、Claude Code の設定に落とした例。
+> ほかのエージェント（Copilot・Codex など）でも、考え方は同じ。
+> 設定の書き方は変わることがあるので、使う前に公式ドキュメントで確かめる。
 > 書いた日: 2026-12-03
 
 ## まとめ
@@ -11,8 +16,10 @@
   - **PreToolUse フック**で、守るファイルの編集をブロックする（Bash 経由の書き換えも見る）
   - **Stop フック**で、型・リント・テストが通らないと終われないようにする
   - CI のテストの完全性の検査と CODEOWNERS（最後の砦）
-- **役割を分ける**: 実装する役と、ブラウザで人のように確かめる役（サブエージェント）。確かめる役は、スクリーンショットと「どこを確かめたか」を返す
-- **Playwright Test Agents を使うなら**: planner の計画は人が承認してから generator に渡す。healer がテストを `skip` にしたら人が確かめる
+- **役割を分ける**: 実装する役と、ブラウザで人のように確かめる役（サブエージェント）。
+  確かめる役は、スクリーンショットと「どこを確かめたか」を返す
+- **Playwright Test Agents を使うなら**: planner の計画は人が承認してから generator に渡す。
+  healer がテストを `skip` にしたら人が確かめる
 
 関連: [CI の設計](ci-pipeline.md)、[AI が書いたテストのレビュー](reviewing-ai-tests.md)
 
@@ -43,7 +50,8 @@
 ```
 
 - Willison の「First run the tests」のように、作業の最初にテストを走らせる指示も効く
-- 指示は短く保つ。長い手順より「何を満たせば完了か」を書く
+- 指示は短く保つ。
+  長い手順より「何を満たせば完了か」を書く
 
 ---
 
@@ -67,8 +75,10 @@
 }
 ```
 
-- `Edit(...)` は、ファイルを編集する組み込みのツール（Edit・Write・NotebookEdit）に効く。`dir/**` の形の deny は、どの深さの `dir` にも効く
-- Claude Code が解析できる Bash のコマンド（リダイレクト・`sed`・`tee` など）にも効くが、**Bash ではすり抜けられる場合がある**とドキュメントに書かれている。下のフックと CI で補う
+- `Edit(...)` は、ファイルを編集する組み込みのツール（Edit・Write・NotebookEdit）に効く。
+  `dir/**` の形の deny は、どの深さの `dir` にも効く
+- Claude Code が解析できる Bash のコマンド（リダイレクト・`sed`・`tee` など）にも効くが、**Bash ではすり抜けられる場合がある**とドキュメントに書かれている。
+  下のフックと CI で補う
 - `Read(...)` の deny は、同じパスへの Edit・Write も止める
 - 書き方の詳細: [Claude Code: Permissions](https://code.claude.com/docs/en/permissions)
 
@@ -110,7 +120,8 @@ if (writes && protectedPaths.some((p) => p.test(target))) {
 process.exit(0);
 ```
 
-- フックの入力（標準入力の JSON）には `tool_name` と `tool_input` が入る。Edit・Write の `tool_input.file_path` は絶対パス、Bash は `tool_input.command`
+- フックの入力（標準入力の JSON）には `tool_name` と `tool_input` が入る。
+  Edit・Write の `tool_input.file_path` は絶対パス、Bash は `tool_input.command`
 - 人が受け入れテストを直すときは、フックを外すのではなく、人が自分で編集する
 - 書き方の詳細: [Claude Code: Hooks](https://code.claude.com/docs/en/hooks)
 
@@ -144,13 +155,16 @@ fi
 exit 0
 ```
 
-- Claude Code のドキュメント: Stop フックが終了コード 2 を返すと、Claude は止まらずに作業を続け、標準エラーの内容を理由として受け取る。`stop_hook_active` は、Stop フックで戻されて作業を続けているときに `true` になる
+- Claude Code のドキュメント: Stop フックが終了コード 2 を返すと、Claude は止まらずに作業を続け、標準エラーの内容を理由として受け取る。
+  `stop_hook_active` は、Stop フックで戻されて作業を続けているときに `true` になる
 - 遅いテスト（E2E）は Stop フックに入れず、CI に任せる
 
 ### CI と CODEOWNERS
 
 - [CI の設計: テストの完全性の検査](ci-pipeline.md#5-テストの完全性の検査ai-の時代に足すもの)
-- フックはローカルの設定なので、外せる。チームや企業では、組織が配る**管理設定**（`managed-settings.json`）で deny を強制できる（ユーザー・プロジェクトの設定より優先される）。それでも**最後の砦は CI**
+- フックはローカルの設定なので、外せる。
+  チームや企業では、組織が配る**管理設定**（`managed-settings.json`）で deny を強制できる（ユーザー・プロジェクトの設定より優先される）。
+  それでも**最後の砦は CI**
 
 ---
 
@@ -178,7 +192,8 @@ tools: Bash, Read, Glob, Grep
 採点は甘くしないでください。期待と違う点は、小さくても「失敗」として報告してください。
 ```
 
-- Anthropic の報告では、そのままの Claude は QA として弱く、表面的に確かめがち。**境界・エラーを試すことを明示**し、採点を甘くしないよう書く
+- Anthropic の報告では、そのままの Claude は QA として弱く、表面的に確かめがち。
+  **境界・エラーを試すことを明示**し、採点を甘くしないよう書く
 - 確かめる役には**コードを編集させない**（`tools` に Edit・Write を入れない）
 
 ### 壊してみる役
@@ -189,13 +204,15 @@ tools: Bash, Read, Glob, Grep
 
 ## 4. Playwright Test Agents を使うとき
 
-| エージェント | 人が見るところ |
-|---|---|
-| planner | 計画（`specs/*.md`）の期待値が、今の動きの写しになっていないか。承認してから generator へ |
-| generator | テスト名に ID があるか。要素の選び方（`getByRole`） |
-| healer | **アサーション・期待値を変えていないか**。`skip` にしたテストは、本当に機能が壊れているか |
+- **planner**: 計画（`specs/*.md`）の期待値が、今の動きの写しになっていないか。
+  承認してから generator へ
+- **generator**: テスト名に ID があるか。
+  要素の選び方（`getByRole`）
+- **healer**: **アサーション・期待値を変えていないか**。
+  `skip` にしたテストは、本当に機能が壊れているか
 
-- 導入: `npx playwright init-agents --loop=claude`。Playwright を更新したら作り直す
+- 導入: `npx playwright init-agents --loop=claude`。
+  Playwright を更新したら作り直す
 
 ---
 
@@ -207,5 +224,7 @@ tools: Bash, Read, Glob, Grep
 | Playwright MCP | MCP しか使えない環境、構造化した操作 |
 | Chrome DevTools MCP | パフォーマンス・コンソール・ネットワークを調べるとき |
 
-- ブラウザで開いたページやテストのデータに埋め込まれた指示に従ってしまう（間接のプロンプトインジェクション）ことがある。**開くのはテスト環境だけ**にし、外部のサイトを開かせない
-- どれを使っても、**ログインした状態で何でもできる**。テスト環境とテスト用のアカウントだけで使う（[認証のテスト設計](auth-test-design.md#5-ai-エージェントと資格情報)）
+- ブラウザで開いたページやテストのデータに埋め込まれた指示に従ってしまう（間接のプロンプトインジェクション）ことがある。
+  **開くのはテスト環境だけ**にし、外部のサイトを開かせない
+- どれを使っても、**ログインした状態で何でもできる**。
+  テスト環境とテスト用のアカウントだけで使う（[認証のテスト設計](auth-test-design.md#5-ai-エージェントと資格情報)）
