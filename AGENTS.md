@@ -15,6 +15,16 @@
 - `site/` — GitHub Pages で公開するページの設定（`pages.json`）と、ホーム・共通ナビ
 - `scripts/` — リポジトリや開発環境の運用の自動化スクリプト
 
+## ドキュメントサイト
+
+`notes/`・`articles/`・`lab/`・`apps/`・`learning/` の Markdown は、`main` に push すると GitHub Pages のドキュメントサイト（`/inventory/docs/`）に自動で載る。詳しくは `site/README.md`。
+
+- タイトル（最初の `#` 見出し）・最終更新日・サイドバー・フォルダの一覧ページ・最近の更新は自動で作るので、サイト用に手で作ったり書き足したりしない
+- リンクは、リンク先のファイルへの相対パスで書く（見出しは `file.md#見出し`）。GitHub とサイトの両方で動く
+- GitHub でだけ見せたい案内は `<!-- github-only -->` と `<!-- /github-only -->` で囲む
+- 「やりたいことから探す」（`site/docs/index.md`）だけは手で書く。新しいテーマの文書を足したら、合う項目があれば足す
+- リンク切れは CI（`docs-check`）が見つける。手元では `python3 site/build.py --out /tmp/pages/inventory --strict`
+
 ## コーディングスタイル
 
 ### TypeScript
