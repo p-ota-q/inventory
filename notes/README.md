@@ -17,6 +17,7 @@ notes/
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
 ├── prompt/             # AI に渡すプロンプトの下書き
 ├── testing/            # テストの考え方・E2E・CI（AI エージェント時代）
+├── upstream-prototyping/  # AI 時代の上流工程とプロトタイプ（事例・得意先との会議・案）
 ├── web-security/       # Web セキュリティ・認証の基礎
 └── windows/            # Windows の設定・運用メモ
 ```
@@ -138,6 +139,18 @@ Figma でプロトタイプを作ることを考えるための下調べ。今�
 | [facts/split-repositories.md](testing/facts/split-repositories.md) | 事実: リポジトリが分かれているときに使える仕組み（契約テスト・モック・フラグ・互換性・CI の連携） |
 | [facts/team-and-enterprise.md](testing/facts/team-and-enterprise.md) | 事実: チーム・企業での開発に関わる条件（ライセンス・ネットワーク・セキュリティ・規制・スクラム） |
 | [facts/glossary.md](testing/facts/glossary.md) | 用語集 |
+
+### upstream-prototyping/ — AI 時代の上流工程とプロトタイプ
+
+要件定義・デザイン・プロトタイプを AI で速くする事例と、デザイナーのデザインを AI で動くプロトタイプにして得意先との会議で使う案。事実（`facts/`）と考察（`design/`）を分けている。入口は [upstream-prototyping/README.md](upstream-prototyping/README.md)、出典は [references.md](upstream-prototyping/references.md)。
+
+| ドキュメント | 概要 |
+|-------------|------|
+| [design/ideas.md](upstream-prototyping/design/ideas.md) | 考察: できることの案 50 個（作り方・文脈の渡し方・会議での使い方・見せ方と共有・AI の制約への対応・運用の仕組み） |
+| [design/choosing-by-company.md](upstream-prototyping/design/choosing-by-company.md) | 考察: 会社の条件ごとの選び方（6 つの問い・見せ方の決め方・会社の型 9 つ・始め方・落とし穴） |
+| [facts/company-cases.md](upstream-prototyping/facts/company-cases.md) | 事実: 事例（メルカリ・DeNA・LINE ヤフー・NTT データ・Goodpatch・AI-DLC・Shopify・Figma・Uber・Atlassian・Anthropic など） |
+| [facts/tools-and-context.md](upstream-prototyping/facts/tools-and-context.md) | 事実: 道具・文脈の渡し方（Figma MCP・Code Connect・Code to Canvas・Storybook MCP）・共有と管理の仕組み |
+| [references.md](upstream-prototyping/references.md) | 参考文献 |
 
 ### web-security/ — Web セキュリティ・認証の基礎
 

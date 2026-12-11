@@ -79,12 +79,15 @@ Figma でプロトタイプを作ることを考えるための下調べ。料�
 - [testing/facts/scenario-sources.md](../testing/facts/scenario-sources.md) — Figma MCP サーバーのツール・REST API と Plugin API でプロトタイプの遷移を取り出す方法
 - [testing/design/scenario-workflow.md](../testing/design/scenario-workflow.md) — Figma の遷移と状態からテストのシナリオを作る
 - [cross-tool-knowledge/](../cross-tool-knowledge/) — Figma・FigJam・Jira・Confluence などをまたいで情報を見つけやすくする
+- [upstream-prototyping/](../upstream-prototyping/) — AI 時代の上流工程とプロトタイプ（事例・得意先との会議で使う案）
 
 ---
 
 ## 次に考えること（考察・論点だけ）
 
 プロトタイプの進め方を考えるときに、決めることになりそうな問い。答えはまだ出していない。
+
+得意先との会議で使うプロトタイプの事例と案は [upstream-prototyping/](../upstream-prototyping/) にまとめた。
 
 1. **何を確かめるプロトタイプか**: 見た目と画面の流れなら Figma Design、入力やデータまで本物に近く動かしたいなら Figma Make、のどちらが合うか
 2. **誰に、どこで見せるか**: 自分だけ・チーム・利用者のテスト・一般公開。Make の公開版はアクセスを制限できない、パスワードは有料プラン、という制約との関係
