@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   articleKey,
+  branchesKey,
+  DOCS_KEY,
+  docsPageKey,
   feedKey,
   fileKey,
   loadKey,
+  pullKey,
+  pullsKey,
   reposKey,
   SESSIONS_KEY,
   sessionKey,
@@ -58,7 +63,8 @@ describe('ニュース', () => {
   it('フィード → 記事の一覧 → 本文、の順に読む', () => {
     let state = choose(initialState(T0), 'ニュース');
     expect(requiredKeys(state)).toEqual(['news']);
-    expect(lines(state)[2]).toBe('  読み込み中');
+    // ドキュメントサイトの入口は、フィードを読む前から出す
+    expect(lines(state).slice(2, 4)).toEqual(['  inventory ドキュメント >', '  読み込み中']);
 
     state = put(state, 'news', { feeds: [{ id: 'zenn', title: 'Zenn トレンド' }] });
     state = choose(state, 'Zenn トレンド');
@@ -79,7 +85,7 @@ describe('ニュース', () => {
   it('読めないときは、理由を出す', () => {
     let state = choose(initialState(T0), 'ニュース');
     state = withData(state, 'news', { status: 'error', at: T0, message: 'PC につながらない' });
-    expect(lines(state)[2]).toBe('  読めない: PC につながらない');
+    expect(lines(state)[3]).toBe('  読めない: PC につながらない');
   });
 });
 
@@ -99,7 +105,8 @@ describe('GitHub', () => {
         { name: 'main.ts', path: 'main.ts', type: 'file', size: 10 },
       ],
     });
-    expect(entriesOf(state).map((entry) => ('label' in entry ? entry.label : ''))).toEqual(['← 戻る', 'src/', 'main.ts']);
+    // リポジトリの一番上には、PR とブランチの入口がある
+    expect(entriesOf(state).map((entry) => ('label' in entry ? entry.label : ''))).toEqual(['← 戻る', 'PR', 'ブランチ', 'src/', 'main.ts']);
 
     state = choose(state, 'main.ts');
     const code = Array.from({ length: 7 }, (_, i) => `\tline${i + 1}();`).join('\n');
@@ -109,6 +116,137 @@ describe('GitHub', () => {
     state = press(state, 'scroll_down').state;
     expect(lines(state).slice(0, 2)).toEqual(['main.ts 3-7行', '  line3();']);
     expect(press(state, 'scroll_down').state.page?.index).toBe(2);
+  });
+});
+
+describe('ドキュメント', () => {
+  const INDEX = {
+    title: 'inventory ドキュメント',
+    sections: [
+      { title: 'やりたいことから探す', links: [], groups: [{ title: 'ログインを付けたい', links: [{ title: '認証の選び方', path: '/docs/notes/auth/' }] }] },
+      { title: '最近の更新', links: [{ title: 'G2 リモコン', path: '/docs/lab/g2/' }], groups: [] },
+    ],
+    tree: [
+      { title: 'トップ', path: '/docs/' },
+      { title: '技術メモ', children: [{ title: 'AWS', children: [{ title: '認証の選び方', path: '/docs/notes/auth/' }] }] },
+    ],
+  };
+
+  it('ニュース → ドキュメント → 見出し → 小見出し → ページ、の順に読む', () => {
+    let state = choose(choose(initialState(T0), 'ニュース'), 'inventory ドキュメント');
+    expect(requiredKeys(state)).toEqual([DOCS_KEY]);
+    state = put(state, DOCS_KEY, INDEX);
+    expect(lines(state).slice(2, 5)).toEqual(['  やりたいことから探す >', '  最近の更新 >', '  すべてのページ >']);
+
+    state = choose(choose(state, 'やりたいことから探す'), 'ログインを付けたい');
+    // 目次の中の画面は、目次のデータから作る（読み直さない）
+    expect(requiredKeys(state)).toEqual([DOCS_KEY]);
+    state = choose(state, '認証の選び方');
+    expect(requiredKeys(state)).toEqual([DOCS_KEY, docsPageKey('/docs/notes/auth/')]);
+    state = put(state, docsPageKey('/docs/notes/auth/'), { title: '認証の選び方', path: '/docs/notes/auth/', url: 'https://x/docs/notes/auth/', text: '■ まとめ\nBFF を使う。' });
+    expect(lines(state).slice(0, 4)).toEqual(['ドキュメント', '■ 認証の選び方', '■ まとめ', 'BFF を使う。']);
+  });
+
+  it('すべてのページは、サイドバーの木をたどる', () => {
+    let state = put(choose(choose(initialState(T0), 'ニュース'), 'inventory ドキュメント'), DOCS_KEY, INDEX);
+    state = choose(state, 'すべてのページ');
+    expect(lines(state).slice(2, 4)).toEqual(['  トップ', '  技術メモ >']);
+    state = choose(choose(state, '技術メモ'), 'AWS');
+    expect(lines(state)[2]).toBe('  認証の選び方');
+    expect(choose(state, '認証の選び方').page).toMatchObject({ id: 'doc', param: docsPageKey('/docs/notes/auth/') });
+  });
+});
+
+describe('GitHub のブランチ・PR', () => {
+  const ROOT = { repo: 'me/app', path: '', entries: [{ name: 'main.ts', path: 'main.ts', type: 'file', size: 10 }] };
+
+  function repoRoot(): AppState {
+    let state = choose(choose(initialState(T0), 'GitHub'), '自分のリポジトリ');
+    state = put(state, reposKey('mine'), { repos: [{ fullName: 'me/app', description: '', private: false, pushedAt: null }] });
+    return put(choose(state, 'app'), treeKey('me/app', ''), ROOT);
+  }
+
+  it('ブランチを選ぶと、そのブランチのコードを読む', () => {
+    let state = choose(repoRoot(), 'ブランチ');
+    expect(requiredKeys(state)).toEqual([branchesKey('me/app')]);
+    state = put(state, branchesKey('me/app'), {
+      repo: 'me/app',
+      defaultBranch: 'main',
+      total: 3,
+      branches: [
+        { name: 'claude/fix', committedAt: new Date(2026, 11, 12, 9, 5).getTime(), message: '直す' },
+        { name: 'main', committedAt: null, message: '' },
+      ],
+    });
+    expect(lines(state).slice(2, 5)).toEqual(['  claude/fix 12/12 9:05 >', '  main（既定） >', '  （ほか 1 本は PC で）']);
+
+    state = choose(state, 'claude/fix');
+    expect(requiredKeys(state)).toEqual([treeKey('me/app', '', 'claude/fix')]);
+    state = put(state, treeKey('me/app', '', 'claude/fix'), { ...ROOT, ref: 'claude/fix' });
+    // ブランチの中には、PR とブランチの入口を出さない
+    expect(entriesOf(state).map((entry) => ('label' in entry ? entry.label : ''))).toEqual(['← 戻る', 'main.ts']);
+    expect(choose(state, 'main.ts').page).toMatchObject({ param: fileKey('me/app', 'main.ts', 'claude/fix') });
+  });
+
+  it('PR の一覧 → PR（状態・CI）→ ファイルの差分・説明・そのときのコード', () => {
+    let state = choose(repoRoot(), 'PR');
+    expect(requiredKeys(state)).toEqual([pullsKey('me/app')]);
+    const summary = { title: 'ログインを直す', author: 'me', updatedAt: null, head: 'claude/fix', base: 'main' };
+    state = put(state, pullsKey('me/app'), {
+      repo: 'me/app',
+      pulls: [
+        { ...summary, number: 3, state: 'open', draft: false },
+        { ...summary, number: 2, state: 'open', draft: true },
+        { ...summary, number: 1, state: 'merged', draft: false },
+      ],
+    });
+    expect(lines(state).slice(2, 5)).toEqual(['  #3 ログインを直す >', '  #2 [下書き] ログインを直す >', '  #1 [済] ログインを直す >']);
+
+    state = choose(state, '#3');
+    expect(requiredKeys(state)).toEqual([pullKey('me/app', 3)]);
+    state = put(state, pullKey('me/app', 3), {
+      ...summary,
+      number: 3,
+      state: 'open',
+      draft: false,
+      repo: 'me/app',
+      body: '失敗の数を数える',
+      headRepo: 'me/app',
+      headSha: 'a'.repeat(40),
+      additions: 2,
+      deletions: 1,
+      changedFiles: 1,
+      files: [{ path: 'src/login.ts', status: 'modified', additions: 2, deletions: 1, patch: '@@ -1,2 +1,3 @@\n-a\n+b\n+\tc' }],
+      checks: { total: 3, success: 1, failure: 1, pending: 1, failed: ['e2e'] },
+    });
+    // 見出しの下に、状態と題名・CI の結果（見出しが 2 行あるので、項目は 3 つずつ見える）
+    expect(lines(state).slice(1, 6)).toEqual([
+      '開いている: ログインを直す',
+      'CI: 成功 1 / 失敗 1 / 実行中 1　+2 -1',
+      '> ← 戻る',
+      '  説明を読む',
+      '  変更されたファイル（1） >',
+    ]);
+    expect(entriesOf(state).map((entry) => ('label' in entry ? entry.label : ''))).toEqual([
+      '← 戻る',
+      '説明を読む',
+      '変更されたファイル（1）',
+      '差分をまとめて読む',
+      'コードを読む（claude/fix）',
+    ]);
+
+    const files = choose(state, '変更されたファイル');
+    // ファイルの一覧も PR のデータから作る（読み直さない）
+    expect(requiredKeys(files)).toEqual([pullKey('me/app', 3)]);
+    const diff = choose(files, 'login.ts（変更 +2 -1）');
+    expect(lines(diff).slice(0, 5)).toEqual(['#3 login.ts', '■ src/login.ts（変更 +2 -1）', '@@ -1,2 +1,3 @@', '-a', '+b']);
+
+    const body = choose(state, '説明を読む');
+    expect(lines(body).slice(0, 6)).toEqual(['#3 の説明（1/2）', '■ #3 ログインを直す', '開いている　作った人: me', 'claude/fix → main', '1 ファイル +2 -1', 'CI: 成功 1 / 失敗 1 / 実行中 1']);
+
+    // そのときのコミットで読む
+    const code = choose(state, 'コードを読む（claude/fix）');
+    expect(requiredKeys(code)).toEqual([treeKey('me/app', '', 'a'.repeat(40))]);
   });
 });
 
@@ -347,6 +485,31 @@ describe('データの読み込み', () => {
     });
     return { api, paths };
   }
+
+  it('ドキュメント・ブランチ・PR は、それぞれの道で読む（ブランチを指定したコードは ref を付ける）', async () => {
+    const keys = [
+      DOCS_KEY,
+      docsPageKey('/docs/notes/認証/'),
+      treeKey('me/app', 'src', 'claude/fix'),
+      fileKey('me/app', 'src/a.ts', 'feature@x'),
+      branchesKey('me/app'),
+      pullsKey('me/app'),
+      pullKey('me/app', 12),
+    ];
+    const expected = [
+      '/docs/index',
+      `/docs/page?path=${encodeURIComponent('/docs/notes/認証/')}`,
+      '/github/tree?repo=me%2Fapp&path=src&ref=claude%2Ffix',
+      '/github/file?repo=me%2Fapp&path=src%2Fa.ts&ref=feature%40x',
+      '/github/branches?repo=me%2Fapp',
+      '/github/pulls?repo=me%2Fapp',
+      '/github/pull?repo=me%2Fapp&number=12',
+    ];
+    const { api, paths } = fakeApi(Object.fromEntries(expected.map((path) => [path, {}])));
+    for (const key of keys) await loadKey(api, key);
+    expect(paths).toEqual(expected);
+  });
+
 
   it('古いセッションの一覧は、offset を付けて読む', async () => {
     const { api, paths } = fakeApi({ '/claude/sessions?offset=30': { evenTerminal: 'disconnected', sessions: [] } });

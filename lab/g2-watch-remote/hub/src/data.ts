@@ -1,9 +1,9 @@
 import type { PcApi } from './pc-api';
 
 /**
- * PC 側の API から読むデータ（ニュース・GitHub・Claude Code）。
+ * PC 側の API から読むデータ（ニュース・ドキュメント・GitHub・Claude Code）。
  *
- * 画面ごとに要るデータを「キー」で呼ぶ（例: `news:zenn`、`gh:tree:owner/repo:src`）。
+ * 画面ごとに要るデータを「キー」で呼ぶ（例: `news:zenn`、`gh:tree:owner/repo:src`、ブランチを指定するときは `gh:tree:owner/repo@ブランチ:src`）。
  * 読んだものは AppState.data にキーごとに入れ、読み直しの間も前の中身を出しておく。
  */
 
@@ -45,7 +45,83 @@ export interface RepoList {
 export interface TreeData {
   repo: string;
   path: string;
+  /** ブランチ（またはコミット）。null は既定のブランチ */
+  ref?: string | null;
   entries: { name: string; path: string; type: 'dir' | 'file'; size: number }[];
+}
+
+export interface BranchList {
+  repo: string;
+  defaultBranch: string;
+  total: number;
+  branches: { name: string; committedAt: number | null; message: string }[];
+}
+
+export type PullState = 'open' | 'closed' | 'merged';
+
+export interface PullSummary {
+  number: number;
+  title: string;
+  state: PullState;
+  draft: boolean;
+  author: string;
+  updatedAt: number | null;
+  head: string;
+  base: string;
+}
+
+export interface PullList {
+  repo: string;
+  pulls: PullSummary[];
+}
+
+export interface PullFile {
+  path: string;
+  previousPath?: string;
+  status: string;
+  additions: number;
+  deletions: number;
+  patch: string | null;
+}
+
+export interface CheckSummary {
+  total: number;
+  success: number;
+  failure: number;
+  pending: number;
+  failed: string[];
+}
+
+export interface PullData extends PullSummary {
+  repo: string;
+  body: string;
+  headRepo: string | null;
+  headSha: string;
+  additions: number;
+  deletions: number;
+  changedFiles: number;
+  files: PullFile[];
+  checks: CheckSummary | null;
+}
+
+export interface DocLink {
+  title: string;
+  path: string;
+}
+
+export type DocTreeNode = DocLink | { title: string; children: DocTreeNode[] };
+
+export interface DocsIndex {
+  title: string;
+  sections: { title: string; links: DocLink[]; groups: { title: string; links: DocLink[] }[] }[];
+  tree: DocTreeNode[];
+}
+
+export interface DocsPageData {
+  title: string;
+  path: string;
+  url: string;
+  text: string;
 }
 
 export interface FileData {
@@ -137,13 +213,27 @@ export const sessionKey = (id: string) => `cc:session:${id}`;
 export const feedKey = (id: string) => `news:${id}`;
 export const articleKey = (url: string) => `article:${url}`;
 export const reposKey = (kind: 'mine' | 'starred') => `gh:repos:${kind}`;
-export const treeKey = (repo: string, path: string) => `gh:tree:${repo}:${path}`;
-export const fileKey = (repo: string, path: string) => `gh:file:${repo}:${path}`;
+/** リポジトリとブランチ（`owner/repo@ブランチ`。リポジトリの名前には @ が使えないので、最初の @ で分けられる） */
+const repoRef = (repo: string, ref?: string | null) => (ref ? `${repo}@${ref}` : repo);
+export const treeKey = (repo: string, path: string, ref?: string | null) => `gh:tree:${repoRef(repo, ref)}:${path}`;
+export const fileKey = (repo: string, path: string, ref?: string | null) => `gh:file:${repoRef(repo, ref)}:${path}`;
+export const branchesKey = (repo: string) => `gh:branches:${repo}`;
+export const pullsKey = (repo: string) => `gh:pulls:${repo}`;
+export const pullKey = (repo: string, number: number) => `gh:pull:${repo}:${number}`;
 
-/** `gh:tree:owner/repo:path` の後ろを、リポジトリと道に分ける */
-export function splitRepoPath(rest: string): { repo: string; path: string } {
-  const at = rest.indexOf(':');
-  return at < 0 ? { repo: rest, path: '' } : { repo: rest.slice(0, at), path: rest.slice(at + 1) };
+export const DOCS_KEY = 'docs';
+export const docsPageKey = (path: string) => `docs:page:${path}`;
+
+/**
+ * `gh:tree:owner/repo@ブランチ:path` の後ろを、リポジトリ・ブランチ・道に分ける
+ * （Git のブランチの名前には「:」が使えないので、最初の「:」で道と分けられる）
+ */
+export function splitRepoPath(rest: string): { repo: string; ref: string | null; path: string } {
+  const colon = rest.indexOf(':');
+  const head = colon < 0 ? rest : rest.slice(0, colon);
+  const path = colon < 0 ? '' : rest.slice(colon + 1);
+  const at = head.indexOf('@');
+  return at < 0 ? { repo: head, ref: null, path } : { repo: head.slice(0, at), ref: head.slice(at + 1), path };
 }
 
 /** キーの前の部分（`cc:session:` など）を除いた残り。合わなければ null */
@@ -161,6 +251,7 @@ const q = encodeURIComponent;
  */
 export async function loadKey(api: PcApi, key: string, previous?: unknown): Promise<unknown> {
   if (key === 'news') return api.get<FeedList>('/news/feeds');
+  if (key === DOCS_KEY) return api.get<DocsIndex>('/docs/index');
   if (key === SESSIONS_KEY) return api.get<SessionList>('/claude/sessions');
 
   let rest: string | null;
@@ -168,13 +259,20 @@ export async function loadKey(api: PcApi, key: string, previous?: unknown): Prom
   if ((rest = after(key, 'news:')) !== null) return api.get<FeedData>(`/news/feeds/${q(rest)}`);
   if ((rest = after(key, 'article:')) !== null) return api.get<ArticleData>(`/news/article?url=${q(rest)}`);
   if ((rest = after(key, 'gh:repos:')) !== null) return api.get<RepoList>(`/github/repos?kind=${q(rest)}`);
+  if ((rest = after(key, 'docs:page:')) !== null) return api.get<DocsPageData>(`/docs/page?path=${q(rest)}`);
   if ((rest = after(key, 'gh:tree:')) !== null) {
-    const { repo, path } = splitRepoPath(rest);
-    return api.get<TreeData>(`/github/tree?repo=${q(repo)}&path=${q(path)}`);
+    const { repo, ref, path } = splitRepoPath(rest);
+    return api.get<TreeData>(`/github/tree?repo=${q(repo)}&path=${q(path)}${ref ? `&ref=${q(ref)}` : ''}`);
   }
   if ((rest = after(key, 'gh:file:')) !== null) {
+    const { repo, ref, path } = splitRepoPath(rest);
+    return api.get<FileData>(`/github/file?repo=${q(repo)}&path=${q(path)}${ref ? `&ref=${q(ref)}` : ''}`);
+  }
+  if ((rest = after(key, 'gh:branches:')) !== null) return api.get<BranchList>(`/github/branches?repo=${q(rest)}`);
+  if ((rest = after(key, 'gh:pulls:')) !== null) return api.get<PullList>(`/github/pulls?repo=${q(rest)}`);
+  if ((rest = after(key, 'gh:pull:')) !== null) {
     const { repo, path } = splitRepoPath(rest);
-    return api.get<FileData>(`/github/file?repo=${q(repo)}&path=${q(path)}`);
+    return api.get<PullData>(`/github/pull?repo=${q(repo)}&number=${q(path)}`);
   }
   if ((rest = after(key, 'cc:session:')) !== null) return loadSession(api, rest, previous as SessionData | undefined);
   throw new Error(`知らないキー: ${key}`);
@@ -206,7 +304,10 @@ async function loadSession(api: PcApi, id: string, previous?: SessionData): Prom
 export function refreshInterval(key: string): number | null {
   if (key.startsWith('cc:session:')) return 2_000;
   if (key === SESSIONS_KEY) return CLAUDE_WATCH_MS;
-  if (key.startsWith('news:') || key.startsWith('gh:repos:')) return 10 * 60_000;
+  if (key === DOCS_KEY || key.startsWith('news:') || key.startsWith('gh:repos:')) return 10 * 60_000;
+  // PR は CI の結果が変わるので、開いている間は読み直す
+  if (key.startsWith('gh:pull:')) return 30_000;
+  if (key.startsWith('gh:pulls:') || key.startsWith('gh:branches:')) return 60_000;
   return null;
 }
 

@@ -128,11 +128,26 @@ const BLOCK_TAGS = new Set([
   'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'DL', 'DT', 'DD', 'HR', 'FIGURE', 'HEADER', 'FOOTER', 'DETAILS', 'SUMMARY',
 ]);
 
-const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'IMG', 'SVG', 'IFRAME', 'VIDEO', 'AUDIO', 'BUTTON', 'FORM']);
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'IFRAME', 'VIDEO', 'AUDIO', 'BUTTON', 'FORM']);
+
+/**
+ * コード（pre）の文。1 行ずつ要素に分けて色を付けるもの（Astro の Expressive Code など）は、行ごとに改行で区切る。
+ * Mermaid の図は、元の書き方のまま「【図】」を付けて出す
+ */
+function preText(element: Element): string {
+  const lines = Array.from(element.querySelectorAll('.ec-line'));
+  const code =
+    lines.length > 0
+      ? lines.map((line) => (line.textContent ?? '').replace(/\n$/, '')).join('\n')
+      : (element.textContent ?? '').replace(/\n+$/, '');
+  const text = code.replace(/\t/g, '  ');
+  return element.classList.contains('mermaid') ? `【図（Mermaid）】\n${text}` : text;
+}
 
 /**
  * 本文の HTML を、段落ごとに改行で区切った文にする。
- * 見出しには「■」、箇条書きには「・」を付ける。コード（pre）は改行をそのまま残す
+ * 見出しには「■」、箇条書きには「・」を付ける。コード（pre）は改行をそのまま残す。
+ * 表は 1 行ずつ、セルを「 | 」で区切る。画像は説明（alt）があれば［画像: …］と出す
  */
 export function htmlToText(root: Node): string {
   const paragraphs: string[] = [];
@@ -163,12 +178,18 @@ export function htmlToText(root: Node): string {
       buffer += '\n';
       return;
     }
+    if (tag === 'IMG') {
+      const alt = element.getAttribute('alt')?.trim();
+      if (alt) buffer += `［画像: ${alt}］`;
+      return;
+    }
     if (tag === 'PRE') {
       flush();
-      const code = (element.textContent ?? '').replace(/\t/g, '  ').replace(/\n+$/, '');
+      const code = preText(element);
       if (code.trim()) paragraphs.push(code);
       return;
     }
+    if ((tag === 'TD' || tag === 'TH') && buffer.trim()) buffer += ' | ';
     const block = BLOCK_TAGS.has(tag);
     if (block) {
       flush();

@@ -1,6 +1,7 @@
 import { EvenTerminalClient, withDeadline, type LiveState } from './claude/even-terminal.ts';
 import { checkSessionId, ClaudeSessions, SESSION_PAGE_SIZE } from './claude/sessions.ts';
 import { formatToolInput } from './claude/transcript.ts';
+import { DocsService } from './docs.ts';
 import type { FetchFn } from './fetch-text.ts';
 import { GitHubService, type TokenProvider } from './github.ts';
 import { ApiError, Router } from './http.ts';
@@ -14,18 +15,25 @@ import { NewsService } from './news.ts';
  * | GET /news/feeds | フィードの一覧 |
  * | GET /news/feeds/:id | フィードの記事の一覧 |
  * | GET /news/article?url= | 記事の本文（フィードに出てきた記事だけ） |
+ * | GET /docs/index | 自分のドキュメントサイトの目次（一番上のページの見出しごとのリンクと、サイドバー） |
+ * | GET /docs/page?path= | ドキュメントサイトのページの本文（サイトの中だけ） |
  * | GET /github/repos?kind=mine\|starred | リポジトリの一覧 |
- * | GET /github/tree?repo=&path= | フォルダの中身 |
- * | GET /github/file?repo=&path= | ファイルの中身 |
+ * | GET /github/tree?repo=&path=&ref= | フォルダの中身（ref: ブランチ。なければ既定のブランチ） |
+ * | GET /github/file?repo=&path=&ref= | ファイルの中身 |
+ * | GET /github/branches?repo= | ブランチの一覧（最後のコミットが新しい順） |
+ * | GET /github/pulls?repo= | PR の一覧（更新が新しい順） |
+ * | GET /github/pull?repo=&number= | PR の説明・変更されたファイルの差分・CI の結果 |
  * | GET /claude/sessions?offset= | Claude Code のセッションの一覧（30 件ずつ。最初の 10 件は Even Terminal の状態つき） |
  * | GET /claude/sessions/:id?after= | 会話の中身（after 番目から後ろ）といまの状態 |
  * | POST /claude/sessions/:id/permission | 承認する・しない（`{"decision":"allow"\|"allowAlways"\|"deny","toolUseId"?:"..."}`。待ちが変わっていたら 409） |
  * | POST /claude/sessions/:id/question | 質問に答える（`{"answer":"...","toolUseId"?:"..."}`） |
  * | POST /claude/sessions/:id/interrupt | 中断する |
+ * | POST /claude/sessions/:id/prompt | 指示を送る（`{"text":"..."}`。Even Terminal で動いているセッションだけ。作業中なら順番待ち） |
  */
 
 export interface ApiServices {
   news: NewsService;
+  docs: DocsService;
   github: GitHubService;
   sessions: ClaudeSessions;
   evenTerminal: EvenTerminalClient;
@@ -34,6 +42,7 @@ export interface ApiServices {
 export function createServices(options: { fetchFn?: FetchFn; githubToken?: TokenProvider; projectsDir?: string } = {}): ApiServices {
   return {
     news: new NewsService(options.fetchFn),
+    docs: new DocsService(options.fetchFn),
     github: new GitHubService(options.githubToken, options.fetchFn),
     sessions: new ClaudeSessions(options.projectsDir),
     evenTerminal: new EvenTerminalClient(undefined, options.fetchFn),
@@ -72,6 +81,21 @@ async function expectPending(evenTerminal: EvenTerminalClient, id: string, kind:
   }
 }
 
+/** 送れる指示の長さ（音声で話す長さなら十分。間違って長い文を送らないように） */
+export const PROMPT_MAX_CHARS = 2_000;
+
+/**
+ * 指示を送ってよいセッションかを確かめる。
+ * Even Terminal は、知らないセッションでも会話の記録から開き直して指示を渡す。ターミナルのふつうの `claude` で
+ * 開いているセッションだと、別のプロセスが同じ会話に書き込んで壊れるので、Even Terminal で動いているものだけにする
+ */
+async function promptTarget(evenTerminal: EvenTerminalClient, id: string): Promise<LiveState> {
+  const live = await evenTerminal.live(id);
+  if (!live.connected) throw new ApiError(502, 'Even Terminal につながりません');
+  if (!live.managed) throw new ApiError(409, 'Even Terminal で動いているセッションにだけ送れます（even-terminal claude で開く）');
+  return live;
+}
+
 function bodyField(body: unknown, name: string): string {
   const value = (body as Record<string, unknown> | undefined)?.[name];
   if (typeof value !== 'string') throw new ApiError(400, name);
@@ -79,15 +103,20 @@ function bodyField(body: unknown, name: string): string {
 }
 
 export function createRouter(services: ApiServices): Router {
-  const { news, github, sessions, evenTerminal } = services;
+  const { news, docs, github, sessions, evenTerminal } = services;
   return new Router()
     .get('/health', async () => ({ ok: true }))
     .get('/news/feeds', async () => news.list())
     .get('/news/feeds/:id', async ({ params }) => news.feed(params.id))
     .get('/news/article', async ({ query }) => news.article(query.get('url') ?? ''))
+    .get('/docs/index', async () => docs.index())
+    .get('/docs/page', async ({ query }) => docs.page(query.get('path')))
     .get('/github/repos', async ({ query }) => github.repos(query.get('kind') ?? 'mine'))
-    .get('/github/tree', async ({ query }) => github.tree(query.get('repo'), query.get('path')))
-    .get('/github/file', async ({ query }) => github.file(query.get('repo'), query.get('path')))
+    .get('/github/tree', async ({ query }) => github.tree(query.get('repo'), query.get('path'), query.get('ref')))
+    .get('/github/file', async ({ query }) => github.file(query.get('repo'), query.get('path'), query.get('ref')))
+    .get('/github/branches', async ({ query }) => github.branches(query.get('repo')))
+    .get('/github/pulls', async ({ query }) => github.pulls(query.get('repo')))
+    .get('/github/pull', async ({ query }) => github.pull(query.get('repo'), query.get('number')))
     .get('/claude/sessions', async ({ query }) => {
       const offset = Math.max(0, Math.floor(Number(query.get('offset')) || 0));
       const { sessions: list, total } = await sessions.page(offset, SESSION_PAGE_SIZE);
@@ -125,5 +154,15 @@ export function createRouter(services: ApiServices): Router {
       await expectPending(evenTerminal, id, 'question', body);
       return evenTerminal.respondQuestion(id, bodyField(body, 'answer'));
     })
-    .post('/claude/sessions/:id/interrupt', async ({ params }) => evenTerminal.interrupt(checkSessionId(params.id)));
+    .post('/claude/sessions/:id/interrupt', async ({ params }) => evenTerminal.interrupt(checkSessionId(params.id)))
+    .post('/claude/sessions/:id/prompt', async ({ params, body }) => {
+      const id = checkSessionId(params.id);
+      const text = bodyField(body, 'text').trim();
+      if (!text) throw new ApiError(400, '指示が空です');
+      if (text.length > PROMPT_MAX_CHARS) throw new ApiError(400, `指示が長すぎます（${PROMPT_MAX_CHARS} 字まで）`);
+      const live = await promptTarget(evenTerminal, id);
+      await evenTerminal.prompt(id, text);
+      // 作業中・承認待ちなら、Even Terminal の順番待ちに入る
+      return { ok: true as const, queued: live.state !== 'idle' };
+    });
 }
