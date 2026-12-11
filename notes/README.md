@@ -16,10 +16,12 @@ notes/
 ├── azure/              # Azure での実装メモ
 ├── coding-ai/          # AI コーディングツール・モデル関連
 ├── cross-tool-knowledge/  # ツールをまたいだ情報の見つけやすさ（横断検索・MCP・連携・分析）
+├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
 ├── prompt/             # AI に渡すプロンプトの下書き
 ├── testing/            # テストの考え方・E2E・CI（AI エージェント時代）
+├── upstream-prototyping/  # AI 時代の上流工程とプロトタイプ（事例・得意先との会議・案）
 ├── web-security/       # Web セキュリティ・認証の基礎
 └── windows/            # Windows の設定・運用メモ
 ```
@@ -71,6 +73,18 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 | [facts/linking-and-sync.md](cross-tool-knowledge/facts/linking-and-sync.md) | 事実: Jira × GitLab・Figma for Jira・両方向の同期・議事録と ADR・個人の入口 |
 | [facts/portals-and-analytics.md](cross-tool-knowledge/facts/portals-and-analytics.md) | 事実: 開発者ポータル・データ分析・開発生産性の SaaS |
 | [references.md](cross-tool-knowledge/references.md) | 参考文献 |
+
+### figma/ — Figma（プラン・製品・AI・プロトタイプ）
+
+Figma でプロトタイプを作ることを考えるための下調べ。今は事実（`facts/`）だけを置いている。入口は [figma/README.md](figma/README.md)、出典は [references.md](figma/references.md)。
+
+| ドキュメント | 概要 |
+|-------------|------|
+| [facts/plans-and-pricing.md](figma/facts/plans-and-pricing.md) | 事実: プランと料金（席の種類・米ドルの料金・円での支払い・2025-03 の改定・Starter の制限・プランの違い・Education） |
+| [facts/products.md](figma/facts/products.md) | 事実: 製品（Design・FigJam・Dev Mode・Slides・Make・Sites・Draw・Buzz・Motion・Specs・Weave・code layers・発表の時期） |
+| [facts/ai-tools.md](figma/facts/ai-tools.md) | 事実: AI 機能とクレジット（席ごとの量・追加購入・機能ごとの消費量・Figma の agent・MCP サーバーの回数の上限） |
+| [facts/prototyping.md](figma/facts/prototyping.md) | 事実: プロトタイプの機能（きっかけと動作・変数と条件分岐・見せ方・共有とパスワード・Make のプロトタイプ・プランごとの制約） |
+| [references.md](figma/references.md) | 参考文献 |
 
 ### gemini-customization/ — Gemini アプリのカスタマイズ
 
@@ -129,6 +143,21 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 | [facts/split-repositories.md](testing/facts/split-repositories.md) | 事実: リポジトリが分かれているときに使える仕組み（契約テスト・モック・フラグ・互換性・CI の連携） |
 | [facts/team-and-enterprise.md](testing/facts/team-and-enterprise.md) | 事実: チーム・企業での開発に関わる条件（ライセンス・ネットワーク・セキュリティ・規制・スクラム） |
 | [facts/glossary.md](testing/facts/glossary.md) | 用語集 |
+
+### upstream-prototyping/ — AI 時代の上流工程とプロトタイプ
+
+要件定義・デザイン・プロトタイプを AI で速くする事例と、デザイナーのデザインを AI で動くプロトタイプにして得意先との会議で使う案。事実（`facts/`）と考察（`design/`）を分けている。入口は [upstream-prototyping/README.md](upstream-prototyping/README.md)、出典は [references.md](upstream-prototyping/references.md)。
+
+| ドキュメント | 概要 |
+|-------------|------|
+| [design/ideas.md](upstream-prototyping/design/ideas.md) | 考察: できることの案 50 個（作り方・文脈の渡し方・会議での使い方・見せ方と共有・AI の制約への対応・運用の仕組み） |
+| [design/by-environment.md](upstream-prototyping/design/by-environment.md) | 考察: 使える道具（Figma だけ〜自作の道具）と共有のルール（URL・ファイル・画面共有）ごとの進め方 |
+| [design/in-house-vs-figma.md](upstream-prototyping/design/in-house-vs-figma.md) | 考察: Figma で作るか、自作のプロトタイプの道具を持つか（比較・8 つの問い・進め方） |
+| [design/choosing-by-company.md](upstream-prototyping/design/choosing-by-company.md) | 考察: 会社の条件ごとの選び方（6 つの問い・見せ方の決め方・会社の型 9 つ・始め方・落とし穴） |
+| [facts/company-cases.md](upstream-prototyping/facts/company-cases.md) | 事実: 事例（メルカリ・DeNA・LINE ヤフー・NTT データ・Goodpatch・AI-DLC・Shopify・Figma・Uber・Atlassian・Anthropic など） |
+| [facts/in-house-tools.md](upstream-prototyping/facts/in-house-tools.md) | 事実: 自作のプロトタイプの環境（Reddit・Zalando・GOV.UK）と Make kit |
+| [facts/tools-and-context.md](upstream-prototyping/facts/tools-and-context.md) | 事実: 道具・文脈の渡し方（Figma MCP・Code Connect・Code to Canvas・Storybook MCP）・共有と管理の仕組み |
+| [references.md](upstream-prototyping/references.md) | 参考文献 |
 
 ### web-security/ — Web セキュリティ・認証の基礎
 
