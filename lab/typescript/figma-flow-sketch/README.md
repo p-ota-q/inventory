@@ -40,6 +40,7 @@ npm run build
 
 `dist/code.js` と `dist/ui.html` ができる。
 直しながら使うなら `npm run watch` で、保存のたびに作り直す。
+`src/ui.html` だけを直したときは作り直されないので、`npm run build` する。
 
 ### 2. Figma に読み込む
 
@@ -184,6 +185,7 @@ GitHub などで図にする用の `flowchart`。
 
 - 純粋なロジック（読む・書き出す・並べる・ページのつながりのまとめ）は、単体テストで確かめた
 - Figma とのやりとり（`src/code.ts`）は、Figma の API の小さな偽物の上で、作る → 書き出すで元に戻ることを確かめた
+- プラグインの画面（`src/ui.ts`）は、happy-dom の上でボタンとメッセージのやりとりを確かめた
 
 Figma のデスクトップアプリでは、まだ動かしていない。
 次のことは、本物の Figma で確かめる必要がある。
@@ -201,7 +203,7 @@ Figma のデスクトップアプリでは、まだ動かしていない。
 
 ```bash
 npm run typecheck  # 型を調べる（本体と画面の 2 つ）
-npm test           # 単体テスト（Vitest）
+npm test           # テスト（Vitest。画面は happy-dom）
 npm run build      # dist/ に作る
 ```
 
@@ -216,6 +218,7 @@ npm run build      # dist/ に作る
 
 - 本体は Figma の型（`@figma/plugin-typings`）、画面は DOM の型で調べる。
   2 つの型がぶつかるので、`tsconfig.json` と `tsconfig.ui.json` に分けた
+- 画面のテスト（`test/ui.test.ts`）は DOM の型を使うので、`tsconfig.ui.json` の側で調べる
 - 画面のスクリプトは、ビルドのときに `dist/ui.html` の中に埋め込む
 - Figma の API の使い方は [Plugin API の公式ドキュメント](https://developers.figma.com/docs/plugins/) を参照
 

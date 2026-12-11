@@ -61,8 +61,8 @@ function refreshPreview(): void {
 }
 
 function selectedFormat(): 'text' | 'mermaid' | 'json' {
-  const checked = document.querySelector<HTMLInputElement>('input[name="format"]:checked');
-  const value = checked?.value;
+  const radios = [...document.querySelectorAll<HTMLInputElement>('input[name="format"]')];
+  const value = radios.find((radio) => radio.checked)?.value;
   return value === 'mermaid' || value === 'json' ? value : 'text';
 }
 
