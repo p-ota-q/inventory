@@ -62,6 +62,7 @@ GitHub Pages（`https://p-ota-q.github.io/inventory/`）に配信するサイト
 | `docs/docs.json` | 載せるフォルダ（`sections`）と分野の名前、載せないファイル（`exclude`。`*` はフォルダもまたぐ）、サイトの URL |
 | `docs/index.md` | トップページの元。「やりたいことから探す」は手で書く。`<!-- auto:recent -->`・`<!-- auto:sections -->` の所に一覧が自動で入る |
 | `docs/build.py` | 組み立てる（下の流れ）。`docs/test_build.py` がそのテスト |
+| `docs/style_check.py` | 文書が書き方の目安（`notes/writing-guide.md`）から外れている所を挙げる。知らせるだけで失敗にしない。`docs/test_style_check.py` がそのテスト |
 | `docs/astro.config.mjs` ほか | Starlight の設定・図（Mermaid）の描画・見た目・検索の日本語の文言 |
 | `docs/package.json`・`package-lock.json` | 使うパッケージの版を固定する |
 
