@@ -2,31 +2,25 @@ import type { BridgeState } from './bridge-client';
 import type { InputSource, ReceivedInput, RemoteInput } from './input';
 import { currentFrame, entriesOf, type AppState, type MenuEntry, type PageRef } from './menu';
 import type { BridgeNote, NotificationAppId } from './notifications';
+import { claudeAttention, docOf, docPageTitle, sourceHeader, sourceTitle } from './sources';
+import { clock, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pagesOf, truncate, wrapText } from './text';
+
+export { LINE_UNITS, MAX_LINES, truncate, wrapText } from './text';
 
 /**
  * G2 に出す文字を組み立てる。
  *
  * - 日本語は実機の G2 で出ることを確かめた（2026-12-08）。カーソルは ASCII の「>」。
  *   「<」は「く」に見えるので、戻るは「←」にした（実機で出なくても「戻る」は読める）
- * - 中身が画面（576×288）に収まっていないと、スワイプが「端に着いた」ときにしか届かなくなる。
- *   1 画面は 7 行まで、1 行は全角 20 字（[LINE_UNITS]）までにする。長い文はこちらで折り返す
+ * - 1 画面は 7 行まで、1 行は全角 20 字まで（text.ts）
  */
 
 export interface RenderContext {
   bridge: BridgeState;
 }
 
-/** 1 画面の行数の上限（見出し 1 行 ＋ 中身 ＋ 下の案内 1 行） */
-export const MAX_LINES = 7;
-
-/** 1 行の幅（半角 1、全角 2 で数える）。全角なら 20 字 */
-export const LINE_UNITS = 40;
-
-/** メニューで一度に見せる項目の数 */
+/** メニューで一度に見せる項目の数（見出しの下の行があるときは、その分減らす） */
 const VISIBLE_ENTRIES = 5;
-
-/** ページの中身の行数（見出しと下の案内を除く） */
-const PAGE_BODY_LINES = 4;
 
 const SOURCE_LABELS: Record<InputSource, string> = {
   ring: 'R1',
@@ -61,67 +55,27 @@ export function describeInput(received: ReceivedInput): string {
   return `${SOURCE_LABELS[received.source]} ${INPUT_LABELS[received.input]}`;
 }
 
-/** 表示の幅（半角 1、全角 2） */
-function charUnits(char: string): number {
-  const code = char.codePointAt(0) ?? 0;
-  // 半角の英数字・記号と、半角カナ
-  return code < 0x7f || (code >= 0xff61 && code <= 0xff9f) ? 1 : 2;
-}
-
-/** 決まった幅に収まるよう、文を行に分ける（改行は残す） */
-export function wrapText(text: string, maxUnits = LINE_UNITS): string[] {
-  const lines: string[] = [];
-  for (const paragraph of text.split('\n')) {
-    let line = '';
-    let units = 0;
-    for (const char of paragraph) {
-      const width = charUnits(char);
-      if (units + width > maxUnits) {
-        lines.push(line);
-        line = '';
-        units = 0;
-      }
-      line += char;
-      units += width;
-    }
-    lines.push(line);
-  }
-  return lines;
-}
-
-/** 決まった幅を超える分は切って「..」を付ける */
-export function truncate(text: string, maxUnits: number): string {
-  let units = 0;
-  let result = '';
-  for (const char of text.replace(/\n/g, ' ')) {
-    const width = charUnits(char);
-    if (units + width > maxUnits - 2) return `${result}..`;
-    result += char;
-    units += width;
-  }
-  return result;
-}
-
 function seconds(ms: number): string {
   return `${ms / 1000} 秒`;
-}
-
-function clock(time: number): string {
-  const date = new Date(time);
-  return `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
 /** メニューの項目の表示名（設定は、いまの値を出す） */
 export function entryLabel(entry: MenuEntry, state: AppState): string {
   switch (entry.kind) {
     case 'back':
-    case 'label':
       return entry.label;
+    case 'label':
+    case 'action':
     case 'page':
       return truncate(entry.label, LINE_UNITS - 2);
-    case 'menu':
+    case 'menu': {
       if (entry.menu.source === 'notifications') return `${entry.label}（${state.notes.messages.length}） >`;
-      return `${entry.label} >`;
+      if (entry.menu.source === 'cc:sessions') {
+        const { count } = claudeAttention(state);
+        if (count > 0) return `${entry.label}（承認待ち ${count}） >`;
+      }
+      return `${truncate(entry.label, LINE_UNITS - 4)} >`;
+    }
     case 'setting':
       return entry.setting === 'auto'
         ? `自動送り: ${state.auto.enabled ? 'オン' : 'オフ'}`
@@ -133,25 +87,28 @@ export function render(state: AppState, context: RenderContext): string {
   return (state.page ? renderPage(state, state.page, context) : renderMenu(state, context)).join('\n');
 }
 
-/** メニューの一番下の行: 案内 → 道案内 → 最後の操作 の順に出す */
+/** メニューの一番下の行: 案内 → 道案内 → Claude の承認待ち → 最後の操作 の順に出す */
 function bottomLine(state: AppState): string {
-  if (state.notice) return state.notice;
+  if (state.notice) return truncate(state.notice, LINE_UNITS);
   const nav = state.notes.navigation;
   if (nav) return truncate(`ナビ: ${nav.title} ${nav.text}`, LINE_UNITS);
+  const { first } = claudeAttention(state);
+  if (first) return truncate(`Claude: 承認待ち（${first.project || first.title}）`, LINE_UNITS);
   return state.log[0] ? `最後: ${describeInput(state.log[0])}` : '';
 }
 
 function renderMenu(state: AppState, context: RenderContext): string[] {
   const frame = currentFrame(state);
   const entries = entriesOf(state);
+  const header = sourceHeader(frame.menu, state);
+  const visible = Math.max(2, VISIBLE_ENTRIES - header.length);
   // 項目が多いときは、カーソルが見える範囲だけを出す
-  const start = Math.min(
-    Math.max(0, frame.cursor - VISIBLE_ENTRIES + 1),
-    Math.max(0, entries.length - VISIBLE_ENTRIES),
-  );
+  const start = Math.min(Math.max(0, frame.cursor - visible + 1), Math.max(0, entries.length - visible));
   const auto = state.auto.enabled ? '　自動' : '';
-  const lines = [`${frame.menu.title}　ブリッジ ${BRIDGE_LABELS[context.bridge]}${auto}`];
-  entries.slice(start, start + VISIBLE_ENTRIES).forEach((entry, offset) => {
+  const title = sourceTitle(frame.menu, state);
+  const lines = [`${truncate(title, LINE_UNITS - 16)}　ブリッジ ${BRIDGE_LABELS[context.bridge]}${auto}`];
+  lines.push(...header.slice(0, MAX_LINES - 2 - Math.min(visible, entries.length)));
+  entries.slice(start, start + visible).forEach((entry, offset) => {
     const mark = start + offset === frame.cursor ? '>' : ' ';
     lines.push(`${mark} ${entryLabel(entry, state)}`);
   });
@@ -171,6 +128,10 @@ function findNote(state: AppState, key: string | undefined): BridgeNote | undefi
 
 function pageContent(page: PageRef, state: AppState, context: RenderContext): PageContent {
   switch (page.id) {
+    case 'doc': {
+      const doc = docOf(page, state);
+      return { title: doc.title, body: doc.lines };
+    }
     case 'note': {
       const note = findNote(state, page.param);
       if (!note) return { title: '通知', body: ['（この通知はもうない）'] };
@@ -246,16 +207,31 @@ function pageContent(page: PageRef, state: AppState, context: RenderContext): Pa
 
 /** ページの数（[reduce] が「最後のページで決定したらメニューへ」を決めるのに使う） */
 export function pageCount(page: PageRef, state: AppState): number {
-  const content = pageContent(page, state, { bridge: 'connected' });
-  return Math.max(1, Math.ceil(content.body.length / PAGE_BODY_LINES));
+  return pagesOf(pageContent(page, state, { bridge: 'connected' }).body.length);
+}
+
+/** 長い文（doc）の行の数（[reduce] が、どこまで進めるかを決めるのに使う） */
+export function lineCount(page: PageRef, state: AppState): number {
+  return page.id === 'doc' ? docOf(page, state).lines.length : 0;
 }
 
 function renderPage(state: AppState, page: PageRef, context: RenderContext): string[] {
   const content = pageContent(page, state, context);
-  const count = Math.max(1, Math.ceil(content.body.length / PAGE_BODY_LINES));
+  if (page.id === 'doc') {
+    // 長い文: index は画面の一番上の行。はみ出した値は端に寄せる
+    const doc = docOf(page, state);
+    const lastTop = maxTop(doc.lines.length);
+    const top = Math.max(0, Math.min(lastTop, page.index));
+    const lines = [truncate(docPageTitle(doc, top), LINE_UNITS), ...doc.lines.slice(top, top + PAGE_BODY_LINES)];
+    while (lines.length < MAX_LINES - 1) lines.push('');
+    lines.push(top < lastTop ? '決定で次へ　戻るでメニュー' : '決定・戻るでメニュー');
+    return lines;
+  }
+  const count = pagesOf(content.body.length);
   const index = ((page.index % count) + count) % count;
   const body = content.body.slice(index * PAGE_BODY_LINES, (index + 1) * PAGE_BODY_LINES);
-  const lines = [count > 1 ? `${content.title}（${index + 1}/${count}）` : content.title, ...body];
+  const title = count > 1 ? `${content.title}（${index + 1}/${count}）` : content.title;
+  const lines = [truncate(title, LINE_UNITS), ...body];
   while (lines.length < MAX_LINES - 1) lines.push('');
   lines.push(index + 1 < count ? '決定で次へ　戻るでメニュー' : '決定・戻るでメニュー');
   return lines;
