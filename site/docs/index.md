@@ -26,6 +26,7 @@
 - [オリジン・クッキー・CORS・CSRF](../../notes/web-security/origin-cookie-cors-csrf.md)
 - [SPA のトークンの置き場所](../../notes/web-security/spa-token-storage.md) — XSS 以外の漏れ方も含めて
 - [セキュリティガイド](../../lab/AppService_AcceccToken/docs/security-guide.md)・[アクセストークンの扱い方の比較](../../lab/AppService_AcceccToken/docs/implementation-comparison.md)（Easy Auth の検証から）
+- 手を動かして穴を探す練習: [ペネトレーションテストの OSS](../../notes/pentest-oss/README.md) → [手元の練習用ラボ](../../lab/pentest-lab/README.md)
 
 ### AI にコードを書かせるときのテストを決めたい
 
