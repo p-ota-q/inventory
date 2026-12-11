@@ -35,9 +35,35 @@ export interface Question {
   options: QuestionOption[];
 }
 
+/**
+ * Even Terminal が答えを待つ時間。過ぎると、承認は「許可しない」、質問は「スキップ」になる
+ * （@evenrealities/even-terminal 0.10.5 の dist/claude/session.js）
+ */
+export const PERMISSION_TIMEOUT_MS = 60_000;
+export const QUESTION_TIMEOUT_MS = 120_000;
+
+interface PendingBase {
+  /** Even Terminal のイベントの番号 */
+  messageId: number;
+  /** Claude Code のツールの呼び出しの id（会話の記録と突き合わせる） */
+  toolUseId: string;
+  /** 待ち始めた時刻（分かる範囲で。会話の記録の時刻、なければ PC 側の API が最初に見た時刻） */
+  requestedAt: number | null;
+  /** この時刻を過ぎると、Even Terminal が自動で答える */
+  expiresAt: number | null;
+}
+
 export type PendingAction =
-  | { kind: 'permission'; toolName: string; description: string; detail: string; options: PermissionOption[] }
-  | { kind: 'question'; questions: Question[] };
+  | (PendingBase & {
+      kind: 'permission';
+      toolName: string;
+      description: string;
+      detail: string;
+      options: PermissionOption[];
+      /** ツールに渡す値の全体（Bash のコマンド、Edit の差分など）。会話の記録から取る */
+      input?: string;
+    })
+  | (PendingBase & { kind: 'question'; questions: Question[] });
 
 export interface LiveState {
   /** Even Terminal につながったか（止まっている・合言葉がないときは false） */
@@ -113,6 +139,10 @@ export function pendingFrom(messages: readonly Record<string, unknown>[]): Pendi
         const options = Array.isArray(message.options) ? message.options : [];
         permission = {
           kind: 'permission',
+          messageId: Number(message.id) || 0,
+          toolUseId: str(message.toolUseId),
+          requestedAt: null,
+          expiresAt: null,
           toolName: str(message.toolName),
           description: str(message.description),
           detail: str(message.detail),
@@ -127,7 +157,14 @@ export function pendingFrom(messages: readonly Record<string, unknown>[]): Pendi
         permission = null;
         break;
       case 'user_question':
-        question = { kind: 'question', questions: parseQuestions(message.questions) };
+        question = {
+          kind: 'question',
+          messageId: Number(message.id) || 0,
+          toolUseId: str(message.toolUseId),
+          requestedAt: null,
+          expiresAt: null,
+          questions: parseQuestions(message.questions),
+        };
         break;
       case 'question_answer':
         question = null;
@@ -147,11 +184,33 @@ export function pendingFrom(messages: readonly Record<string, unknown>[]): Pendi
   return permission ?? question;
 }
 
+/** 待ち始めた時刻を [requestedAt] に入れ、期限を計算する */
+export function withDeadline(pending: PendingAction, requestedAt: number): PendingAction {
+  const timeout = pending.kind === 'permission' ? PERMISSION_TIMEOUT_MS : QUESTION_TIMEOUT_MS;
+  return { ...pending, requestedAt, expiresAt: requestedAt + timeout };
+}
+
 export class EvenTerminalClient {
+  /** 承認・質問を最初に見た時刻（セッションとイベントの番号ごと） */
+  private readonly firstSeen = new Map<string, number>();
+
   constructor(
     private readonly config: () => EvenTerminalConfig = loadEvenTerminalConfig,
     private readonly fetchFn: FetchFn = fetch,
+    private readonly now: () => number = Date.now,
   ) {}
+
+  private seen(sessionId: string, pending: PendingAction): number {
+    const key = `${sessionId}:${pending.messageId}`;
+    let at = this.firstSeen.get(key);
+    if (at === undefined) {
+      at = this.now();
+      this.firstSeen.set(key, at);
+      // 古いものから捨てる
+      if (this.firstSeen.size > 200) this.firstSeen.delete(this.firstSeen.keys().next().value as string);
+    }
+    return at;
+  }
 
   private async call(path: string, init: { method?: string; body?: unknown } = {}): Promise<Response | null> {
     const { baseUrl, token } = this.config();
@@ -183,6 +242,7 @@ export class EvenTerminalClient {
     if (messages?.ok) {
       const body = (await messages.json()) as { messages?: Record<string, unknown>[] };
       pending = state === 'idle' ? null : pendingFrom(body.messages ?? []);
+      if (pending) pending = withDeadline(pending, this.seen(sessionId, pending));
     }
     return { connected: true, managed: true, state: state ?? 'unknown', pending };
   }

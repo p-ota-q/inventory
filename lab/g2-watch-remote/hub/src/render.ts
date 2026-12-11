@@ -2,7 +2,7 @@ import type { BridgeState } from './bridge-client';
 import type { InputSource, ReceivedInput, RemoteInput } from './input';
 import { currentFrame, entriesOf, type AppState, type MenuEntry, type PageRef } from './menu';
 import type { BridgeNote, NotificationAppId } from './notifications';
-import { claudeAttention, docOf, docPageTitle, sourceHeader, sourceTitle } from './sources';
+import { claudeAttention, docOf, docPageTitle, remainingText, sourceHeader, sourceTitle } from './sources';
 import { clock, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pagesOf, truncate, wrapText } from './text';
 
 export { LINE_UNITS, MAX_LINES, truncate, wrapText } from './text';
@@ -17,6 +17,8 @@ export { LINE_UNITS, MAX_LINES, truncate, wrapText } from './text';
 
 export interface RenderContext {
   bridge: BridgeState;
+  /** いまの時刻（承認の残り時間に使う。省けば Date.now()） */
+  now?: number;
 }
 
 /** メニューで一度に見せる項目の数（見出しの下の行があるときは、その分減らす） */
@@ -87,14 +89,27 @@ export function render(state: AppState, context: RenderContext): string {
   return (state.page ? renderPage(state, state.page, context) : renderMenu(state, context)).join('\n');
 }
 
-/** メニューの一番下の行: 案内 → 道案内 → Claude の承認待ち → 最後の操作 の順に出す */
-function bottomLine(state: AppState): string {
+/**
+ * 一番下の行に割り込んで出すもの: 案内 → Claude の承認待ち（残り時間つき）→ 道案内。
+ * どの画面でも出す（記事を読んでいる間も、承認待ちに気づけるように）
+ */
+function urgentLine(state: AppState, now: number): string | null {
   if (state.notice) return truncate(state.notice, LINE_UNITS);
+  const { first } = claudeAttention(state);
+  if (first) {
+    const pending = first.live?.pending;
+    const what = pending?.kind === 'question' ? '質問' : '承認待ち';
+    const left = pending?.expiresAt ? ` ${remainingText(pending.expiresAt, now)}` : '';
+    return truncate(`Claude: ${what}${left}（${first.project || first.title}）`, LINE_UNITS);
+  }
   const nav = state.notes.navigation;
   if (nav) return truncate(`ナビ: ${nav.title} ${nav.text}`, LINE_UNITS);
-  const { first } = claudeAttention(state);
-  if (first) return truncate(`Claude: 承認待ち（${first.project || first.title}）`, LINE_UNITS);
-  return state.log[0] ? `最後: ${describeInput(state.log[0])}` : '';
+  return null;
+}
+
+/** メニューの一番下の行: 割り込み（[urgentLine]）がなければ、最後の操作 */
+function bottomLine(state: AppState, now: number): string {
+  return urgentLine(state, now) ?? (state.log[0] ? `最後: ${describeInput(state.log[0])}` : '');
 }
 
 function renderMenu(state: AppState, context: RenderContext): string[] {
@@ -113,7 +128,7 @@ function renderMenu(state: AppState, context: RenderContext): string[] {
     lines.push(`${mark} ${entryLabel(entry, state)}`);
   });
   while (lines.length < MAX_LINES - 1) lines.push('');
-  lines.push(bottomLine(state));
+  lines.push(bottomLine(state, context.now ?? Date.now()));
   return lines;
 }
 
@@ -217,6 +232,7 @@ export function lineCount(page: PageRef, state: AppState): number {
 
 function renderPage(state: AppState, page: PageRef, context: RenderContext): string[] {
   const content = pageContent(page, state, context);
+  const urgent = urgentLine(state, context.now ?? Date.now());
   if (page.id === 'doc') {
     // 長い文: index は画面の一番上の行。はみ出した値は端に寄せる
     const doc = docOf(page, state);
@@ -224,7 +240,7 @@ function renderPage(state: AppState, page: PageRef, context: RenderContext): str
     const top = Math.max(0, Math.min(lastTop, page.index));
     const lines = [truncate(docPageTitle(doc, top), LINE_UNITS), ...doc.lines.slice(top, top + PAGE_BODY_LINES)];
     while (lines.length < MAX_LINES - 1) lines.push('');
-    lines.push(top < lastTop ? '決定で次へ　戻るでメニュー' : '決定・戻るでメニュー');
+    lines.push(urgent ?? (top < lastTop ? '決定で次へ　戻るでメニュー' : '決定・戻るでメニュー'));
     return lines;
   }
   const count = pagesOf(content.body.length);
@@ -233,6 +249,6 @@ function renderPage(state: AppState, page: PageRef, context: RenderContext): str
   const title = count > 1 ? `${content.title}（${index + 1}/${count}）` : content.title;
   const lines = [truncate(title, LINE_UNITS), ...body];
   while (lines.length < MAX_LINES - 1) lines.push('');
-  lines.push(index + 1 < count ? '決定で次へ　戻るでメニュー' : '決定・戻るでメニュー');
+  lines.push(urgent ?? (index + 1 < count ? '決定で次へ　戻るでメニュー' : '決定・戻るでメニュー'));
   return lines;
 }

@@ -3,8 +3,10 @@ import {
   articleKey,
   feedKey,
   fileKey,
+  SESSION_PAGE_SIZE,
   SESSIONS_KEY,
   sessionKey,
+  sessionsPageKey,
   splitRepoPath,
   treeKey,
   type ArticleData,
@@ -12,6 +14,7 @@ import {
   type FeedData,
   type FeedList,
   type FileData,
+  type LiveState,
   type Loadable,
   type PermissionPending,
   type QuestionPending,
@@ -50,13 +53,31 @@ function placeholder(state: AppState, key: string): string {
 
 // ── キー ─────────────────────────────────────────
 
-/** Claude の画面の source から、セッションの番号を取り出す */
+const CLAUDE_PREFIXES = ['cc:session:', 'cc:approve:', 'cc:question:', 'cc:turns:', 'cc:interrupt:', 'cc:read:', 'cc:pending:'];
+
+/** Claude の画面の source から、セッションの番号を取り出す（質問の `#` から後ろは、答えた分） */
 function claudeSessionId(source: string): string | null {
-  for (const prefix of ['cc:session:', 'cc:approve:', 'cc:question:', 'cc:turns:', 'cc:interrupt:', 'cc:read:']) {
+  for (const prefix of CLAUDE_PREFIXES) {
     const rest = after(source, prefix);
-    if (rest !== null) return rest;
+    if (rest !== null) return rest.split('#')[0];
   }
   return null;
+}
+
+/** 質問の画面の source。answers: それまでの問いに選んだ答え */
+export function questionSource(id: string, answers: readonly string[] = []): string {
+  return answers.length === 0 ? `cc:question:${id}` : `cc:question:${id}#${encodeURIComponent(JSON.stringify(answers))}`;
+}
+
+function answersOf(source: string): string[] {
+  const at = source.indexOf('#');
+  if (at < 0) return [];
+  try {
+    const parsed: unknown = JSON.parse(decodeURIComponent(source.slice(at + 1)));
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
 }
 
 /** メニューの source が使うデータのキー（通知は、ブリッジから読むので null） */
@@ -69,7 +90,7 @@ export function dataKeyOfSource(source: string): string | null {
 /** ページが使うデータのキー */
 export function dataKeyOfPage(page: PageRef): string | null {
   if (page.id !== 'doc' || !page.param) return null;
-  const id = after(page.param, 'cc:read:');
+  const id = claudeSessionId(page.param);
   return id === null ? page.param : sessionKey(id);
 }
 
@@ -94,6 +115,17 @@ function sessionInfo(state: AppState, id: string): SessionInfo | undefined {
   return valueOf<SessionList>(state, SESSIONS_KEY)?.sessions.find((session) => session.id === id);
 }
 
+/** セッションのいまの状態（中身を読んでいればそちら、なければ一覧のもの） */
+function liveOf(state: AppState, id: string): LiveState | null {
+  return valueOf<SessionData>(state, sessionKey(id))?.live ?? sessionInfo(state, id)?.live ?? null;
+}
+
+/** 残り時間（5 秒きざみ。G2 に送り直す回数を減らす） */
+export function remainingText(expiresAt: number, now: number): string {
+  const left = Math.ceil((expiresAt - now) / 5_000) * 5;
+  return left > 0 ? `残り ${left} 秒` : '期限切れ';
+}
+
 function stateLabel(live: SessionData['live'] | null | undefined): string {
   if (!live || !live.connected) return 'ET なし';
   if (!live.managed) return '読むだけ';
@@ -115,33 +147,59 @@ const PERMISSION_LABELS: Record<string, string> = {
   deny: '許可しない',
 };
 
+/**
+ * 承認の選択肢の並び。自動送りでピンチが遅れると 1 つ先を選ぶので、取り消しにくい「今後も許可する」は最後に置き、
+ * 「許可する」の次は「許可しない」（遅れても安全な側）にする
+ */
+const PERMISSION_ORDER: Record<string, number> = { allow: 0, deny: 1, allowAlways: 2 };
+
 function permissionItems(id: string, pending: PermissionPending): MenuItem[] {
-  return pending.options.map((option) => ({
+  const options = [...pending.options].sort((a, b) => (PERMISSION_ORDER[a.key] ?? 9) - (PERMISSION_ORDER[b.key] ?? 9));
+  const items: MenuItem[] = options.map((option) => ({
     kind: 'action' as const,
     label: PERMISSION_LABELS[option.key] ?? option.text,
-    action: { type: 'permission' as const, sessionId: id, decision: option.key },
+    action: { type: 'permission' as const, sessionId: id, decision: option.key, toolUseId: pending.toolUseId },
     popAfter: 1,
   }));
+  // 中身（コマンド全体・差分）は、会話の記録から取れたときだけ読める
+  if (pending.input) items.push({ kind: 'page', label: '中身を読む', page: 'doc', param: `cc:pending:${id}` });
+  return items;
 }
 
-function questionItems(id: string, pending: QuestionPending): MenuItem[] {
-  const [first] = pending.questions;
-  if (!first) return [];
-  const key = first.question || first.header;
-  return [
-    ...first.options.map((option) => ({
+/**
+ * 質問の選択肢。問いが 2 つ以上あるときは、1 問ずつ選んで次の問いへ進み、最後の問いで全部まとめて送る。
+ * 複数選べる問いも、Watch では 1 つだけ選ぶ
+ */
+function questionItems(id: string, pending: QuestionPending, answers: readonly string[]): MenuItem[] {
+  const { questions } = pending;
+  const index = answers.length;
+  const current = questions[index];
+  if (!current) return [];
+  const last = index === questions.length - 1;
+  const items: MenuItem[] = current.options.map((option) => {
+    const chosen = [...answers, option.label];
+    if (!last) {
+      return {
+        kind: 'menu' as const,
+        label: option.label,
+        menu: { title: `質問 ${index + 2}/${questions.length}`, items: [], source: questionSource(id, chosen) },
+      };
+    }
+    const map = Object.fromEntries(questions.map((q, i) => [q.question || q.header, chosen[i]]));
+    return {
       kind: 'action' as const,
       label: option.label,
-      action: { type: 'question' as const, sessionId: id, answer: JSON.stringify({ [key]: option.label }) },
-      popAfter: 1,
-    })),
-    {
-      kind: 'action' as const,
-      label: '答えない（スキップ）',
-      action: { type: 'question' as const, sessionId: id, answer: 'skip' },
-      popAfter: 1,
-    },
-  ];
+      action: { type: 'question' as const, sessionId: id, answer: JSON.stringify(map), toolUseId: pending.toolUseId },
+      popAfter: questions.length,
+    };
+  });
+  items.push({
+    kind: 'action',
+    label: '答えない（スキップ）',
+    action: { type: 'question', sessionId: id, answer: 'skip', toolUseId: pending.toolUseId },
+    popAfter: index + 1,
+  });
+  return items;
 }
 
 function sessionMenu(id: string, data: SessionData): MenuItem[] {
@@ -155,7 +213,12 @@ function sessionMenu(id: string, data: SessionData): MenuItem[] {
     });
   }
   if (live.pending?.kind === 'question') {
-    items.push({ kind: 'menu', label: '質問に答える', menu: { title: '質問', items: [], source: `cc:question:${id}` } });
+    const count = live.pending.questions.length;
+    items.push({
+      kind: 'menu',
+      label: '質問に答える',
+      menu: { title: count > 1 ? `質問 1/${count}` : '質問', items: [], source: questionSource(id) },
+    });
   }
   const prompts = data.entries.filter((entry) => entry.kind === 'user').length;
   items.push(
@@ -183,20 +246,22 @@ function turnItems(id: string, entries: readonly Entry[]): MenuItem[] {
 function claudeItems(source: string, state: AppState): MenuItem[] | null {
   const id = claudeSessionId(source);
   if (id === null) return null;
+  // 承認・質問は、一覧の状態だけでも出せる（一番上のメニューから、すぐ開けるように）
+  if (source.startsWith('cc:approve:') || source.startsWith('cc:question:')) {
+    const live = liveOf(state, id);
+    if (!live) return [{ kind: 'label', label: placeholder(state, sessionKey(id)) }];
+    const pending = live.pending;
+    if (source.startsWith('cc:approve:')) {
+      return pending?.kind === 'permission' ? permissionItems(id, pending) : [{ kind: 'label', label: '（承認待ちはもうない）' }];
+    }
+    return pending?.kind === 'question' ? questionItems(id, pending, answersOf(source)) : [{ kind: 'label', label: '（質問はもうない）' }];
+  }
   const data = valueOf<SessionData>(state, sessionKey(id));
   if (!data) return [{ kind: 'label', label: placeholder(state, sessionKey(id)) }];
   if (source.startsWith('cc:session:')) return sessionMenu(id, data);
   if (source.startsWith('cc:turns:')) {
     const items = turnItems(id, data.entries);
     return items.length > 0 ? items : [{ kind: 'label', label: '（指示はまだない）' }];
-  }
-  if (source.startsWith('cc:approve:')) {
-    const pending = data.live.pending;
-    return pending?.kind === 'permission' ? permissionItems(id, pending) : [{ kind: 'label', label: '（承認待ちはもうない）' }];
-  }
-  if (source.startsWith('cc:question:')) {
-    const pending = data.live.pending;
-    return pending?.kind === 'question' ? questionItems(id, pending) : [{ kind: 'label', label: '（質問はもうない）' }];
   }
   if (source.startsWith('cc:interrupt:')) {
     return [{ kind: 'action', label: '中断する（作業を止める）', action: { type: 'interrupt', sessionId: id }, popAfter: 1 }];
@@ -209,6 +274,37 @@ export function claudeAttention(state: AppState): { count: number; first: Sessio
   const sessions = valueOf<SessionList>(state, SESSIONS_KEY)?.sessions ?? [];
   const waiting = sessions.filter((session) => session.live?.pending || session.live?.state === 'awaiting');
   return { count: waiting.length, first: waiting[0] ?? null };
+}
+
+/** 一番上のメニューに出す近道の、最大の数 */
+const ATTENTION_ITEMS_MAX = 3;
+
+/**
+ * 一番上のメニューの先頭に出す、承認・質問への近道。
+ * Even Terminal は承認を 60 秒しか待たないので、一覧やセッションの画面を通らずに、すぐ答えられるようにする
+ */
+export function attentionItems(state: AppState): MenuItem[] {
+  const sessions = valueOf<SessionList>(state, SESSIONS_KEY)?.sessions ?? [];
+  const items: MenuItem[] = [];
+  for (const session of sessions) {
+    const pending = session.live?.pending;
+    if (!pending || items.length >= ATTENTION_ITEMS_MAX) continue;
+    const name = session.project || session.title;
+    items.push(
+      pending.kind === 'permission'
+        ? { kind: 'menu', label: `承認: ${name} ${pending.toolName}`, menu: { title: `承認: ${name}`, items: [], source: `cc:approve:${session.id}` } }
+        : {
+            kind: 'menu',
+            label: `質問: ${name}`,
+            menu: {
+              title: pending.questions.length > 1 ? `質問 1/${pending.questions.length}` : `質問: ${name}`,
+              items: [],
+              source: questionSource(session.id),
+            },
+          },
+    );
+  }
+  return items;
 }
 
 // ── メニューの項目・見出し ─────────────────────────────
@@ -259,14 +355,24 @@ export function sourceItems(source: string, state: AppState): MenuItem[] {
         : { kind: 'page' as const, label: entry.name, page: 'doc' as const, param: fileKey(repo, entry.path) },
     );
   }
-  if (source === SESSIONS_KEY) {
-    const { sessions } = value as SessionList;
+  if (source === SESSIONS_KEY || source.startsWith('cc:sessions:')) {
+    const { sessions, offset = 0, total = 0 } = value as SessionList;
     if (sessions.length === 0) return [{ kind: 'label', label: '（セッションがない）' }];
-    return sessions.map((session) => ({
+    const items: MenuItem[] = sessions.map((session) => ({
       kind: 'menu' as const,
       label: sessionLabel(session),
       menu: { title: session.project || 'Claude Code', items: [], source: sessionKey(session.id) },
     }));
+    // 古いセッションも、30 件ずつたどれる（さかのぼれる数に限りを作らない）
+    const next = offset + SESSION_PAGE_SIZE;
+    if (next < total) {
+      items.push({
+        kind: 'menu',
+        label: `もっと前（${next + 1}〜 / 全 ${total} 件）`,
+        menu: { title: `Claude Code（${next + 1}〜）`, items: [], source: sessionsPageKey(next) },
+      });
+    }
+    return items;
   }
   return [];
 }
@@ -295,17 +401,17 @@ export function sourceHeader(menu: MenuNode, state: AppState, maxLines = 3): str
   const id = claudeSessionId(source);
   if (id === null) return [];
   const data = valueOf<SessionData>(state, sessionKey(id));
-  if (!data) return [];
-  const pending = data.live.pending;
+  const pending = liveOf(state, id)?.pending ?? null;
   if (source.startsWith('cc:approve:') && pending?.kind === 'permission') {
     return fit(`${pending.toolName}: ${pending.detail || pending.description}`);
   }
   if (source.startsWith('cc:question:') && pending?.kind === 'question') {
-    const [first] = pending.questions;
-    const more = pending.questions.length > 1 ? '（2 問目からは PC で）' : '';
-    return fit(`${first?.question ?? ''}${more}`);
+    const index = answersOf(source).length;
+    const current = pending.questions[index];
+    const multi = current?.multiSelect ? '（1 つ選ぶ）' : '';
+    return fit(`${current?.question ?? ''}${multi}`);
   }
-  if (source.startsWith('cc:session:')) {
+  if (source.startsWith('cc:session:') && data) {
     const last = data.entries[data.entries.length - 1];
     return last ? [truncate(`直近: ${last.text}`, LINE_UNITS)] : [];
   }
@@ -384,10 +490,24 @@ function transcriptDoc(title: string, data: SessionData): Doc {
   return { title, lines, anchors, ready: true };
 }
 
+/** 承認の中身（コマンド全体・差分）。コードと同じく、字下げを残して折り返す */
+function pendingDoc(pending: PermissionPending): Doc {
+  const lines = (pending.input ?? '').split('\n').flatMap((line) => wrapText(line.replace(/\t/g, '  ').replace(/\r$/, '')));
+  return { title: `${pending.toolName} の中身`, lines, ready: true };
+}
+
 /** ページ（読む画面）の中身 */
 export function docOf(page: PageRef, state: AppState): Doc {
   const key = dataKeyOfPage(page);
   if (!key) return { title: '', lines: [], ready: false };
+  const pendingId = page.param ? after(page.param, 'cc:pending:') : null;
+  if (pendingId !== null) {
+    const pending = liveOf(state, pendingId)?.pending;
+    if (pending?.kind !== 'permission' || !pending.input) {
+      return { title: '承認の中身', lines: ['（承認待ちはもうない）'], ready: true };
+    }
+    return cached(pending, () => pendingDoc(pending));
+  }
   const value = valueOf<object>(state, key);
   const sessionId = page.param ? after(page.param, 'cc:read:') : null;
   const title = sessionId !== null ? sessionInfo(state, sessionId)?.project || 'Claude Code' : '';

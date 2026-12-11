@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { EvenTerminalClient, pendingFrom } from './even-terminal.ts';
 
 const PERMISSION = {
+  id: 7,
   type: 'permission_request',
+  toolUseId: 'toolu_1',
   toolName: 'Bash',
   description: 'git push',
   detail: 'git push origin main',
@@ -16,6 +18,10 @@ describe('pendingFrom', () => {
   it('答えていない承認を返す', () => {
     expect(pendingFrom([{ type: 'status', state: 'busy' }, PERMISSION])).toEqual({
       kind: 'permission',
+      messageId: 7,
+      toolUseId: 'toolu_1',
+      requestedAt: null,
+      expiresAt: null,
       toolName: 'Bash',
       description: 'git push',
       detail: 'git push origin main',
@@ -38,6 +44,10 @@ describe('pendingFrom', () => {
     };
     expect(pendingFrom([question])).toEqual({
       kind: 'question',
+      messageId: 0,
+      toolUseId: '',
+      requestedAt: null,
+      expiresAt: null,
       questions: [{ question: 'どちら？', header: '方式', multiSelect: false, options: [{ label: 'A', description: '' }] }],
     });
     expect(pendingFrom([question, { type: 'question_answer', answers: {} }])).toBeNull();
@@ -48,7 +58,7 @@ describe('EvenTerminalClient', () => {
   const SESSION = '11111111-1111-4111-8111-111111111111';
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
-  function client(handler: (url: string, init?: RequestInit) => Response) {
+  function client(handler: (url: string, init?: RequestInit) => Response, now: () => number = Date.now) {
     const calls: { url: string; init?: RequestInit }[] = [];
     const et = new EvenTerminalClient(
       () => ({ baseUrl: 'http://127.0.0.1:3456', token: 'secret' }),
@@ -56,9 +66,21 @@ describe('EvenTerminalClient', () => {
         calls.push({ url: String(input), init });
         return handler(String(input), init);
       },
+      now,
     );
     return { et, calls };
   }
+
+  it('承認の期限は、最初に見た時刻から 60 秒（同じ承認は、何度読んでも同じ期限）', async () => {
+    let now = 1_000_000;
+    const { et } = client(
+      (url) => (url.includes('/status') ? json({ state: 'awaiting' }) : json({ messages: [PERMISSION], state: 'awaiting' })),
+      () => now,
+    );
+    expect((await et.live(SESSION)).pending).toMatchObject({ requestedAt: 1_000_000, expiresAt: 1_060_000 });
+    now += 3_000;
+    expect((await et.live(SESSION)).pending).toMatchObject({ requestedAt: 1_000_000, expiresAt: 1_060_000 });
+  });
 
   it('状態と、答えを待っている承認を読む', async () => {
     const { et, calls } = client((url) =>

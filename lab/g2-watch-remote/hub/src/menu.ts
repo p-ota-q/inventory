@@ -1,7 +1,7 @@
-import type { Loadable } from './data';
+import { SESSIONS_KEY, type Loadable } from './data';
 import { isFromGlasses, type ReceivedInput } from './input';
 import type { BridgeNote, NotificationStatus } from './notifications';
-import { sourceItems } from './sources';
+import { attentionItems, sourceItems } from './sources';
 import { maxTop, PAGE_BODY_LINES } from './text';
 
 /**
@@ -54,12 +54,15 @@ export interface MenuNode {
    * notifications: ブリッジが受け取った通知、それ以外: PC から読んだデータ（sources.ts）
    */
   source?: string;
+  /** 先頭に、Claude Code の承認・質問への近道を出す（一番上のメニュー） */
+  attention?: boolean;
 }
 
 /** PC に頼む操作（Claude Code の承認・質問への答え・中断） */
 export type Action =
-  | { type: 'permission'; sessionId: string; decision: string }
-  | { type: 'question'; sessionId: string; answer: string }
+  /** toolUseId: 答える承認・質問。待ちが別のものに変わっていたら、PC 側の API が断る */
+  | { type: 'permission'; sessionId: string; decision: string; toolUseId?: string }
+  | { type: 'question'; sessionId: string; answer: string; toolUseId?: string }
   | { type: 'interrupt'; sessionId: string };
 
 export type MenuItem =
@@ -82,6 +85,7 @@ export const CLAUDE_MENU: MenuNode = { title: 'Claude Code', items: [], source: 
 
 export const ROOT_MENU: MenuNode = {
   title: 'G2 リモコン',
+  attention: true,
   items: [
     { kind: 'menu', label: 'Claude Code', menu: CLAUDE_MENU },
     { kind: 'menu', label: 'ニュース', menu: { title: 'ニュース', items: [], source: 'news' } },
@@ -227,6 +231,7 @@ const NOTES_STATUS_LABELS: Record<NotificationStatus, string> = {
 };
 
 function itemsOf(menu: MenuNode, state: AppState): MenuItem[] {
+  if (menu.attention) return [...attentionItems(state), ...menu.items];
   if (!menu.source) return menu.items;
   if (menu.source !== 'notifications') return sourceItems(menu.source, state);
   const { messages, status } = state.notes;
@@ -281,7 +286,37 @@ export function withNotes(state: AppState, notes: NotesState): AppState {
 
 /** PC から読んだデータを入れる */
 export function withData(state: AppState, key: string, value: Loadable): AppState {
-  return clampCursor({ ...state, data: { ...state.data, [key]: value } });
+  const next = { ...state, data: { ...state.data, [key]: value } };
+  return clampCursor(key === SESSIONS_KEY ? followAttention(state, next, value.at) : next);
+}
+
+/**
+ * 戻る。一番上まで戻ったとき、Claude Code の承認・質問を待っていれば、カーソルをその近道に置く
+ * （ほかの画面で一番下の行の「承認待ち」に気づいて戻ったら、すぐ決定できるように）
+ */
+function backTo(state: AppState, stack: MenuFrame[]): AppState {
+  if (stack.length === 1 && stack[0].menu.attention && attentionItems(state).length > 0) {
+    return { ...state, stack: [{ ...stack[0], cursor: 0 }] };
+  }
+  return { ...state, stack };
+}
+
+/**
+ * 一番上のメニューの近道（承認・質問）が増減しても、カーソルが同じ項目を指すようにする。
+ * 新しい近道が出たとき、一番上の画面にいれば、カーソルを近道に移す（60 秒以内に答えられるように）
+ */
+function followAttention(before: AppState, next: AppState, now: number): AppState {
+  const root = next.stack[0];
+  if (!root.menu.attention) return next;
+  const delta = attentionItems(next).length - attentionItems(before).length;
+  if (delta === 0) return next;
+  const stack = [...next.stack];
+  if (delta > 0 && stack.length === 1 && !next.page) {
+    stack[0] = { ...root, cursor: 0 };
+    return { ...next, stack, changedAt: now, lastAuto: null };
+  }
+  stack[0] = { ...root, cursor: Math.max(0, root.cursor + delta) };
+  return { ...next, stack };
 }
 
 export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv): ReduceResult {
@@ -346,7 +381,7 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
       const entry = entries[Math.min(target, entries.length - 1)];
       switch (entry.kind) {
         case 'back':
-          return changed({ ...at, stack: at.stack.slice(0, -1) });
+          return changed(backTo(at, at.stack.slice(0, -1)));
         case 'page': {
           const page: PageRef = { id: entry.page, index: 0, param: entry.param };
           if (entry.follow) page.follow = true;
@@ -355,7 +390,7 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
         }
         case 'action': {
           const popped = entry.popAfter ? at.stack.slice(0, Math.max(1, at.stack.length - entry.popAfter)) : at.stack;
-          return { state: { ...at, stack: popped, changedAt: now, lastAuto: null }, effect: 'action', action: entry.action };
+          return { state: { ...backTo(at, popped), changedAt: now, lastAuto: null }, effect: 'action', action: entry.action };
         }
         case 'menu':
           return changed({ ...at, stack: [...at.stack, { menu: entry.menu, cursor: 0 }] });
@@ -368,7 +403,7 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
       break;
     }
     case 'double_tap':
-      if (state.stack.length > 1) return changed({ ...base, stack: base.stack.slice(0, -1) });
+      if (state.stack.length > 1) return changed(backTo(base, base.stack.slice(0, -1)));
       if (isFromGlasses(received.source)) return { state: base, effect: 'exit' };
       return none({ ...base, notice: '終了は R1 のダブルタップで' });
   }

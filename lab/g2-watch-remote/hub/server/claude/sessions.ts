@@ -1,15 +1,28 @@
 import { open, readdir, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { basename, join } from 'node:path';
+import { join, win32 } from 'node:path';
 import { ApiError } from '../http.ts';
-import { collectTitleHints, entriesFromLine, titleFrom, type Entry, type TitleHints } from './transcript.ts';
+import { collectTitleHints, parseLine, titleFrom, type Entry, type TitleHints, type ToolUse } from './transcript.ts';
 
 /**
  * PC の Claude Code の会話の記録を読む（~/.claude/projects）。
  *
  * - 一覧: 新しく書き込まれた順。名前は、付けた名前 → 自動で付いた名前 → 最初の指示 の順に選ぶ
  * - 中身: 一度読んだところは覚えておき、2 回目からは書き足された分だけを読む（大きい記録でも速い）
+ * - ツールの呼び出しは、最近のものだけ覚えておく（承認の中身を出すため）
  */
+
+/** 一覧の 1 回分の件数 */
+export const SESSION_PAGE_SIZE = 30;
+
+/** 覚えておくツールの呼び出しの数（セッションごと） */
+const TOOL_USES_KEPT = 30;
+
+export interface SessionPage {
+  sessions: SessionSummary[];
+  /** 記録の全部の数 */
+  total: number;
+}
 
 export interface SessionSummary {
   id: string;
@@ -60,6 +73,8 @@ interface CachedTranscript {
   /** ここまで読んだ（次はここから読む） */
   offset: number;
   entries: Entry[];
+  /** 最近のツールの呼び出し（id → 中身。古いものから捨てる） */
+  toolUses: Map<string, ToolUse>;
 }
 
 interface CachedSummary {
@@ -129,7 +144,8 @@ export class ClaudeSessions {
     }
     const summary: SessionSummary = {
       id: file.id,
-      project: hints.cwd ? basename(hints.cwd) : '',
+      // 記録の cwd は Windows のパスのこともある（win32.basename は / と \ のどちらでも切る）
+      project: hints.cwd ? win32.basename(hints.cwd) : '',
       title: titleFrom(hints),
       updatedAt: Math.round(file.mtimeMs),
       sizeBytes: file.size,
@@ -138,9 +154,15 @@ export class ClaudeSessions {
     return summary;
   }
 
-  async list(limit = 30): Promise<SessionSummary[]> {
-    const files = (await this.files()).sort((a, b) => b.mtimeMs - a.mtimeMs).slice(0, limit);
-    return Promise.all(files.map((file) => this.summarize(file)));
+  async list(limit = SESSION_PAGE_SIZE): Promise<SessionSummary[]> {
+    return (await this.page(0, limit)).sessions;
+  }
+
+  /** 一覧の一部（新しい順で offset 件目から）。古いセッションも、順にたどれる */
+  async page(offset = 0, limit = SESSION_PAGE_SIZE): Promise<SessionPage> {
+    const all = (await this.files()).sort((a, b) => b.mtimeMs - a.mtimeMs);
+    const files = all.slice(offset, offset + limit);
+    return { sessions: await Promise.all(files.map((file) => this.summarize(file))), total: all.length };
   }
 
   private async pathOf(id: string): Promise<string> {
@@ -165,7 +187,7 @@ export class ClaudeSessions {
     }
     let cached = this.transcripts.get(id);
     if (!cached || cached.path !== path || size < cached.offset) {
-      cached = { path, offset: 0, entries: [] };
+      cached = { path, offset: 0, entries: [], toolUses: new Map() };
     }
     // 最近読んだものを後ろに置き直す（古いものから捨てる）
     this.transcripts.delete(id);
@@ -173,7 +195,17 @@ export class ClaudeSessions {
     if (size > cached.offset) {
       const bytes = await readRange(path, cached.offset, size - cached.offset);
       const { lines, rest } = splitLines(bytes);
-      for (const line of lines) cached.entries.push(...entriesFromLine(line));
+      for (const line of lines) {
+        const parsed = parseLine(line);
+        cached.entries.push(...parsed.entries);
+        for (const use of parsed.toolUses) {
+          cached.toolUses.set(use.id, use);
+          if (cached.toolUses.size > TOOL_USES_KEPT) {
+            const oldest = cached.toolUses.keys().next().value;
+            if (oldest !== undefined) cached.toolUses.delete(oldest);
+          }
+        }
+      }
       cached.offset = size - rest;
     }
     // 大きい記録をいくつも覚えすぎない（最近読んだ 8 件まで）
@@ -182,5 +214,12 @@ export class ClaudeSessions {
       if (oldest !== undefined) this.transcripts.delete(oldest);
     }
     return cached.entries;
+  }
+
+  /** 最近のツールの呼び出し（承認待ちの中身）。見つからなければ null */
+  async toolUse(idParam: string, toolUseId: string): Promise<ToolUse | null> {
+    const id = checkSessionId(idParam);
+    await this.entries(id);
+    return this.transcripts.get(id)?.toolUses.get(toolUseId) ?? null;
   }
 }
