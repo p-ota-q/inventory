@@ -24,6 +24,7 @@ notes/
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
+├── pentest-oss/        # ペネトレーションテストの OSS（道具・練習用アプリ・学ぶ順）
 ├── prompt/             # AI に渡すプロンプトの下書き
 ├── testing/            # テストの考え方・E2E・CI（AI エージェント時代）
 ├── upstream-prototyping/  # AI 時代の上流工程とプロトタイプ（事例・得意先との会議・案）
@@ -104,6 +105,15 @@ Figma でプロトタイプを作ることを考えるための下調べ。
 - [design/pin-and-choices.md](passkeys/design/pin-and-choices.md): 考察: 数字の PIN は弱いのか（「数字の PIN」3 種類・桁数の計算・攻撃者に必要なもの・方式の強さの並び・おすすめの設定・サービスを作る側の注意）
 - [facts/mechanisms.md](passkeys/facts/mechanisms.md): 事実: ログイン方式の仕組み（パスワード・ワンタイムコード・パスキー・Windows Hello の PIN・同期と端末固定・NIST SP 800-63B-4）
 - [facts/recent-events.md](passkeys/facts/recent-events.md): 事実: 最近の出来事（証券口座の乗っ取りの件数・証券業界での必須化・Google と Apple のアカウント経由の悪用・Windows Hello の PIN の総当たりの研究）
+
+### pentest-oss/ — ペネトレーションテストの OSS
+
+自分のアプリの穴を手を動かして探す練習のための、道具と練習用アプリの下調べ。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [pentest-oss/README.md](pentest-oss/README.md)、手元で動かすラボは [lab/pentest-lab](../lab/pentest-lab/README.md)。
+
+- [facts/tools.md](pentest-oss/facts/tools.md): 事実: ZAP・Nuclei・Nikto・sqlmap・ffuf・Nmap・練習用アプリ・AI のエージェントの役割・ライセンス・版
+- [design/learning-path.md](pentest-oss/design/learning-path.md): 考察: 向けてよい相手・学ぶ順・仕事の脆弱性対応への生かし方
 
 ### prompt/ — プロンプトの下書き
 
