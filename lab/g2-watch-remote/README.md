@@ -227,6 +227,8 @@ PC の Claude Code の会話を、G2 で最初から全部読める。承認・�
 - **重いものは PC で縮める**: Claude Code の会話の記録は 1 件で数 MB〜90 MB ある。PC で読む文だけにして渡す（92 MB の記録が 0.2 MB になった）。2 回目からは、増えた分だけを読む
 - **鍵は PC から出さない**: Even Terminal の合言葉は `~/.even-terminal/config.json` から、GitHub の鍵は `gh auth token` から、PC の中で読む
 - **合言葉**: PC の外からは、合言葉（`~/.g2remote/pc-token`）がないと答えない。`npm run dev` で出る URL に `?pc=<合言葉>` が付いているので、その URL を QR にして読むと、Hub アプリが覚える。PC の中（シミュレーター）からは合言葉なしで読める
+- **POST は JSON だけ**: `Content-Type: application/json` でない POST は 415 で断る。
+  PC のブラウザーで開いたほかのサイトから、承認や指示を送られないようにするため
 - **外への問い合わせを絞る**: 記事の本文は、フィードに載っていた URL だけ読む。
   ドキュメントは、そのサイトの中のページだけ読む。
   GitHub は読むだけ

@@ -99,6 +99,11 @@ export function requestToken(req: IncomingMessage, query: URLSearchParams): stri
   return query.get('pc');
 }
 
+/** `Content-Type: application/json` のリクエストか */
+export function isJsonRequest(req: IncomingMessage): boolean {
+  return (req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase() === 'application/json';
+}
+
 const MAX_BODY_BYTES = 64 * 1024;
 
 async function readJsonBody(req: IncomingMessage): Promise<unknown> {
@@ -147,6 +152,9 @@ export function apiMiddleware(options: MiddlewareOptions) {
         if (!loopback && !tokenMatches(options.token(), requestToken(req, url.searchParams))) {
           throw new ApiError(401, 'token');
         }
+        // POST は JSON だけ受ける。ブラウザーは、ほかのサイトから JSON を送るときに必ず事前の確かめ（preflight）をし、
+        // Vite はほかのサイトを許さないので、PC で開いた知らないページから承認・指示を送られない
+        if (req.method === 'POST' && !isJsonRequest(req)) throw new ApiError(415, 'content_type');
         const body = await readJsonBody(req);
         const result = await options.router.dispatch({
           method: req.method ?? 'GET',

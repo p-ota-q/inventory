@@ -74,11 +74,23 @@ describe('apiMiddleware', () => {
 
   it('本文の JSON を読み、エラーは状態の番号で返す。/api 以外は次に回す', async () => {
     const base = await start();
-    const echo = await fetch(`${base}/api/echo?pc=secret`, { method: 'POST', body: JSON.stringify({ a: 1 }) });
+    const echo = await fetch(`${base}/api/echo?pc=secret`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ a: 1 }),
+    });
     expect(await echo.json()).toEqual({ a: 1 });
     const fail = await fetch(`${base}/api/fail?pc=secret`);
     expect(fail.status).toBe(409);
     expect(await fail.json()).toEqual({ error: 'conflict' });
     expect(await (await fetch(`${base}/index.html`)).text()).toBe('next');
+  });
+
+  it('POST は JSON でないと 415（ほかのサイトのページから、事前の確かめなしに送られないように）', async () => {
+    const base = await start();
+    const plain = await fetch(`${base}/api/echo?pc=secret`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '{"a":1}' });
+    expect(plain.status).toBe(415);
+    const none = await fetch(`${base}/api/echo?pc=secret`, { method: 'POST', body: new Blob(['{"a":1}']) });
+    expect(none.status).toBe(415);
   });
 });
