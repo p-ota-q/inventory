@@ -12,6 +12,7 @@ notes/
 ├── coding-ai/          # AI コーディングツール・モデル関連
 ├── cross-tool-knowledge/  # ツールをまたいだ情報の見つけやすさ（横断検索・MCP・連携・分析）
 ├── dnp/                # 生成 AI の活用事例
+├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
 ├── prompt/             # AI に渡すプロンプトの下書き
@@ -67,6 +68,18 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 | ドキュメント | 概要 |
 |-------------|------|
 | [生成AIユースケース.md](dnp/生成AIユースケース.md) | GitHub Copilot Agent による Dependabot 対応の自動化の記録 |
+
+### figma/ — Figma（プラン・製品・AI・プロトタイプ）
+
+Figma でプロトタイプを作ることを考えるための下調べ。今は事実（`facts/`）だけを置いている。入口は [figma/README.md](figma/README.md)、出典は [references.md](figma/references.md)。
+
+| ドキュメント | 概要 |
+|-------------|------|
+| [facts/plans-and-pricing.md](figma/facts/plans-and-pricing.md) | 事実: プランと料金（席の種類・米ドルの料金・円での支払い・2025-03 の改定・Starter の制限・プランの違い・Education） |
+| [facts/products.md](figma/facts/products.md) | 事実: 製品（Design・FigJam・Dev Mode・Slides・Make・Sites・Draw・Buzz・Motion・Specs・Weave・code layers・発表の時期） |
+| [facts/ai-tools.md](figma/facts/ai-tools.md) | 事実: AI 機能とクレジット（席ごとの量・追加購入・機能ごとの消費量・Figma の agent・MCP サーバーの回数の上限） |
+| [facts/prototyping.md](figma/facts/prototyping.md) | 事実: プロトタイプの機能（きっかけと動作・変数と条件分岐・見せ方・共有とパスワード・Make のプロトタイプ・プランごとの制約） |
+| [references.md](figma/references.md) | 参考文献 |
 
 ### gemini-customization/ — Gemini アプリのカスタマイズ
 
