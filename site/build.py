@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """GitHub Pages に配信するサイトを組み立てる。
 
-site/pages.json に書いたページを <出力先>/<slug>/ にコピーし、
+site/pages.json に書いたページを <出力先>/<slug>/ にコピーし（build を書いたページは、そのコマンドで作り）、
 ホーム（<出力先>/index.html）と共通ナビ（<出力先>/_site-nav/site-nav.js）を作って、
 各ページの HTML に共通ナビを差し込む。元のファイルは書き換えない。
+出力先は毎回空にしてから作るので、同じコミットからは何度動かしても同じサイトになる（ホームの更新日時を除く）。
 
 使い方（リポジトリ直下で）:
     python3 site/build.py              # _site に出力
     python3 site/build.py --out /tmp/site
+    python3 site/build.py --strict     # ページを作るコマンドにも厳しい確認（リンク切れで失敗）を頼む（CI 用）
 """
 
 from __future__ import annotations
@@ -18,6 +20,8 @@ import json
 import os
 import re
 import shutil
+import subprocess
+import sys
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -42,7 +46,8 @@ class Page:
     """公開するページ 1 件分の設定。"""
 
     slug: str
-    src: Path
+    src: Path | None  # 配信するフォルダ。build を書いたページは None
+    build: tuple[str, ...] | None  # ページを作るコマンド（{out} は出力先、{python} はこの Python）
     title: str
     description: str
     category: str
@@ -70,15 +75,22 @@ def load_manifest(path: Path) -> tuple[dict[str, str], list[Page]]:
         if slug in seen:
             fail(f"slug「{slug}」が重複しています")
         seen.add(slug)
-        src = (REPO_ROOT / raw["src"]).resolve()
-        if REPO_ROOT not in src.parents:
-            fail(f"src「{raw['src']}」はリポジトリの中を指してください")
-        if not src.is_dir():
-            fail(f"src「{raw['src']}」のフォルダが見つかりません")
+        build_cmd = raw.get("build")
+        src: Path | None = None
+        if build_cmd is not None:
+            if not isinstance(build_cmd, list) or not build_cmd or not all(isinstance(a, str) for a in build_cmd):
+                fail(f"「{slug}」の build は、コマンドの文字列の配列にしてください")
+        else:
+            src = (REPO_ROOT / raw["src"]).resolve()
+            if REPO_ROOT not in src.parents:
+                fail(f"src「{raw['src']}」はリポジトリの中を指してください")
+            if not src.is_dir():
+                fail(f"src「{raw['src']}」のフォルダが見つかりません")
         pages.append(
             Page(
                 slug=slug,
                 src=src,
+                build=tuple(build_cmd) if build_cmd else None,
                 title=str(raw["title"]),
                 description=str(raw.get("description", "")),
                 category=str(raw.get("category", "")) or "その他",
@@ -183,10 +195,26 @@ def inject_nav(html_path: Path, out: Path) -> bool:
     return True
 
 
-def build(out: Path) -> None:
+def run_page_build(page: Page, dest: Path, strict: bool) -> None:
+    """build を書いたページを、そのコマンドで dest に作る。"""
+    assert page.build is not None
+    cmd = [sys.executable if a == "{python}" else a.replace("{out}", str(dest)) for a in page.build]
+    env = {**os.environ, "SITE_STRICT": "1"} if strict else None
+    print(f"  {' '.join(page.build)} → /{page.slug}/")
+    if subprocess.run(cmd, cwd=REPO_ROOT, env=env).returncode != 0:
+        fail(f"「{page.slug}」を作るコマンドが失敗しました")
+    if not (dest / "index.html").is_file():
+        fail(f"「{page.slug}」を作るコマンドが {dest}/index.html を作りませんでした")
+
+
+def build(out: Path, strict: bool = False) -> None:
     site, pages = load_manifest(SITE_DIR / "pages.json")
     prepare_out(out)
     for page in pages:
+        if page.build:
+            run_page_build(page, out / page.slug, strict)
+            continue
+        assert page.src is not None
         shutil.copytree(page.src, out / page.slug, ignore=shutil.ignore_patterns(*SKIP_PATTERNS))
         print(f"  {page.src.relative_to(REPO_ROOT)} → /{page.slug}/")
     write_nav(site, pages, out)
@@ -207,8 +235,9 @@ def build(out: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="GitHub Pages に配信するサイトを組み立てる")
     parser.add_argument("--out", default=str(REPO_ROOT / "_site"), help="出力先（既定: リポジトリ直下の _site）")
+    parser.add_argument("--strict", action="store_true", help="ページを作るコマンドにも厳しい確認を頼む（リンク切れで失敗）")
     args = parser.parse_args(argv)
-    build(Path(args.out).resolve())
+    build(Path(args.out).resolve(), strict=args.strict)
     return 0
 
 
