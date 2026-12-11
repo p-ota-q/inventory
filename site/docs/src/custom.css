@@ -1,4 +1,33 @@
-/* 図（Mermaid）: 描く前はコードが見え、描いたあとは枠なしで中央に置く */
+/*
+ * 本文の見た目。元の Markdown は変えず、サイトでの読みやすさ（とくにスマホ）をここで整える。
+ * Starlight の標準のスタイルは @layer に入っているので、ここ（レイヤーなし）に書いたものが勝つ。
+ * Starlight の部品（.not-content の中）には当てない。
+ */
+
+/* ---------- 日本語の文章 ---------- */
+
+.sl-markdown-content {
+  /* 句読点や閉じかっこを行の頭に置かない（禁則） */
+  line-break: strict;
+  /* 和文のつまって見えるのを、ほんの少しだけ開ける */
+  letter-spacing: 0.02em;
+}
+
+/* 見出しは文節の切れ目で折り返し、行の長さをそろえる（対応していないブラウザでは今までどおり） */
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6):not(:where(.not-content *)) {
+  word-break: auto-phrase;
+  text-wrap: balance;
+  letter-spacing: 0.01em;
+}
+
+/* コードは字間を変えない（桁がずれるので） */
+.sl-markdown-content :is(code, pre, kbd, samp) {
+  letter-spacing: normal;
+}
+
+/* ---------- 図（Mermaid） ---------- */
+
+/* 描く前はコードが見え、描いたあとは枠なしで中央に置く */
 .sl-markdown-content pre.mermaid {
   background: transparent;
   border: 0;
@@ -7,8 +36,78 @@
   overflow-x: auto;
 }
 
-/* 列の多い表は、スマホでは横にスクロールして読む */
-.sl-markdown-content table {
+/* ---------- 表 ---------- */
+
+/* 列の多い表は、つぶさずに横にスクロールして読む。続きがある側に影を出して、横に動かせると分かるようにする */
+.sl-markdown-content table:not(:where(.not-content *)) {
   display: block;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  --table-shadow: color-mix(in srgb, var(--sl-color-gray-1) 22%, transparent);
+  background:
+    linear-gradient(to right, var(--sl-color-bg), var(--sl-color-bg) 0.5rem, transparent 2rem) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--sl-color-bg), var(--sl-color-bg) 0.5rem, transparent 2rem) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--table-shadow), transparent) left / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--table-shadow), transparent) right / 0.75rem 100% no-repeat scroll;
+}
+
+/* ---------- スマホ（サイドバーが隠れる幅） ---------- */
+
+@media (width < 50rem) {
+  :root {
+    /* 見出しを少し小さくして、1 行に入る字数を増やす */
+    --sl-text-h1: 1.75rem;
+    --sl-text-h2: 1.5rem;
+    --sl-text-h3: 1.25rem;
+    --sl-text-h4: 1.125rem;
+    /* 段落・表・リストの間を少し広く */
+    --sl-content-gap-y: 1.25rem;
+  }
+
+  .sl-markdown-content {
+    line-height: 1.85;
+  }
+
+  /* リストの字下げを小さくして、入れ子でも 1 行に入る字数を減らさない（標準は 1 段ごとに 40px） */
+  .sl-markdown-content :is(ul, ol):not(:where(.not-content *)) {
+    padding-inline-start: 1.25em;
+  }
+  .sl-markdown-content :is(ul, ol) :is(ul, ol):not(:where(.not-content *)) {
+    padding-inline-start: 1.1em;
+  }
+  /* 番号のリストは 2 桁の番号が入るぶんだけ広く */
+  .sl-markdown-content ol:not(:where(.not-content *)) {
+    padding-inline-start: 1.6em;
+  }
+
+  /* 項目が何行にも折り返すので、項目の間をはっきり開ける */
+  .sl-markdown-content li + li:not(:where(.not-content *)) {
+    margin-top: 0.6rem;
+  }
+  .sl-markdown-content li > :is(ul, ol):not(:where(.not-content *)) {
+    margin-top: 0.4rem;
+  }
+
+  /* 引用・折りたたみの字下げも小さく */
+  .sl-markdown-content :is(blockquote, details, dd):not(:where(.not-content *)) {
+    padding-inline-start: 0.75rem;
+  }
+
+  /* 表は字を少し小さくし、列が細くなりすぎないよう最低の幅を決める（入らない分は横にスクロール） */
+  .sl-markdown-content table:not(:where(.not-content *)) {
+    font-size: var(--sl-text-sm);
+    line-height: 1.65;
+  }
+  .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+    min-width: 8.5em;
+    padding: 0.5rem 0.75rem;
+  }
+  /* 1 列目は左端にそろえる（Starlight の標準と同じ） */
+  .sl-markdown-content :is(th:first-child, td:first-child):not(:where(.not-content *)) {
+    padding-inline-start: 0;
+  }
+  .sl-markdown-content :is(th:last-child, td:last-child):not(:where(.not-content *)) {
+    padding-inline-end: 0;
+  }
 }
