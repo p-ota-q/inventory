@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EvenTerminalClient, pendingFrom } from './even-terminal';
+import { EvenTerminalClient, pendingFrom } from './even-terminal.ts';
 
 const PERMISSION = {
   type: 'permission_request',

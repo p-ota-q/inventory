@@ -1,8 +1,8 @@
 import { open, readdir, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
-import { ApiError } from '../http';
-import { collectTitleHints, entriesFromLine, titleFrom, type Entry, type TitleHints } from './transcript';
+import { ApiError } from '../http.ts';
+import { collectTitleHints, entriesFromLine, titleFrom, type Entry, type TitleHints } from './transcript.ts';
 
 /**
  * PC の Claude Code の会話の記録を読む（~/.claude/projects）。

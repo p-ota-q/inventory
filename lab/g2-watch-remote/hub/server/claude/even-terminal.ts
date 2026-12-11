@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import type { FetchFn } from '../fetch-text';
-import { ApiError } from '../http';
+import type { FetchFn } from '../fetch-text.ts';
+import { ApiError } from '../http.ts';
 
 /**
  * PC で動いている Even Terminal（@evenrealities/even-terminal）に、承認・質問への答え・中断を頼む。

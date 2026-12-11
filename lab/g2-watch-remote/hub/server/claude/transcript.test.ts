@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanPrompt, collectTitleHints, describeTool, entriesFromLine, titleFrom, type TitleHints } from './transcript';
+import { cleanPrompt, collectTitleHints, describeTool, entriesFromLine, titleFrom, type TitleHints } from './transcript.ts';
 
 const T = '2026-12-11T01:02:03.000Z';
 const AT = Date.parse(T);

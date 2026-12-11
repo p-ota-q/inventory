@@ -307,7 +307,7 @@ export function sourceHeader(menu: MenuNode, state: AppState, maxLines = 3): str
   }
   if (source.startsWith('cc:session:')) {
     const last = data.entries[data.entries.length - 1];
-    return last ? [truncate(`最後: ${last.text}`, LINE_UNITS)] : [];
+    return last ? [truncate(`直近: ${last.text}`, LINE_UNITS)] : [];
   }
   return [];
 }

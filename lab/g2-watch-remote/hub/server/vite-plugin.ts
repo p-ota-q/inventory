@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import type { AddressInfo } from 'node:net';
 import type { Plugin } from 'vite';
-import { createRouter, createServices } from './api';
-import { apiMiddleware } from './http';
-import { loadOrCreatePcToken } from './pc-token';
+import { createRouter, createServices } from './api.ts';
+import { apiMiddleware } from './http.ts';
+import { loadOrCreatePcToken } from './pc-token.ts';
 
 /**
  * Vite の開発サーバー（と `vite preview`）に、PC 側の API（/api/...）を足す。

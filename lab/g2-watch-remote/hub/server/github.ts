@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { TtlCache, type FetchFn } from './fetch-text';
-import { ApiError } from './http';
+import { TtlCache, type FetchFn } from './fetch-text.ts';
+import { ApiError } from './http.ts';
 
 /**
  * GitHub のリポジトリのコードを読む（読むだけ。書き込みはしない）。

@@ -1,7 +1,7 @@
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
-import { detectCharset } from './fetch-text';
-import { extractArticle, htmlToText, NewsService, parseFeed } from './news';
+import { detectCharset } from './fetch-text.ts';
+import { extractArticle, htmlToText, NewsService, parseFeed } from './news.ts';
 
 const RDF = `<?xml version="1.0" encoding="UTF-8"?>
 <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">

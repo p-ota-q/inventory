@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkPath, checkRepo, GitHubService } from './github';
+import { checkPath, checkRepo, GitHubService } from './github.ts';
 
 describe('入力の確かめ', () => {
   it('リポジトリは「持ち主/名前」だけ、道は「..」を受け付けない', () => {

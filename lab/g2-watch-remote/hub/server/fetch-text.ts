@@ -1,4 +1,4 @@
-import { ApiError } from './http';
+import { ApiError } from './http.ts';
 
 /**
  * 外のサイトから文字を読む（文字コードを判断して、UTF-8 以外のページも読む）。

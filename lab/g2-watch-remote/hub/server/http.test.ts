@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
-import { apiMiddleware, ApiError, isLoopback, Router, tokenMatches } from './http';
+import { apiMiddleware, ApiError, isLoopback, Router, tokenMatches } from './http.ts';
 
 describe('Router', () => {
   const router = new Router()

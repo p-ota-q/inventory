@@ -18,7 +18,7 @@ if (!out) {
   process.exit(1);
 }
 
-const SESSION_ID ='0d5e7c1a-2b3c-4d5e-8f60-718293a4b5c6';
+const SESSION_ID = '0d5e7c1a-2b3c-4d5e-8f60-718293a4b5c6';
 const PORT = 3499;
 const TOKEN = 'demo';
 

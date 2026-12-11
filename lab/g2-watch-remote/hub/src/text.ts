@@ -21,7 +21,27 @@ export function charUnits(char: string): number {
   return code < 0x7f || (code >= 0xff61 && code <= 0xff9f) ? 1 : 2;
 }
 
-/** 決まった幅に収まるよう、文を行に分ける（改行は残す） */
+/** 行の頭に来てはいけない記号（句読点・閉じかっこなど） */
+const NO_LINE_START = new Set(Array.from('、。，．）」』】〕〉》！？・：；'));
+
+/** 英数字の単語の一部（空白以外の半角） */
+function isAsciiWordChar(char: string | undefined): boolean {
+  return char !== undefined && char !== ' ' && charUnits(char) === 1;
+}
+
+function unitsOf(text: string): number {
+  let units = 0;
+  for (const char of text) units += charUnits(char);
+  return units;
+}
+
+/**
+ * 決まった幅に収まるよう、文を行に分ける（改行は残す）。
+ * - 行の頭に来てはいけない記号は、前の行の終わりにぶら下げる（はみ出すのは全角 1 字まで。
+ *   1 行は画面の幅より短くしてあるので、はみ出しても画面には収まる）
+ * - 英数字の単語（コードを含む）の途中では、なるべく切らない。行の後ろ半分に空白があれば、そこで折り返す
+ * - 折り返した行の頭の空白は捨てる
+ */
 export function wrapText(text: string, maxUnits = LINE_UNITS): string[] {
   const lines: string[] = [];
   for (const paragraph of text.split('\n')) {
@@ -30,9 +50,29 @@ export function wrapText(text: string, maxUnits = LINE_UNITS): string[] {
     for (const char of paragraph) {
       const width = charUnits(char);
       if (units + width > maxUnits) {
-        lines.push(line);
-        line = '';
-        units = 0;
+        if (line && NO_LINE_START.has(char)) {
+          lines.push(line + char);
+          line = '';
+          units = 0;
+          continue;
+        }
+        if (char === ' ') {
+          lines.push(line);
+          line = '';
+          units = 0;
+          continue;
+        }
+        const space = isAsciiWordChar(char) && isAsciiWordChar(line.at(-1)) ? line.lastIndexOf(' ') : -1;
+        const rest = space >= 0 ? line.slice(space + 1) : '';
+        if (space >= 0 && line.slice(0, space).trim() && unitsOf(rest) <= maxUnits / 2) {
+          lines.push(line.slice(0, space));
+          line = rest;
+          units = unitsOf(rest);
+        } else {
+          lines.push(line);
+          line = '';
+          units = 0;
+        }
       }
       line += char;
       units += width;

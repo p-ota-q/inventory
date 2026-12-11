@@ -1,8 +1,8 @@
 import { Readability } from '@mozilla/readability';
 import { XMLParser } from 'fast-xml-parser';
 import { JSDOM } from 'jsdom';
-import { fetchText, TtlCache, type FetchFn } from './fetch-text';
-import { ApiError } from './http';
+import { fetchText, TtlCache, type FetchFn } from './fetch-text.ts';
+import { ApiError } from './http.ts';
 
 /**
  * ニュース（IT のブログ・ニュース）を読む。

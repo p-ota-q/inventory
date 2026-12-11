@@ -1,9 +1,9 @@
-import { EvenTerminalClient, type LiveState } from './claude/even-terminal';
-import { checkSessionId, ClaudeSessions } from './claude/sessions';
-import type { FetchFn } from './fetch-text';
-import { GitHubService, type TokenProvider } from './github';
-import { ApiError, Router } from './http';
-import { NewsService } from './news';
+import { EvenTerminalClient, type LiveState } from './claude/even-terminal.ts';
+import { checkSessionId, ClaudeSessions } from './claude/sessions.ts';
+import type { FetchFn } from './fetch-text.ts';
+import { GitHubService, type TokenProvider } from './github.ts';
+import { ApiError, Router } from './http.ts';
+import { NewsService } from './news.ts';
 
 /**
  * PC 側の API の道の一覧。
