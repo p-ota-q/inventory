@@ -41,7 +41,8 @@ sequenceDiagram
 ## 2. ワンタイムコード（SMS・メール・認証アプリ）
 
 - NIST は、手で入力する方式をフィッシング耐性ありとは **見なさない** としている（3.2.5）
-  > Authenticators that involve the manual entry of an authenticator output (e.g., out-of-band and OTP authenticators) SHALL NOT be considered phishing-resistant
+  > Authenticators that involve the manual entry of an authenticator output
+  > (e.g., out-of-band and OTP authenticators) SHALL NOT be considered phishing-resistant
 - 認証アプリなどのワンタイムパスワード（OTP）: 「OTP authentication is not phishing-resistant.」（3.1.4・3.1.5）
 - SMS などの別経路（out-of-band）: 「Out-of-band authentication is not phishing-resistant.」（3.1.3.1）
   - 電話網（SMS・音声）を使うものは「制限付き（restricted）」の扱い（3.1.3.3）
@@ -95,11 +96,14 @@ Microsoft の Windows Hello for Business の FAQ より。
   鍵は TPM の中で作られ、保持される
 - **総当たり対策**: 「The TPM has anti-hammering features that thwart brute-force PIN attacks」。
   間違いが続くとロックし、再起動ごとに待ち時間が伸びる
-- **長さの話ではない**: 「The statement A PIN is stronger than a password is not directed at the strength of the entropy used by the PIN.」
+- **長さの話ではない**:
+  > The statement A PIN is stronger than a password is not directed at the strength of the entropy used by the PIN.
 - **生体情報**: 登録した情報は端末ごとで、端末の外に出ない。
   Microsoft に送る診断データに生体情報は含まれない
 
-### NIST の「鍵を開ける秘密」（activation secret）の要件（3.2.10）
+### NIST の「鍵を開ける秘密」の要件
+
+原文では activation secret と呼ぶ（3.2.10）。
 
 - **4 文字以上**（SHALL）、**6 文字以上を推奨**（SHOULD）
 - **数字だけ（PIN）でもよい**（「Activation secrets MAY be entirely numeric」）
@@ -137,7 +141,8 @@ Apple の説明（サポート記事「About the security of passkeys」、検�
 
 ## 出典
 
-- [NIST SP 800-63B-4（Digital Identity Guidelines: Authentication and Authenticator Management）](https://pages.nist.gov/800-63-4/sp800-63b.html): パスワードの長さ・フィッシング耐性・同期できる認証器・activation secret の要件。
+- [NIST SP 800-63B-4（Digital Identity Guidelines: Authentication and Authenticator Management）](https://pages.nist.gov/800-63-4/sp800-63b.html):
+  パスワードの長さ・フィッシング耐性・同期できる認証器・activation secret の要件。
   2025 年 7 月に最終版（[CSRC の記録](https://csrc.nist.gov/pubs/sp/800/63/B/4/final)）
 - [FIDO Alliance: Passkeys](https://fidoalliance.org/passkeys/): パスキーの定義・公開鍵暗号・共有秘密がないこと・同期と端末固定
 - [Microsoft Learn: Common questions about Windows Hello for Business](https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/faq): PIN がパスワードより安全とされる理由・TPM の総当たり対策・生体情報の扱い

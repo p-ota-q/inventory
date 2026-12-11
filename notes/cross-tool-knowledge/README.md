@@ -7,7 +7,8 @@ Confluence（議事録）・FigJam（プロダクトバックログ）・Figma�
 ## まとめ
 
 - **業界の流れは「一つにまとめる」ではなく「つなぐ層を足す」**（事実）
-  - Atlassian（Rovo・Teamwork Graph）、Glean、Slack、Microsoft 365 Copilot、Gemini Enterprise、Amazon Q Business が、コネクタで GitHub・Figma・Confluence・Jira などを横断する製品を出している。
+  - コネクタで GitHub・Figma・Confluence・Jira などを横断する製品が出ている。
+    出しているのは Atlassian（Rovo・Teamwork Graph）、Glean、Slack、Microsoft 365 Copilot、Gemini Enterprise、Amazon Q Business。
     OSS の Onyx もある
   - 方式は**インデックス型**（先に取り込む）と**フェデレーテッド型**（検索のたびに問い合わせる、Slack）。
     権限は「元のツールの権限に従う」が共通の約束
@@ -74,9 +75,12 @@ flowchart TB
 ### facts/ — 事実（出典つき、推測を入れない）
 
 - [problem-and-cases.md](facts/problem-and-cases.md): 問題の大きさ（State of Teams 2025）・Backstage の始まり・置き場所の方針の例（Open edX）・国内の事例（LINEヤフー・KINTO・クラスメソッド）
-- [search-and-ai.md](facts/search-and-ai.md): 横断検索・業務 AI の製品（Rovo・Glean・Slack・Microsoft・Gemini・Amazon Q・Onyx・Unblocked）・インデックス型とフェデレーテッド型・公式の MCP サーバー（Atlassian・Figma・GitHub・GitLab）・ナレッジグラフと GraphRAG の研究
-- [linking-and-sync.md](facts/linking-and-sync.md): Jira × GitLab の開発パネルと Smart Commits・Figma for Jira・両方向の同期（Unito・Exalate）・議事録から Jira へ・ADR・ブラウザのサイト検索と Raycast
-- [portals-and-analytics.md](facts/portals-and-analytics.md): 開発者ポータル（Backstage・Port・Cortex・Compass）・データ分析（Faros Community Edition・Fivetran の dbt・Atlassian Analytics）・開発生産性の SaaS（Findy Team+・DX の買収）
+- [search-and-ai.md](facts/search-and-ai.md): 横断検索・業務 AI の製品（Rovo・Glean・Slack・Microsoft・Gemini・Amazon Q・Onyx・Unblocked）・インデックス型とフェデレーテッド型・
+  公式の MCP サーバー（Atlassian・Figma・GitHub・GitLab）・ナレッジグラフと GraphRAG の研究
+- [linking-and-sync.md](facts/linking-and-sync.md): Jira × GitLab の開発パネルと Smart Commits・Figma for Jira・
+  両方向の同期（Unito・Exalate）・議事録から Jira へ・ADR・ブラウザのサイト検索と Raycast
+- [portals-and-analytics.md](facts/portals-and-analytics.md): 開発者ポータル（Backstage・Port・Cortex・Compass）・
+  データ分析（Faros Community Edition・Fivetran の dbt・Atlassian Analytics）・開発生産性の SaaS（Findy Team+・DX の買収）
 
 ### design/ — 考察（推測を含む）
 
@@ -97,4 +101,7 @@ flowchart TB
   全文を読んでいないページがある
 - 出典の多くはベンダー自身の資料。
   効果（時間の削減など）の独立した検証は見つからなかった
-- 見つからなかったもの: Confluence・Figma・FigJam・GitHub・Jira をすべて横断した国内の導入事例、Jira・Confluence・PR を結んだ GraphRAG の実運用の事例、「リンク欠損率」のような散らばり具合の指標を使っている事例
+- 見つからなかったもの
+  - Confluence・Figma・FigJam・GitHub・Jira をすべて横断した国内の導入事例
+  - Jira・Confluence・PR を結んだ GraphRAG の実運用の事例
+  - 「リンク欠損率」のような散らばり具合の指標を使っている事例

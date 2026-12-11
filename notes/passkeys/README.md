@@ -60,7 +60,8 @@ flowchart TB
 ### facts/ — 事実（出典つき、推測を入れない）
 
 - [mechanisms.md](facts/mechanisms.md): パスワード・ワンタイムコード・パスキーの仕組み、端末の PIN と生体認証（Windows Hello）、同期と端末固定、NIST SP 800-63B-4 の要件
-- [recent-events.md](facts/recent-events.md): 証券口座の乗っ取り（金融庁の集計）、証券業界でのフィッシング耐性のある多要素認証の必須化、Google・Apple のアカウント経由での悪用の注意喚起、Windows Hello の PIN の総当たりの研究
+- [recent-events.md](facts/recent-events.md): 証券口座の乗っ取り（金融庁の集計）、証券業界でのフィッシング耐性のある多要素認証の必須化、
+  Google・Apple のアカウント経由での悪用の注意喚起、Windows Hello の PIN の総当たりの研究
 
 ### design/ — 考察（推測を含む）
 

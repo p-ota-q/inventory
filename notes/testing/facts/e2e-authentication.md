@@ -17,7 +17,8 @@ Cognito・Entra ID・Easy Auth・ALB
   4. 本物の IdP に、**テスト専用のテナント・ユーザープール・ユーザー**を用意する（1・2 と組み合わせる）
 - **Playwright の `storageState` は sessionStorage を含まない**。
   MSAL.js（Entra ID）の既定のキャッシュは sessionStorage なので、そのままでは使い回せない（自分で保存・復元する）
-- **Cognito**: `AdminSetUserPassword --permanent` で確認済みのテストユーザーを作り、`ADMIN_USER_PASSWORD_AUTH`（または `USER_PASSWORD_AUTH`）でトークンを取れる。
+- **Cognito**: `AdminSetUserPassword --permanent` で確認済みのテストユーザーを作れる。
+  そのユーザーで、`ADMIN_USER_PASSWORD_AUTH`（または `USER_PASSWORD_AUTH`）でトークンを取れる。
   Amplify は既定でトークンを localStorage に置く
 - **Entra ID**: Microsoft のドキュメントは、自動テストに **ROPC** を使う方法を載せているが、**別のテスト用テナント・テストユーザーに限る**としている。
   ROPC は MFA と両立せず、本番では使わない
@@ -90,7 +91,8 @@ setup('ログイン', async ({ page }) => {
 - `cy.session()` でログインの状態をキャッシュする
 - v12 から `cy.origin()` で IdP のドメインの画面を操作できる。
   Cognito の公式ガイドは、**プログラムによるログインを「従来の勧め（legacy）」とし、`cy.origin()` で画面からログインする方法を勧めている**
-- Entra ID（Azure AD）の公式ガイドは、`cy.origin()` で `login.microsoftonline.com` を操作し、`experimentalModifyObstructiveThirdPartyCode` を有効にしている
+- Entra ID（Azure AD）の公式ガイドは、`cy.origin()` で `login.microsoftonline.com` を操作している。
+  `experimentalModifyObstructiveThirdPartyCode` も有効にしている
 - 出典: [Cypress: Amazon Cognito Authentication](https://docs.cypress.io/app/guides/authentication-testing/amazon-cognito-authentication)、[Cypress: Azure Active Directory Authentication](https://docs.cypress.io/app/guides/authentication-testing/azure-active-directory-authentication)
 
 ---
@@ -147,7 +149,9 @@ const { IdToken, AccessToken, RefreshToken } = res.AuthenticationResult!;
 - Amplify は**既定でトークンを localStorage に保存する**
 - Cypress の旧ガイドは、Amplify でログインしたあと localStorage に値を入れる方法を載せていた（現在は legacy 扱い）
 - localStorage のキーの形は Amplify の内部実装で、バージョンで変わりうる。
-  Amplify v6 のソースでは `CognitoIdentityServiceProvider.<アプリクライアント ID>.<ユーザー名>.accessToken`（`idToken`・`refreshToken` も同じ形）と `CognitoIdentityServiceProvider.<アプリクライアント ID>.LastAuthUser`。
+  Amplify v6 のソースでは、`CognitoIdentityServiceProvider.<アプリクライアント ID>.<ユーザー名>.accessToken`。
+  `idToken`・`refreshToken` も同じ形。
+  ほかに `CognitoIdentityServiceProvider.<アプリクライアント ID>.LastAuthUser`。
   実際のアプリでログイン後の localStorage を見て合わせる
 
 ```ts
@@ -191,7 +195,9 @@ await page.goto('/');
 
 ## 3. Microsoft Entra ID
 
-### Microsoft の「自動統合テストを実行する」ドキュメントの要点
+### Microsoft の文書の要点
+
+文書の題は「自動統合テストを実行する」。
 
 - **フロー**: **ROPC**（ユーザー名とパスワードでトークンを取る）。
   対話のサインインは自動化しにくいため
@@ -271,14 +277,17 @@ await page.reload();
 
 サーバー側でセッションを持つ構成
 
-- ALB の `authenticate-cognito`・`authenticate-oidc` は、ログイン後に ALB が**セッションのクッキー**（既定の名前は `AWSELBAuthSessionCookie`、既定の有効期間は 7 日）を発行する
+- ALB の `authenticate-cognito`・`authenticate-oidc` は、ログイン後に ALB が**セッションのクッキー**を発行する。
+  既定の名前は `AWSELBAuthSessionCookie`、既定の有効期間は 7 日
 - ALB は後ろのサーバーにヘッダーで利用者の情報を渡す
 
   | ヘッダー | 内容 | 署名 |
   |---|---|---|
-  | `x-amzn-oidc-data` | 利用者のクレーム（JWT） | **あり**（ES256）。後ろのサーバーは署名と、JWT のヘッダーの `signer` が自分の ALB の ARN であることを**確かめなければならない** |
+  | `x-amzn-oidc-data` | 利用者のクレーム（JWT） | **あり**（ES256） |
   | `x-amzn-oidc-accesstoken` | IdP のアクセストークン | なし（従来の、検証できないヘッダー） |
   | `x-amzn-oidc-identity` | `sub` | なし |
+
+  `x-amzn-oidc-data` では、後ろのサーバーは署名と、JWT のヘッダーの `signer` が自分の ALB の ARN であることを**確かめなければならない**。
 
 - BFF が HttpOnly のクッキーでセッションを持つ構成も、ブラウザに残るのはクッキー
 - Playwright の `storageState` はクッキー（HttpOnly を含む）を保存するので、UI で 1 回ログインした状態を使い回せる
@@ -329,7 +338,11 @@ await page.reload();
   通信は「request headers, response headers, request body and response body」まで見られる（[Trace viewer](https://playwright.dev/docs/trace-viewer)）
 - トレースの中の値を伏せる設定は、公式ドキュメントに見当たらない。
   伏せられるのはスクリーンショットの `mask`（指定した要素を塗りつぶす）だけで、動画には無い（[Page.screenshot](https://playwright.dev/docs/api/class-page#page-screenshot)、[TestOptions](https://playwright.dev/docs/api/class-testoptions)）
-- `trace` は `off`・`on`・`retain-on-failure`・`retain-on-first-failure`・`retain-on-failure-and-retries`・`on-first-retry`・`on-all-retries` から選び、プロジェクトの `use` やファイルの `test.use()` で上書きできる（[Test use options](https://playwright.dev/docs/test-use-options)）
+- `trace` は、プロジェクトの `use` やファイルの `test.use()` で上書きできる（[Test use options](https://playwright.dev/docs/test-use-options)）。
+  値は次から選ぶ
+  - `off`・`on`
+  - `retain-on-failure`・`retain-on-first-failure`・`retain-on-failure-and-retries`
+  - `on-first-retry`・`on-all-retries`
 - HTML レポートからトレースを開ける（[Trace viewer](https://playwright.dev/docs/trace-viewer)）
 
 **手元で確かめた結果**（2026-12-12、Playwright 1.66.0・Edge・ローカルのサーバー。ダミーの値を入れて、トレースの zip の中を検索した）
@@ -337,7 +350,8 @@ await page.reload();
 - **パスワード（`fill()` で入力）**: 操作の引数とログ（`fill("…")`）、DOM のスナップショット（`type="password"` の入力欄の値も）、送信したリクエストの本文
 - **トークン（localStorage から `Authorization: Bearer` で送る）**: 通信のヘッダー、`storageState()` の戻り値
 - **クッキー（HttpOnly）**: 通信の `Cookie`・`Set-Cookie`、`storageState()` の戻り値
-- **プログラムによるログイン（`request.post()` でトークンを取り、`page.evaluate()` と `addInitScript()` で localStorage に入れる）**: パスワードは API の呼び出しの引数と本文、トークンは応答の本文・`evaluate()` の引数・`addInitScript()` のスクリプト
+- **プログラムによるログイン（`request.post()` でトークンを取り、`page.evaluate()` と `addInitScript()` で localStorage に入れる）**:
+  パスワードは API の呼び出しの引数と本文、トークンは応答の本文・`evaluate()` の引数・`addInitScript()` のスクリプト
 
 - 保存した状態から始めたテスト（ログインの操作なし）のトレースにも、通信のヘッダーとしてトークンとクッキーが入った
 - `use: { trace: 'off' }` にしたプロジェクトは、トレースのファイルを作らなかった
@@ -346,10 +360,12 @@ await page.reload();
 
 ### CI のログのマスク
 
-- **GitHub Actions**: 秘密はログで伏せられるが、「Because there are multiple ways a secret value can be transformed, automatic redaction is not guaranteed.」。
+- **GitHub Actions**: 秘密はログで伏せられる。
+  ただし「Because there are multiple ways a secret value can be transformed, automatic redaction is not guaranteed.」。
   JSON などの構造化データでは伏せられないことがある（[Secure use reference](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)）
 - **GitLab**: masked の変数は、ジョブのログで `[MASKED]` に置き換わる。
-  ただし「Masking a CI/CD variable is not a guaranteed way to prevent malicious users from accessing variable values.」（[CI/CD variables](https://docs.gitlab.com/ci/variables/)）
+  ただし「Masking a CI/CD variable is not a guaranteed way to prevent malicious users from accessing variable values.」。
+  出典: [CI/CD variables](https://docs.gitlab.com/ci/variables/)
 
 ### 成果物の保存期間と、見られる人
 
@@ -365,7 +381,12 @@ await page.reload();
 
 ### ランナーと秘密（GitHub Actions）
 
-出典: [Secure use reference](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)、[Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)、[Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)、[Managing access to self-hosted runners](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/manage-access)、[OIDC reference](https://docs.github.com/en/actions/reference/security/oidc)
+出典:
+[Secure use reference](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)、
+[Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)、
+[Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)、
+[Managing access to self-hosted runners](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/manage-access)、
+[OIDC reference](https://docs.github.com/en/actions/reference/security/oidc)
 
 - **フォークからの PR**: `GITHUB_TOKEN` 以外の秘密は渡らない。
   `GITHUB_TOKEN` は読み取りだけ
@@ -384,15 +405,23 @@ await page.reload();
   既定では非公開のリポジトリだけが使える。
   ジョブは `runs-on` のラベルとグループでランナーに割り当てられる。
   Enterprise Cloud のドキュメントには、グループを「選んだワークフロー」だけに絞る設定もある。
-  ワークフローは `OWNER/REPO/.github/workflows/FILE@REF` で指定し、「Pin non-reusable workflows to a branch. Pin reusable workflows to a branch, tag, or full SHA.」。
+  ワークフローは `OWNER/REPO/.github/workflows/FILE@REF` で指定する。
+  ドキュメントには「Pin non-reusable workflows to a branch. Pin reusable workflows to a branch, tag, or full SHA.」とある。
   この節は Free・Team 向けのページには無い（[Enterprise Cloud: Managing access to self-hosted runners](https://docs.github.com/en/enterprise-cloud@latest/actions/how-tos/manage-runners/self-hosted-runners/manage-access)）。
   **GitLab の保護されたランナーのような「保護されたブランチのジョブだけ」という設定は無い**
-- OIDC の `sub`: 環境を参照するジョブは `repo:ORG/REPO:environment:NAME`、PR は `repo:ORG/REPO:pull_request`、それ以外はブランチ名入りの `repo:ORG/REPO:ref:refs/heads/BRANCH`。
+- OIDC の `sub`: 環境を参照するジョブは `repo:ORG/REPO:environment:NAME`、PR は `repo:ORG/REPO:pull_request`。
+  それ以外はブランチ名入りの `repo:ORG/REPO:ref:refs/heads/BRANCH`。
   クラウドのロールの信頼ポリシーで、これを条件にできる
 
 ### ランナーと秘密（GitLab）
 
-出典: [Configure runners](https://docs.gitlab.com/ci/runners/configure_runners/)、[CI/CD variables](https://docs.gitlab.com/ci/variables/)、[Merge request pipelines](https://docs.gitlab.com/ci/pipelines/merge_request_pipelines/)、[ID token authentication](https://docs.gitlab.com/ci/secrets/id_token_authentication/)、[Runner security](https://docs.gitlab.com/runner/security/)、[Use Docker to build Docker images](https://docs.gitlab.com/ci/docker/using_docker_build/)
+出典:
+[Configure runners](https://docs.gitlab.com/ci/runners/configure_runners/)、
+[CI/CD variables](https://docs.gitlab.com/ci/variables/)、
+[Merge request pipelines](https://docs.gitlab.com/ci/pipelines/merge_request_pipelines/)、
+[ID token authentication](https://docs.gitlab.com/ci/secrets/id_token_authentication/)、
+[Runner security](https://docs.gitlab.com/runner/security/)、
+[Use Docker to build Docker images](https://docs.gitlab.com/ci/docker/using_docker_build/)
 
 - **保護されたランナー**: 「To ensure runners don't reveal sensitive information」、保護されたブランチ・タグのジョブだけを動かす設定にできる。
   MR のパイプラインも動かすかは選べる
@@ -412,9 +441,12 @@ await page.reload();
 
 ### クラウドの VM に付けたロール
 
-- **AWS**: 「An application on the instance retrieves the security credentials provided by the role from the instance metadata item」（[Retrieve security credentials](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html)）。
+- **AWS**（[Retrieve security credentials](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html)）:
+  「An application on the instance retrieves the security credentials provided by the role from the instance metadata item」
   IMDSv2 のホップの上限が 1 だと、コンテナからの呼び出しに応答が届かないことがあり、コンテナの環境では 2 を検討するよう書いている（[Instance metadata](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html)）
-- **Azure**: 「if a user has access to install or execute code on this resource, then the user has access to all the identities assigned/associated to the Azure resource」（[Managed identity best practices](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations)）
+- **Azure**（[Managed identity best practices](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations)）:
+  > if a user has access to install or execute code on this resource,
+  > then the user has access to all the identities assigned/associated to the Azure resource
 
 ### トークンの有効期間と失効
 

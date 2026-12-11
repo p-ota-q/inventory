@@ -98,7 +98,9 @@ GitHub ホストのランナー
 
 - 出典: [Test Lab: Usage levels, quotas, and pricing](https://firebase.google.com/docs/test-lab/usage-quotas-pricing)
 
-### Azure App Testing の Playwright Workspaces
+### Playwright Workspaces
+
+Azure App Testing の Playwright Workspaces。
 
 - クラウドのブラウザを使った時間（**テスト分**）で課金。
   秒単位で計る（例: 平均 12 秒のテスト 50 本で 10 テスト分）
@@ -141,14 +143,18 @@ GitHub ホストのランナー
 
 ### flaky なテストのコスト
 
-- **産業事例（ICST 2024、開発者 30 人・100 万行・5 年分の CI の記録と作業時間）**: flaky なテストに使った時間は**開発者の生産的な時間の 2.5% 以上**（失敗の調査 1.1%・修理 1.3%・監視の道具づくり 0.1%）。
+- **産業事例（ICST 2024、開発者 30 人・100 万行・5 年分の CI の記録と作業時間）**:
+  flaky なテストに使った時間は**開発者の生産的な時間の 2.5% 以上**（失敗の調査 1.1%・修理 1.3%・監視の道具づくり 0.1%）。
   **自動の再実行は 1 回 0.02 セント**で、無視できるほど安い。
   この結果から、**調査と修理より自動の再実行に力を移す**と決めた
 - **Google（2016）**: テスト実行の約 1.5% が flaky な結果
 - **開発者への調査（ICST 2022）**: flaky なテストの影響で深刻なのは、**信頼を失うこと**と**開発者の時間の無駄**。
   再実行の計算資源の無駄より重く見られていた
 
-- 出典: [Cost of Flaky Tests in Continuous Integration: An Industrial Case Study](https://portal.fis.tum.de/en/publications/cost-of-flaky-tests-in-continuous-integration-an-industrial-case-/)、[Google Testing Blog](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html)、[A Survey on How Test Flakiness Affects Developers（arXiv 2203.00483）](https://arxiv.org/abs/2203.00483)
+- 出典:
+  - [Cost of Flaky Tests in Continuous Integration: An Industrial Case Study](https://portal.fis.tum.de/en/publications/cost-of-flaky-tests-in-continuous-integration-an-industrial-case-/)
+  - [Google Testing Blog](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html)
+  - [A Survey on How Test Flakiness Affects Developers（arXiv 2203.00483）](https://arxiv.org/abs/2203.00483)
 
 ---
 
@@ -201,4 +207,10 @@ Noda・Storey・Forsgren・Greiler、2023
   - 結果: Vitest と Playwright は、使ったことがある人の割合がそれぞれ 14 ポイント増え、全ツールで最大の伸び
   - 注意: 日本語の報道による
 
-- 出典: [Anthropic: How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills)、[arXiv 2601.20245](https://arxiv.org/abs/2601.20245)、[METR](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)、[arXiv 2507.09089](https://arxiv.org/abs/2507.09089)、[State of JS 2025: Testing](https://2025.stateofjs.com/en-US/libraries/testing/)、[@IT の記事](https://atmarkit.itmedia.co.jp/ait/articles/2603/11/news053.html)
+- 出典:
+  - [Anthropic: How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills)
+  - [arXiv 2601.20245](https://arxiv.org/abs/2601.20245)
+  - [METR](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)
+  - [arXiv 2507.09089](https://arxiv.org/abs/2507.09089)
+  - [State of JS 2025: Testing](https://2025.stateofjs.com/en-US/libraries/testing/)
+  - [@IT の記事](https://atmarkit.itmedia.co.jp/ait/articles/2603/11/news053.html)

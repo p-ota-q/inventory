@@ -1,7 +1,7 @@
 # Claude Code — AWS営業への質問リスト
 
 > 2026年4月15日のミーティング用  
-> 公式情報: https://code.claude.com/docs/en/overview
+> 公式情報: [Claude Code のドキュメント](https://code.claude.com/docs/en/overview)
 
 ---
 
@@ -37,7 +37,9 @@
 - [ ] 利用状況のモニタリングやレポート機能はあるか？
 - [ ] 社内のコーディング規約（CLAUDE.md）の組織全体への展開方法は？
 
-## 5. GitHub Copilot / Cursor との比較
+## 5. Copilot / Cursor との比較
+
+比べる相手は GitHub Copilot と Cursor。
 
 - [ ] GitHub Copilot と比較した場合の、Claude Code の主な強み・差別化ポイントは？
 - [ ] インライン補完機能はないが、それに代わるワークフローとしてどのような使い方を推奨しているか？

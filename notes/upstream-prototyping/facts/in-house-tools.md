@@ -1,4 +1,4 @@
-# 事実: 自作のプロトタイプの環境と、デザインシステムを道具に持ち込む仕組み
+# 事実: 自作の環境と、デザインシステムの持ち込み
 
 > **事実のまとめ**。
 > Figma の外に自分たちのプロトタイプの環境を作った例と、Figma の中に自分たちのデザインシステムを持ち込む仕組みを並べる。
@@ -32,7 +32,8 @@
 - **使われ方**: UX とプロダクトの組織で利用率 100%、700 件を超えるプロトタイプが動いている
 - **共有**: 経営層に安全に見せる方法と、レビューの受け方が話題にある（中身は確かめられなかった）
 
-- 出典: [Why Reddit built its own AI prototyping harness（Lenny's Newsletter）](https://www.lennysnewsletter.com/p/why-reddit-built-its-own-ai-prototyping)、[Reddit got 100% of its design team onto a tool it built, not Figma（Radar by ZURB）](https://radar.zurb.com/article/reddit-got-100-of-its-design-team-onto-a-tool-it-built-not-figma)（2026-10、二次情報）
+- 出典: [Why Reddit built its own AI prototyping harness（Lenny's Newsletter）](https://www.lennysnewsletter.com/p/why-reddit-built-its-own-ai-prototyping)、
+  [Reddit got 100% of its design team onto a tool it built, not Figma（Radar by ZURB）](https://radar.zurb.com/article/reddit-got-100-of-its-design-team-onto-a-tool-it-built-not-figma)（2026-10、二次情報）
 - 紹介記事は、「Figma のファイルは抽象で、AI は書いてあるとおりに読み、足りないところを推測で埋める」と論じている。
   Figma の解約が進んでいるという書き方もあるが、例は個人のデザイナー 1 人
 
@@ -67,12 +68,14 @@
 
 ### ほかの例（このフォルダーの別の文書）
 
-- Atlassian: デザインシステムを AI の道具で使えるように直し、ルールを 1 つの `guidelines.md` にまとめた（[company-cases.md](company-cases.md#atlassian-デザインシステムを-ai-のプロトタイプに合わせる)）
+- Atlassian: デザインシステムを AI の道具で使えるように直し、ルールを 1 つの `guidelines.md` にまとめた（[company-cases.md](company-cases.md#atlassian-デザインシステムを-ai-に合わせる)）
 - メルカリ: AI 向けの仕様からデザインシステムで UI を自動生成するエージェント（PJ Aurora）を開発中と紹介（[company-cases.md](company-cases.md#メルカリ-ai-native-化と-asdd)）
 
 ---
 
-## 2. Figma の中に自分たちのデザインシステムを持ち込む仕組み
+## 2. 自分たちのデザインシステムを Figma へ
+
+Figma の中に、自分たちのデザインシステムを持ち込む仕組みを並べる。
 
 - **Make kit（Figma Make）**
   - 内容: デザインシステムの npm のパッケージとガイドラインを入れ、チームが Figma Make で自分たちの部品・スタイル・ルールを使えるようにする。

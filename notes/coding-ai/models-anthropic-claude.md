@@ -1,7 +1,7 @@
 # Anthropic Claude モデル比較
 
 > 最終更新: 2026年4月14日  
-> 公式ドキュメント: https://platform.claude.com/docs/en/docs/about-claude/models
+> 公式ドキュメント: [Claude のモデル概要](https://platform.claude.com/docs/en/docs/about-claude/models)
 
 ## モデルファミリー概要
 
@@ -56,7 +56,7 @@ Claudeは Anthropic が開発した大規模言語モデルファミリー。
 - **用途**: 簡単なコード補完、定型的な質問、大量処理（バッチ）、コスト重視の用途
 - **GitHub Copilotでの倍率**: 0.33x（3リクエストで1回分の消費）
 
-## Extended Thinking と Adaptive Thinking
+## Extended / Adaptive Thinking
 
 ### Extended Thinking
 3モデルすべてが対応。
@@ -90,7 +90,7 @@ Opus 4.6 と Sonnet 4.6 のみ対応。
 
 ## 参考リンク
 
-- モデル概要: https://platform.claude.com/docs/en/docs/about-claude/models
-- 料金: https://platform.claude.com/docs/en/about-claude/pricing
-- Claude Code: https://code.claude.com/docs/en/overview
-- Claude Code 製品ページ: https://www.claude.com/product/claude-code
+- [モデル概要](https://platform.claude.com/docs/en/docs/about-claude/models)
+- [料金](https://platform.claude.com/docs/en/about-claude/pricing)
+- [Claude Code](https://code.claude.com/docs/en/overview)
+- [Claude Code 製品ページ](https://www.claude.com/product/claude-code)

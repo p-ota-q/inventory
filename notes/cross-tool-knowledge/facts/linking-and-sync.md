@@ -64,7 +64,8 @@
   Jira の管理者には Full か Dev の席（または Dev Mode の試用）が必要
 
 - 報告されている問題: プラグインで紐づけると URL の `mode=dev` が消え、デザインモードで開いてしまうという報告がある（直ったかは確かめていない）
-- 出典: [Figma for Jira（Atlassian Marketplace）](https://marketplace.atlassian.com/apps/1217865/figma-for-jira)、[Figma ヘルプ](https://help.figma.com/hc/en-us/articles/360039827834)、[Atlassian コミュニティの解説](https://community.atlassian.com/forums/discussion/2595042/keep-design-and-dev-in-sync-with-figma-for-jira)、[Integrate Figma with Jira（Atlassian）](https://support.atlassian.com/jira-cloud-administration/docs/integrate-figma-with-jira)、[`mode=dev` が消える報告（Figma フォーラム）](https://forum.figma.com/suggest-a-feature-11/jira-x-figma-plugin-should-preserve-dev-mode-url-parameter-22396)
+- 出典: [Figma for Jira（Atlassian Marketplace）](https://marketplace.atlassian.com/apps/1217865/figma-for-jira)、[Figma ヘルプ](https://help.figma.com/hc/en-us/articles/360039827834)、[Atlassian コミュニティの解説](https://community.atlassian.com/forums/discussion/2595042/keep-design-and-dev-in-sync-with-figma-for-jira)、
+  [Integrate Figma with Jira（Atlassian）](https://support.atlassian.com/jira-cloud-administration/docs/integrate-figma-with-jira)、[`mode=dev` が消える報告（Figma フォーラム）](https://forum.figma.com/suggest-a-feature-11/jira-x-figma-plugin-should-preserve-dev-mode-url-parameter-22396)
 
 ---
 

@@ -1,4 +1,6 @@
-# VS Code の GitHub Copilot ハーネス調査（Local と Copilot）
+# VS Code の Copilot ハーネス調査
+
+対象は GitHub Copilot の Local ハーネスと Copilot ハーネス。
 
 調査日: 2026-10-20 ／ 対象: VS Code 1.142（2026-10-14 リリース）時点
 
@@ -16,7 +18,8 @@
   公式の設定非推奨メッセージに「この設定と **Local agent harness は将来のリリースで削除される**」と明記。
   ただし削除日やバージョンは発表されていない。
 - **Copilot ハーネスでは GitHub MCP が既定で接続される？**: **確認済み**。
-  Copilot ハーネス（Agent Host）では `chat.agentHost.githubMcpServer.enabled`（既定 `true`）により、Copilot ランタイム（Copilot CLI と同じもの）の**組み込み `github-mcp-server`** が自動で有効になる。
+  Copilot ハーネス（Agent Host）には `chat.agentHost.githubMcpServer.enabled`（既定 `true`）がある。
+  これにより、Copilot ランタイム（Copilot CLI と同じもの）の**組み込み `github-mcp-server`** が自動で有効になる。
 - **Local では既定の MCP はなかった？**: **ほぼ正しい**。
   Local では `#githubRepo` などの拡張機能内蔵ツールで GitHub にアクセスしていた。
   GitHub MCP の組み込みプロバイダー自体は Local 側にも存在するが（1.107 から Preview）、**既定は無効（オプトイン）**。
@@ -38,7 +41,8 @@
 - [1.142](https://code.visualstudio.com/updates/v1_142)
   - リリース日: 2026-10-14
   - 記述: 「VS Code の**新規セッションの既定ハーネスとして段階的に展開中**（progressively rolling it out as the default harness for new sessions）」。
-    Enterprise で `permissions` が空でない、または `sandbox.enabled: true` の場合は**Copilot ハーネスが必須**になり、既存の Local チャットは開いた時点で Copilot へ自動移行される
+    Enterprise で `permissions` が空でない、または `sandbox.enabled: true` の場合は**Copilot ハーネスが必須**になる。
+    既存の Local チャットは開いた時点で Copilot へ自動移行される
 
 ソース上の仕組み（[agentHostEnablementService.ts#L49-L104](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/src/vs/platform/agentHost/common/agentHostEnablementService.ts#L49-L104)）:
 
@@ -61,13 +65,15 @@
 
 関連 Issue:
 - [#341937 Copilot "Local" mode is missing in VS Code 1.142.0](https://github.com/microsoft/vscode/issues/341937) — Enterprise の管理設定（permissions）が原因との報告
-- [#339064 Selecting Copilot Harness removes Local harness permanently](https://github.com/microsoft/vscode/issues/339064) — メンテナーが `chat.editor.localAgent.enabled` が表示可否を決める唯一の設定と回答。
+- [#339064 Selecting Copilot Harness removes Local harness permanently](https://github.com/microsoft/vscode/issues/339064)
+  — メンテナーが `chat.editor.localAgent.enabled` が表示可否を決める唯一の設定と回答。
   情報不足で自動クローズ
 - [#337676 既定ハーネスを記憶する設定の要望](https://github.com/microsoft/vscode/issues/337676)
 
 ### 1.2 Local の削除予告
 
-- [AI settings reference](https://code.visualstudio.com/docs/agents/reference/ai-settings) で `chat.agentSkillsLocations` などの Local 用設定が Deprecated となり、「**This setting and the Local agent will be removed in a future release.**」と記載。
+- [AI settings reference](https://code.visualstudio.com/docs/agents/reference/ai-settings) で `chat.agentSkillsLocations` などの Local 用設定が Deprecated となった。
+  「**This setting and the Local agent will be removed in a future release.**」と記載。
 - ソース上も同じ非推奨メッセージがある（[chat.shared.contribution.ts#L2062](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts#L2062)、[#L2097](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/src/vs/workbench/contrib/chat/browser/chat.shared.contribution.ts#L2097)）:
   > This setting and the Local agent harness will be removed in a future release.
 - 1.142 で「Local ハーネスでの Windows サンドボックスは非推奨」。
@@ -76,7 +82,8 @@
 **ただし削除時期の発表はない**。
 リリースノートや公式ブログに「◯◯で削除」という告知は見つからなかった。
 
-> 参考: JetBrains 版でも同様の流れがあり、[公式ブログ（2026-06-15）](https://devblogs.microsoft.com/java/github-copilot-for-jetbrains-is-moving-to-copilot-cli-as-the-default-agent-harness/)で「Copilot CLI が既定ハーネスに。local agent harness は将来非推奨になる可能性があり、時期は改めて案内する」と告知されている。
+> 参考: JetBrains 版でも同様の流れがある。
+> [公式ブログ（2026-06-15）](https://devblogs.microsoft.com/java/github-copilot-for-jetbrains-is-moving-to-copilot-cli-as-the-default-agent-harness/)で「Copilot CLI が既定ハーネスに。local agent harness は将来非推奨になる可能性があり、時期は改めて案内する」と告知されている。
 > 「Local は削除予定」という案内の記憶は、こちらと混ざっている可能性もある。
 
 ---
@@ -158,7 +165,8 @@
 
 公式: [MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
 
-> VS Code forwards eligible servers from the VS Code format to the session. ... The agent doesn't read `.vscode/mcp.json` directly.
+> VS Code forwards eligible servers from the VS Code format to the session. ...
+> The agent doesn't read `.vscode/mcp.json` directly.
 
 [Issue #332782 MCP migration to Copilot Agent Host Harness](https://github.com/microsoft/vscode/issues/332782) の対応表（抜粋）:
 
@@ -200,7 +208,8 @@ Copilot Chat 拡張機能が Language Model Tool として提供（[extensions/c
 
 **オプトインの組み込み GitHub MCP**
 
-Local 側にも GitHub MCP の組み込みプロバイダーは存在する（1.107 / 2025-12-10 で Preview 追加: [リリースノート](https://code.visualstudio.com/updates/v1_107)「GitHub MCP Server provided by GitHub Copilot Chat (Preview)」）。
+Local 側にも GitHub MCP の組み込みプロバイダーは存在する。
+1.107 / 2025-12-10 で Preview 追加: [リリースノート](https://code.visualstudio.com/updates/v1_107)「GitHub MCP Server provided by GitHub Copilot Chat (Preview)」。
 
 - 実装: [githubMcp.contribution.ts](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/extensions/copilot/src/extension/githubMcp/vscode-node/githubMcp.contribution.ts)、[githubMcpDefinitionProvider.ts](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/extensions/copilot/src/extension/githubMcp/common/githubMcpDefinitionProvider.ts)
 - 接続先: `https://api.githubcopilot.com/mcp/`（GHE の場合は `copilot-api.<host>/mcp/`）
@@ -229,19 +238,28 @@ Local 側にも GitHub MCP の組み込みプロバイダーは存在する（1.
    - [copilotAgent.ts#L142-L158](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/src/vs/platform/agentHost/node/copilot/copilotAgent.ts#L142-L158)、[#L3757](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/src/vs/platform/agentHost/node/copilot/copilotAgent.ts#L3757)
 3. **ランタイム（Copilot CLI と同じもの）が自前の `github-mcp-server` を追加**する。
    VS Code 側の `mcp.json` に書かれたものではない
-   - ソースのコメント: 「The runtime adds its own GitHub server only while the setting is on; a server merely named the same (user, workspace or plugin configured) is not the runtime's, and the setting cannot control it.」（[copilotAgentSession.ts#L2146-L2150](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/src/vs/platform/agentHost/node/copilot/copilotAgentSession.ts#L2146-L2150)）
+   - ソースのコメント（[copilotAgentSession.ts#L2146-L2150](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/src/vs/platform/agentHost/node/copilot/copilotAgentSession.ts#L2146-L2150)）:
+     > The runtime adds its own GitHub server only while the setting is on;
+     > a server merely named the same (user, workspace or plugin configured) is not the runtime's,
+     > and the setting cannot control it.
 4. 認証: 初回認証では、**VS Code でサインイン済みの GitHub トークンをそのまま再利用**する（接続先 URL が GitHub MCP の URL と一致する場合のみ）
    - [copilotAgentSession.ts#L4849-L4867](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/src/vs/platform/agentHost/node/copilot/copilotAgentSession.ts#L4849-L4867)
 5. 公開ツールは**読み取り系に限定**される。
    Claude/Codex 用の実装に「Copilot SDK の組み込み GitHub MCP のロジックを踏襲する」とコメントがあり、そのツール一覧は以下（[githubMcpServer.ts](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/src/vs/platform/agentHost/node/shared/githubMcpServer.ts)）:
    - 常に公開: `get_file_contents`, `search_code`, `get_copilot_space`, `list_copilot_spaces`, `web_search`, `search_users`
-   - **`gh` CLI がない場合のみ**追加: `search_repositories`, `list_branches`, `list_commits`, `get_commit`, `issue_read`, `list_issues`, `search_issues`, `pull_request_read`, `list_pull_requests`, `search_pull_requests`, `actions_list`, `actions_get`, `get_job_logs` ほか
+   - **`gh` CLI がない場合のみ**追加:
+     `search_repositories`, `list_branches`, `list_commits`, `get_commit`,
+     `issue_read`, `list_issues`, `search_issues`,
+     `pull_request_read`, `list_pull_requests`, `search_pull_requests`,
+     `actions_list`, `actions_get`, `get_job_logs` ほか
    - → `gh` がインストールされていれば、Issue/PR/Actions 系は **シェル経由の `gh` コマンド**で行う設計
 6. 同じ組み込み GitHub MCP は Agent Host 上の **Claude / Codex ハーネスにも注入**される（[claudeAgentSession.ts](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/src/vs/platform/agentHost/node/claude/claudeAgentSession.ts)、[codexAgent.ts](https://github.com/microsoft/vscode/blob/74481a315e40e6c717202ae74185a7f4621883e5/src/vs/platform/agentHost/node/codex/codexAgent.ts)）
 
-経緯: [Issue #331392 Copilot in vscode agent host not loading built-in github-mcp-server](https://github.com/microsoft/vscode/issues/331392) → PR #331561「agentHost: enable built-in GitHub MCP servers」で修正（Insiders 2026-08-20）。
+経緯: [Issue #331392 Copilot in vscode agent host not loading built-in github-mcp-server](https://github.com/microsoft/vscode/issues/331392)
+→ PR #331561「agentHost: enable built-in GitHub MCP servers」で修正（Insiders 2026-08-20）。
 
-関連: Copilot CLI でも GitHub MCP は「pre-installed」で、既定で読み取り専用ツールのみ有効（[github-mcp-server: Install in Copilot CLI](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-copilot-cli.md)、[GitHub Docs: Adding MCP servers for Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)）。
+関連: Copilot CLI でも GitHub MCP は「pre-installed」で、既定で読み取り専用ツールのみ有効。
+出典: [github-mcp-server: Install in Copilot CLI](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-copilot-cli.md)、[GitHub Docs: Adding MCP servers for Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)。
 VS Code の Copilot ハーネスはこれと同じ挙動を引き継いでいる。
 
 ### 4.3 無効化する方法
@@ -324,7 +342,11 @@ VS Code の Copilot ハーネスはこれと同じ挙動を引き継いでいる
   - Local: 不可
   - Copilot: `sandbox.enabled` / `allowBypass: false` で強制可能（Preview）
 
-公式の注意書き: 「Sandboxing adds a layer of protection, but does not replace endpoint security or provide a standalone security boundary.」「Terminal auto-approval is a best-effort convenience, not a security boundary.」「A worktree is a Git code-isolation boundary, not a security boundary.」
+公式の注意書き:
+
+> Sandboxing adds a layer of protection, but does not replace endpoint security or provide a standalone security boundary.
+> Terminal auto-approval is a best-effort convenience, not a security boundary.
+> A worktree is a Git code-isolation boundary, not a security boundary.
 
 ### 5.4 その他
 
@@ -339,12 +361,14 @@ VS Code の Copilot ハーネスはこれと同じ挙動を引き継いでいる
 
 ## 6. 移行時のチェックリスト
 
-- [ ] `.vscode/mcp.json` で `${input:...}`・`envFile`・SSE・OAuth を使っているサーバー → Copilot ハーネスでは転送されないので `.mcp.json` か `~/.copilot/mcp-config.json` に移す
+- [ ] `.vscode/mcp.json` で `${input:...}`・`envFile`・SSE・OAuth を使っているサーバー
+  → Copilot ハーネスでは転送されないので `.mcp.json` か `~/.copilot/mcp-config.json` に移す
 - [ ] 組み込み GitHub MCP を使わない／自前の GitHub MCP を使う → `chat.agentHost.githubMcpServer.enabled: false`
 - [ ] `gh` CLI を入れている → エージェントがシェル経由で GitHub を書き換えられることを前提に承認設定を見直す
 - [ ] Local 用の `chat.*FilesLocations` 系設定 → Customizations エディターの Migrations で移行
 - [ ] Local のフック（`chat.useHooks`）→ [フックの移行](https://code.visualstudio.com/docs/agent-customization/hooks#_migrate-hooks-between-harnesses)を確認
-- [ ] 当面 Local を使い続けたい → `chat.editor.localAgent.enabled: true`、Enterprise は `vscode.temporaryDefaultToLocalHarness: true`（いずれ削除予定）
+- [ ] 当面 Local を使い続けたい → `chat.editor.localAgent.enabled: true`
+  Enterprise は `vscode.temporaryDefaultToLocalHarness: true`（いずれ削除予定）
 
 ---
 

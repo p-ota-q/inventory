@@ -33,10 +33,12 @@
 
 ### 席ごとのクレジット（1 か月）
 
-| 席 | Starter | Professional | Organization | Enterprise |
-|---|---|---|---|---|
-| Full | 500（1 日 150 まで） | 3,000 | 3,500 | 4,250 |
-| Dev・Collab・View | — | 500 | 500 | 500 |
+| プラン | Full | Dev・Collab・View |
+|---|---|---|
+| Starter | 500（1 日 150 まで） | — |
+| Professional | 3,000 | 500 |
+| Organization | 3,500 | 500 |
+| Enterprise | 4,250 | 500 |
 
 - 出典: [How Figma AI credits work](https://help.figma.com/hc/en-us/articles/33459875669015-How-Figma-AI-credits-work)、[Plans & Pricing](https://www.figma.com/pricing/)
 - 毎月リセットし、繰り越さない。
@@ -142,13 +144,20 @@
 - **クレジット**: 一般提供から使う。
   量は作業の複雑さで変わる
 
-- 出典: [Work with the Figma agent in design files](https://help.figma.com/hc/en-us/articles/37998629035799-Work-with-the-Figma-agent-in-design-files)、[The Figma Design Agent is Here](https://www.figma.com/blog/the-figma-agent-is-here/)、[Figma's Design Agent, Now With Custom Tools and Greater Context](https://www.figma.com/blog/agent-custom-tools-context-skills/)、[Config 2026: a guide for admins](https://help.figma.com/hc/en-us/articles/41301052048791-Config-2026-a-guide-for-admins)、[AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)、[Work with the Figma agent in slide decks](https://help.figma.com/hc/en-us/articles/42091139542679-Work-with-the-Figma-agent-in-slide-decks)
+- 出典: [Work with the Figma agent in design files](https://help.figma.com/hc/en-us/articles/37998629035799-Work-with-the-Figma-agent-in-design-files)、[The Figma Design Agent is Here](https://www.figma.com/blog/the-figma-agent-is-here/)、
+  [Figma's Design Agent, Now With Custom Tools and Greater Context](https://www.figma.com/blog/agent-custom-tools-context-skills/)、
+  [Config 2026: a guide for admins](https://help.figma.com/hc/en-us/articles/41301052048791-Config-2026-a-guide-for-admins)、[AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)、
+  [Work with the Figma agent in slide decks](https://help.figma.com/hc/en-us/articles/42091139542679-Work-with-the-Figma-agent-in-slide-decks)
 - コネクタの例の一部は二次情報: [Analytics India Magazine](https://analyticsindiamag.com/ai-news/figma-unveils-ai-agents-and-code-native-design-tools-at-config-2026)
-- 使えるプランの書き方が資料で食い違う: 新しいヘルプは「Starter・Professional・Education（K-12 を除く）・Organization・Enterprise」、βのころの FAQ は「Education・Government・Starter では使えない」
+- 使えるプランの書き方が資料で食い違う:
+  新しいヘルプは「Starter・Professional・Education（K-12 を除く）・Organization・Enterprise」、
+  βのころの FAQ は「Education・Government・Starter では使えない」
 
 ---
 
-## 4. Make・code layers・Weave tools
+## 4. Make と code layers ほか
+
+Make・code layers・Weave tools などを並べる。
 
 - **Figma Make**: プロンプトから、コードで動くプロトタイプ・Web アプリを作る。
   詳しくは [製品](products.md#figma-make)
@@ -172,10 +181,12 @@ AI エージェント（Claude Code・Cursor・VS Code など）から Figma を
 
 ### 回数の上限
 
-| 席 | Starter | Professional | Organization | Enterprise |
-|---|---|---|---|---|
-| View・Collab | 月 20 回 | 月 20 回 | 月 20 回 | 月 20 回 |
-| Full・Dev | — | 1 日 200 回・1 分 10 回 | 1 日 200 回・1 分 15 回 | 1 日 600 回・1 分 20 回 |
+| プラン | View・Collab | Full・Dev |
+|---|---|---|
+| Starter | 月 20 回 | — |
+| Professional | 月 20 回 | 1 日 200 回・1 分 10 回 |
+| Organization | 月 20 回 | 1 日 200 回・1 分 15 回 |
+| Enterprise | 月 20 回 | 1 日 600 回・1 分 20 回 |
 
 - 出典: [Rate limits & access](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/)、[Figma MCP server FAQs](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)
 - Education は Professional と同じ上限

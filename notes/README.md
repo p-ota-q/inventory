@@ -39,12 +39,15 @@ notes/
 
 ### aws/ — AWS での実装
 
-- [cognito-spa-auth.md](aws/cognito-spa-auth.md): Cognito を使う SPA（S3 ＋ CloudFront）のトークンの扱いと構成の選び方（Cognito と CloudFront の前提知識・構成ごとのメリットとデメリット・ログイン状態の保持）
-- [bff-and-alb-auth.md](aws/bff-and-alb-auth.md): Cognito ＋ SPA で BFF・ALB を使う（Lambda の BFF・API サーバーが BFF を兼ねる形・ALB の Cognito 認証・CloudFront で同じオリジンにするときの注意点）
+- [cognito-spa-auth.md](aws/cognito-spa-auth.md): Cognito を使う SPA（S3 ＋ CloudFront）のトークンの扱いと構成の選び方。
+  扱う内容: Cognito と CloudFront の前提知識・構成ごとのメリットとデメリット・ログイン状態の保持
+- [bff-and-alb-auth.md](aws/bff-and-alb-auth.md): Cognito ＋ SPA で BFF・ALB を使う。
+  扱う内容: Lambda の BFF・API サーバーが BFF を兼ねる形・ALB の Cognito 認証・CloudFront で同じオリジンにするときの注意点
 
 ### azure/ — Azure での実装
 
-- [easy-auth-token-relay.md](azure/easy-auth-token-relay.md): App Service の Easy Auth と nginx でトークンを中継する（トークンの扱い方の案の比較・nginx の設定・同じイメージで複数環境・`/.auth/me` を Front Door で遮断）
+- [easy-auth-token-relay.md](azure/easy-auth-token-relay.md): App Service の Easy Auth と nginx でトークンを中継する。
+  扱う内容: トークンの扱い方の案の比較・nginx の設定・同じイメージで複数環境・`/.auth/me` を Front Door で遮断
 - [internal-spa-platform-auth.md](azure/internal-spa-platform-auth.md): 社内共通 UI ライブラリへの認証の組み込み（Easy Auth ＋ APIM ＋ AKS・アプリ登録の設計・APIM ポリシー・Vue と Axios のライブラリ・移行手順）
 
 ### coding-ai/ — AI コーディングツール・モデル
@@ -164,4 +167,5 @@ Figma でプロトタイプを作ることを考えるための下調べ。
 ### windows/ — Windows の設定・運用
 
 - [keyboard-layout-per-device.md](windows/keyboard-layout-per-device.md): 内蔵キーボードと外付けキーボードで配列（JIS / US）を分ける方法
-- [remote-access-with-tailscale.md](windows/remote-access-with-tailscale.md): 据え置き PC にスマホ・ノート PC から接続する（Tailscale・電源設定・Pro + RDP・Remote Control の常駐と通知・Windows Update の自動再起動の止め方・方式の比較）
+- [remote-access-with-tailscale.md](windows/remote-access-with-tailscale.md): 据え置き PC にスマホ・ノート PC から接続する。
+  扱う内容: Tailscale・電源設定・Pro + RDP・Remote Control の常駐と通知・Windows Update の自動再起動の止め方・方式の比較

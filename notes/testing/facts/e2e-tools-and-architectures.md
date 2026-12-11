@@ -97,8 +97,11 @@
   エージェントがシェルのコマンドでブラウザを操作する。
   ドキュメントは「大きなコードベースで作業するコーディングエージェント向け」で、MCP より**トークンが少ない**と説明している。
   既定はヘッドレス
-- **Test Agents（v1.56〜）**: **planner**: アプリを探索して Markdown のテスト計画を作る（入力: 依頼、シードテスト、任意で PRD）<br>**generator**: 計画からテストファイルを作る<br>**healer**: 失敗したテストを再生・調査して直す。
-  機能が壊れていると判断したらテストをスキップにする
+- **Test Agents（v1.56〜）**
+  - **planner**: アプリを探索して Markdown のテスト計画を作る（入力: 依頼、シードテスト、任意で PRD）
+  - **generator**: 計画からテストファイルを作る
+  - **healer**: 失敗したテストを再生・調査して直す。
+    機能が壊れていると判断したらテストをスキップにする
 
 - Test Agents の導入: `npx playwright init-agents --loop=claude`（ほかに `vscode`・`codex`・`opencode`）。
   Playwright を更新したら定義も作り直す
@@ -184,7 +187,10 @@ AWS のガイダンスの要点（Prescriptive Guidance の英語版は 2026-12-
   エミュレーターが無いサービスもある
 - クラウドでのフィードバックを速くする手段として、AWS SAM Accelerate や CDK の watch モードがある
 - **E2E ではモックを使わない**
-- 出典: [Testing serverless applications on AWS（Prescriptive Guidance）](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/introduction.html)、[Best practices](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/best-practices.html)、[How to test serverless functions（Lambda）](https://docs.aws.amazon.com/lambda/latest/dg/testing-guide.html)
+- 出典:
+  - [Testing serverless applications on AWS（Prescriptive Guidance）](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/introduction.html)
+  - [Best practices](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/best-practices.html)
+  - [How to test serverless functions（Lambda）](https://docs.aws.amazon.com/lambda/latest/dg/testing-guide.html)
 
 ### .NET Aspire（Azure 向けの分散アプリ）
 
@@ -196,7 +202,7 @@ AWS のガイダンスの要点（Prescriptive Guidance の英語版は 2026-12-
 ### Android アプリ
 
 - JVM のテスト（ユニット・Robolectric）と、端末で動くインストルメンテーションのテスト（Espresso・Compose）に分かれる
-- CI のエミュレーターは上の表のとおり
+- CI のエミュレーターは上の一覧のとおり
 - 出典: [Fundamentals of testing Android apps](https://developer.android.com/training/testing/fundamentals)
 
 ---

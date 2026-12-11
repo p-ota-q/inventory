@@ -107,7 +107,10 @@
 - 判断の軸は投資対効果: 「リターン」は**自信**、「投資」は**時間**
 - 「すべての用語に単一の定義を与えようとするのは無駄な努力」とも書いている
 - 原則: 「テストがソフトウェアの使われ方に近いほど、得られる自信は大きい」（Testing Library の指針）
-- 出典: [The Testing Trophy and Testing Classifications（2021-06-03）](https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications)、[Testing Library の指針](https://testing-library.com/docs/guiding-principles/)、[Write tests](https://kentcdodds.com/blog/write-tests)（Rauch のツイート 2016-12-10 の解説）
+- 出典:
+  - [The Testing Trophy and Testing Classifications（2021-06-03）](https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications)
+  - [Testing Library の指針](https://testing-library.com/docs/guiding-principles/)
+  - [Write tests](https://kentcdodds.com/blog/write-tests)（Rauch のツイート 2016-12-10 の解説）
 
 ### テストハニカム（Spotify）
 
@@ -132,7 +135,8 @@
 - ハニカム派の「ユニットテスト」は solitary を指しているので、「ピラミッド対ハニカムの議論は意味を失う（moot）」
 - Fowler が問題にしているのは比率の議論そのもの。
   Justin Searls の言葉を引用している
-  - > "Nearly zero teams write expressive tests that establish clear boundaries, run quickly & reliably, and only fail for useful reasons."
+  - > "Nearly zero teams write expressive tests that establish clear boundaries,
+    > run quickly & reliably, and only fail for useful reasons."
   - 「そこに集中しよう」
 - 出典: [On the Diverse And Fantastical Shapes of Testing（2021-06-02）](https://martinfowler.com/articles/2021-test-shapes.html)
 
@@ -241,7 +245,10 @@
 - 信頼性の目標（SLO）を作る最初の手順は、**CUJ を書き出し、業務への影響の順に並べる**こと
 - プロダクト・開発・SRE のチームが、対象の CUJ について共通の理解を持つことが鍵とされる
 - CUJ は、利用者の目的と、そのための手順（開始の条件、成功と失敗の条件）として表す
-- 出典: [Google Cloud: A practical guide to setting SLOs](https://cloud.google.com/blog/products/management-tools/practical-guide-to-setting-slos)、[Google Cloud: How to design good SLOs](https://cloud.google.com/blog/products/devops-sre/how-to-design-good-slos-according-to-google-sres)、[Google SRE: Product-Focused Reliability for SRE](https://sre.google/resources/practices-and-processes/product-focused-reliability-for-sre/)
+- 出典:
+  - [Google Cloud: A practical guide to setting SLOs](https://cloud.google.com/blog/products/management-tools/practical-guide-to-setting-slos)
+  - [Google Cloud: How to design good SLOs](https://cloud.google.com/blog/products/devops-sre/how-to-design-good-slos-according-to-google-sres)
+  - [Google SRE: Product-Focused Reliability for SRE](https://sre.google/resources/practices-and-processes/product-focused-reliability-for-sre/)
 
 ---
 
@@ -249,11 +256,15 @@
 
 ### 弱点として挙げられてきたこと
 
-- **遅い・不安定・デバッグしにくい**: Google Testing Blog は 2015 年の「Just Say No to More End-to-End Tests」で E2E に頼りすぎることに反対し、2020 年の記事でも同じ評価を繰り返している
+- **遅い・不安定・デバッグしにくい**: Google Testing Blog は 2015 年の「Just Say No to More End-to-End Tests」で E2E に頼りすぎることに反対した。
+  2020 年の記事でも同じ評価を繰り返している
   - 70/20/10（ユニット・統合・E2E）の比率がこの記事に由来するとしてよく引用されるが、**記事の本文で確認できなかった**（コメント欄では議論されている）
 - **flaky（同じコードで成否が変わる）**: Google では、テスト実行の約 **1.5%** が flaky な結果を出していた。
   別の資料では、420 万件のテストのうち約 16% にコードと無関係な失敗があったとされる
-- 出典: [Just Say No to More End-to-End Tests（2015-04-22）](https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html)、[Fixing a Test Hourglass（2020）](https://testing.googleblog.com/2020/11/fixing-test-hourglass.html)、[Flaky Tests at Google and How We Mitigate Them（2016-05-27）](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html)
+- 出典:
+  - [Just Say No to More End-to-End Tests（2015-04-22）](https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html)
+  - [Fixing a Test Hourglass（2020）](https://testing.googleblog.com/2020/11/fixing-test-hourglass.html)
+  - [Flaky Tests at Google and How We Mitigate Them（2016-05-27）](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html)
 
 ### 価値として挙げられてきたこと
 

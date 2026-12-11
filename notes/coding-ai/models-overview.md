@@ -1,7 +1,7 @@
 # GitHub Copilot 対応 AI モデル一覧
 
 > 最終更新: 2026年4月14日  
-> 公式ドキュメント: https://docs.github.com/en/copilot/using-github-copilot/ai-models/supported-ai-models-in-copilot
+> 公式ドキュメント: [GitHub Copilot の対応モデル](https://docs.github.com/en/copilot/using-github-copilot/ai-models/supported-ai-models-in-copilot)
 
 ## モデル一覧サマリー
 
@@ -80,5 +80,5 @@ GitHub Copilot で利用可能な全モデルの横断比較。
 
 ## 参考リンク
 
-- GitHub Copilot 対応モデル一覧: https://docs.github.com/en/copilot/using-github-copilot/ai-models/supported-ai-models-in-copilot
-- GitHub Copilot 料金プラン: https://github.com/features/copilot/plans
+- [GitHub Copilot 対応モデル一覧](https://docs.github.com/en/copilot/using-github-copilot/ai-models/supported-ai-models-in-copilot)
+- [GitHub Copilot 料金プラン](https://github.com/features/copilot/plans)

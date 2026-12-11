@@ -220,7 +220,9 @@
 
 ### Claude Code を自社のクラウドの契約で使う
 
-- 環境変数で切り替える: `CLAUDE_CODE_USE_BEDROCK=1`（Amazon Bedrock）、`CLAUDE_CODE_USE_VERTEX=1`（Google Cloud）、`CLAUDE_CODE_USE_FOUNDRY=1`（Microsoft Foundry）
+- 環境変数で切り替える: `CLAUDE_CODE_USE_BEDROCK=1`（Amazon Bedrock）、
+  `CLAUDE_CODE_USE_VERTEX=1`（Google Cloud）、
+  `CLAUDE_CODE_USE_FOUNDRY=1`（Microsoft Foundry）
 - これらの経路では Anthropic の管理画面の制御は効かないので、管理者は managed settings（配る設定ファイル）を使う
 - 管理者は、モデルの版ごとに使うクラウドの資源（推論プロファイルなど）を決められる
 - 出典: [Claude Code on Amazon Bedrock](https://code.claude.com/docs/en/amazon-bedrock)、[Set up Claude Code for your organization](https://code.claude.com/docs/en/admin-setup)、[Model configuration](https://code.claude.com/docs/en/model-config)

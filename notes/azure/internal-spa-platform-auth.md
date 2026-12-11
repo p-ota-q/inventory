@@ -414,7 +414,7 @@ export default defineConfig({
    利用者のブラウザの localStorage には旧ライブラリのトークンが残っているので、新しいライブラリの起動時に `localStorage.removeItem(...)` で消す
 4. **後片付け**。
    全アプリの移行が終わったら、APIM の CORS 設定と、JS を書き換える起動スクリプトを削除する
-5. **Front Door の WAF で `/.auth/me` を遮断する**（[Easy Auth の中継](easy-auth-token-relay.md#authme-の問題と-front-door-での遮断) を参照）
+5. **Front Door の WAF で `/.auth/me` を遮断する**（[Easy Auth の中継](easy-auth-token-relay.md#authme-を-front-door-で遮断) を参照）
 
 移行前に、各チームのコードがトークンを直接使っている箇所（`getToken()` のような関数を呼んで自分で通信している、Microsoft Graph など APIM 以外を呼んでいる、など）を洗い出す。
 移行後は動かなくなるので、APIM の後ろに回すか、別の扱いを決める。

@@ -106,13 +106,13 @@ powercfg /q SCHEME_CURRENT SUB_SLEEP
 
 Home は RDP で接続される側になれないため、Pro にした。
 
-1. BitLocker の回復キーが Microsoft アカウントに保存されているか確認する（https://account.microsoft.com/devices/recoverykey）。
+1. BitLocker の回復キーが Microsoft アカウントに保存されているか確認する（[Microsoft アカウントの回復キーのページ](https://account.microsoft.com/devices/recoverykey)）。
    Pro にするとドライブの暗号化が BitLocker の扱いになるため
 2. 「設定 → システム → ライセンス認証 → Windows のエディションをアップグレード → Microsoft Store を開く」から購入する（約 1.4 万円）
 3. 再起動すると Pro になる。
    アプリやデータはそのまま残る
 
-### 4. リモートデスクトップ（RDP）を Tailscale 限定で有効にする
+### 4. RDP を Tailscale 限定で有効にする
 
 「ターミナル (管理者)」で次をまとめて実行する。
 **ファイアウォールを先に絞ってから RDP を有効にする**ので、Wi-Fi の LAN から接続できる状態が一瞬もできない。
@@ -431,7 +431,11 @@ Set-ItemProperty -Path $au -Name NoAutoRebootWithLoggedOnUsers -Value 1 -Type DW
   セキュリティ更新は再起動するまで効かない
 - RDP を切断したままにすると、サインインしていない扱いになって再起動されることがある
 - Microsoft の文書には、この設定は説明どおりに動かないことがあると書かれている
-- 元に戻すとき: `Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Name AUOptions, NoAutoRebootWithLoggedOnUsers`
+- 元に戻すとき:
+
+  ```powershell
+  Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Name AUOptions, NoAutoRebootWithLoggedOnUsers
+  ```
 
 ## 接続する側の設定
 
@@ -565,7 +569,8 @@ Windows 11 Home は標準のリモートデスクトップ（RDP）で接続さ�
   期限の前に `claude auth login` でサインインし直す。
   無人で動かす用途には `claude setup-token` を使うよう案内される
 - **スマホのアプリにフォルダが出ない**: `Get-ScheduledTask -TaskName 'Claude Remote Control (inv)'` が Running か。
-  `launcher.log` に終了や「接続が 5 分ない」が並んでいたら、最小化されたウィンドウを開いて見る（未サインインなら `claude auth login`、`Enable Remote Control? (y/n)` が出ていたら `y` と Enter）
+  `launcher.log` に終了や「接続が 5 分ない」が並んでいたら、最小化されたウィンドウを開いて見る。
+  未サインインなら `claude auth login`、`Enable Remote Control? (y/n)` が出ていたら `y` と Enter
 - **スマホで Remote Control が切れた**: デスクトップアプリのセッションなら、アプリの自動更新による再起動の可能性が高い（アプリが起動し直せばつながり直す）。
   `claude remote-control` の待ち受けなら、5 分以内に自動で起動し直す（つながっている間は、サーバーへの接続が常に 1 本残るので、それがなくなったら切れたとみなしている）。
   `launcher.log` に「接続が 5 分ない」と出ていれば、それが働いた記録。

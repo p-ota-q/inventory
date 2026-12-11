@@ -283,7 +283,8 @@ sequenceDiagram
 
 ## 7. テスト用のメールアドレス
 
-- **予約されたドメイン**: `example.com`・`example.net`・`example.org` と、トップレベルの `.test`・`.example`・`.invalid`・`.localhost` は、テストや説明のために予約されている
+- **予約されたドメイン**: `example.com`・`example.net`・`example.org` は、テストや説明のために予約されている。
+  トップレベルの `.test`・`.example`・`.invalid`・`.localhost` も同じ
 - **サブアドレス**: `user+detail@example.com` の形。
   `+` の後ろで同じ受信箱の中を分ける。
   **使えるかどうかは受け取る側のメールサーバーによる**
@@ -295,7 +296,9 @@ sequenceDiagram
 
 ---
 
-## 8. 初期設定（オンボーディング）で使える Playwright の機能
+## 8. 初期設定で使える Playwright の機能
+
+ここでの初期設定は、オンボーディングのこと。
 
 - `storageState`: クッキーと localStorage を保存・復元する。
   「初回の案内を見た」などの印が localStorage にあるなら、その状態から始められる

@@ -1,4 +1,6 @@
-# App Service の Easy Auth と nginx でトークンを中継する
+# Easy Auth と nginx でトークンを中継する
+
+対象は App Service の Easy Auth。
 
 ## 概要
 
@@ -247,7 +249,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
 - `/.auth/refresh` は、`loginParameters` に `offline_access` を入れてリフレッシュトークンを受け取っている場合にだけ使える
 - 同時に複数の 401 が返る場合に備えて、更新は 1 回にまとめる（[社内共通 UI ライブラリ](internal-spa-platform-auth.md)のコードを参照）
 
-## `/.auth/me` の問題と Front Door での遮断
+## `/.auth/me` を Front Door で遮断
 
 Easy Auth は `/.auth/me` を同じオリジンで公開していて、JS から呼ぶとアクセストークンなどが返る。
 **XSS されれば `fetch('/.auth/me')` でトークンを取られる**ので、中継にしただけでは厳密な BFF にはならない（トークン仲介型に近い）。
@@ -264,7 +266,8 @@ Easy Auth のさらに手前にある **Front Door の WAF で遮断する**の�
 | トークンがブラウザに残るか | 残る（localStorage の場合） | 残らない | 残らない |
 | 開発者のうっかり漏えい | 起きやすい | 起きにくい | 起きにくい |
 
-リフレッシュトークンについて: `/.auth/me` の応答にリフレッシュトークンが含まれていても、Easy Auth は機密クライアントなので、クライアントシークレット（またはマネージド ID の資格情報）が無いと新しいトークンに交換できない。
+リフレッシュトークンについて: Easy Auth は機密クライアントである。
+そのため `/.auth/me` の応答にリフレッシュトークンが含まれていても、クライアントシークレット（またはマネージド ID の資格情報）が無いと新しいトークンに交換できない。
 持ち出されて実際に使われるのは、1 時間前後で切れるアクセストークンだけ。
 
 ### 遮断するパス
@@ -305,7 +308,8 @@ customRules: {
 
 - WAF ポリシーは**防止モード**にする。
   検出モードだとログに残るだけで遮断されない
-- App Service は Front Door 経由のアクセスだけを受け付けるようにする（アクセス制限でサービスタグ `AzureFrontDoor.Backend` を許可し、`X-Azure-FDID` ヘッダーで自分の Front Door だけに絞る）。
+- App Service は Front Door 経由のアクセスだけを受け付けるようにする。
+  アクセス制限でサービスタグ `AzureFrontDoor.Backend` を許可し、`X-Azure-FDID` ヘッダーで自分の Front Door だけに絞る。
   これが無いと WAF を迂回される
 - Front Door の WAF ポリシーを複数のアプリで共有していれば、ルール 1 つで全アプリに効く
 - 確認方法: ブラウザの開発者ツールのコンソールで `fetch('/.auth/me')` を実行し、403 が返れば遮断できている

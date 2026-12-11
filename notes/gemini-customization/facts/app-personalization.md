@@ -309,19 +309,19 @@ Google AI Pro のアカウントで gemini.google.com を開き、表示を確�
 
 ## 出典
 
-- [16598625] Manage what Gemini remembers about you and customize responses — https://support.google.com/gemini/answer/16598625?hl=en
-- [16598469] Get personalization with memory of your past Gemini chats — https://support.google.com/gemini/answer/16598469?hl=en
-- [18617127] View & manage your memory summary — https://support.google.com/gemini/answer/18617127?hl=en
-- [18736938] Customize your Gemini chats experience — https://support.google.com/gemini/answer/18736938?hl=en
-- [17094296] スキルの作り方・使い方 — https://support.google.com/gemini/answer/17094296?hl=en
-- [17102773] Write effective skills — https://support.google.com/gemini/answer/17102773?hl=en
-- [18560919] Gems からスキルへの移行 — https://support.google.com/gemini/answer/18560919?hl=en
-- [15146780] Gems — https://support.google.com/gemini/answer/15146780
-- [15274899] Talk naturally with Gemini Live — https://support.google.com/gemini/answer/15274899?hl=en
-- [Workspace] Workspace の Gemini の指示 — https://support.google.com/a/users/answer/16943683
-- [リリースノート] Gemini Apps release updates — https://gemini.google/release-notes/
-- [blog.google] Gemini adds Temporary Chats and new personalization features（2025-08）— https://blog.google/products/gemini/temporary-chats-privacy-controls/
-- [ai-rise] Gemini の話し方の設定（二次情報）— https://ai-rise.net/column/gemini-speech-style-settings/
-- [linux.do] Gemini の回答末尾の提案を止める方法（二次情報・中国語）— https://linux.do/t/topic/3055521
-- [note] Gemini が提案マシンになった（二次情報）— https://note.com/usagi_black/n/nd28840f62427
-- [substack] The Checkpoint After the Answer（二次情報）— https://impertinent.substack.com/p/the-checkpoint-after-the-answer
+- [16598625] [Manage what Gemini remembers about you and customize responses](https://support.google.com/gemini/answer/16598625?hl=en)
+- [16598469] [Get personalization with memory of your past Gemini chats](https://support.google.com/gemini/answer/16598469?hl=en)
+- [18617127] [View & manage your memory summary](https://support.google.com/gemini/answer/18617127?hl=en)
+- [18736938] [Customize your Gemini chats experience](https://support.google.com/gemini/answer/18736938?hl=en)
+- [17094296] [スキルの作り方・使い方](https://support.google.com/gemini/answer/17094296?hl=en)
+- [17102773] [Write effective skills](https://support.google.com/gemini/answer/17102773?hl=en)
+- [18560919] [Gems からスキルへの移行](https://support.google.com/gemini/answer/18560919?hl=en)
+- [15146780] [Gems](https://support.google.com/gemini/answer/15146780)
+- [15274899] [Talk naturally with Gemini Live](https://support.google.com/gemini/answer/15274899?hl=en)
+- [Workspace] [Workspace の Gemini の指示](https://support.google.com/a/users/answer/16943683)
+- [リリースノート] [Gemini Apps release updates](https://gemini.google/release-notes/)
+- [blog.google] [Gemini adds Temporary Chats and new personalization features](https://blog.google/products/gemini/temporary-chats-privacy-controls/)（2025-08）
+- [ai-rise] [Gemini の話し方の設定](https://ai-rise.net/column/gemini-speech-style-settings/)（二次情報）
+- [linux.do] [Gemini の回答末尾の提案を止める方法](https://linux.do/t/topic/3055521)（二次情報・中国語）
+- [note] [Gemini が提案マシンになった](https://note.com/usagi_black/n/nd28840f62427)（二次情報）
+- [substack] [The Checkpoint After the Answer](https://impertinent.substack.com/p/the-checkpoint-after-the-answer)（二次情報）

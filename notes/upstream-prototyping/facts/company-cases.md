@@ -17,7 +17,9 @@
   - Uber は「プロトタイプは PRD を置き換えなかった。プロトタイプは何を、PRD はなぜ（決めた理由・捨てた案・制約）を残す」とした
   - メルカリは、AI エージェント向けの仕様（Agent Spec）を起点に、UI・実装・テストまでつなげる方法（ASDD）を進めている
 - **精度の鍵は「デザインシステムを AI に読ませる」こと**
-  - メルカリ（仕様とデザインシステムから UI を自動生成する PJ Aurora）、Atlassian（デザインシステムを AI の道具で使えるように直した。スクリーンショットから 1 回で約 70% 合う）、Anthropic（Claude Design がコードとデザインのファイルを読んでデザインシステムを作る）
+  - メルカリ（仕様とデザインシステムから UI を自動生成する PJ Aurora）、
+    Atlassian（デザインシステムを AI の道具で使えるように直した。スクリーンショットから 1 回で約 70% 合う）、
+    Anthropic（Claude Design がコードとデザインのファイルを読んでデザインシステムを作る）
 - **文脈は MCP で集める**: DeNA は Notion の要件と Slack の議論を MCP で AI に渡し、GitHub の PRD を磨いている。
   Anthropic のデザインチームは Figma のファイルから Claude Code に実装とテストを回させている
 - **顧客・事業部門と一緒に、その場で詰める**
@@ -45,7 +47,8 @@
 - **UI の検討**: アイデアや議論そのものをプロンプトにして、AI が UI 案を出す。
   デザインの専門の技能がなくても、考えを言葉にすれば叩き台を作れる
 
-- 出典: [AI-Native という選択（メルカリ エンジニアリング）](https://engineering.mercari.com/blog/entry/20251225-mercari-ai-native-company/)、[pj-double: メルカリの開発生産性向上に向けた挑戦](https://engineering.mercari.com/blog/entry/20251201-pj-double-towards-ai-native-development/)、[メルカリが本気で始めた「AI-Native」化（mercan）](https://careers.mercari.com/mercan/articles/53708/)、[mercari GEARS 2025 の発表資料](https://speakerdeck.com/mercari/mercari-gears-2025-the-journey-to-ai-native-driving-company-wide-adoption-through-data-and-practice)
+- 出典: [AI-Native という選択（メルカリ エンジニアリング）](https://engineering.mercari.com/blog/entry/20251225-mercari-ai-native-company/)、[pj-double: メルカリの開発生産性向上に向けた挑戦](https://engineering.mercari.com/blog/entry/20251201-pj-double-towards-ai-native-development/)、
+  [メルカリが本気で始めた「AI-Native」化（mercan）](https://careers.mercari.com/mercan/articles/53708/)、[mercari GEARS 2025 の発表資料](https://speakerdeck.com/mercari/mercari-gears-2025-the-journey-to-ai-native-driving-company-wide-adoption-through-data-and-practice)
 - ASDD・PJ Aurora の詳しい中身は発表資料の要約まで。
   社内の手順は公開されていない
 
@@ -153,7 +156,9 @@
   - 会社: 日立産業制御ソリューションズ
   - 内容: 従来 3 人月の規模の開発を 2 日間で動くものにし、AWS に載せるところまで
 
-- 出典: [AI-Driven Development Life Cycle（AWS DevOps Blog）](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle)、[AI-DLC（AWS）](https://aws.amazon.com/lp/ai-dlc/)、[Open-sourcing adaptive workflows for AI-DLC](https://aws.amazon.com/blogs/devops/open-sourcing-adaptive-workflows-for-ai-driven-development-life-cycle-ai-dlc)、[Prisma の事例](https://aws.amazon.com/solutions/case-studies/prisma-ai-dlc/)、[東京海上日動の事例](https://aws.amazon.com/jp/blogs/news/tokio-marine-ai-dlc)、[三菱電機の事例](https://aws.amazon.com/jp/blogs/news/mitsubishi-electric-power-ict-ai-dlc-unicorn-gym)、[ブラザー工業の事例](https://aws.amazon.com/jp/blogs/news/brother-ai-dlc-interview/)、[富士通の事例](https://aws.amazon.com/jp/blogs/news/fujitsu-aidlc/)、[大阪 9 社合同](https://aws.amazon.com/jp/blogs/news/joint-ai-dlc-unicorn-gym-osaka-202605/)、[9 社合同（2026-06）](https://aws.amazon.com/jp/blogs/news/joint-ai-dlc-unicorn-gym-202606/)、[Astemo の事例](https://aws.amazon.com/jp/blogs/news/astemo-ai-dlc/)、[日立グループの事例](https://aws.amazon.com/jp/blogs/news/ai-dlc-unicorn-gym-htachi-group-2026/)
+- 出典: [AI-Driven Development Life Cycle（AWS DevOps Blog）](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle)、[AI-DLC（AWS）](https://aws.amazon.com/lp/ai-dlc/)、
+  [Open-sourcing adaptive workflows for AI-DLC](https://aws.amazon.com/blogs/devops/open-sourcing-adaptive-workflows-for-ai-driven-development-life-cycle-ai-dlc)、[Prisma の事例](https://aws.amazon.com/solutions/case-studies/prisma-ai-dlc/)、[東京海上日動の事例](https://aws.amazon.com/jp/blogs/news/tokio-marine-ai-dlc)、[三菱電機の事例](https://aws.amazon.com/jp/blogs/news/mitsubishi-electric-power-ict-ai-dlc-unicorn-gym)、[ブラザー工業の事例](https://aws.amazon.com/jp/blogs/news/brother-ai-dlc-interview/)、[富士通の事例](https://aws.amazon.com/jp/blogs/news/fujitsu-aidlc/)、
+  [大阪 9 社合同](https://aws.amazon.com/jp/blogs/news/joint-ai-dlc-unicorn-gym-osaka-202605/)、[9 社合同（2026-06）](https://aws.amazon.com/jp/blogs/news/joint-ai-dlc-unicorn-gym-202606/)、[Astemo の事例](https://aws.amazon.com/jp/blogs/news/astemo-ai-dlc/)、[日立グループの事例](https://aws.amazon.com/jp/blogs/news/ai-dlc-unicorn-gym-htachi-group-2026/)
 - 各社の記事の本文までは読んでいない。
   誰がどの場面で判断したかなど、Mob Elaboration の細かい進め方は確かめられなかった
 
@@ -194,7 +199,9 @@
   チームの活動で、提出物の約 40% がプロトタイプの道具を使っていた
 - 出典: [AI Prototyping Is Changing How We Build Products at Uber](https://www.uber.com/us/en/blog/ai-prototyping/)
 
-### Atlassian: デザインシステムを AI のプロトタイプに合わせる
+### Atlassian: デザインシステムを AI に合わせる
+
+デザインシステムを、AI のプロトタイプに合わせた。
 
 - 社内で動いている AI のプロトタイプは 12,000 件超で、前月比 35% で増えた。
   PM とデザイナーの 92% が「プロトタイプで判断が大きく良くなる」と答えた（いずれも自社の発表）
@@ -208,9 +215,13 @@
   - 指示を複数のファイルに分けると道具が読めなかったので、**1 つの `guidelines.md` にまとめた**
   - ロゴやナビゲーションの選び方を JSON の設定にしたら、ロゴの取り違え（ハルシネーション）がほぼなくなった
 - 「デザインテクノロジスト」（デザインをコードにする役）を置き、受け渡し（handoff）を握手（handshake）に変える、と表現
-- 出典: [Turning handoffs into handshakes: integrating design systems for AI prototyping at scale](https://www.atlassian.com/blog/design/turning-handoffs-into-handshakes-integrating-design-systems-for-ai-prototyping-at-scale)、[Behind the scenes of Atlassian's AI Builders Week](https://www.atlassian.com/blog/how-we-build/behind-the-scenes-atlassian-ai-builders-week)、[The future of product craft](https://www.atlassian.com/blog/how-we-build/the-future-of-product-craft)、[Design technologists: the role that turns creativity into code](https://www.atlassian.com/blog/how-we-build/design-technologists-the-role-that-turns-creativity-into-code)
+- 出典: [Turning handoffs into handshakes: integrating design systems for AI prototyping at scale](https://www.atlassian.com/blog/design/turning-handoffs-into-handshakes-integrating-design-systems-for-ai-prototyping-at-scale)、
+  [Behind the scenes of Atlassian's AI Builders Week](https://www.atlassian.com/blog/how-we-build/behind-the-scenes-atlassian-ai-builders-week)、[The future of product craft](https://www.atlassian.com/blog/how-we-build/the-future-of-product-craft)、
+  [Design technologists: the role that turns creativity into code](https://www.atlassian.com/blog/how-we-build/design-technologists-the-role-that-turns-creativity-into-code)
 
-### Anthropic: Figma から Claude Code、そして Claude Design
+### Anthropic
+
+Figma から Claude Code、そして Claude Design へ。
 
 - 製品デザインのチームは、Figma のファイルを Claude Code に渡し、機能のコードを書く・テストを回す・直すを自動の繰り返しでさせる
 - デザインの段階で、エラーの状態・ロジックの流れ・システムの状態を AI に洗い出させると、開発の前に例外のケースが見つかる（予定していなかった使い方）
@@ -218,7 +229,8 @@
   最初に**チームのコードとデザインのファイルを読んでデザインシステムを作り**、以後の作品に自動で当てる。
   Claude Code に渡す束（バンドル）を作れる。
   有料プランで使える
-- 出典: [How Anthropic teams use Claude Code](https://claude.com/blog/how-anthropic-teams-use-claude-code)、[Anthropic launches Claude Design（The New Stack）](https://thenewstack.io/anthropic-claude-design-launch/)、[VentureBeat](https://venturebeat.com/technology/anthropic-just-launched-claude-design-an-ai-tool-that-turns-prompts-into-prototypes-and-challenges-figma)、[Using Claude Design for prototypes and UX](https://claude.com/resources/tutorials/using-claude-design-for-prototypes-and-ux)
+- 出典: [How Anthropic teams use Claude Code](https://claude.com/blog/how-anthropic-teams-use-claude-code)、[Anthropic launches Claude Design（The New Stack）](https://thenewstack.io/anthropic-claude-design-launch/)、
+  [VentureBeat](https://venturebeat.com/technology/anthropic-just-launched-claude-design-an-ai-tool-that-turns-prompts-into-prototypes-and-challenges-figma)、[Using Claude Design for prototypes and UX](https://claude.com/resources/tutorials/using-claude-design-for-prototypes-and-ux)
 
 ### Meta・Microsoft・Stripe・Zalando
 

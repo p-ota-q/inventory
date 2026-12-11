@@ -6,7 +6,8 @@ HttpOnly クッキーは、**JS からは読めないが、ブラウザがリク
 SSR（サーバーサイドレンダリング）専用ではなく、SPA の `fetch` にも付く。
 必要なのは画面の作り方ではなく、**クッキーを発行して受け取るサーバー**。
 
-例: App Service の Easy Auth がログイン後に発行する `AppServiceAuthSession` も HttpOnly クッキーで、SPA が `fetch('/api/...')` を呼ぶとブラウザが自動で付けて送っている。
+例: App Service の Easy Auth がログイン後に発行する `AppServiceAuthSession` も HttpOnly クッキー。
+SPA が `fetch('/api/...')` を呼ぶと、ブラウザがこれを自動で付けて送っている。
 
 ## 仕組み
 

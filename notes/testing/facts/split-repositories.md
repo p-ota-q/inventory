@@ -137,7 +137,8 @@ sequenceDiagram
 
 ## 5. リポジトリをまたいだ CI
 
-- `repository_dispatch`: GitHub の API（`POST /repos/{owner}/{repo}/dispatches`、`event_type` が必須、`client_payload` で値を渡せる）で、対象のリポジトリのワークフローを起動する。
+- `repository_dispatch`: GitHub の API（`POST /repos/{owner}/{repo}/dispatches`）で、対象のリポジトリのワークフローを起動する。
+  `event_type` が必須で、`client_payload` で値を渡せる。
   ワークフローのファイルは既定のブランチにある必要がある。
   トークンには `repo` のスコープが要る（classic の場合）
 - `workflow_dispatch`: 手動・API・GitHub CLI で、任意のブランチやタグを指定してワークフローを起動する

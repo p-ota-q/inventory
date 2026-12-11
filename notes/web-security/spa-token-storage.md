@@ -32,7 +32,7 @@ SPA から API を呼ぶためのアクセストークンを、ブラウザの�
 | メモリ（変数・Vue の `ref` など） | 直接は読みにくい | リロードで消える | `fetch` を書き換えられると盗まれる |
 | HttpOnly クッキー（BFF） | 読めない | セッションの期限まで | トークン本体はサーバー側。CSRF 対策が要る |
 
-## localStorage と sessionStorage の違い
+## localStorage と sessionStorage
 
 **取られる条件（同じオリジンで攻撃者のスクリプトが動くこと）は同じ**。
 どちらも `getItem` で読める。
@@ -67,12 +67,26 @@ sessionStorage でも油断できない点:
 
 「リロードしてもログインしたままにしたい」「ブラウザを閉じても保持したい」という要件と、置き場所の関係。
 
-| 保持したい範囲 | メモリ | sessionStorage | localStorage | BFF の HttpOnly クッキー |
-|---|---|---|---|---|
-| リロード | 消える | **保持** | 保持 | 保持 |
-| 新しいタブ | 消える | 消える | 保持 | 保持 |
-| ブラウザを閉じて開き直す | 消える | 消える（復元時は残ることがある） | 保持 | 保持（`Max-Age` を付けた場合） |
-| XSS での持ち出し | されにくい | される | される | **されない** |
+- **リロード**
+  - メモリ: 消える
+  - sessionStorage: **保持**
+  - localStorage: 保持
+  - BFF の HttpOnly クッキー: 保持
+- **新しいタブ**
+  - メモリ: 消える
+  - sessionStorage: 消える
+  - localStorage: 保持
+  - BFF の HttpOnly クッキー: 保持
+- **ブラウザを閉じて開き直す**
+  - メモリ: 消える
+  - sessionStorage: 消える（復元時は残ることがある）
+  - localStorage: 保持
+  - BFF の HttpOnly クッキー: 保持（`Max-Age` を付けた場合）
+- **XSS での持ち出し**
+  - メモリ: されにくい
+  - sessionStorage: される
+  - localStorage: される
+  - BFF の HttpOnly クッキー: **されない**
 
 - **リロードだけなら sessionStorage で足りる**。
   sessionStorage が消えるのはタブを閉じたときで、リロードでは消えない
@@ -95,7 +109,8 @@ SPA は起動時に、BFF のログイン状態の確認用エンドポイント
 
 ## ブラウザで OAuth クライアントを動かす限りの限界
 
-SPA 自身が OAuth クライアント（公開クライアント）になっている場合、XSS で入った攻撃者は**自分でトークン取得のフローを走らせて、新しいトークンを手に入れられる**（IETF の「OAuth 2.0 for Browser-Based Applications」が指摘している）。
+SPA 自身が OAuth クライアント（公開クライアント）になっている場合、XSS で入った攻撃者は**自分でトークン取得のフローを走らせて、新しいトークンを手に入れられる**。
+IETF の「OAuth 2.0 for Browser-Based Applications」が指摘している。
 そのため、ブラウザ内で置き場所をどう工夫しても、被害を減らすところまでしかできない。
 根本的に持ち出しを防ぐには、トークンをサーバー側に置く BFF にする。
 

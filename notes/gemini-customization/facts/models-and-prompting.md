@@ -10,7 +10,8 @@
 
 - **アプリのモデルは数か月ごとに入れ替わる**。
   2026 年だけで 3.1 Pro（2 月）→ 3.5 Flash（5 月）→ 3.6 Flash（7 月）→ 4 Argon（10 月）→ 4 Neon（11 月、二次情報）
-- **Google AI Pro のピッカー（2026-12-06 に日本語の Web 版で確認）**: 「自動モード」「日々の暮らしをサポート（4 Hydrogen）」「詳細な分析（4 Neon）」「コードと複雑な作業（4 Carbon、鍵付き）」。
+- **Google AI Pro のピッカー**: 「自動モード」「日々の暮らしをサポート（4 Hydrogen）」「詳細な分析（4 Neon）」「コードと複雑な作業（4 Carbon、鍵付き）」。
+  2026-12-06 に日本語の Web 版で確認した。
   **最初に見たときは思考レベルを選ぶ項目は無く、同じ日の後半には 4 Neon・4 Hydrogen で「思考レベル」（低・標準・高）が出るようになった**
 - **「自動」は多くの質問を軽いモデルに回す**という報告がある（二次情報）。
   **利用上限に達すると Flash-Lite に落ちる**（公式）
@@ -161,16 +162,16 @@ Google AI Pro のアカウントで、日本語の Web 版（gemini.google.com�
 
 ## 出典
 
-- [リリースノート] Gemini Apps release updates — https://gemini.google/release-notes/
-- [16275805] Gemini Apps limits & feature availability — https://support.google.com/gemini/answer/16275805?hl=en
-- [prompting-strategies] Prompt design strategies — https://aistudio.google.com/docs/prompting-strategies
-- [gemini-3.6] What's new in Gemini 3.6 — https://aistudio.google.com/docs/whats-new-gemini-3.6
-- [hydrogen] What's new in Gemini 4 Hydrogen — https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen
-- [neon] What's new in Gemini 4 Neon — https://aistudio.google.com/docs/whats-new-gemini-4-neon
-- [carbon] What's new in Gemini 4 Carbon — https://aistudio.google.com/docs/whats-new-gemini-4-carbon
-- [models] Models — https://aistudio.google.com/docs/models
-- [notebookcheck] Gemini 4 Neon replaces Argon for Google AI Pro subscribers（二次情報）— https://www.notebookcheck.net/Gemini-4-Neon-replaces-Argon-for-Google-AI-Pro-subscribers.1454281.0.html
-- [theaiconsultinglab] Which Gemini Model Should I Use?（二次情報）— https://theaiconsultinglab.com/which-gemini-model-to-use/
-- [datapopcorn] Gemini 4 Argon を Pro プランで試す（二次情報）— https://datapopcorn.ai/blog/en/gemini-4-argon-review
-- [izzedo] Gemini Thinking vs Pro（二次情報）— https://www.izzedo.chat/blog/gemini-thinking-vs-pro
-- [techbloat] How to switch Gemini models（二次情報）— https://www.techbloat.com/how-do-i-switch-gemini-models-a-task-by-task-guide-to-flash-argon-and-flash-lite.html
+- [リリースノート] [Gemini Apps release updates](https://gemini.google/release-notes/)
+- [16275805] [Gemini Apps limits & feature availability](https://support.google.com/gemini/answer/16275805?hl=en)
+- [prompting-strategies] [Prompt design strategies](https://aistudio.google.com/docs/prompting-strategies)
+- [gemini-3.6] [What's new in Gemini 3.6](https://aistudio.google.com/docs/whats-new-gemini-3.6)
+- [hydrogen] [What's new in Gemini 4 Hydrogen](https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen)
+- [neon] [What's new in Gemini 4 Neon](https://aistudio.google.com/docs/whats-new-gemini-4-neon)
+- [carbon] [What's new in Gemini 4 Carbon](https://aistudio.google.com/docs/whats-new-gemini-4-carbon)
+- [models] [Models](https://aistudio.google.com/docs/models)
+- [notebookcheck] [Gemini 4 Neon replaces Argon for Google AI Pro subscribers](https://www.notebookcheck.net/Gemini-4-Neon-replaces-Argon-for-Google-AI-Pro-subscribers.1454281.0.html)（二次情報）
+- [theaiconsultinglab] [Which Gemini Model Should I Use?](https://theaiconsultinglab.com/which-gemini-model-to-use/)（二次情報）
+- [datapopcorn] [Gemini 4 Argon を Pro プランで試す](https://datapopcorn.ai/blog/en/gemini-4-argon-review)（二次情報）
+- [izzedo] [Gemini Thinking vs Pro](https://www.izzedo.chat/blog/gemini-thinking-vs-pro)（二次情報）
+- [techbloat] [How to switch Gemini models](https://www.techbloat.com/how-do-i-switch-gemini-models-a-task-by-task-guide-to-flash-argon-and-flash-lite.html)（二次情報）

@@ -58,7 +58,8 @@
 1 人が使える製品は席で決まる。
 
 - **Full**
-  - 使える製品: すべて: Figma Design・Figma Make・Figma Draw・Figma Motion・Figma Sites・Dev Mode・FigJam・Figma Slides・Figma Buzz・Figma Specs
+  - 使える製品: すべて: Figma Design・Figma Make・Figma Draw・Figma Motion・Figma Sites・
+    Dev Mode・FigJam・Figma Slides・Figma Buzz・Figma Specs
   - 料金: いちばん高い
 - **Dev**
   - 使える製品: Dev Mode・FigJam・Slides・Buzz・Specs。
@@ -96,7 +97,9 @@
 
 - 出典: [Plans & Pricing](https://www.figma.com/pricing/)、[Professional plan](https://www.figma.com/professional/)、[Figma Organization](https://www.figma.com/organization/)
 - 料金ページの $16 は、年払いを月あたりに割った値。
-  月払いの Full の席は $20（Figma の社員の回答: [Why does the Professional plan price change at checkout?](https://forum.figma.com/report-a-problem-6/why-does-the-professional-plan-price-change-at-checkout-57528)、[Full Seat Offers at $16 but I am being charged $20](https://forum.figma.com/report-a-problem-6/full-seat-offers-at-16-but-i-am-being-charged-20-57530)）。
+  月払いの Full の席は $20。
+  Figma の社員の回答: [Why does the Professional plan price change at checkout?](https://forum.figma.com/report-a-problem-6/why-does-the-professional-plan-price-change-at-checkout-57528)、
+  [Full Seat Offers at $16 but I am being charged $20](https://forum.figma.com/report-a-problem-6/full-seat-offers-at-16-but-i-am-being-charged-20-57530)。
   購入画面では年払いを「20% お得」と表示する
 - 二次情報では、Professional の月払いは Dev $15・Collab $5 とされる（[Figma Pricing in 2026（usecarly）](https://www.usecarly.com/blog/figma-pricing/)）。
   **公式では確かめられなかった**
@@ -151,24 +154,47 @@
 プロトタイプとデザインシステムに関係するものを中心に並べる。
 ✓ は使える。
 
-| 機能 | Starter | Professional | Organization | Enterprise |
-|---|---|---|---|---|
-| ファイル・フォルダー | 制限あり（上記） | 無制限（1 チーム） | 無制限（チーム無制限） | 無制限 |
-| 版の履歴 | 30 日 | 無制限 | 無制限 | 無制限 |
-| ライブラリ（コンポーネント・スタイル・変数） | — | チームの中 | 組織全体＋利用の分析 | 組織全体＋利用の分析 |
-| 変数のモード（1 コレクションあたり） | — | 10 | 20 | 無制限（拡張コレクションあり） |
-| プロトタイプの変数・式・条件分岐・複数の動作 | — | ✓ | ✓ | ✓ |
-| プロトタイプのパスワード | — | ✓ | ✓ | ✓ |
-| Dev Mode | — | ✓ | ✓ | ✓ |
-| Code Connect | — | ✓（ライブラリ 1・フレームワーク 1） | ✓（複数のフレームワーク） | ✓ |
-| ブランチとマージ | — | — | ✓ | ✓ |
-| SSO（SAML） | — | — | ✓ | ✓ |
-| 非公開のプラグイン | — | — | ✓ | ✓ |
-| ゲスト（会社のドメインでない人） | — | — | ✓ | ✓（アクセスを制限できる） |
-| チームごとの作業場所・デザインシステムのテーマと API・SCIM での席の管理 | — | — | — | ✓ |
+Starter と Professional:
 
-- 出典: [Compare Figma plans and features](https://help.figma.com/hc/en-us/articles/360040328273-Compare-Figma-plans-and-features)、[Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)、[Multiple actions and conditionals](https://help.figma.com/hc/en-us/articles/15253220891799-Multiple-actions-and-conditionals)、[Add password protection to files and prototypes](https://help.figma.com/hc/en-us/articles/5726720100247-Add-password-protection-to-files-and-prototypes)、[Code Connect](https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect)、[Members, guests, and limited access](https://help.figma.com/hc/en-us/articles/4420557314967-Members-versus-guests)、[Plans & Pricing](https://www.figma.com/pricing/)
-- Organization から Professional に下げると、ブランチとマージ・ライブラリの分析・組織全体のライブラリとフォント・非公開のプラグインが使えなくなる（コミュニティ: [Downgrade from Organization to Professional - branches](https://forum.figma.com/ask-the-community-7/downgrade-from-organization-to-professional-branches-38789)）
+| 機能 | Starter | Professional |
+|---|---|---|
+| ファイル・フォルダー | 制限あり（上記） | 無制限（1 チーム） |
+| 版の履歴 | 30 日 | 無制限 |
+| ライブラリ（コンポーネント・スタイル・変数） | — | チームの中 |
+| 変数のモード（1 コレクションあたり） | — | 10 |
+| プロトタイプの変数・式・条件分岐・複数の動作 | — | ✓ |
+| プロトタイプのパスワード | — | ✓ |
+| Dev Mode | — | ✓ |
+| Code Connect | — | ✓（ライブラリ 1・フレームワーク 1） |
+| ブランチとマージ | — | — |
+| SSO（SAML） | — | — |
+| 非公開のプラグイン | — | — |
+| ゲスト（会社のドメインでない人） | — | — |
+| チームごとの作業場所・デザインシステムのテーマと API・SCIM での席の管理 | — | — |
+
+Organization と Enterprise:
+
+| 機能 | Organization | Enterprise |
+|---|---|---|
+| ファイル・フォルダー | 無制限（チーム無制限） | 無制限 |
+| 版の履歴 | 無制限 | 無制限 |
+| ライブラリ（コンポーネント・スタイル・変数） | 組織全体＋利用の分析 | 組織全体＋利用の分析 |
+| 変数のモード（1 コレクションあたり） | 20 | 無制限（拡張コレクションあり） |
+| プロトタイプの変数・式・条件分岐・複数の動作 | ✓ | ✓ |
+| プロトタイプのパスワード | ✓ | ✓ |
+| Dev Mode | ✓ | ✓ |
+| Code Connect | ✓（複数のフレームワーク） | ✓ |
+| ブランチとマージ | ✓ | ✓ |
+| SSO（SAML） | ✓ | ✓ |
+| 非公開のプラグイン | ✓ | ✓ |
+| ゲスト（会社のドメインでない人） | ✓ | ✓（アクセスを制限できる） |
+| チームごとの作業場所・デザインシステムのテーマと API・SCIM での席の管理 | — | ✓ |
+
+- 出典: [Compare Figma plans and features](https://help.figma.com/hc/en-us/articles/360040328273-Compare-Figma-plans-and-features)、[Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)、
+  [Multiple actions and conditionals](https://help.figma.com/hc/en-us/articles/15253220891799-Multiple-actions-and-conditionals)、[Add password protection to files and prototypes](https://help.figma.com/hc/en-us/articles/5726720100247-Add-password-protection-to-files-and-prototypes)、
+  [Code Connect](https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect)、[Members, guests, and limited access](https://help.figma.com/hc/en-us/articles/4420557314967-Members-versus-guests)、[Plans & Pricing](https://www.figma.com/pricing/)
+- Organization から Professional に下げると、ブランチとマージ・ライブラリの分析・組織全体のライブラリとフォント・非公開のプラグインが使えなくなる。
+  コミュニティ: [Downgrade from Organization to Professional - branches](https://forum.figma.com/ask-the-community-7/downgrade-from-organization-to-professional-branches-38789)
 - プロトタイプの機能のプランごとの違いは [プロトタイプの機能](prototyping.md) にもまとめた
 
 ---

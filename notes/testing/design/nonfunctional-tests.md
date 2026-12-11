@@ -124,7 +124,9 @@ export default function () {
 - WCAG 2.2 で増えた基準のうち、自動で見つけにくいものがある（フォーカスが隠されない・ドラッグ以外で操作できる・認証でパズルや記憶だけに頼らない）。
   これらは**受け入れ基準の例**にして E2E かレビューで確かめる
 
-### E2E の中で axe と aria snapshot を使う例
+### axe と aria snapshot の例
+
+E2E の中で使う。
 
 ```ts
 import { test, expect } from '@playwright/test';

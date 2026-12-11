@@ -29,19 +29,47 @@
 
 ## 1. テストの種類
 
-| 種類 | 何を見るか | いつ | 見えないもの | 道具の例 |
-|---|---|---|---|---|
-| SCA（依存の検査） | 使っているライブラリの既知の脆弱性・ライセンス | PR・定期 | 自分のコードの脆弱性。まだ知られていない脆弱性 | Dependabot、OSV-Scanner、npm audit |
-| SAST（静的解析） | ソースコードの危ない書き方（SQL の組み立て・危ない関数） | エディター・PR | 動かさないとわからない設定・認可のロジック | CodeQL、Semgrep |
-| シークレットの検出 | コードや履歴に入った鍵・トークン | コミット前・プッシュ時・PR | 外に漏れた後のもの | GitHub のシークレットのスキャンとプッシュの保護、gitleaks |
-| IaC・設定の検査 | Terraform・Bicep・Dockerfile の危ない設定 | PR | 動いている環境との差 | Checkov、Trivy |
-| DAST（動的検査） | 動いているアプリに外から HTTP を送って確かめる | ステージング・夜間・本番（受け身だけ） | コードのどこが原因か。ログインの奥・業務のロジック | ZAP |
-| ファジング | 大量のでたらめな入力で、落ちる・止まる・壊れるところを探す | 夜間・長時間 | 正しく動いているが危ない仕様 | Go の `go test -fuzz`、OSS-Fuzz |
-| ペネトレーションテスト | 人が攻撃者の目で、組み合わせ・業務のロジックを突く | リリース前・定期 | 毎回の変更（高くて頻繁にできない） | 人（Burp Suite など） |
+- **SCA（依存の検査）**
+  - 何を見るか: 使っているライブラリの既知の脆弱性・ライセンス
+  - いつ: PR・定期
+  - 見えないもの: 自分のコードの脆弱性。
+    まだ知られていない脆弱性
+  - 道具の例: Dependabot、OSV-Scanner、npm audit
+- **SAST（静的解析）**
+  - 何を見るか: ソースコードの危ない書き方（SQL の組み立て・危ない関数）
+  - いつ: エディター・PR
+  - 見えないもの: 動かさないとわからない設定・認可のロジック
+  - 道具の例: CodeQL、Semgrep
+- **シークレットの検出**
+  - 何を見るか: コードや履歴に入った鍵・トークン
+  - いつ: コミット前・プッシュ時・PR
+  - 見えないもの: 外に漏れた後のもの
+  - 道具の例: GitHub のシークレットのスキャンとプッシュの保護、gitleaks
+- **IaC・設定の検査**
+  - 何を見るか: Terraform・Bicep・Dockerfile の危ない設定
+  - いつ: PR
+  - 見えないもの: 動いている環境との差
+  - 道具の例: Checkov、Trivy
+- **DAST（動的検査）**
+  - 何を見るか: 動いているアプリに外から HTTP を送って確かめる
+  - いつ: ステージング・夜間・本番（受け身だけ）
+  - 見えないもの: コードのどこが原因か。
+    ログインの奥・業務のロジック
+  - 道具の例: ZAP
+- **ファジング**
+  - 何を見るか: 大量のでたらめな入力で、落ちる・止まる・壊れるところを探す
+  - いつ: 夜間・長時間
+  - 見えないもの: 正しく動いているが危ない仕様
+  - 道具の例: Go の `go test -fuzz`、OSS-Fuzz
+- **ペネトレーションテスト**
+  - 何を見るか: 人が攻撃者の目で、組み合わせ・業務のロジックを突く
+  - いつ: リリース前・定期
+  - 見えないもの: 毎回の変更（高くて頻繁にできない）
+  - 道具の例: 人（Burp Suite など）
 
 - 「シフトレフト」は、これらを開発の早い段階（左）に寄せる考え方。
   「シフトライト」は、本番での監視・WAF・バグバウンティなど、出した後（右）でも見つける考え方
-- この表は下の各出典と一般的な分類をまとめたもの
+- この一覧は下の各出典と一般的な分類をまとめたもの
 
 ---
 
@@ -122,7 +150,12 @@ docker run -v "$(pwd):/zap/wrk/:rw" -t ghcr.io/zaproxy/zaproxy:stable \
 
 ### GitHub のセキュリティ機能
 
-- 公開リポジトリでは標準で使える: コードスキャンと CodeQL CLI・シークレットのスキャンのアラート・プッシュの保護（鍵の入ったプッシュを止める）・依存関係のレビュー・**Copilot Autofix**（コードスキャンのアラートに直し方を提案する）
+- 公開リポジトリでは標準で使える
+  - コードスキャンと CodeQL CLI
+  - シークレットのスキャンのアラート
+  - プッシュの保護（鍵の入ったプッシュを止める）
+  - 依存関係のレビュー
+  - **Copilot Autofix**（コードスキャンのアラートに直し方を提案する）
 - Dependabot のアラートとセキュリティ更新は、すべてのプランで使える
 - 非公開リポジトリでは、「GitHub Secret Protection」と「GitHub Code Security」という製品で提供される（Team・Enterprise Cloud）
 - 出典: [GitHub security features](https://docs.github.com/en/code-security/getting-started/github-security-features)
@@ -148,9 +181,18 @@ docker run -v "$(pwd):/zap/wrk/:rw" -t ghcr.io/zaproxy/zaproxy:stable \
 
 ## 4. AI がコードを書く時代の事実
 
-- **100 以上の LLM に 80 の課題を書かせると、45% で OWASP Top 10 の脆弱性が入った。Java は 70% 超。XSS（CWE-80）は 86%、ログのインジェクション（CWE-117）は 88% で防げなかった。「大きいモデルが小さいモデルより大きく良いわけではない」**: [Veracode（2025-07-30）](https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/)。
+- **100 以上の LLM に 80 の課題を書かせると、45% で OWASP Top 10 の脆弱性が入った**。
+  Java は 70% 超。
+  XSS（CWE-80）は 86%、ログのインジェクション（CWE-117）は 88% で防げなかった。
+  「大きいモデルが小さいモデルより大きく良いわけではない」。
+  出典: [Veracode（2025-07-30）](https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/)。
   2025-10 の更新でも「大きく新しいモデルでも安全性は良くならなかった」としている（[ブログ](https://www.veracode.com/blog/2025-genai-code-security-report/)）。
   ベンダーの調査
-- **16 の LLM で 57.6 万件のコードを作ると、存在しないパッケージ名が、商用のモデルで平均 5.2%、OSS のモデルで 21.7% 出た。重複を除いて 20 万 5 千以上の名前**: [Spracklen ほか（USENIX Security 2025）](https://arxiv.org/abs/2406.10279v3)
-- **2025-09、npm で自分を広げるワーム「Shai-Hulud」が 500 以上のパッケージを汚染。GitHub の個人アクセストークンやクラウドの鍵を盗み、盗んだ開発者として別のパッケージに広がった。CISA は、版の固定・資格情報の入れ替え・フィッシングに強い MFA・シークレットのスキャンと Dependabot の有効化などを勧めた**: [CISA](https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem)
+- **16 の LLM で 57.6 万件のコードを作ると、存在しないパッケージ名が、商用のモデルで平均 5.2%、OSS のモデルで 21.7% 出た**。
+  重複を除いて 20 万 5 千以上の名前。
+  出典: [Spracklen ほか（USENIX Security 2025）](https://arxiv.org/abs/2406.10279v3)
+- **2025-09、npm で自分を広げるワーム「Shai-Hulud」が 500 以上のパッケージを汚染**。
+  GitHub の個人アクセストークンやクラウドの鍵を盗み、盗んだ開発者として別のパッケージに広がった。
+  CISA は、版の固定・資格情報の入れ替え・フィッシングに強い MFA・シークレットのスキャンと Dependabot の有効化などを勧めた。
+  出典: [CISA](https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem)
 - **エージェントが開いたページや Issue の本文に埋め込まれた指示に従う（間接のプロンプトインジェクション）**: [team-and-enterprise.md](team-and-enterprise.md#4-ai-エージェントのセキュリティ) にまとめた
