@@ -7,11 +7,15 @@
 実行（リポジトリ直下で）:
     python3 site/docs/style_check.py notes/testing/README.md   # ファイルを指定して、外れている所を全部出す
     python3 site/docs/style_check.py --summary notes           # フォルダの中を数えて、件数だけ出す
+
+フォルダを渡したときは、サイトに載せないファイル（docs.json の exclude。CLAUDE.md・skills/ など）を飛ばす。
 """
 
 from __future__ import annotations
 
 import argparse
+import fnmatch
+import json
 import os
 import re
 import sys
@@ -242,12 +246,33 @@ def check_text(path: str, text: str) -> list[Finding]:
     return found
 
 
-def iter_markdown(paths: list[str]) -> list[Path]:
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def site_excludes() -> list[str]:
+    """サイトに載せないファイルの形（docs.json の exclude）。リポジトリ直下からのパスに当てる。"""
+    config = Path(__file__).with_name('docs.json')
+    return json.loads(config.read_text(encoding='utf-8')).get('exclude', [])
+
+
+def excluded(path: Path, patterns: list[str]) -> bool:
+    try:
+        rel = path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return False
+    return any(fnmatch.fnmatch(rel, p) for p in patterns)
+
+
+def iter_markdown(paths: list[str], exclude: list[str] | None = None) -> list[Path]:
+    """渡したファイルと、フォルダの中の Markdown。フォルダの中では、サイトに載せないファイルを飛ばす。"""
+    patterns = site_excludes() if exclude is None else exclude
     files: list[Path] = []
     for p in paths:
         path = Path(p)
         if path.is_dir():
-            files.extend(sorted(q for q in path.rglob('*.md') if 'node_modules' not in q.parts))
+            files.extend(sorted(
+                q for q in path.rglob('*.md') if 'node_modules' not in q.parts and not excluded(q, patterns)
+            ))
         elif path.suffix == '.md' and path.exists():
             files.append(path)
     return files

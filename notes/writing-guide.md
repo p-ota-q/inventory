@@ -215,5 +215,6 @@ python3 site/docs/style_check.py notes/testing/README.md
 ```
 
 - 境目はこの文書の目安より少しゆるい（1 行 120 字・セル 50 字・見出し 30 字・表 5 列・入れ子 3 段目）
-- CI（`docs-check`）は `notes/` 全体を調べ、外れている所があれば失敗にする
+- CI（`docs-check`）は `notes/`・`lab/`・`learning/`・`apps/` を調べ、外れている所があれば失敗にする。
+  サイトに載せないファイル（`CLAUDE.md`・`skills/` など）は調べない
 - コードの行の長さは、折れないこともあるので目安として数えるだけで、失敗にはしない

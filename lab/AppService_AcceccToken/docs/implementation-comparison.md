@@ -2,7 +2,8 @@
 
 ## 概要
 
-Azure AppService の Easy Auth (`/.auth/me`) から取得したアクセストークンを、API Management で保護されたバックエンドAPIを呼び出す際にどのように扱うか、セキュリティとパフォーマンスの観点から比較検討します。
+Azure AppService の Easy Auth (`/.auth/me`) から取得したアクセストークンを、API Management で保護されたバックエンドAPIを呼び出す際にどのように扱うかを比較検討します。
+観点は、セキュリティとパフォーマンスです。
 
 ## 前提条件
 
@@ -16,7 +17,9 @@ Azure AppService の Easy Auth (`/.auth/me`) から取得したアクセスト�
 
 このセクションでは、9つのアプローチを比較検討した結果、API Management + AKS (BFF) 構成において最も推奨する3つの方法を紹介します。
 
-### 1位: Nginx リバースプロキシパターン ⭐⭐⭐⭐⭐
+### 1位: Nginx リバースプロキシパターン
+
+⭐⭐⭐⭐⭐
 
 **本番環境で最も推奨**
 
@@ -27,7 +30,9 @@ Azure AppService の Easy Auth (`/.auth/me`) から取得したアクセスト�
 
 **使用場面**: 本番環境、セキュリティとパフォーマンスを両立したい場合
 
-### 2位: Ref 状態管理 / SessionStorage ⭐⭐⭐⭐
+### 2位: Ref 状態管理 / SessionStorage
+
+⭐⭐⭐⭐
 
 **開発・検証環境で最も推奨**
 
@@ -38,7 +43,9 @@ Azure AppService の Easy Auth (`/.auth/me`) から取得したアクセスト�
 
 **使用場面**: 開発初期段階、プロトタイプ、Nginx 設定が難しい環境
 
-### 3位: 毎回取得方式 ⭐⭐⭐
+### 3位: 毎回取得方式
+
+⭐⭐⭐
 
 **セキュリティ最優先の場合**
 
@@ -50,7 +57,7 @@ Azure AppService の Easy Auth (`/.auth/me`) から取得したアクセスト�
 
 ### 推奨する実装フロー
 
-```
+```text
 開発初期段階           本番環境移行
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Ref 状態管理      →    Nginx リバースプロキシ
@@ -278,7 +285,9 @@ API コールのたびに `/.auth/me` にアクセスしてアクセストーク
 
 ---
 
-#### 7. BFF (Backend For Frontend) パターン
+#### 7. BFF パターン
+
+（Backend For Frontend）
 
 ##### 概要
 フロントエンドとバックエンドAPIの間に専用のバックエンド層（BFF）を配置し、BFFでトークン管理を行います。
@@ -349,10 +358,11 @@ Web Worker 内でトークンを管理し、メインスレッドからはメッ
 #### 9. Nginx リバースプロキシパターン
 
 ##### 概要
-AppService For Container の Nginx コンテナ内で、Easy Auth が設定する `X-MS-TOKEN-AAD-ACCESS-TOKEN` ヘッダーを読み取り、Authorization ヘッダーに自動変換してバックエンドAPIに転送します。
+AppService For Container の Nginx コンテナ内で、Easy Auth が設定する `X-MS-TOKEN-AAD-ACCESS-TOKEN` ヘッダーを読み取ります。
+それを Authorization ヘッダーに自動変換して、バックエンドAPIに転送します。
 
 ##### アーキテクチャ
-```
+```text
 Vue アプリ (ブラウザ)
   ↓ /api/* (トークン指定なし)
 Nginx (AppService Container 内)
@@ -511,12 +521,37 @@ location /api/ {
 
 ### 高度なアプローチ
 
-| 方式 | セキュリティ | パフォーマンス | 実装の複雑さ | XSS耐性 | CSRF耐性 | ページリロード後 | 推奨度 |
-|------|------------|--------------|------------|---------|---------|----------------|--------|
-| **6. IndexedDB** | 🟡 中 | 🟢 高 | 🟡 中程度 | ❌ | ✅ | ✅ 保持 | ⚠️ 条件付き |
-| **7. BFF パターン** | 🟢 最高 | 🟡 中 | 🔴 最も複雑 | ✅ | ✅ | ✅ 保持 | ✅ エンタープライズ最推奨 |
-| **8. Web Worker** | 🟡 中 | 🟢 高 | 🔴 複雑 | ⚠️ | ✅ | ❌ 再取得 | ⚠️ 非推奨 |
-| **9. Nginx リバースプロキシ** | 🟢 最高 | 🟢 高 | 🟡 中程度 | ✅ | ✅ | - | ✅ API Management構成で最推奨 |
+- **6. IndexedDB**
+  - セキュリティ: 🟡 中
+  - パフォーマンス: 🟢 高
+  - 実装の複雑さ: 🟡 中程度
+  - XSS耐性: ❌
+  - CSRF耐性: ✅
+  - ページリロード後: ✅ 保持
+  - 推奨度: ⚠️ 条件付き
+- **7. BFF パターン**
+  - セキュリティ: 🟢 最高
+  - パフォーマンス: 🟡 中
+  - 実装の複雑さ: 🔴 最も複雑
+  - XSS耐性: ✅
+  - CSRF耐性: ✅
+  - ページリロード後: ✅ 保持
+  - 推奨度: ✅ エンタープライズ最推奨
+- **8. Web Worker**
+  - セキュリティ: 🟡 中
+  - パフォーマンス: 🟢 高
+  - 実装の複雑さ: 🔴 複雑
+  - XSS耐性: ⚠️
+  - CSRF耐性: ✅
+  - ページリロード後: ❌ 再取得
+  - 推奨度: ⚠️ 非推奨
+- **9. Nginx リバースプロキシ**
+  - セキュリティ: 🟢 最高
+  - パフォーマンス: 🟢 高
+  - 実装の複雑さ: 🟡 中程度
+  - XSS耐性: ✅
+  - CSRF耐性: ✅
+  - 推奨度: ✅ API Management構成で最推奨
 
 ## 推奨アプローチ
 
@@ -562,7 +597,7 @@ const response = await axios.get('/users');
 #### セキュリティ対策（必須）
 
 1. **CSP (Content Security Policy) の厳格な設定**
-```
+```text
 Content-Security-Policy: 
   default-src 'self'; 
   script-src 'self'; 
@@ -616,14 +651,15 @@ const axios = createAuthAxios({
 
 #### 総合評価
 
-```
+```text
 セキュリティレベル: 中〜高 (CSP設定次第)
 保守コスト: 低〜中
 利用者の認知負荷: 最低
 複数SPA管理: 容易
 ```
 
-**結論**: 社内向けUIライブラリとして、SessionStorage/Ref 方式は最適です。特に CSP を厳格に設定すれば、十分なセキュリティレベルを確保できます。
+**結論**: 社内向けUIライブラリとして、SessionStorage/Ref 方式は最適です。
+特に CSP を厳格に設定すれば、十分なセキュリティレベルを確保できます。
 
 ---
 
@@ -653,10 +689,12 @@ const axios = createAuthAxios({
 - API ごとにトークンを付与するかどうかを細かく制御
 - 設定ミスによるセキュリティリスクに注意
 
-### API Management + AKS (BFF) 構成の場合
+### API Management + AKS 構成の場合
+
+（BFF）
 
 #### アーキテクチャ概要
-```
+```text
 AppService For Container (Vue + Easy Auth)
   ↓
 API Management (JWT 検証)

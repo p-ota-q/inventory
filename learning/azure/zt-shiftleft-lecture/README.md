@@ -1,11 +1,12 @@
 # ゼロトラストとシフトレフト（座学資料）
 
 社内のクラウドネイティブ勉強会「セキュリティとネットワーク」回の座学資料（60分）です。
-1つのHTMLファイルだけで動き、図を動かしながら説明できます。スマホでも読めます。
+1つのHTMLファイルだけで動き、図を動かしながら説明できます。
+スマホでも読めます。
 
 ## 見かた
 
-- GitHub Pages：https://p-ota-q.github.io/inventory/zt-shiftleft-lecture/
+- GitHub Pages：[公開しているページ](https://p-ota-q.github.io/inventory/zt-shiftleft-lecture/)
 - 手元で見る：`index.html` をブラウザで開く
 
 `main` にpushすると、リポジトリ共通の `.github/workflows/pages.yml` が配信します（公開の設定は `site/pages.json`）。

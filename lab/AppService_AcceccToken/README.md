@@ -1,4 +1,6 @@
-# Azure AppService Easy Auth + Vue3 アクセストークン検証プロジェクト
+# Easy Auth + Vue3 アクセストークン検証
+
+（Azure AppService）
 
 ## 概要
 
@@ -27,7 +29,7 @@ Azure AppService For Container の Easy Auth を使った Vue3 アプリで、�
 
 ## プロジェクト構成
 
-```
+```text
 lab/AppService_AcceccToken/
 ├── README.md                          # このファイル
 ├── docs/

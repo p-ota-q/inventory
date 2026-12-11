@@ -1,8 +1,10 @@
 # 開発ガイド
 
-Pixel Pal の開発・動作確認・公開のための文書です。使い方は [README.md](README.md) を参照してください。
+Pixel Pal の開発・動作確認・公開のための文書です。
+使い方は [README.md](README.md) を参照してください。
 
-フォルダ名は開発当初の名残で `vscode-grogu` のままです。拡張機能の名前は `pixel-pal` です。
+フォルダ名は開発当初の名残で `vscode-grogu` のままです。
+拡張機能の名前は `pixel-pal` です。
 
 ## セットアップ
 
@@ -24,7 +26,8 @@ npm run compile
 | ペット素材 | `pets/mochi/` | 同梱のサンプルペット。ビルド済みの出力 |
 | ペット作成スキル | `skills/pixel-pet-creator/` | AI 向けの手順書と、素材をビルドするツール |
 
-表示エンジンは特定のキャラクターを知りません。フォルダの `manifest.json` に書かれたとおりに動かします。
+表示エンジンは特定のキャラクターを知りません。
+フォルダの `manifest.json` に書かれたとおりに動かします。
 
 | パス | 内容 |
 |------|------|
@@ -49,10 +52,9 @@ npm run compile
 
 ### スキルの届け方
 
-| ツール | 方法 |
-|------|------|
-| GitHub Copilot（VS Code） | `package.json` の `contributes.chatSkills` で直接提供 |
-| Claude Code / Cursor / Codex | `~/.claude/skills/` と `~/.agents/skills/` にコピー。初回起動時に確認を出す |
+- **GitHub Copilot（VS Code）**: `package.json` の `contributes.chatSkills` で直接提供
+- **Claude Code / Cursor / Codex**: `~/.claude/skills/` と `~/.agents/skills/` にコピー。
+  初回起動時に確認を出す
 
 ホームフォルダに導入したスキルには版を記録し、拡張機能の更新時に入れ替えます。
 
@@ -78,7 +80,8 @@ npx vsce ls --no-dependencies
 
 ## 動作確認
 
-`F5` で開いたウィンドウで確認します。確認用のフォルダを開いておくと、保存やエラーを試せます。
+`F5` で開いたウィンドウで確認します。
+確認用のフォルダを開いておくと、保存やエラーを試せます。
 
 | 項目 | 手順 | 期待する結果 |
 |------|------|------|
@@ -107,18 +110,21 @@ npx vsce ls --no-dependencies
 npm run package
 ```
 
-`pixel-pal-<版>.vsix` ができます。次のコマンドで、マーケットプレイスを通さずにインストールできます。
+`pixel-pal-<版>.vsix` ができます。
+次のコマンドで、マーケットプレイスを通さずにインストールできます。
 
 ```sh
 code --install-extension pixel-pal-0.0.1.vsix
 ```
 
 モノレポのサブフォルダにあるため、README 内の相対リンクが正しく解決されるよう、
-`package` スクリプトでリンクの基準 URL を指定しています。リポジトリやブランチを変えたら、ここも直します。
+`package` スクリプトでリンクの基準 URL を指定しています。
+リポジトリやブランチを変えたら、ここも直します。
 
 ## マーケットプレイスへの公開
 
-マーケットプレイスに限定公開の仕組みはありません。公開すると、誰でもインストールできます。
+マーケットプレイスに限定公開の仕組みはありません。
+公開すると、誰でもインストールできます。
 
 ### 公開前の作業
 
@@ -131,10 +137,11 @@ code --install-extension pixel-pal-0.0.1.vsix
 
 ### 公開の手順
 
-1. `package.json` の `version` を上げ、`CHANGELOG.md` に変更点を書く。同じ版番号では上書きできない。
+1. `package.json` の `version` を上げ、`CHANGELOG.md` に変更点を書く。
+   同じ版番号では上書きできない。
 2. 変更をコミットしてプッシュする。
 3. `npm run package` で `.vsix` を作る。
-4. https://marketplace.visualstudio.com/manage で発行者 `p-ota-q` を開き、拡張機能の「…」メニューから更新版の `.vsix` をアップロードする。
+4. [Marketplace の発行者の管理画面](https://marketplace.visualstudio.com/manage)で発行者 `p-ota-q` を開き、拡張機能の「…」メニューから更新版の `.vsix` をアップロードする。
 
 コマンドでの公開（`vsce publish`）に使うアクセストークンは、2026年12月1日に廃止される。
 
@@ -147,12 +154,15 @@ DIR=lab/typescript/vscode-grogu
 npx vsce package --no-dependencies --baseContentUrl $BASE/blob/$SHA/$DIR --baseImagesUrl $BASE/raw/$SHA/$DIR
 ```
 
-Cursor などの VS Code 派生エディタは Open VSX を参照します。そちらにも公開する場合は `ovsx` を使います。
+Cursor などの VS Code 派生エディタは Open VSX を参照します。
+そちらにも公開する場合は `ovsx` を使います。
 
 ### 規約上の注意
 
-- 自作、または許諾のあるものだけを載せる。既存キャラクターの素材を同梱しない。
-- 他社の製品名（Codex、Claude Code、Cursor、GitHub Copilot）は、対応先の説明にだけ使う。表示名やアイコンには使わない。
+- 自作、または許諾のあるものだけを載せる。
+  既存キャラクターの素材を同梱しない。
+- 他社の製品名（Codex、Claude Code、Cursor、GitHub Copilot）は、対応先の説明にだけ使う。
+  表示名やアイコンには使わない。
 - ホームフォルダへの書き込み（スキルの導入）は、利用者の確認を経て行い、README に明記する。
 
 ## 未検証の点
@@ -163,6 +173,7 @@ Cursor などの VS Code 派生エディタは Open VSX を参照します。そ
 
 ## 制約
 
-- ペットが見えるのは、ビューが表示されている間だけ。VS Code の画面全体に重ねる公式の方法は無い。
+- ペットが見えるのは、ビューが表示されている間だけ。
+  VS Code の画面全体に重ねる公式の方法は無い。
 - 表示できるペットは1体。
 - 画面の表示は日本語のみ。

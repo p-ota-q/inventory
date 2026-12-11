@@ -1,38 +1,48 @@
 # training-log 画面デザイン
 
-筋トレ記録アプリ（仮称 training-log）の画面デザインです。[要件定義](../docs/requirements.md)（v1.8）と[デザインの指示書](../docs/design-brief.md)をもとに、Claude Design で作りました。案C「ドック型」を採用しています。
+筋トレ記録アプリ（仮称 training-log）の画面デザインです。
+[要件定義](../docs/requirements.md)（v1.8）と[デザインの指示書](../docs/design-brief.md)をもとに、Claude Design で作りました。
+案C「ドック型」を採用しています。
 
 ## デザインの考え方
 
 - 入力と、よく使う操作は、画面の下だけで届く（親指だけで操作できる）
 - 読むだけの情報（前回の記録など）は上に、操作するもの（開始ボタン、日付の帯など）は下に置く
-- 記録中の画面には、広告を出さない。広告の枠は、履歴・種目の詳細・設定の下だけにある
-- 画面のサンプル（種目・重量・日付）は、すべて架空のものです。広告削除の価格は `[価格]` のままにしてあります
+- 記録中の画面には、広告を出さない。
+  広告の枠は、履歴・種目の詳細・設定の下だけにある
+- 画面のサンプル（種目・重量・日付）は、すべて架空のものです。
+  広告削除の価格は `[価格]` のままにしてあります
 
 ## このフォルダにあるもの
 
-| 場所 | 中身 |
-|------|------|
-| `images/light/`、`images/dark/` | 画面の画像（ライトとダーク）。幅 360 の画面を 2 倍（720 px）で書き出している |
-| `canvas/` | Claude Design のキャンバスのファイル。1 画面が 1 ファイル（`*.dc.html`）で、並びと大きさは `canvas.json` にある |
+- **`images/light/`、`images/dark/`**: 画面の画像（ライトとダーク）。
+  幅 360 の画面を 2 倍（720 px）で書き出している
+- **`canvas/`**: Claude Design のキャンバスのファイル。
+  1 画面が 1 ファイル（`*.dc.html`）で、並びと大きさは `canvas.json` にある
 
-画面を編集するのは、claude.ai のキャンバスです（本人だけが開けます）: https://claude.ai/artifact/9NF6oJ2ywEXj7UCmDz4kzN
+画面を編集するのは、[claude.ai のキャンバス](https://claude.ai/artifact/9NF6oJ2ywEXj7UCmDz4kzN)です（本人だけが開けます）。
 
-このフォルダは、そこから書き出した写しです。キャンバスを変えたら、ここも取り込み直します。
+このフォルダは、そこから書き出した写しです。
+キャンバスを変えたら、ここも取り込み直します。
 
 ## 見るときの注意
 
-- 画像は、この PC の Chrome で描いています。フォントは Windows のものなので、実機（Android）の Roboto / Noto Sans JP とは、字形が少し違います。
-- `canvas/` の HTML は、ブラウザで開くと、そのまま画面として見られます（ライトの表示）。ダークの切り替え（Tweaks）と、操作できる試作（`canvas/C_proto.dc.html`）は、キャンバスの実行環境が要るので、claude.ai のキャンバスでしか動きません。
+- 画像は、この PC の Chrome で描いています。
+  フォントは Windows のものなので、実機（Android）の Roboto / Noto Sans JP とは、字形が少し違います。
+- `canvas/` の HTML は、ブラウザで開くと、そのまま画面として見られます（ライトの表示）。
+  ダークの切り替え（Tweaks）と、操作できる試作（`canvas/C_proto.dc.html`）は、キャンバスの実行環境が要るので、claude.ai のキャンバスでしか動きません。
 - 操作できる試作は、動かさないと意味がないので、画像にしていません。
 
 ## 画面一覧
 
-画像をタップすると、大きく見られます。ダークは、各項目の「ダーク」を開いてください。
+画像をタップすると、大きく見られます。
+ダークは、各項目の「ダーク」を開いてください。
 
 ### ホーム
 
-読むだけの「前回のワークアウト」と「次のルーティンの中身」は上に、操作する日付の帯と開始ボタンは下に置く。中身は、種目ごとの前回の記録と予定のセット数で、行は最大 3 行（4 種目以上は先頭の 2 種目と「ほか N 種目」）。日付の帯は、設定で「その週」「今日を真ん中」「直近7日」から選べる。
+読むだけの「前回のワークアウト」と「次のルーティンの中身」は上に、操作する日付の帯と開始ボタンは下に置く。
+中身は、種目ごとの前回の記録と予定のセット数で、行は最大 3 行（4 種目以上は先頭の 2 種目と「ほか N 種目」）。
+日付の帯は、設定で「その週」「今日を真ん中」「直近7日」から選べる。
 
 <table>
 <tr><td align="center" valign="top"><a href="images/light/C1_home.png"><img src="images/light/C1_home.png" width="160" alt="ホーム（今日）"></a><br><sub>ホーム（今日）</sub></td><td align="center" valign="top"><a href="images/light/C1b_home_resume.png"><img src="images/light/C1b_home_resume.png" width="160" alt="ホーム（途中のワークアウトあり）"></a><br><sub>ホーム（途中のワークアウトあり）</sub></td><td align="center" valign="top"><a href="images/light/C1c_home_empty.png"><img src="images/light/C1c_home_empty.png" width="160" alt="ホーム（はじめて）"></a><br><sub>ホーム（はじめて）</sub></td><td align="center" valign="top"><a href="images/light/C1d_home_centered.png"><img src="images/light/C1d_home_centered.png" width="160" alt="ホーム（今日を真ん中）"></a><br><sub>ホーム（今日を真ん中）</sub></td><td align="center" valign="top"><a href="images/light/C1e_home_pastday.png"><img src="images/light/C1e_home_pastday.png" width="160" alt="ホーム（過去の日を始める）"></a><br><sub>ホーム（過去の日を始める）</sub></td></tr>
@@ -51,7 +61,10 @@
 
 ### ワークアウト記録
 
-入力は、画面の下の固定パネルで完結する。種目の切り替え（‹ ›）、重量と回数、「＋セット」、完了、休憩の延長、詳細（ギア・調整項目・数え方・メモ）まで、親指だけで操作できる。種目の名前と前回の記録をタップすると、その種目のこれまでの記録が開く。日付が今日以外でも、ふつうの記録ができる。
+入力は、画面の下の固定パネルで完結する。
+種目の切り替え（‹ ›）、重量と回数、「＋セット」、完了、休憩の延長、詳細（ギア・調整項目・数え方・メモ）まで、親指だけで操作できる。
+種目の名前と前回の記録をタップすると、その種目のこれまでの記録が開く。
+日付が今日以外でも、ふつうの記録ができる。
 
 <table>
 <tr><td align="center" valign="top"><a href="images/light/C2_workout.png"><img src="images/light/C2_workout.png" width="160" alt="記録（休憩中）"></a><br><sub>記録（休憩中）</sub></td><td align="center" valign="top"><a href="images/light/C2b_timeup.png"><img src="images/light/C2b_timeup.png" width="160" alt="記録（休憩おわり）"></a><br><sub>記録（休憩おわり）</sub></td><td align="center" valign="top"><a href="images/light/C2c_detail.png"><img src="images/light/C2c_detail.png" width="160" alt="記録（詳細パネル）"></a><br><sub>記録（詳細パネル）</sub></td><td align="center" valign="top"><a href="images/light/C2d_keypad.png"><img src="images/light/C2d_keypad.png" width="160" alt="記録（数値入力）"></a><br><sub>記録（数値入力）</sub></td><td align="center" valign="top"><a href="images/light/C2n_pastday_normal.png"><img src="images/light/C2n_pastday_normal.png" width="160" alt="記録（前日の分をふつうに）"></a><br><sub>記録（前日の分をふつうに）</sub></td></tr>
@@ -72,7 +85,8 @@
 
 ### 完了・ルーティン・種目の選択
 
-「ルーティン」タブの上部で、ルーティンと種目の一覧を切り替える。ルーティンの種目ごとに、休憩（セット間・種目のあと）を決められる。
+「ルーティン」タブの上部で、ルーティンと種目の一覧を切り替える。
+ルーティンの種目ごとに、休憩（セット間・種目のあと）を決められる。
 
 <table>
 <tr><td align="center" valign="top"><a href="images/light/C3_done.png"><img src="images/light/C3_done.png" width="160" alt="ワークアウト完了"></a><br><sub>ワークアウト完了</sub></td><td align="center" valign="top"><a href="images/light/C4_routines.png"><img src="images/light/C4_routines.png" width="160" alt="ルーティン一覧"></a><br><sub>ルーティン一覧</sub></td><td align="center" valign="top"><a href="images/light/C5_routine_edit.png"><img src="images/light/C5_routine_edit.png" width="160" alt="ルーティン編集"></a><br><sub>ルーティン編集</sub></td><td align="center" valign="top"><a href="images/light/C6_picker.png"><img src="images/light/C6_picker.png" width="160" alt="種目選択"></a><br><sub>種目選択</sub></td></tr>
@@ -89,7 +103,8 @@
 
 ### 履歴・種目の詳細・データ
 
-履歴は月のカレンダー。種目の詳細は、記録中の画面からも開ける。
+履歴は月のカレンダー。
+種目の詳細は、記録中の画面からも開ける。
 
 <table>
 <tr><td align="center" valign="top"><a href="images/light/C8_history.png"><img src="images/light/C8_history.png" width="160" alt="履歴"></a><br><sub>履歴</sub></td><td align="center" valign="top"><a href="images/light/C9_exercise_detail.png"><img src="images/light/C9_exercise_detail.png" width="160" alt="種目の詳細"></a><br><sub>種目の詳細</sub></td><td align="center" valign="top"><a href="images/light/C9b_detail_from_workout.png"><img src="images/light/C9b_detail_from_workout.png" width="160" alt="種目の詳細（記録中から開く）"></a><br><sub>種目の詳細（記録中から開く）</sub></td><td align="center" valign="top"><a href="images/light/C11_migrate.png"><img src="images/light/C11_migrate.png" width="160" alt="乗り換え用の初期設定"></a><br><sub>乗り換え用の初期設定</sub></td><td align="center" valign="top"><a href="images/light/C10_data.png"><img src="images/light/C10_data.png" width="160" alt="データ管理"></a><br><sub>データ管理</sub></td></tr>
@@ -140,7 +155,8 @@
 
 ### 参考（採用しなかった案）
 
-案A「ノート型」と案B「フォーカス型」。比べるために残している。
+案A「ノート型」と案B「フォーカス型」。
+比べるために残している。
 
 <table>
 <tr><td align="center" valign="top"><a href="images/light/Main.png"><img src="images/light/Main.png" width="160" alt="参考 案A ノート — ホーム"></a><br><sub>参考 案A ノート — ホーム</sub></td><td align="center" valign="top"><a href="images/light/A2_workout.png"><img src="images/light/A2_workout.png" width="160" alt="参考 案A ノート — 記録"></a><br><sub>参考 案A ノート — 記録</sub></td><td align="center" valign="top"><a href="images/light/B1_home.png"><img src="images/light/B1_home.png" width="160" alt="参考 案B フォーカス — ホーム"></a><br><sub>参考 案B フォーカス — ホーム</sub></td><td align="center" valign="top"><a href="images/light/B2_workout.png"><img src="images/light/B2_workout.png" width="160" alt="参考 案B フォーカス — 記録"></a><br><sub>参考 案B フォーカス — 記録</sub></td></tr>
@@ -162,7 +178,7 @@
 1. キャンバスのファイルを `canvas/` に取り込む（上書きする）
 2. 画面ごとに、幅 360・縦は `canvas.json` の `h` の枠（iframe）に `*.dc.html` を入れた HTML を作る
 3. Chrome で、次のように画像にする（ライト）
-   ```
+   ```text
    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=360,780 --screenshot=出力.png 枠のHTML
    ```
    ダークは、`*.dc.html` の `{{themeClass}}` を `dark` に置き換えた複製を使う
