@@ -1,6 +1,6 @@
 # 考察: デザインから動くプロトタイプへ — できることの案
 
-> **考察**（筆者の案を含む）。根拠の事実は [facts/company-cases.md](../facts/company-cases.md) と [facts/tools-and-context.md](../facts/tools-and-context.md)。会社の条件ごとにどの案を組み合わせるかは [choosing-by-company.md](choosing-by-company.md) に分ける。
+> **考察**（筆者の案を含む）。根拠の事実は [facts/company-cases.md](../facts/company-cases.md) と [facts/tools-and-context.md](../facts/tools-and-context.md)。使える道具と共有のルールごとにどの案を使うかは [by-environment.md](by-environment.md)、会社の型ごとの組み合わせは [choosing-by-company.md](choosing-by-company.md) に分ける。
 > 書いた日: 2026-12-11
 
 ## まとめ

@@ -163,7 +163,7 @@
 | Meta | PM の採用面接に、AI の道具でその場でプロトタイプを作る回（約 30 分）が入ったと、面接対策のサイトが報告 | [Exponent](https://www.tryexponent.com/blog/meta-product-sense-interview)、[IGotAnOffer](https://igotanoffer.com/en/advice/meta-product-sense-ai-interview) |
 | Microsoft | ある CPO のチームは、まず「良い出力とは何か」をプロンプトの組で決め、UI と会話の記録を並べて試作する。エンジニアリングでは仕様駆動開発を勧めている | [Product Compass](https://www.productcompass.pm/p/ai-prototyping-lovable-ai-studio-claude)、[The Prototype Is Becoming the New Product Spec](https://theproductjourney.substack.com/p/the-prototype-is-becoming-the-new) |
 | Stripe | 製品デザインのチームが、画面の仕上げ・操作できるプロトタイプ・テストに Claude Code を使う。デザイナーがプロトタイプの基盤そのものに PR を出す | [How design gets done in 2026, part 3（Medium）](https://medium.com/design-bootcamp/how-design-gets-done-in-2026-part-3-inside-the-ai-infrastructure-of-stripe-fin-formerly-33bf173dd795) |
-| Zalando | Figma Make ではブランドに沿った結果が出なかったので、社内のプロトタイプの環境（ZDS Capsule）を作った。Figma MCP で Figma のデザインを動くプロトタイプに作り直すスキルがある | [Into Design Systems](https://www.intodesignsystems.com/blog/zalando-design-system-ai-prototyping-tool)。**別の検索では裏付けが取れなかった** |
+| Zalando | Figma Make ではブランドに沿った結果が出なかったので、社内のプロトタイプの環境（ZDS Capsule）を作った。Figma MCP で Figma のデザインを動くプロトタイプに作り直すスキルがある。詳しくは [in-house-tools.md](in-house-tools.md#zalando-zds-capsule) | [Into Design Systems](https://www.intodesignsystems.com/blog/zalando-design-system-ai-prototyping-tool)（社内のミートアップの発表の紹介。ほかの裏付けはない） |
 
 ---
 

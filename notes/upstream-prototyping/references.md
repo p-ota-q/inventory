@@ -134,3 +134,22 @@
 | [AI 利用ガイドラインのテンプレート](https://admina.moneyforward.com/jp/blog/ai-usage-guideline-template) | マネーフォワード | ベンダー |
 | [社内 AI ガイドラインで決めておきたいこと](https://zenn.dev/linkedge/articles/1ebe85f104726c) | 個人（Zenn） | コミュニティ |
 | [「ChatGPT の利用禁止」だけでは組織を守れない](https://atmarkit.itmedia.co.jp/ait/articles/2602/22/news004.html) | @IT | 報道 |
+
+---
+
+## 自作のプロトタイプの環境と Make kit
+
+使ったところ: [facts/in-house-tools.md](facts/in-house-tools.md)。**この節のページは、ページの本文で内容を確かめた**（保存された写しを読んだものを含む）
+
+| 資料 | 発行元 | 種類 |
+|---|---|---|
+| [Why Reddit built its own AI prototyping harness](https://www.lennysnewsletter.com/p/why-reddit-built-its-own-ai-prototyping) | Lenny's Newsletter | コミュニティ |
+| [Reddit got 100% of its design team onto a tool it built, not Figma](https://radar.zurb.com/article/reddit-got-100-of-its-design-team-onto-a-tool-it-built-not-figma) | Radar by ZURB | コミュニティ |
+| [Zalando Design System: AI Prototyping with Claude Code](https://www.intodesignsystems.com/blog/zalando-design-system-ai-prototyping-tool) | Into Design Systems | コミュニティ |
+| [GOV.UK Prototype Kit](https://prototype-kit.service.gov.uk/) | 英国政府（GDS） | 公式 |
+| [Principles（GOV.UK Prototype Kit）](https://prototype-kit.service.gov.uk/docs/principles) | 英国政府（GDS） | 公式 |
+| [Publish your prototype online（GOV.UK Prototype Kit）](https://prototype-kit.service.gov.uk/docs/publishing-on-heroku) | 英国政府（GDS） | 公式 |
+| [Getting started（GOV.UK Prototype Kit）](https://prototype-kit.service.gov.uk/docs/install/introduction) | 英国政府（GDS） | 公式 |
+| [Bring your design system package to a Make kit](https://help.figma.com/hc/en-us/articles/43602872461079-Bring-your-design-system-package-to-a-Make-kit) | Figma | 公式 |
+| [Code Connect](https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect) | Figma | 公式 |
+| [Make kit: no components were extracted（フォーラム）](https://forum.figma.com/report-a-problem-6/make-kit-no-components-were-extracted-from-this-library-54140) | Figma フォーラム | コミュニティ |

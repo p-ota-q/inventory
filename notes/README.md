@@ -151,8 +151,11 @@ Figma でプロトタイプを作ることを考えるための下調べ。今�
 | ドキュメント | 概要 |
 |-------------|------|
 | [design/ideas.md](upstream-prototyping/design/ideas.md) | 考察: できることの案 50 個（作り方・文脈の渡し方・会議での使い方・見せ方と共有・AI の制約への対応・運用の仕組み） |
+| [design/by-environment.md](upstream-prototyping/design/by-environment.md) | 考察: 使える道具（Figma だけ〜自作の道具）と共有のルール（URL・ファイル・画面共有）ごとの進め方 |
+| [design/in-house-vs-figma.md](upstream-prototyping/design/in-house-vs-figma.md) | 考察: Figma で作るか、自作のプロトタイプの道具を持つか（比較・8 つの問い・進め方） |
 | [design/choosing-by-company.md](upstream-prototyping/design/choosing-by-company.md) | 考察: 会社の条件ごとの選び方（6 つの問い・見せ方の決め方・会社の型 9 つ・始め方・落とし穴） |
 | [facts/company-cases.md](upstream-prototyping/facts/company-cases.md) | 事実: 事例（メルカリ・DeNA・LINE ヤフー・NTT データ・Goodpatch・AI-DLC・Shopify・Figma・Uber・Atlassian・Anthropic など） |
+| [facts/in-house-tools.md](upstream-prototyping/facts/in-house-tools.md) | 事実: 自作のプロトタイプの環境（Reddit・Zalando・GOV.UK）と Make kit |
 | [facts/tools-and-context.md](upstream-prototyping/facts/tools-and-context.md) | 事実: 道具・文脈の渡し方（Figma MCP・Code Connect・Code to Canvas・Storybook MCP）・共有と管理の仕組み |
 | [references.md](upstream-prototyping/references.md) | 参考文献 |
 
