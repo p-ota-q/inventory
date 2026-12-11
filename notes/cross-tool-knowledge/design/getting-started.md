@@ -196,7 +196,7 @@ flowchart LR
 | Atlassian（Jira・Confluence）が中心 | Rovo（GitHub・Figma のコネクタ） | Figma・FigJam のコネクタがある。権限は元のアプリから同期 |
 | Microsoft 365 | Microsoft 365 Copilot のコネクタ | Jira・Confluence・GitHub はある。Figma のコネクタは見つからなかった |
 | Google Workspace | Gemini Enterprise | Jira・Confluence・GitHub のコネクタ。Rovo のエージェントも使える |
-| AWS | Amazon Q Business（後継の Amazon Quick Suite を確かめる） | Confluence・Jira・GitHub・Slack のコネクタ |
-| Slack が中心 | Slack のエンタープライズ検索 | フェデレーテッド型で鮮度はよい。プランの条件を確かめる |
+| AWS | Amazon Q Business（次の形とされる AWS Quick も確かめる） | Confluence・Jira・GitHub・Slack のコネクタ |
+| Slack が中心 | Slack のエンタープライズ検索 | フェデレーテッド型で鮮度はよい。Enterprise+ が要る |
 | どの基盤にも寄せたくない | Glean、または Onyx（OSS） | Onyx は自分で運用する |
 | チームの導入を待てない | 段階 3（個人で MCP） | 本人の権限で動く。会社の AI 利用の規則を先に確かめる |
