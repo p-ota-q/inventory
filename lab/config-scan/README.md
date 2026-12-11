@@ -106,19 +106,21 @@ docker buildx imagetools inspect docker.io/aquasec/trivy:0.77.0 \
 
 ## 今の lab/ の結果
 
-2026-12-11 に手元で動かした結果（Semgrep は除く）。
+2026-12-11 に CI で動かした結果。
 
 - **zizmor**: 38 件。
   多くは、ワークフローのアクションを SHA で固定していないこと（unpinned-uses）
+- **Semgrep**: 29 件。
+  上位に多いのは、Pixel Pal の `path.join` の使い方（パスの抜け道）の指摘
+- **OSV-Scanner**: 24 件。
+  どれも Pixel Pal（`lab/typescript/vscode-grogu`）のロックファイルの依存
 - **gitleaks**: 4 件。
   どれも誤検知（トークンに使う文字の一覧と、JWT のヘッダーの例）
-- **OSV-Scanner・Checkov・Trivy**: 0 件。
+- **Checkov・Trivy**: 0 件。
   `lab/` には IaC の定義が無い
 
 ## 試せなかったこと
 
-- この環境からは、Semgrep のルールの配布元と OSV のデータベースにつながらなかった。
-  この 2 つは CI で確かめる
-- GHCR のイメージ（OSV-Scanner・zizmor）は、この環境では取り込めなかった。
-  Docker での動作は CI で確かめる
 - Windows の Docker Desktop の上では試していない
+- 作業の環境からは、Semgrep のルールの配布元・OSV のデータベース・GHCR のイメージに届かなかった。
+  この 3 つは CI で動くことを確かめた

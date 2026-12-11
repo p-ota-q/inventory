@@ -42,6 +42,10 @@ RUNNER="${CONFIG_SCAN_RUNNER:-docker}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
+    --out|--workflows|--tools|--runner)
+      if [ $# -lt 2 ]; then echo "$1 には値が要る" >&2; exit 2; fi ;;
+  esac
+  case "$1" in
     --out) OUT="$2"; shift 2 ;;
     --workflows) WORKFLOWS="$2"; shift 2 ;;
     --tools) TOOLS="$2"; shift 2 ;;

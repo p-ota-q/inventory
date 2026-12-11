@@ -25,4 +25,4 @@ lab/config-scan/scan.sh lab/config-scan/samples \
   --workflows lab/config-scan/samples/github-actions
 ```
 
-2026-12-11 に手元で動かすと、Checkov が 66 件、Trivy が 36 件、zizmor が 4 件を見つけた。
+2026-12-11 に CI で動かすと、Checkov が 66 件、Trivy が 36 件、Semgrep が 9 件、zizmor が 4 件を見つけた。
