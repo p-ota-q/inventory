@@ -1,0 +1,14 @@
+/* 図（Mermaid）: 描く前はコードが見え、描いたあとは枠なしで中央に置く */
+.sl-markdown-content pre.mermaid {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+/* 列の多い表は、スマホでは横にスクロールして読む */
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+}

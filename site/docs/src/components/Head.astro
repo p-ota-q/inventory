@@ -1,0 +1,17 @@
+---
+// Starlight の <head> に、図（Mermaid）を描くスクリプトを足す。
+import Default from '@astrojs/starlight/components/Head.astro';
+---
+
+<Default />
+
+<script>
+  // 図があるページでだけ Mermaid を読み込む（CDN ではなく、package-lock.json で固定した版を同じサイトから配る）
+  const blocks = document.querySelectorAll<HTMLElement>('pre.mermaid');
+  if (blocks.length > 0) {
+    const { default: mermaid } = await import('mermaid');
+    const dark = document.documentElement.dataset.theme === 'dark';
+    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+    await mermaid.run({ nodes: [...blocks] });
+  }
+</script>

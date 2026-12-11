@@ -1,0 +1,19 @@
+{
+  "name": "inventory-docs",
+  "private": true,
+  "type": "module",
+  "description": "ドキュメントサイト（Astro Starlight）。直接は使わず、site/docs/build.py から呼ぶ",
+  "scripts": {
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.0",
+    "@astrojs/starlight": "0.43.2",
+    "astro": "7.5.0",
+    "mermaid": "12.4.1"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

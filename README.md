@@ -3,6 +3,8 @@
 個人開発用のモノレポリポジトリです。  
 アプリ開発、技術検証、資格学習、記事執筆、技術メモなどを一元管理します。
 
+ドキュメント（技術メモ・記事・検証の記録）は、[ドキュメントサイト](https://p-ota-q.github.io/inventory/docs/) で検索しながら読めます。
+
 ## ディレクトリ構成
 
 ```
@@ -19,6 +21,7 @@ inventory/
 ├── articles/      # ブログ・記事原稿
 ├── notes/         # 技術調査メモ
 ├── site/          # GitHub Pages のホーム・共通ナビ・配信設定
+│   └── docs/        # ドキュメントサイト（Markdown から自動で作る）
 └── scripts/       # 自動化スクリプト
     └── windows/   # Windows の運用（Remote Control の常駐など）
 ```
@@ -30,7 +33,7 @@ inventory/
 | `learning/` | Azure資格（AZ-104, AZ-204等）や英語学習用のコード・メモ |
 | `articles/` | ZennやQiitaなどの技術記事の原稿 |
 | `notes/` | 特定のアプリに依存しない汎用的な技術調査メモ |
-| `site/` | GitHub Pages で公開するページの設定と、ホーム・共通ナビ（[site/README.md](site/README.md)） |
+| `site/` | GitHub Pages で公開するページの設定と、ホーム・共通ナビ・ドキュメントサイト（[site/README.md](site/README.md)） |
 | `scripts/` | リポジトリや開発環境の運用のための自動化スクリプト |
 
 ## セットアップ

@@ -1,0 +1,35 @@
+name: docs-check
+
+# どのブランチでも push のたびに、サイト全体（ドキュメントサイトを含む）を組み立てて、次を確かめる。
+#   - 組み立てのスクリプトのテスト（site/docs/test_build.py）
+#   - 文書のリンク切れ（ファイル・見出し）。GitHub で見てもサイトで見ても壊れるものを失敗にする
+# 配信は pages.yml がする。ここは確かめるだけで、何も書き換えない。
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/docs/package-lock.json
+      - name: 組み立てのスクリプトのテスト
+        run: python3 -m unittest discover -s site/docs -p 'test_*.py' -v
+      - name: サイトを組み立てて、リンク切れを調べる
+        run: python3 site/build.py --out _site --strict

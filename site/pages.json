@@ -5,6 +5,14 @@
   },
   "pages": [
     {
+      "slug": "docs",
+      "build": ["{python}", "site/docs/build.py", "--out", "{out}"],
+      "title": "ドキュメント",
+      "description": "技術メモ・記事・検証の記録を、やりたいことや分野から探して読めます。日本語の全文検索つき。",
+      "category": "ドキュメント",
+      "nav": false
+    },
+    {
       "slug": "zt-shiftleft-lecture",
       "src": "learning/azure/zt-shiftleft-lecture",
       "title": "ゼロトラストとシフトレフト",

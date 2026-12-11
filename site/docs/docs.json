@@ -1,0 +1,22 @@
+{
+  "site_name": "inventory ドキュメント",
+  "site_description": "技術メモ・記事・検証の記録を、やりたいことや分野から探して読むためのサイトです。",
+  "site_url": "https://p-ota-q.github.io/inventory/docs/",
+  "repo": "p-ota-q/inventory",
+  "branch": "main",
+  "sections": [
+    { "path": "notes", "title": "技術メモ" },
+    { "path": "articles", "title": "記事" },
+    { "path": "lab", "title": "技術検証" },
+    { "path": "apps", "title": "アプリ" },
+    { "path": "learning", "title": "学習" }
+  ],
+  "exclude": [
+    "*/CLAUDE.md",
+    "*/AGENTS.md",
+    "*/skills/*",
+    "*/prompts/*",
+    "*/node_modules/*"
+  ],
+  "recent": 10
+}

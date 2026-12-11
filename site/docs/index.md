@@ -1,0 +1,84 @@
+# inventory ドキュメント
+
+<!-- github-only -->
+> このファイルは、ドキュメントサイト（<https://p-ota-q.github.io/inventory/docs/>）のトップページの元です。
+> 「やりたいことから探す」は手で書き、「最近の更新」と「分野から探す」はサイトを組み立てるときに自動で入ります（`site/docs/build.py`）。
+<!-- /github-only -->
+
+技術メモ・記事・検証の記録を、やりたいことや分野から探すためのページです。
+言葉で探すときは、画面の上の検索（スマホでは右上の虫眼鏡）を使ってください。
+
+## やりたいことから探す
+
+### SPA にログインを付けたい
+
+1. 基礎をつかむ: [OAuth 2.0 と OpenID Connect の基礎](../../notes/web-security/oauth-oidc-basics.md) → [オリジン・クッキー・CORS・CSRF](../../notes/web-security/origin-cookie-cors-csrf.md)
+2. 形を決める: [SPA の認証構成パターン](../../notes/web-security/spa-auth-architecture.md)（ブラウザで完結・BFF・API を同じオリジンに置くか）
+3. トークンの置き場所を決める: [SPA のトークンの置き場所](../../notes/web-security/spa-token-storage.md)・[HttpOnly クッキー](../../notes/web-security/httponly-cookie.md)
+4. 作る
+   - AWS: [Cognito を使う SPA](../../notes/aws/cognito-spa-auth.md) → [BFF・ALB を使う](../../notes/aws/bff-and-alb-auth.md)
+   - Azure: [Easy Auth と nginx でトークンを中継する](../../notes/azure/easy-auth-token-relay.md)・[社内共通 UI ライブラリへの組み込み](../../notes/azure/internal-spa-platform-auth.md)・[検証プロジェクト](../../lab/AppService_AcceccToken/README.md)
+5. 確かめる: [認証・認可のテスト設計](../../notes/testing/design/auth-test-design.md)
+
+### Web アプリの安全性を見直したい
+
+- [XSS（クロスサイトスクリプティング）](../../notes/web-security/xss.md) — Vue / React でも起きる書き方と対策
+- [オリジン・クッキー・CORS・CSRF](../../notes/web-security/origin-cookie-cors-csrf.md)
+- [SPA のトークンの置き場所](../../notes/web-security/spa-token-storage.md) — XSS 以外の漏れ方も含めて
+- [セキュリティガイド](../../lab/AppService_AcceccToken/docs/security-guide.md)・[アクセストークンの扱い方の比較](../../lab/AppService_AcceccToken/docs/implementation-comparison.md)（Easy Auth の検証から）
+
+### AI にコードを書かせるときのテストを決めたい
+
+1. 全体をつかむ: [AI エージェント時代のテスト設計](../../notes/testing/design/test-strategy.md)
+2. 何を E2E にするか: [E2E の範囲](../../notes/testing/design/e2e-scope.md)
+3. 回す: [AI が書いたテストのレビュー](../../notes/testing/design/reviewing-ai-tests.md)・[エージェントへの指示とガードレール](../../notes/testing/design/agent-instructions.md)
+4. 始める: [テンプレート集](../../notes/testing/design/templates.md)
+
+読む順番の全体は [テストのフォルダの入口](../../notes/testing/README.md) にあります。
+
+### E2E テストを作りたい
+
+- 道具を選ぶ: [E2E の実装方法とアーキテクチャごとの考え方](../../notes/testing/facts/e2e-tools-and-architectures.md)
+- ログインが要る画面: [認証・認可のある E2E](../../notes/testing/facts/e2e-authentication.md)
+- 会員登録やメール: [会員登録・初期設定・メールのテスト設計](../../notes/testing/design/signup-onboarding-email-tests.md)
+- CI で回す: [CI とテスト環境の設計](../../notes/testing/design/ci-pipeline.md)
+- フロントとバックのリポジトリが別: [分かれたリポジトリの E2E](../../notes/testing/design/split-repos-e2e.md)
+
+### AI コーディングツールやモデルを選びたい
+
+1. ツール: [AI コーディングツール比較](../../notes/coding-ai/ai-coding-tools-comparison.md)（Copilot / Cursor / Claude Code）
+2. モデル: [GitHub Copilot 対応モデル一覧](../../notes/coding-ai/models-overview.md) → [Claude](../../notes/coding-ai/models-anthropic-claude.md)・[GPT](../../notes/coding-ai/models-openai-gpt.md)・[Gemini](../../notes/coding-ai/models-google-gemini.md)
+3. 仕組みを知る: [VS Code の Copilot ハーネス調査](../../notes/coding-ai/github-copilot-harness.md)
+
+### Gemini アプリを自分好みにしたい
+
+- [どの層で何を直すか](../../notes/gemini-customization/design/layering.md)（指示・メモリー・スキルの使い分け）
+- 入口: [Gemini アプリのカスタマイズ](../../notes/gemini-customization/README.md)
+
+### 自分のログインを安全にしたい
+
+- [数字の PIN は弱いのか・どの方式を選ぶか](../../notes/passkeys/design/pin-and-choices.md)
+- 仕組みから知る: [ログイン方式の仕組み](../../notes/passkeys/facts/mechanisms.md)
+
+### スマホや外から家の PC を使いたい
+
+- [据え置き PC にスマホ・ノート PC からリモート接続する](../../notes/windows/remote-access-with-tailscale.md)（Tailscale・RDP・Remote Control）
+
+### 職場で情報を見つけやすくしたい
+
+- [解決策の一覧](../../notes/cross-tool-knowledge/design/solutions.md) → [始め方](../../notes/cross-tool-knowledge/design/getting-started.md)
+
+### 作ったもの・書いたものを見る
+
+- 記事: [ISUCON2026 に「パートナーズ」で参加しました](../../articles/isucon2026-partners.md)・[AI 時代の ISUCON2026](../../articles/isucon2026-ai.md)
+- 検証: [G2 Watch リモコン](../../lab/g2-watch-remote/README.md)（[作った経過](../../lab/g2-watch-remote/docs/devlog.md)）・[Pixel Pal](../../lab/typescript/vscode-grogu/README.md)（VS Code にドット絵のペット）
+- アプリ: [アプリの一覧](../../apps/README.md)
+- 勉強会資料: [ゼロトラストとシフトレフト](../../learning/azure/zt-shiftleft-lecture/README.md)
+
+## 最近の更新
+
+<!-- auto:recent -->
+
+## 分野から探す
+
+<!-- auto:sections -->

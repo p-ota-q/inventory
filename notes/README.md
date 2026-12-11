@@ -3,15 +3,19 @@
 汎用的な技術調査メモを管理するディレクトリです。  
 特定のアプリに依存しない技術調査や学習メモを配置します。
 
+<!-- github-only -->
+> ブラウザやスマホで読むなら、検索と目次のある [ドキュメントサイト](https://p-ota-q.github.io/inventory/docs/) が便利です（push すると自動で更新されます）。
+<!-- /github-only -->
+
 ## ディレクトリ構成
 
 ```
 notes/
+├── ai-use-cases/       # 生成 AI の活用事例
 ├── aws/                # AWS での実装メモ
 ├── azure/              # Azure での実装メモ
 ├── coding-ai/          # AI コーディングツール・モデル関連
 ├── cross-tool-knowledge/  # ツールをまたいだ情報の見つけやすさ（横断検索・MCP・連携・分析）
-├── dnp/                # 生成 AI の活用事例
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
 ├── prompt/             # AI に渡すプロンプトの下書き
@@ -21,6 +25,12 @@ notes/
 ```
 
 ## ドキュメント一覧
+
+### ai-use-cases/ — 生成 AI の活用事例
+
+| ドキュメント | 概要 |
+|-------------|------|
+| [生成AIユースケース.md](ai-use-cases/生成AIユースケース.md) | GitHub Copilot Agent による Dependabot 対応の自動化の記録 |
 
 ### aws/ — AWS での実装
 
@@ -61,12 +71,6 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 | [facts/linking-and-sync.md](cross-tool-knowledge/facts/linking-and-sync.md) | 事実: Jira × GitLab・Figma for Jira・両方向の同期・議事録と ADR・個人の入口 |
 | [facts/portals-and-analytics.md](cross-tool-knowledge/facts/portals-and-analytics.md) | 事実: 開発者ポータル・データ分析・開発生産性の SaaS |
 | [references.md](cross-tool-knowledge/references.md) | 参考文献 |
-
-### dnp/ — 生成 AI の活用事例
-
-| ドキュメント | 概要 |
-|-------------|------|
-| [生成AIユースケース.md](dnp/生成AIユースケース.md) | GitHub Copilot Agent による Dependabot 対応の自動化の記録 |
 
 ### gemini-customization/ — Gemini アプリのカスタマイズ
 
