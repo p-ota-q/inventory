@@ -38,6 +38,28 @@ class DictationTest {
     }
 
     @Test
+    fun Watchの送り直しは2回ためない() {
+        assertEquals(1L, store.push("指示", 5_000)?.seq)
+        assertEquals(null, store.push("指示", 5_000))
+        assertEquals(listOf("指示"), store.take().map { it.text })
+        // Hub アプリが受け取ったあとに送り直しが届いても、もう一度は出さない
+        assertEquals(null, store.push("指示", 5_000))
+        assertEquals(emptyList(), store.take())
+        // 同じ文でも、別に話したもの（送った時刻が違う）はためる
+        assertEquals(2L, store.push("指示", 9_000)?.seq)
+        assertEquals(2L, store.latest.value)
+    }
+
+    @Test
+    fun 送り直しにはためずに同じように答える() {
+        Bridge.dictations.take()
+        val sentAt = System.currentTimeMillis()
+        val first = Bridge.receiveDictation("送り直しの指示", sentAt)
+        assertEquals(first, Bridge.receiveDictation("送り直しの指示", sentAt))
+        assertEquals(listOf("送り直しの指示"), Bridge.dictations.take().map { it.text })
+    }
+
+    @Test
     fun 話した文は合言葉が合うときだけJSONで返す() = runTest {
         store.push("README の \"誤字\" を直して\n急ぎ", 999_000)
 

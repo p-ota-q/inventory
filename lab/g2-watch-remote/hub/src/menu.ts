@@ -164,6 +164,12 @@ export const MANUAL_PAUSE_MS = 4000;
  */
 export const SELECT_GRACE_MS = 500;
 
+/**
+ * 話した指示の確かめる画面が出て（中身が置き換わって）から、この時間は決定でも送らない。
+ * 画面が出る前の画面に向けた決定や、文が言い直された直後の決定で、読まないまま送らないため
+ */
+export const VOICE_SEND_GUARD_MS = 1500;
+
 export interface MenuFrame {
   menu: MenuNode;
   cursor: number;
@@ -342,6 +348,7 @@ function followAttention(before: AppState, next: AppState, now: number): AppStat
  * - 送り先の候補は、いま見ている Claude Code のセッション
  * - 確かめる画面を開いている間に次の指示が来たら、中身を置き換える（送り先の候補はそのまま）
  * - カーソルは「送る」に置き、自動送りを少し止める（文を読んでから、ピンチで送れるように）
+ * - 出てから [VOICE_SEND_GUARD_MS] の間は、決定でも送らない（[reduce]）
  */
 export function withVoice(state: AppState, text: string, now: number): AppState {
   const reopening = currentFrame(state).menu.source === VOICE_MENU.source;
@@ -430,6 +437,9 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
           return changed({ ...at, page });
         }
         case 'action': {
+          if (entry.action.type === 'prompt' && state.voice && now - state.voice.at < VOICE_SEND_GUARD_MS) {
+            return none({ ...at, notice: '文を確かめてから、もう一度決定' });
+          }
           const popped = entry.popAfter ? at.stack.slice(0, Math.max(1, at.stack.length - entry.popAfter)) : at.stack;
           return { state: { ...backTo(at, popped), changedAt: now, lastAuto: null }, effect: 'action', action: entry.action };
         }

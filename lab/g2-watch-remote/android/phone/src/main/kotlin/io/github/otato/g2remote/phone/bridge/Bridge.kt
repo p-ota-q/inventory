@@ -46,14 +46,16 @@ object Bridge {
     /**
      * Watch で話した文を受け取る。G2 のアプリが少し前（[HUB_ALIVE_MILLIS] 以内）に問い合わせてきていれば、
      * すぐ G2 に出るので [DictationReply.SHOWN]、そうでなければ [DictationReply.WAITING] を返す。
+     * Watch の送り直し（送った時刻と文が同じ）は、ためずに同じように答える。
      */
     fun receiveDictation(raw: String, sentAtMillis: Long?, now: Long = System.currentTimeMillis()): DictationReply =
         when (val check = checkDictation(raw)) {
             DictationCheck.Empty -> DictationReply.EMPTY
             is DictationCheck.TooLong -> DictationReply.TOO_LONG
             is DictationCheck.Ok -> {
+                // Watch の送り直しなら、ためずに同じ答えを返す（同じ指示を 2 回 G2 に出さない）
                 val item = dictations.push(check.text, sentAtMillis)
-                mutableStatus.update { it.copy(lastDictation = item) }
+                if (item != null) mutableStatus.update { it.copy(lastDictation = item) }
                 val polledAt = status.value.lastPollAtMillis
                 if (polledAt != null && now - polledAt <= HUB_ALIVE_MILLIS) DictationReply.SHOWN else DictationReply.WAITING
             }

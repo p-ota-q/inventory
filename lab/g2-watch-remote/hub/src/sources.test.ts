@@ -21,7 +21,7 @@ import {
   type SessionList,
 } from './data';
 import type { RemoteInput } from './input';
-import { currentFrame, entriesOf, initialState, reduce, tick, withData, withVoice, type AppState } from './menu';
+import { currentFrame, entriesOf, initialState, reduce, tick, VOICE_SEND_GUARD_MS, withData, withVoice, type AppState } from './menu';
 import { PcApi, PcApiError } from './pc-api';
 import { lineCount, MAX_LINES, pageCount, render } from './render';
 import { requiredKeys, settlePage } from './sources';
@@ -279,7 +279,7 @@ describe('話した指示（Watch の音声入力）', () => {
     // 文を読む間、自動送りは止まる
     expect(tick(state, T0 + 3_000)).toBe(state);
 
-    const result = press(state, 'tap');
+    const result = press(state, 'tap', T0 + VOICE_SEND_GUARD_MS);
     expect(result.effect).toBe('action');
     expect(result.action).toEqual({ type: 'prompt', sessionId: ID, text: 'README の誤字を直して' });
     expect(currentFrame(result.state).menu.source).toBe(`cc:session:${ID}`);
@@ -296,7 +296,7 @@ describe('話した指示（Watch の音声入力）', () => {
     expect(lines(two)[1]).toBe('Even Terminal で開いたものだけ');
     expect(labels(two)).toEqual(['← 戻る', 'inv', 'other']);
     const result = press(press(two, 'scroll_down').state, 'scroll_down');
-    const sent = press(result.state, 'tap');
+    const sent = press(result.state, 'tap', T0 + VOICE_SEND_GUARD_MS);
     expect(sent.action).toEqual({ type: 'prompt', sessionId: ID2, text: '指示' });
     // 送り先の画面と確かめる画面を閉じて、一番上に戻る
     expect(sent.state.stack).toHaveLength(1);
@@ -317,6 +317,22 @@ describe('話した指示（Watch の音声入力）', () => {
 
     const long = withVoice(initialState(T0), 'あ'.repeat(2_001), T0);
     expect(labels(long)).toEqual(['← 戻る', '長すぎる（2000 字まで）']);
+  });
+
+  it('確かめる画面が出た直後や、文が置き換わった直後の決定では送らない', () => {
+    let state = withVoice(put(initialState(T0), SESSIONS_KEY, sessions([ID, 'inv', live()])), '最初の指示', T0);
+    const early = press(state, 'tap', T0 + VOICE_SEND_GUARD_MS - 1);
+    expect(early.effect).toBe('none');
+    expect(early.state.notice).toBe('文を確かめてから、もう一度決定');
+    // 画面とカーソルはそのまま（もう一度決定すれば送れる）
+    expect(labels(early.state)[1]).toBe('送る: inv');
+    expect(currentFrame(early.state).cursor).toBe(1);
+
+    // 言い直しで中身が置き換わったら、また待つ
+    state = withVoice(early.state, '言い直した指示', T0 + 2_000);
+    expect(press(state, 'tap', T0 + 2_000 + VOICE_SEND_GUARD_MS - 1).effect).toBe('none');
+    const sent = press(state, 'tap', T0 + 2_000 + VOICE_SEND_GUARD_MS);
+    expect(sent.action).toEqual({ type: 'prompt', sessionId: ID, text: '言い直した指示' });
   });
 
   it('確かめる画面を開いたまま次の指示が来たら、中身を置き換える（送り先の候補は残す）', () => {
