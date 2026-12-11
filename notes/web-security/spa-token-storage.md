@@ -3,6 +3,12 @@
 ## 概要
 
 SPA から API を呼ぶためのアクセストークンを、ブラウザのどこに置くべきかの整理。
+2026-12 に、IETF の指針が RFC 10017 として確定したのに合わせて見直した。
+
+関連:
+
+- [SPA の認証構成パターン](spa-auth-architecture.md)
+- Azure での設計例: [社内共通 UI ライブラリへの認証の組み込み](../azure/internal-spa-platform-auth.md)（[検討した別案](../azure/internal-spa-platform-auth.md#検討した別案)）
 
 結論:
 
@@ -53,6 +59,10 @@ SPA から API を呼ぶためのアクセストークンを、ブラウザの�
 
 つまり、攻撃に対する強さが違うのではなく、**同じ攻撃に当たる機会の多さ**が違う。
 
+msal-browser は v4 から、localStorage に置くトークンを暗号化する。
+鍵はブラウザを閉じると消えるクッキーに置くので、残る期間が短くなるだけ。
+Microsoft も、安全性を足すためではないと書いている。
+
 sessionStorage でも油断できない点:
 
 - **消えないことがある**。
@@ -92,7 +102,8 @@ sessionStorage でも油断できない点:
   sessionStorage が消えるのはタブを閉じたときで、リロードでは消えない
 - **メモリに置く場合**は、リロードのたびに IdP へリダイレクトして取り直す。
   IdP 側のログイン状態が残っていればパスワードは聞かれないが、画面遷移が 1 往復入る。
-  iframe で画面を出さずに取り直す方法は、IdP のクッキーがサードパーティ扱いになってブロックされることがあり、頼れない
+  iframe で画面を出さずに取り直す方法は、IdP のクッキーがサードパーティ扱いになってブロックされることがあり、頼れない。
+  Safari や Brave は既定でブロックする
 - **ブラウザを閉じても保持したい場合**、SPA だけで実現すると、長く使えるトークン（リフレッシュトークン）を JS から読める場所（localStorage）に置くことになる。
   持ち出しも防ぎたいなら BFF のクッキーにするしかない
 - IndexedDB に保存し、取り出せない鍵（Web Crypto）で暗号化する方法もあるが、XSS の攻撃コードはその鍵で復号できるので、XSS への対策にはならない
@@ -107,12 +118,61 @@ Set-Cookie: __Host-session=abc123; Path=/; Secure; HttpOnly; SameSite=Lax; Max-A
 
 SPA は起動時に、BFF のログイン状態の確認用エンドポイント（利用者の名前などだけを返し、**トークンは返さない**）を呼び、返事が来るまでは「読み込み中」を表示する。
 
-## ブラウザで OAuth クライアントを動かす限りの限界
+## XSS で起きる 4 つの攻撃
 
-SPA 自身が OAuth クライアント（公開クライアント）になっている場合、XSS で入った攻撃者は**自分でトークン取得のフローを走らせて、新しいトークンを手に入れられる**。
-IETF の「OAuth 2.0 for Browser-Based Applications」が指摘している。
+[RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html)（2026-08、BCP 212）は、XSS の攻撃を 4 つに分けて、構成ごとに防げるかを整理している。
+
+- **今あるトークンの持ち出し**: その時点のトークンを読んで送る
+- **持ち出し続け**: 攻撃コードが居座り、更新されたトークンを取り続ける。
+  トークンを短命にしても、リフレッシュトークンを使い捨てにしても防げない
+- **新しいトークンの取得**: 攻撃コードが自分で認可のフローを走らせ、新しいトークンを手に入れる
+- **その場での操作**: 利用者のブラウザから API を呼ぶ。
+  どの構成でも防げない
+
+| 構成 | 持ち出し | 新しい取得 |
+|---|---|---|
+| BFF | 防げる | 防げる |
+| トークン仲介型 | アクセストークンは取られる | 防げる |
+| ブラウザで完結 | 取られる | 防げない |
+
+SPA 自身が OAuth クライアント（公開クライアント）だと、新しいトークンの取得を止める実用的な方法は無い。
 そのため、ブラウザ内で置き場所をどう工夫しても、被害を減らすところまでしかできない。
 根本的に持ち出しを防ぐには、トークンをサーバー側に置く BFF にする。
+
+### 隔離した置き場所
+
+- **Web Worker**: リフレッシュトークンを Web Worker に閉じ込め、アプリにはアクセストークンだけを渡す。
+  リフレッシュトークンは守れるが、新しい取得は防げない
+- **Service Worker**: フロー全体を Service Worker で行う案は、RFC 10017 で「勧めない」側に分類された
+- **IndexedDB と取り出せない鍵**: 鍵は持ち出されないが、攻撃コードはその場で鍵を使える
+
+## リフレッシュトークンの扱い
+
+ブラウザでリフレッシュトークンを持つなら、IdP 側の設定が要になる。
+[RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html)（2025-01、OAuth のセキュリティの指針）と RFC 10017 の要点は次のとおり。
+
+- **使い捨てにするか、鍵に結び付ける**。
+  使うたびに新しいものに替え、古いものを無効にする（ローテーション）
+- **寿命に上限を置く**。
+  全体の上限か、使われない期間での失効のどちらかを設ける。
+  ローテーションしても、最初の期限より先には延ばさない
+- **ログアウトで無効にする**。
+  利用者のセッションに結び付ける
+
+Entra ID では、リダイレクト URI を「SPA」として登録すると、リフレッシュトークンの寿命は 24 時間になる。
+切れた後は、画面遷移かポップアップでログイン画面を通してコードを取り直す。
+
+## DPoP の効果と限界
+
+[DPoP](https://datatracker.ietf.org/doc/html/rfc9449)（RFC 9449）は、トークンをブラウザの取り出せない鍵に結び付ける仕組み。
+API を呼ぶたびに、その鍵で署名した証明を添える。
+
+- **防げる**: 持ち出されたトークンを、別の場所で使うこと
+- **防げない**: 攻撃コードが自分の鍵で新しいトークンを取ること、その場で API を呼ぶこと
+- **前提**: IdP と API の両方が対応している必要がある
+
+2026-12 時点では、msal-browser の DPoP は開発中で、本番向けではないと案内されている。
+msal-browser には独自の PoP（署名付きの要求）もあるが、受ける側の API も対応が要る。
 
 ## XSS 以外でトークンが漏れる経路
 
@@ -166,4 +226,10 @@ JS がトークンを持っていると、開発者からトークンが見え�
 
 ## 参考
 
-- [OAuth 2.0 for Browser-Based Applications（IETF）](https://datatracker.ietf.org/doc/draft-ietf-oauth-browser-based-apps/)
+- [RFC 10017: OAuth 2.0 for Browser-Based Applications](https://www.rfc-editor.org/rfc/rfc10017.html)
+- [RFC 9700: OAuth 2.0 のセキュリティの指針](https://www.rfc-editor.org/rfc/rfc9700.html)
+- [RFC 9449: DPoP](https://datatracker.ietf.org/doc/html/rfc9449)
+- [MSAL.js のキャッシュ](https://learn.microsoft.com/en-us/entra/msal/javascript/browser/caching)
+- [MSAL.js の PoP トークン](https://learn.microsoft.com/en-us/entra/msal/javascript/browser/access-token-proof-of-possession)
+- [msal-browser の DPoP の開発状況（GitHub）](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8878)
+- [SPA とサードパーティクッキーの制限（Entra ID）](https://learn.microsoft.com/entra/identity-platform/reference-third-party-cookies-spas)
