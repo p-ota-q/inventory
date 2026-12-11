@@ -1,0 +1,166 @@
+import { timingSafeEqual } from 'node:crypto';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+/**
+ * PC 側の API の入り口（Vite の開発サーバーに足す。Connect のミドルウェアの形）。
+ *
+ * G2 のアプリ（Even アプリの中の WebView）は、この開発サーバーから読み込まれるので、
+ * API も同じオリジンになり、CORS の設定が要らない。
+ */
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export interface ApiRequest {
+  method: string;
+  /** `/api` を除いた道（例: `/news/feeds`） */
+  path: string;
+  query: URLSearchParams;
+  /** 道の中の変数（`:id` など） */
+  params: Record<string, string>;
+  body: unknown;
+}
+
+export type Handler = (request: ApiRequest) => Promise<unknown>;
+
+interface Route {
+  method: string;
+  pattern: RegExp;
+  names: string[];
+  handler: Handler;
+}
+
+/** `/claude/sessions/:id` の形の道を、正規表現にする */
+function compile(path: string): { pattern: RegExp; names: string[] } {
+  const names: string[] = [];
+  const source = path.replace(/:(\w+)/g, (_, name: string) => {
+    names.push(name);
+    return '([^/]+)';
+  });
+  return { pattern: new RegExp(`^${source}$`), names };
+}
+
+export class Router {
+  private readonly routes: Route[] = [];
+
+  get(path: string, handler: Handler): this {
+    return this.add('GET', path, handler);
+  }
+
+  post(path: string, handler: Handler): this {
+    return this.add('POST', path, handler);
+  }
+
+  private add(method: string, path: string, handler: Handler): this {
+    this.routes.push({ method, ...compile(path), handler });
+    return this;
+  }
+
+  /** 道に合う処理を探して動かす。合う道がなければ 404 */
+  async dispatch(request: Omit<ApiRequest, 'params'>): Promise<unknown> {
+    let methodMismatch = false;
+    for (const route of this.routes) {
+      const match = route.pattern.exec(request.path);
+      if (!match) continue;
+      if (route.method !== request.method) {
+        methodMismatch = true;
+        continue;
+      }
+      const params = Object.fromEntries(route.names.map((name, i) => [name, decodeURIComponent(match[i + 1])]));
+      return route.handler({ ...request, params });
+    }
+    throw methodMismatch ? new ApiError(405, 'method') : new ApiError(404, 'not_found');
+  }
+}
+
+/** 合言葉を、時間の差で中身が漏れない比べ方で比べる */
+export function tokenMatches(expected: string, given: string | null | undefined): boolean {
+  if (!expected || !given) return false;
+  const a = Buffer.from(expected);
+  const b = Buffer.from(given);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** PC の中（127.0.0.1・::1）からのつなぎか。シミュレーターは PC の中から読むので、合言葉を省ける */
+export function isLoopback(address: string | undefined): boolean {
+  return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
+}
+
+/** リクエストの合言葉（`Authorization: Bearer` か、`?pc=`） */
+export function requestToken(req: IncomingMessage, query: URLSearchParams): string | null {
+  const header = req.headers.authorization;
+  if (header?.startsWith('Bearer ')) return header.slice('Bearer '.length);
+  return query.get('pc');
+}
+
+const MAX_BODY_BYTES = 64 * 1024;
+
+async function readJsonBody(req: IncomingMessage): Promise<unknown> {
+  if (req.method !== 'POST') return undefined;
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req as AsyncIterable<Buffer>) {
+    size += chunk.length;
+    if (size > MAX_BODY_BYTES) throw new ApiError(413, 'too_large');
+    chunks.push(chunk);
+  }
+  if (size === 0) return undefined;
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    throw new ApiError(400, 'bad_json');
+  }
+}
+
+function send(res: ServerResponse, status: number, body: unknown): void {
+  const text = JSON.stringify(body);
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(text);
+}
+
+export interface MiddlewareOptions {
+  router: Router;
+  /** 合言葉（PC の外からのつなぎに要る） */
+  token: () => string;
+  log?: (message: string) => void;
+}
+
+/** `/api/...` を受け持つミドルウェア。ほかの道は次（Vite）に回す */
+export function apiMiddleware(options: MiddlewareOptions) {
+  return (req: IncomingMessage, res: ServerResponse, next: () => void): void => {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    if (!url.pathname.startsWith('/api/')) {
+      next();
+      return;
+    }
+    void (async () => {
+      try {
+        const loopback = isLoopback(req.socket.remoteAddress);
+        if (!loopback && !tokenMatches(options.token(), requestToken(req, url.searchParams))) {
+          throw new ApiError(401, 'token');
+        }
+        const body = await readJsonBody(req);
+        const result = await options.router.dispatch({
+          method: req.method ?? 'GET',
+          path: url.pathname.slice('/api'.length),
+          query: url.searchParams,
+          body,
+        });
+        send(res, 200, result);
+      } catch (error) {
+        const status = error instanceof ApiError ? error.status : 500;
+        const message = error instanceof Error ? error.message : String(error);
+        if (status >= 500) options.log?.(`[api] ${req.method} ${url.pathname}: ${message}`);
+        send(res, status, { error: message });
+      }
+    })();
+  };
+}
