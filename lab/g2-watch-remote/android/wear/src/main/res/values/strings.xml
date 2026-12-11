@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_tile_label">G2 に話す</string>
+    <string name="voice_tile_description">Watch の音声入力で、Claude Code への指示を G2 に送る（G2 で確かめて送る）</string>
+</resources>

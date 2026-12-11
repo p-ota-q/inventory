@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- タイルを選ぶ画面に出す見本（丸い画面の真ん中に、押す丸とマイク） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="192dp"
+    android:viewportWidth="192"
+    android:viewportHeight="192">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M96,0a96,96 0 1,0 0.01,0z" />
+    <path
+        android:fillColor="#FF2B4A6F"
+        android:pathData="M96,48a48,48 0 1,0 0.01,0z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M96,104a9,9 0 0,0 9,-9V77a9,9 0 0,0 -18,0v18a9,9 0 0,0 9,9z M111,95a15,15 0 0,1 -30,0H75a21,21 0 0,0 18,20.76V125h6v-9.24A21,21 0 0,0 117,95z" />
+</vector>

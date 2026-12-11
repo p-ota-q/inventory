@@ -10,8 +10,19 @@ import {
 } from '@evenrealities/even_hub_sdk';
 import { BridgeClient, type BridgeEvent, type BridgeState } from './bridge-client';
 import { CLAUDE_WATCH_MS, loadKey, SESSIONS_KEY, sessionKey, shouldLoad } from './data';
+import { DICTATION_ERRORS, takeDictations } from './dictation';
 import { inputFromHubEvent, type ReceivedInput } from './input';
-import { DEFAULT_AUTO_ADVANCE, initialState, reduce, tick, withData, withNotes, type Action, type AutoAdvance } from './menu';
+import {
+  DEFAULT_AUTO_ADVANCE,
+  initialState,
+  reduce,
+  tick,
+  withData,
+  withNotes,
+  withVoice,
+  type Action,
+  type AutoAdvance,
+} from './menu';
 import { NotificationsClient } from './notifications';
 import { PcApi } from './pc-api';
 import { describeInput, lineCount, pageCount, render } from './render';
@@ -259,10 +270,22 @@ async function main(): Promise<void> {
     }
   }
 
-  /** Claude Code の承認・質問への答え・中断を PC に頼む */
+  /** Claude Code の承認・質問への答え・中断・指示を PC に頼む */
   async function perform(action: Action): Promise<void> {
     const id = encodeURIComponent(action.sessionId);
     try {
+      if (action.type === 'prompt') {
+        const result = await api.post<{ ok: true; queued: boolean }>(`/claude/sessions/${id}/prompt`, { text: action.text });
+        state = { ...state, voice: null, notice: result.queued ? '送りました（作業のあとに渡す）' : '送りました' };
+        // 返事を読めるように、会話の最新を開く（ほかのページを読んでいるときは開かない）
+        if (!state.page) {
+          state = settlePage({ ...state, page: { id: 'doc', index: 0, param: `cc:read:${action.sessionId}`, follow: true } });
+        }
+        logOnPhone(`Claude Code: ${state.notice}`);
+        void draw();
+        void load(sessionKey(action.sessionId));
+        return;
+      }
       if (action.type === 'permission') {
         await api.post(`/claude/sessions/${id}/permission`, { decision: action.decision, toolUseId: action.toolUseId });
         state = { ...state, notice: ACTION_NOTICES[action.decision] ?? '答えました' };
@@ -275,6 +298,8 @@ async function main(): Promise<void> {
       }
     } catch (error) {
       state = { ...state, notice: `送れない: ${error instanceof Error ? error.message : String(error)}` };
+      // 指示が送れなかったら、確かめる画面に戻す（送り先を選び直せるように）
+      if (action.type === 'prompt') state = withVoice(state, action.text, Date.now());
     }
     logOnPhone(`Claude Code: ${state.notice}`);
     void draw();
@@ -317,6 +342,24 @@ async function main(): Promise<void> {
     }
   }, TICK_MS);
 
+  /** ブリッジにたまっている、Watch で話した指示を受け取り、確かめる画面を出す（新しい 1 件だけ） */
+  async function takeVoice(): Promise<void> {
+    const result = await takeDictations(token);
+    if (result.status !== 'ok') {
+      state = { ...state, notice: DICTATION_ERRORS[result.status] };
+      logOnPhone(DICTATION_ERRORS[result.status]);
+      void draw();
+      return;
+    }
+    const latest = result.items[result.items.length - 1];
+    if (!latest) return;
+    // 中身はスマホ側の記録にも出さない（字数だけ）
+    logOnPhone(`話した指示を受け取った（${latest.text.length} 字${result.items.length > 1 ? `、ほか ${result.items.length - 1} 件は捨てた` : ''}）`);
+    state = withVoice(state, latest.text, Date.now());
+    ensureData();
+    await draw();
+  }
+
   let diagnosed = false;
   const client = new BridgeClient({
     onInput: (event) => void handle(fromBridge(event)),
@@ -331,6 +374,7 @@ async function main(): Promise<void> {
       void draw();
     },
     onError: (message) => logOnPhone(`ブリッジのエラー: ${message}`),
+    onDictation: () => void takeVoice(),
   });
 
   // 通知（LINE・道案内）: ブリッジに決まった間隔で問い合わせる

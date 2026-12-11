@@ -191,6 +191,8 @@ function pageContent(page: PageRef, state: AppState, context: RenderContext): Pa
           'Watch: 手首の回転=戻る',
           'Watch: リューズ=上下',
           'Watch の右: 自動送り',
+          'Watch の長押し: 話す',
+          '話した指示はピンチで送る',
           'R1: タップ=決定',
           'R1: ダブルタップ=戻る',
           'R1: スワイプ=上下',

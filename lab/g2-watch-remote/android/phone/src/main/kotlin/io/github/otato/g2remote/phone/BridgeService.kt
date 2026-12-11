@@ -11,6 +11,8 @@ import android.content.pm.ServiceInfo
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.Wearable
@@ -18,6 +20,8 @@ import io.github.otato.g2remote.phone.bridge.Bridge
 import io.github.otato.g2remote.phone.bridge.BridgeHttpHandler
 import io.github.otato.g2remote.phone.bridge.InputOrigin
 import io.github.otato.g2remote.phone.bridge.LoopbackHttpServer
+import io.github.otato.g2remote.protocol.DictationMessage
+import io.github.otato.g2remote.protocol.DictationReply
 import io.github.otato.g2remote.protocol.RemoteProtocol
 import io.github.otato.g2remote.protocol.WatchMessage
 import kotlinx.coroutines.CoroutineScope
@@ -29,11 +33,12 @@ import kotlinx.coroutines.cancel
  * ブリッジの本体。フォアグラウンド サービスとして動かし、画面を消しても止まらないようにする。
  *
  * - Watch からのメッセージ（MessageClient）を受け取り、[Bridge.queue] に積む
+ * - Watch で話した文（MessageClient の sendRequest）を受け取り、[Bridge.dictations] にためて、結果を答える
  * - 127.0.0.1:[RemoteProtocol.BRIDGE_PORT] で待ち受け、Hub アプリの問い合わせに答える
  *
  * Watch からのメッセージは、このサービスが動いている間だけ受け取る（止めているときの操作は捨てる）。
  */
-class BridgeService : Service(), MessageClient.OnMessageReceivedListener {
+class BridgeService : Service(), MessageClient.OnMessageReceivedListener, MessageClient.RpcService {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var server: LoopbackHttpServer? = null
 
@@ -61,6 +66,7 @@ class BridgeService : Service(), MessageClient.OnMessageReceivedListener {
             onPoll = Bridge::markPolled,
             notifications = Bridge.notifications::snapshot,
             token = { settings.token },
+            dictations = Bridge.dictations,
         )
         val newServer = LoopbackHttpServer(RemoteProtocol.BRIDGE_PORT, handler, scope)
         try {
@@ -72,6 +78,7 @@ class BridgeService : Service(), MessageClient.OnMessageReceivedListener {
         }
         server = newServer
         Wearable.getMessageClient(this).addListener(this)
+        Wearable.getMessageClient(this).addRpcService(this, RemoteProtocol.DICTATION_PATH)
         Bridge.markRunning(true)
     }
 
@@ -81,8 +88,15 @@ class BridgeService : Service(), MessageClient.OnMessageReceivedListener {
         Bridge.push(message.input, InputOrigin.WATCH, message.sentAtMillis)
     }
 
+    override fun onRequest(nodeId: String, path: String, request: ByteArray): Task<ByteArray> {
+        if (path != RemoteProtocol.DICTATION_PATH) return Tasks.forResult(DictationReply.BAD_REQUEST.encode())
+        val message = DictationMessage.decode(request) ?: return Tasks.forResult(DictationReply.BAD_REQUEST.encode())
+        return Tasks.forResult(Bridge.receiveDictation(message.text, message.sentAtMillis).encode())
+    }
+
     override fun onDestroy() {
         Wearable.getMessageClient(this).removeListener(this)
+        Wearable.getMessageClient(this).removeRpcService(this)
         server?.stop()
         server = null
         scope.cancel()

@@ -1,6 +1,9 @@
 package io.github.otato.g2remote.phone.bridge
 
+import io.github.otato.g2remote.protocol.DictationCheck
+import io.github.otato.g2remote.protocol.DictationReply
 import io.github.otato.g2remote.protocol.RemoteInput
+import io.github.otato.g2remote.protocol.checkDictation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +22,8 @@ data class BridgeStatus(
     val notificationCount: Int = 0,
     /** 道案内が出ているか */
     val navigating: Boolean = false,
+    /** 最後に受け取った、話した文（中身は画面に出さず、時刻と字数だけ） */
+    val lastDictation: Dictation? = null,
 )
 
 /**
@@ -28,6 +33,7 @@ data class BridgeStatus(
 object Bridge {
     val queue = InputQueue()
     val notifications = NotificationStore()
+    val dictations = DictationStore()
 
     private val mutableStatus = MutableStateFlow(BridgeStatus())
     val status: StateFlow<BridgeStatus> = mutableStatus.asStateFlow()
@@ -36,6 +42,28 @@ object Bridge {
         val item = queue.push(input, origin, sentAtMillis)
         mutableStatus.update { it.copy(lastInput = item) }
     }
+
+    /**
+     * Watch で話した文を受け取る。G2 のアプリが少し前（[HUB_ALIVE_MILLIS] 以内）に問い合わせてきていれば、
+     * すぐ G2 に出るので [DictationReply.SHOWN]、そうでなければ [DictationReply.WAITING] を返す。
+     */
+    fun receiveDictation(raw: String, sentAtMillis: Long?, now: Long = System.currentTimeMillis()): DictationReply =
+        when (val check = checkDictation(raw)) {
+            DictationCheck.Empty -> DictationReply.EMPTY
+            is DictationCheck.TooLong -> DictationReply.TOO_LONG
+            is DictationCheck.Ok -> {
+                val item = dictations.push(check.text, sentAtMillis)
+                mutableStatus.update { it.copy(lastDictation = item) }
+                val polledAt = status.value.lastPollAtMillis
+                if (polledAt != null && now - polledAt <= HUB_ALIVE_MILLIS) DictationReply.SHOWN else DictationReply.WAITING
+            }
+        }
+
+    /**
+     * G2 のアプリが動いているとみなす、最後の問い合わせからの時間。
+     * Hub アプリは、ブリッジの待ち（最大 25 秒）が終わるたびに問い合わせ直す
+     */
+    private const val HUB_ALIVE_MILLIS = 35_000L
 
     fun markPolled() {
         mutableStatus.update { it.copy(lastPollAtMillis = System.currentTimeMillis()) }

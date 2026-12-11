@@ -7,6 +7,12 @@ wearCompose = "1.7.2"
 wear = "1.4.0"
 wearOngoing = "1.1.1"
 playServicesWearable = "20.0.1"
+# 話して指示を送るタイル（文字盤から横にスワイプして開く）
+wearTiles = "1.6.2"
+protolayout = "1.4.2"
+concurrentFutures = "1.3.0"
+# Watch に音声認識がないときの代わり（Wear OS の文字入力の画面。音声入力も選べる）
+wearInput = "1.2.0"
 coroutines = "1.11.0"
 activityCompose = "1.13.0"
 lifecycle = "2.11.0"
@@ -25,6 +31,10 @@ androidx-wear = { group = "androidx.wear", name = "wear", version.ref = "wear" }
 androidx-wear-ongoing = { group = "androidx.wear", name = "wear-ongoing", version.ref = "wearOngoing" }
 androidx-wear-compose-material3 = { group = "androidx.wear.compose", name = "compose-material3", version.ref = "wearCompose" }
 androidx-wear-compose-foundation = { group = "androidx.wear.compose", name = "compose-foundation", version.ref = "wearCompose" }
+androidx-wear-tiles = { group = "androidx.wear.tiles", name = "tiles", version.ref = "wearTiles" }
+androidx-wear-protolayout = { group = "androidx.wear.protolayout", name = "protolayout", version.ref = "protolayout" }
+androidx-concurrent-futures = { group = "androidx.concurrent", name = "concurrent-futures", version.ref = "concurrentFutures" }
+androidx-wear-input = { group = "androidx.wear", name = "wear-input", version.ref = "wearInput" }
 play-services-wearable = { group = "com.google.android.gms", name = "play-services-wearable", version.ref = "playServicesWearable" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }

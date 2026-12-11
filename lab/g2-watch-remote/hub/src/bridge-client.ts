@@ -24,13 +24,16 @@ export interface BridgeEvent {
 export interface BridgeBatch {
   next: number;
   events: BridgeEvent[];
+  /** Watch で話した文の、ブリッジでの最後の番号（中身は合言葉つきの /dictation で読む）。古いブリッジでは null */
+  dictation: number | null;
 }
 
 /** ブリッジの答えを確かめて読む。形が違えば null。 */
 export function parseBatch(json: unknown): BridgeBatch | null {
   if (typeof json !== 'object' || json === null) return null;
-  const { next, events } = json as { next?: unknown; events?: unknown };
+  const { next, events, dictation } = json as { next?: unknown; events?: unknown; dictation?: unknown };
   if (typeof next !== 'number' || !Array.isArray(events)) return null;
+  if (dictation !== undefined && typeof dictation !== 'number') return null;
   const parsed: BridgeEvent[] = [];
   for (const raw of events) {
     const e = raw as Partial<Record<keyof BridgeEvent, unknown>>;
@@ -46,12 +49,14 @@ export function parseBatch(json: unknown): BridgeBatch | null {
       receivedAt: e.receivedAt,
     });
   }
-  return { next, events: parsed };
+  return { next, events: parsed, dictation: dictation ?? null };
 }
 
 export interface BridgeClientOptions {
   onInput: (event: BridgeEvent) => void;
   onState: (state: BridgeState) => void;
+  /** Watch で話した文が、ブリッジに新しく届いた（起動前に届いていたものも含む） */
+  onDictation?: () => void;
   /** つながらなかったときの理由（同じ理由が続くときは最初の 1 回だけ） */
   onError?: (message: string) => void;
   baseUrl?: string;
@@ -109,6 +114,8 @@ export class BridgeClient {
   private async loop(): Promise<void> {
     // -1 は「今の番号だけ教えて」。起動前にたまっていた操作を実行しないため
     let after = -1;
+    // 知っている、話した文の番号。ブリッジは、これと違う番号になったら待たずに答える
+    let dictation: number | null = null;
     let failures = 0;
     while (this.running) {
       const controller = new AbortController();
@@ -116,7 +123,8 @@ export class BridgeClient {
       // ブリッジの待ちより少し長く待っても答えがなければ、つながりが切れたとみなす
       const timer = setTimeout(() => controller.abort(), this.waitMs + 5_000);
       try {
-        const response = await this.fetchFn(`${this.baseUrl}/events?after=${after}&wait=${this.waitMs}`, {
+        const known = dictation === null ? '' : `&dictation=${dictation}`;
+        const response = await this.fetchFn(`${this.baseUrl}/events?after=${after}&wait=${this.waitMs}${known}`, {
           signal: controller.signal,
           cache: 'no-store',
         });
@@ -128,6 +136,11 @@ export class BridgeClient {
         this.setState('connected');
         for (const event of batch.events) this.options.onInput(event);
         after = batch.next;
+        if (batch.dictation !== null && batch.dictation !== dictation) {
+          // 番号が 0 なら、まだ何も話していない。起動前に話した文は、ブリッジが 2 分までためている
+          if (batch.dictation > 0) this.options.onDictation?.();
+          dictation = batch.dictation;
+        }
       } catch (error) {
         if (!this.running) break;
         const message = String(error);

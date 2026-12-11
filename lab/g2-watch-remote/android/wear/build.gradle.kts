@@ -1,4 +1,5 @@
 // Pixel Watch のリモコン: ダブルピンチ・手首の回転・リューズ・画面のボタンで、G2 への操作をスマホへ送る。
+// 長押しかタイルで、Watch の音声入力で話した指示も送る（G2 で確かめてから Claude Code へ）。
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -48,6 +49,10 @@ dependencies {
     implementation(libs.androidx.wear.compose.foundation)
     implementation(libs.androidx.wear)
     implementation(libs.androidx.wear.ongoing)
+    implementation(libs.androidx.wear.input)
+    implementation(libs.androidx.wear.tiles)
+    implementation(libs.androidx.wear.protolayout)
+    implementation(libs.androidx.concurrent.futures)
     implementation(libs.play.services.wearable)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
