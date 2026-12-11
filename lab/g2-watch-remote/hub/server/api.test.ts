@@ -2,9 +2,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createRouter, type ApiServices } from './api.ts';
+import { createRouter, PROMPT_MAX_CHARS, type ApiServices } from './api.ts';
 import { EvenTerminalClient } from './claude/even-terminal.ts';
 import { ClaudeSessions } from './claude/sessions.ts';
+import { DocsService } from './docs.ts';
 import { GitHubService } from './github.ts';
 import { NewsService } from './news.ts';
 
@@ -32,10 +33,18 @@ describe('Claude Code の API', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  function services(now: number): ApiServices {
-    const fetchFn: typeof fetch = async (input) => {
+  /** Even Terminal に届いた POST（道と中身） */
+  let posted: { path: string; body: unknown }[];
+
+  function services(now: number, status: { code: number; state?: string } = { code: 200, state: 'awaiting' }): ApiServices {
+    posted = [];
+    const fetchFn: typeof fetch = async (input, init) => {
       const url = String(input);
-      if (url.includes('/status')) return Response.json({ state: 'awaiting' });
+      if (init?.method === 'POST') {
+        posted.push({ path: new URL(url).pathname, body: JSON.parse(String(init.body)) });
+        return Response.json({ ok: true }, { status: url.endsWith('/prompt') ? 202 : 200 });
+      }
+      if (url.includes('/status')) return Response.json({ state: status.state }, { status: status.code });
       return Response.json({
         state: 'awaiting',
         messages: [
@@ -53,6 +62,7 @@ describe('Claude Code の API', () => {
     };
     return {
       news: new NewsService(fetchFn),
+      docs: new DocsService(fetchFn),
       github: new GitHubService(async () => null, fetchFn),
       sessions: new ClaudeSessions(dir),
       evenTerminal: new EvenTerminalClient(() => ({ baseUrl: 'http://127.0.0.1:3456', token: 't' }), fetchFn, () => now),
@@ -82,6 +92,30 @@ describe('Claude Code の API', () => {
     await expect(post(`/claude/sessions/${ID}/question`, { answer: 'skip', toolUseId: 'toolu_1' })).rejects.toMatchObject({ status: 409 });
     // toolUseId がなければ、これまでどおり送る
     await expect(post(`/claude/sessions/${ID}/permission`, { decision: 'deny' })).resolves.toEqual({ ok: true });
+  });
+
+  describe('指示を送る', () => {
+    const post = (router: ReturnType<typeof createRouter>, body: unknown) =>
+      router.dispatch({ method: 'POST', path: `/claude/sessions/${ID}/prompt`, query: new URLSearchParams(), body });
+
+    it('前後の空白を除いて Even Terminal に送る。作業中・承認待ちなら順番待ちと返す', async () => {
+      await expect(post(createRouter(services(TOOL_AT, { code: 200, state: 'idle' })), { text: '  テストを直して\n' })).resolves.toEqual({ ok: true, queued: false });
+      expect(posted).toEqual([{ path: '/api/prompt', body: { sessionId: ID, text: 'テストを直して' } }]);
+      await expect(post(createRouter(services(TOOL_AT)), { text: '続けて' })).resolves.toEqual({ ok: true, queued: true });
+    });
+
+    it('Even Terminal が知らないセッション（ふつうの claude で開いたもの）には送らない', async () => {
+      await expect(post(createRouter(services(TOOL_AT, { code: 404 })), { text: '続けて' })).rejects.toMatchObject({ status: 409 });
+      expect(posted).toEqual([]);
+    });
+
+    it('空・長すぎる指示は送らない', async () => {
+      const router = createRouter(services(TOOL_AT, { code: 200, state: 'idle' }));
+      await expect(post(router, { text: '  ' })).rejects.toMatchObject({ status: 400 });
+      await expect(post(router, { text: 'あ'.repeat(PROMPT_MAX_CHARS + 1) })).rejects.toMatchObject({ status: 400 });
+      await expect(post(router, {})).rejects.toMatchObject({ status: 400 });
+      expect(posted).toEqual([]);
+    });
   });
 
   it('一覧は期限だけを足し（中身は送らない）、古いページは offset で読む', async () => {

@@ -269,4 +269,12 @@ export class EvenTerminalClient {
   interrupt(sessionId: string): Promise<{ ok: true }> {
     return this.post('/interrupt', { sessionId });
   }
+
+  /**
+   * 指示を送る。`even-terminal claude` のターミナルのセッションなら、その画面に入力する。
+   * 作業中なら、Even Terminal が順番待ちにして、いまの作業が終わってから渡す
+   */
+  prompt(sessionId: string, text: string): Promise<{ ok: true }> {
+    return this.post('/prompt', { sessionId, text });
+  }
 }

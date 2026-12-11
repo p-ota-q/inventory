@@ -65,6 +65,19 @@ describe('htmlToText', () => {
       ['■ はじめに', '一つ目の 段落。リンクです。', '・項目 1', '・項目 2', 'const a = 1;\n  const b = 2;', '行\n分け'].join('\n'),
     );
   });
+
+
+  it('表はセルを区切り、行ごとに分けたコード・Mermaid の図・画像の説明も読める', () => {
+    const fragment = JSDOM.fragment(
+      '<table><thead><tr><th>意味</th><th>操作</th></tr></thead><tbody><tr><td>決定</td><td>ピンチ</td></tr></tbody></table>' +
+        '<pre data-language="sh"><code><div class="ec-line"><div class="code"><span>cd</span> android</div></div>' +
+        '<div class="ec-line"><div class="code">\n</div></div><div class="ec-line"><div class="code">npm test</div></div></code></pre>' +
+        '<pre class="mermaid">flowchart LR\n  A --> B</pre><p><img src="a.png" alt="メニュー"></p>',
+    );
+    expect(htmlToText(fragment)).toBe(
+      ['意味 | 操作', '決定 | ピンチ', 'cd android\n\nnpm test', '【図（Mermaid）】\nflowchart LR\n  A --> B', '［画像: メニュー］'].join('\n'),
+    );
+  });
 });
 
 describe('extractArticle', () => {

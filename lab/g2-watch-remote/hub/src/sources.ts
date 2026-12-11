@@ -1,8 +1,13 @@
 import {
   after,
   articleKey,
+  branchesKey,
+  DOCS_KEY,
+  docsPageKey,
   feedKey,
   fileKey,
+  pullKey,
+  pullsKey,
   SESSION_PAGE_SIZE,
   SESSIONS_KEY,
   sessionKey,
@@ -10,6 +15,11 @@ import {
   splitRepoPath,
   treeKey,
   type ArticleData,
+  type BranchList,
+  type CheckSummary,
+  type DocLink,
+  type DocsIndex,
+  type DocsPageData,
   type Entry,
   type FeedData,
   type FeedList,
@@ -17,6 +27,10 @@ import {
   type LiveState,
   type Loadable,
   type PermissionPending,
+  type PullData,
+  type PullFile,
+  type PullList,
+  type PullState,
   type QuestionPending,
   type RepoList,
   type SessionData,
@@ -80,18 +94,31 @@ function answersOf(source: string): string[] {
   }
 }
 
+/**
+ * 同じデータから作る画面の source を、データのキーにする。
+ * - ドキュメントの目次の中の画面（`docs:s:…`・`docs:t:…`）は、目次（`docs`）から作る
+ * - PR のファイルの一覧・説明・差分（`gh:pullfiles:`・`gh:pullbody:`・`gh:pulldiff:…:番号`）は、PR（`gh:pull:`）から作る
+ */
+function baseKey(key: string): string {
+  if (key.startsWith('docs:s:') || key.startsWith('docs:t:')) return DOCS_KEY;
+  let rest: string | null;
+  if ((rest = after(key, 'gh:pullfiles:')) !== null || (rest = after(key, 'gh:pullbody:')) !== null) return `gh:pull:${rest}`;
+  if ((rest = after(key, 'gh:pulldiff:')) !== null) return `gh:pull:${rest.slice(0, rest.lastIndexOf(':'))}`;
+  return key;
+}
+
 /** メニューの source が使うデータのキー（通知は、ブリッジから読むので null） */
 export function dataKeyOfSource(source: string): string | null {
   if (source === 'notifications') return null;
   const id = claudeSessionId(source);
-  return id === null ? source : sessionKey(id);
+  return id === null ? baseKey(source) : sessionKey(id);
 }
 
 /** ページが使うデータのキー */
 export function dataKeyOfPage(page: PageRef): string | null {
   if (page.id !== 'doc' || !page.param) return null;
   const id = claudeSessionId(page.param);
-  return id === null ? page.param : sessionKey(id);
+  return id === null ? baseKey(page.param) : sessionKey(id);
 }
 
 /** いまの画面に要るデータのキー */
@@ -307,6 +334,183 @@ export function attentionItems(state: AppState): MenuItem[] {
   return items;
 }
 
+// ── ドキュメント（自分のドキュメントサイト） ─────────────────
+
+/** ニュースの一番上に置く、ドキュメントサイトへの入口（フィードを読む前から出す） */
+const DOCS_ENTRY: MenuItem = { kind: 'menu', label: 'inventory ドキュメント', menu: { title: 'ドキュメント', items: [], source: DOCS_KEY } };
+
+const docPageItem = (link: DocLink): MenuItem => ({ kind: 'page', label: link.title, page: 'doc', param: docsPageKey(link.path) });
+
+const STALE_INDEX: MenuItem = { kind: 'label', label: '（目次が変わった。戻って開き直す）' };
+
+/**
+ * ドキュメントサイトのメニュー。
+ * - `docs`: 一番上のページの見出し（やりたいことから探す・最近の更新・分野から探す）と「すべてのページ」
+ * - `docs:s:<見出し>` / `docs:s:<見出し>:<小見出し>`: その見出しの下のリンク
+ * - `docs:t:<0.2.1>`: サイドバーの木（数字は、上からたどる位置）
+ */
+function docsItems(source: string, index: DocsIndex): MenuItem[] {
+  if (source === DOCS_KEY) {
+    const items: MenuItem[] = index.sections.map((section, i) => ({
+      kind: 'menu',
+      label: section.title,
+      menu: { title: section.title, items: [], source: `docs:s:${i}` },
+    }));
+    items.push({ kind: 'menu', label: 'すべてのページ', menu: { title: 'すべてのページ', items: [], source: 'docs:t:' } });
+    return items;
+  }
+  const inSection = after(source, 'docs:s:');
+  if (inSection !== null) {
+    const [i, j] = inSection.split(':').map(Number);
+    const section = index.sections[i];
+    if (!section) return [STALE_INDEX];
+    if (j !== undefined) return section.groups[j]?.links.map(docPageItem) ?? [STALE_INDEX];
+    return [
+      ...section.links.map(docPageItem),
+      ...section.groups.map((group, k): MenuItem => ({
+        kind: 'menu',
+        label: group.title,
+        menu: { title: group.title, items: [], source: `docs:s:${i}:${k}` },
+      })),
+    ];
+  }
+  const inTree = after(source, 'docs:t:');
+  if (inTree === null) return [];
+  let nodes = index.tree;
+  for (const part of inTree ? inTree.split('.') : []) {
+    const node = nodes[Number(part)];
+    if (!node || !('children' in node)) return [STALE_INDEX];
+    nodes = node.children;
+  }
+  return nodes.map((node, k) =>
+    'children' in node
+      ? { kind: 'menu' as const, label: node.title, menu: { title: node.title, items: [], source: `docs:t:${inTree ? `${inTree}.` : ''}${k}` } }
+      : docPageItem(node),
+  );
+}
+
+// ── GitHub（ブランチ・PR） ─────────────────────────────
+
+/** コミットの番号（40 桁）は、頭の 7 桁だけ出す */
+const shortRef = (ref: string) => (/^[0-9a-f]{40}$/.test(ref) ? ref.slice(0, 7) : ref);
+
+const repoName = (repo: string) => repo.split('/')[1] ?? repo;
+
+const PULL_STATE_TEXT: Record<PullState, string> = { open: '開いている', merged: 'マージ済み', closed: '閉じた' };
+
+function pullStateText(pull: { state: PullState; draft: boolean }): string {
+  return pull.state === 'open' && pull.draft ? '下書き' : PULL_STATE_TEXT[pull.state];
+}
+
+/** 一覧の印（開いているものは印なし）。題名が切れないよう、短くする */
+const PULL_MARKS: Record<PullState, string> = { open: '', merged: '[済] ', closed: '[閉] ' };
+
+function pullMark(pull: { state: PullState; draft: boolean }): string {
+  return pull.state === 'open' && pull.draft ? '[下書き] ' : PULL_MARKS[pull.state];
+}
+
+function checksText(checks: CheckSummary | null): string {
+  if (!checks) return 'CI: 読めない';
+  if (checks.total === 0) return 'CI: なし';
+  const parts = [`成功 ${checks.success}`];
+  if (checks.failure > 0) parts.push(`失敗 ${checks.failure}`);
+  if (checks.pending > 0) parts.push(`実行中 ${checks.pending}`);
+  return `CI: ${parts.join(' / ')}`;
+}
+
+const FILE_STATUS: Record<string, string> = {
+  added: '追加',
+  removed: '削除',
+  modified: '変更',
+  renamed: '名前の変更',
+  copied: 'コピー',
+  changed: '変更',
+};
+
+/** PR の画面の source に付ける「owner/repo:番号」 */
+const pullId = (pull: PullData) => `${pull.repo}:${pull.number}`;
+
+function pullItems(pull: PullData): MenuItem[] {
+  const id = pullId(pull);
+  const items: MenuItem[] = [
+    { kind: 'page', label: '説明を読む', page: 'doc', param: `gh:pullbody:${id}` },
+    {
+      kind: 'menu',
+      label: `変更されたファイル（${pull.changedFiles}）`,
+      menu: { title: `#${pull.number} のファイル`, items: [], source: `gh:pullfiles:${id}` },
+    },
+    { kind: 'page', label: '差分をまとめて読む', page: 'doc', param: `gh:pulldiff:${id}:all` },
+  ];
+  // そのときのコミットで読む（マージしてブランチを消したあとも読める）
+  if (pull.headRepo && pull.headSha) {
+    items.push({
+      kind: 'menu',
+      label: `コードを読む（${pull.head}）`,
+      menu: { title: `${repoName(pull.headRepo)}@${pull.head}`, items: [], source: treeKey(pull.headRepo, '', pull.headSha) },
+    });
+  }
+  return items;
+}
+
+function pullFileItems(pull: PullData): MenuItem[] {
+  const id = pullId(pull);
+  const items: MenuItem[] = pull.files.map((file, index) => ({
+    kind: 'page' as const,
+    label: `${file.path.split('/').pop()}（${FILE_STATUS[file.status] ?? file.status} +${file.additions} -${file.deletions}）`,
+    page: 'doc' as const,
+    param: `gh:pulldiff:${id}:${index}`,
+  }));
+  if (pull.changedFiles > pull.files.length) items.push({ kind: 'label', label: `（ほか ${pull.changedFiles - pull.files.length} ファイルは PC で）` });
+  return items.length > 0 ? items : [{ kind: 'label', label: '（変更がない）' }];
+}
+
+function githubItems(source: string, value: unknown): MenuItem[] | null {
+  if (source.startsWith('gh:tree:')) {
+    const { repo, path, ref = null, entries } = value as TreeData;
+    const name = repoName(repo);
+    const where = ref ? `${name}@${shortRef(ref)}` : name;
+    const items: MenuItem[] = [];
+    // リポジトリの一番上（既定のブランチ）にだけ、PR とブランチの入口を置く
+    if (!path && !ref) {
+      items.push(
+        { kind: 'menu', label: 'PR', menu: { title: `${name} の PR`, items: [], source: pullsKey(repo) } },
+        { kind: 'menu', label: 'ブランチ', menu: { title: `${name} のブランチ`, items: [], source: branchesKey(repo) } },
+      );
+    }
+    if (entries.length === 0) items.push({ kind: 'label', label: '（空のフォルダ）' });
+    for (const entry of entries) {
+      items.push(
+        entry.type === 'dir'
+          ? { kind: 'menu', label: `${entry.name}/`, menu: { title: `${where}/${entry.path}`, items: [], source: treeKey(repo, entry.path, ref) } }
+          : { kind: 'page', label: entry.name, page: 'doc', param: fileKey(repo, entry.path, ref) },
+      );
+    }
+    return items;
+  }
+  if (source.startsWith('gh:branches:')) {
+    const { repo, defaultBranch, total, branches } = value as BranchList;
+    const items: MenuItem[] = branches.map((branch) => ({
+      kind: 'menu' as const,
+      label: `${branch.name}${branch.name === defaultBranch ? '（既定）' : ''}${branch.committedAt === null ? '' : ` ${dateTime(branch.committedAt)}`}`,
+      menu: { title: `${repoName(repo)}@${branch.name}`, items: [], source: treeKey(repo, '', branch.name) },
+    }));
+    if (total > branches.length) items.push({ kind: 'label', label: `（ほか ${total - branches.length} 本は PC で）` });
+    return items.length > 0 ? items : [{ kind: 'label', label: '（ブランチがない）' }];
+  }
+  if (source.startsWith('gh:pulls:')) {
+    const { repo, pulls } = value as PullList;
+    if (pulls.length === 0) return [{ kind: 'label', label: '（PR がない）' }];
+    return pulls.map((pull) => ({
+      kind: 'menu' as const,
+      label: `#${pull.number} ${pullMark(pull)}${pull.title}`,
+      menu: { title: `${repoName(repo)} #${pull.number}`, items: [], source: pullKey(repo, pull.number) },
+    }));
+  }
+  if (source.startsWith('gh:pull:')) return pullItems(value as PullData);
+  if (source.startsWith('gh:pullfiles:')) return pullFileItems(value as PullData);
+  return null;
+}
+
 // ── メニューの項目・見出し ─────────────────────────────
 
 /** データから作るメニューの項目。読めていなければ、理由の 1 行 */
@@ -317,15 +521,22 @@ export function sourceItems(source: string, state: AppState): MenuItem[] {
   const key = dataKeyOfSource(source);
   if (!key) return [];
   const value = valueOf<unknown>(state, key);
+  if (source === 'news') {
+    if (value === undefined) return [DOCS_ENTRY, { kind: 'label', label: placeholder(state, key) }];
+    return [
+      DOCS_ENTRY,
+      ...(value as FeedList).feeds.map((feed) => ({
+        kind: 'menu' as const,
+        label: feed.title,
+        menu: { title: feed.title, items: [], source: feedKey(feed.id) },
+      })),
+    ];
+  }
   if (value === undefined) return [{ kind: 'label', label: placeholder(state, key) }];
 
-  if (source === 'news') {
-    return (value as FeedList).feeds.map((feed) => ({
-      kind: 'menu' as const,
-      label: feed.title,
-      menu: { title: feed.title, items: [], source: feedKey(feed.id) },
-    }));
-  }
+  if (key === DOCS_KEY) return docsItems(source, value as DocsIndex);
+  const github = githubItems(source, value);
+  if (github) return github;
   if (source.startsWith('news:')) {
     const { items } = value as FeedData;
     if (items.length === 0) return [{ kind: 'label', label: '（記事がない）' }];
@@ -340,20 +551,6 @@ export function sourceItems(source: string, state: AppState): MenuItem[] {
       label: mine ? repo.fullName.split('/')[1] : repo.fullName,
       menu: { title: repo.fullName.split('/')[1], items: [], source: treeKey(repo.fullName, '') },
     }));
-  }
-  if (source.startsWith('gh:tree:')) {
-    const { repo, entries } = value as TreeData;
-    const name = repo.split('/')[1];
-    if (entries.length === 0) return [{ kind: 'label', label: '（空のフォルダ）' }];
-    return entries.map((entry) =>
-      entry.type === 'dir'
-        ? {
-            kind: 'menu' as const,
-            label: `${entry.name}/`,
-            menu: { title: `${name}/${entry.path}`, items: [], source: treeKey(repo, entry.path) },
-          }
-        : { kind: 'page' as const, label: entry.name, page: 'doc' as const, param: fileKey(repo, entry.path) },
-    );
   }
   if (source === SESSIONS_KEY || source.startsWith('cc:sessions:')) {
     const { sessions, offset = 0, total = 0 } = value as SessionList;
@@ -398,6 +595,15 @@ export function sourceHeader(menu: MenuNode, state: AppState, maxLines = 3): str
     const list = valueOf<SessionList>(state, SESSIONS_KEY);
     return list && list.evenTerminal !== 'connected' ? ['Even Terminal なし（読むだけ）'] : [];
   }
+  // PR: 状態と題名、CI の結果と変更の量
+  if (source.startsWith('gh:pull:')) {
+    const pull = valueOf<PullData>(state, source);
+    if (!pull) return [];
+    return [
+      truncate(`${pullStateText(pull)}: ${pull.title}`, LINE_UNITS),
+      truncate(`${checksText(pull.checks)}　+${pull.additions} -${pull.deletions}`, LINE_UNITS),
+    ];
+  }
   const id = claudeSessionId(source);
   if (id === null) return [];
   const data = valueOf<SessionData>(state, sessionKey(id));
@@ -431,19 +637,68 @@ export interface Doc {
   anchors?: number[];
 }
 
-/** 同じデータからは、同じ中身を使い回す（長い会話を毎回組み直さない） */
-const docCache = new WeakMap<object, Doc>();
+/**
+ * 同じデータからは、同じ中身を使い回す（長い会話を毎回組み直さない）。
+ * 1 つのデータから違う画面を作るとき（PR の説明と差分など）は、view で分ける
+ */
+const docCache = new WeakMap<object, Map<string, Doc>>();
 
-function cached(value: object, build: () => Doc): Doc {
-  const hit = docCache.get(value);
+function cached(value: object, build: () => Doc, view = ''): Doc {
+  let views = docCache.get(value);
+  if (!views) {
+    views = new Map();
+    docCache.set(value, views);
+  }
+  const hit = views.get(view);
   if (hit) return hit;
   const doc = build();
-  docCache.set(value, doc);
+  views.set(view, doc);
   return doc;
 }
 
 function articleDoc(article: ArticleData): Doc {
   return { title: article.site, lines: wrapText(`■ ${article.title}\n${article.text}`), ready: true };
+}
+
+function docsPageDoc(page: DocsPageData): Doc {
+  return { title: 'ドキュメント', lines: wrapText(`■ ${page.title}\n${page.text}`), ready: true };
+}
+
+/** 字下げを残して 1 行ずつ折り返す（コード・差分） */
+function codeLines(text: string): string[] {
+  return text.split('\n').flatMap((line) => wrapText(line.replace(/\t/g, '  ').replace(/\r$/, '')));
+}
+
+/** PR の説明。題名・状態・ブランチ・変更の量・CI の結果（失敗した名前）のあとに、本文 */
+function pullBodyDoc(pull: PullData): Doc {
+  const head = [
+    `■ #${pull.number} ${pull.title}`,
+    `${pullStateText(pull)}　作った人: ${pull.author}`,
+    `${pull.head} → ${pull.base}`,
+    `${pull.changedFiles} ファイル +${pull.additions} -${pull.deletions}`,
+    checksText(pull.checks),
+    ...(pull.checks?.failed ?? []).map((name) => `× ${name}`),
+  ];
+  return { title: `#${pull.number} の説明`, lines: [...wrapText(head.join('\n')), '', ...wrapText(pull.body.trim() || '（説明はない）')], ready: true };
+}
+
+function fileDiffLines(file: PullFile): string[] {
+  const name = file.previousPath ? `${file.previousPath} → ${file.path}` : file.path;
+  const head = wrapText(`■ ${name}（${FILE_STATUS[file.status] ?? file.status} +${file.additions} -${file.deletions}）`);
+  return [...head, ...(file.patch === null ? ['（差分を出せない: バイナリか、大きすぎる）'] : codeLines(file.patch))];
+}
+
+/** PR の差分。which: ファイルの番号か、all（全部をつなげる） */
+function pullDiffDoc(pull: PullData, which: string): Doc {
+  if (which === 'all') {
+    const lines = pull.files.flatMap((file, index) => (index === 0 ? fileDiffLines(file) : ['', ...fileDiffLines(file)]));
+    return { title: `#${pull.number} の差分`, lines: lines.length > 0 ? lines : ['（変更がない）'], ready: true };
+  }
+  const index = Number(which);
+  const file = pull.files[index];
+  if (!file) return { title: `#${pull.number} の差分`, lines: ['（ファイルが変わった。戻って開き直す）'], ready: true };
+  // 見出しにはファイルの名前（何ページ目かは、見出しの後ろに付く）
+  return { title: `#${pull.number} ${file.path.split('/').pop()}`, lines: fileDiffLines(file), ready: true };
 }
 
 function fileDoc(file: FileData): Doc {
@@ -492,8 +747,7 @@ function transcriptDoc(title: string, data: SessionData): Doc {
 
 /** 承認の中身（コマンド全体・差分）。コードと同じく、字下げを残して折り返す */
 function pendingDoc(pending: PermissionPending): Doc {
-  const lines = (pending.input ?? '').split('\n').flatMap((line) => wrapText(line.replace(/\t/g, '  ').replace(/\r$/, '')));
-  return { title: `${pending.toolName} の中身`, lines, ready: true };
+  return { title: `${pending.toolName} の中身`, lines: codeLines(pending.input ?? ''), ready: true };
 }
 
 /** ページ（読む画面）の中身 */
@@ -518,7 +772,14 @@ export function docOf(page: PageRef, state: AppState): Doc {
     return doc.title === title ? doc : { ...doc, title };
   }
   if (key.startsWith('article:')) return cached(value, () => articleDoc(value as ArticleData));
+  if (key.startsWith('docs:page:')) return cached(value, () => docsPageDoc(value as DocsPageData));
   if (key.startsWith('gh:file:')) return cached(value, () => fileDoc(value as FileData));
+  if (key.startsWith('gh:pull:') && page.param) {
+    const pull = value as PullData;
+    if (page.param.startsWith('gh:pullbody:')) return cached(value, () => pullBodyDoc(pull), 'body');
+    const which = page.param.slice(page.param.lastIndexOf(':') + 1);
+    return cached(value, () => pullDiffDoc(pull, which), `diff:${which}`);
+  }
   return { title: '', lines: [], ready: false };
 }
 
@@ -559,8 +820,13 @@ export function describeKey(key: string): string {
   if (article !== null) return article;
   const file = after(key, 'gh:file:');
   if (file !== null) {
-    const { repo, path } = splitRepoPath(file);
-    return `https://github.com/${repo}/blob/HEAD/${path}`;
+    const { repo, ref, path } = splitRepoPath(file);
+    return `https://github.com/${repo}/blob/${ref ?? 'HEAD'}/${path}`;
   }
-  return key;
+  const pull = after(baseKey(key), 'gh:pull:');
+  if (pull !== null) {
+    const { repo, path } = splitRepoPath(pull);
+    return `https://github.com/${repo}/pull/${path}`;
+  }
+  return after(key, 'docs:page:') ?? key;
 }

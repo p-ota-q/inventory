@@ -4,7 +4,8 @@
 // - 作り物の会話の記録を <出力先>/projects/C--dev-demo-app/ に書く（CLAUDE_CONFIG_DIR に渡す）
 // - Even Terminal の代わりに、承認を 1 件待っているふりをするサーバーを 127.0.0.1:3499 で動かす
 //   （本物と同じく、60 秒で「許可しない」になる。POST /demo/rearm で、承認待ちを作り直す。
-//   POST /demo/rearm?tool=edit なら、ファイルの書き換えの承認待ち）
+//   POST /demo/rearm?tool=edit なら、ファイルの書き換えの承認待ち。
+//   POST /api/prompt の指示は、会話の記録に書き足し、2 秒後に作り物の返事を書く）
 //
 // 使い方:
 //   node scripts/demo-claude.mjs <出力先のフォルダ>
@@ -109,6 +110,16 @@ function finish(decision) {
   console.log(`承認待ちが終わった: ${decision}`);
 }
 
+/** 指示を受け取ったふり（本物は Claude Code に渡す。ここでは会話の記録に書き、少しして返事を書く） */
+function receivePrompt(text) {
+  const now = () => new Date().toISOString();
+  appendFileSync(file, `${JSON.stringify({ type: 'user', cwd, timestamp: now(), message: { role: 'user', content: text } })}\n`);
+  setTimeout(() => {
+    const reply = { type: 'assistant', timestamp: now(), message: { content: [{ type: 'text', text: `（デモ）指示を受け取りました: ${text}` }] } };
+    appendFileSync(file, `${JSON.stringify(reply)}\n`);
+  }, 2_000);
+}
+
 const permission = {
   type: 'permission_request',
   toolName: 'Bash',
@@ -144,6 +155,12 @@ createServer((req, res) => {
     req.on('end', () => {
       console.log(`${url.pathname} ${body}`);
       if (url.pathname === '/demo/rearm') rearm(url.searchParams.get('tool') ?? 'bash');
+      if (url.pathname === '/api/prompt') {
+        const { text, sessionId: target } = JSON.parse(body || '{}');
+        if (target !== SESSION_ID) return json(res, 404, { error: `Claude session not found: ${target}` });
+        receivePrompt(String(text));
+        return json(res, 202, { ok: true, sessionId: target, provider: 'claude' });
+      }
       if (url.pathname === '/api/permission-response') {
         if (!pending) return json(res, 400, { error: 'no permission request is pending' });
         const { decision } = JSON.parse(body || '{}');
