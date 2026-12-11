@@ -34,7 +34,7 @@ class BridgeHttpHandlerTest {
         assertEquals(
             """{"next":2,"events":[""" +
                 """{"seq":1,"input":"tap","origin":"watch","sentAt":4900,"receivedAt":5000},""" +
-                """{"seq":2,"input":"long_press","origin":"phone","sentAt":null,"receivedAt":5000}]}""",
+                """{"seq":2,"input":"long_press","origin":"phone","sentAt":null,"receivedAt":5000}],"dictation":0}""",
             response.body,
         )
         assertEquals(1, polls)
@@ -44,7 +44,7 @@ class BridgeHttpHandlerTest {
     fun afterがなければ今の番号だけを返す() = runTest {
         queue.push(RemoteInput.TAP, InputOrigin.WATCH, null)
         val response = handler.handle(HttpRequest("GET", "/events", emptyMap()))
-        assertEquals("""{"next":1,"events":[]}""", response.body)
+        assertEquals("""{"next":1,"events":[],"dictation":0}""", response.body)
     }
 
     @Test

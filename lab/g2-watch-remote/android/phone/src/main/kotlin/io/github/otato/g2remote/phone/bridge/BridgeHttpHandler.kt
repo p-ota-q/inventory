@@ -1,5 +1,8 @@
 package io.github.otato.g2remote.phone.bridge
 
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+
 /** HTTP のリクエストのうち、ブリッジが見る部分（1 行目だけ）。 */
 data class HttpRequest(
     val method: String,
@@ -54,10 +57,13 @@ data class HttpResponse(
  * - `GET /events?after=<番号>&wait=<ミリ秒>`: [after] より新しい操作を返す（なければ最大 wait まで待つ）
  * - `GET /health`: 動いているかの確認
  * - `GET /notifications?token=<合言葉>`: 受け取った通知（LINE・道案内）
+ * - `GET /dictation?token=<合言葉>`: Watch で話した文（渡したら消す）
  *
- * 127.0.0.1 は、スマホの中のほかのアプリからも読める。通知には個人のメッセージが入るので、
- * `/notifications` だけは合言葉（ブリッジの画面に出る。G2 のアプリに 1 回だけ入れる）がないと答えない。
+ * 127.0.0.1 は、スマホの中のほかのアプリからも読める。通知と話した文には個人の内容が入るので、
+ * 合言葉（ブリッジの画面に出る。G2 のアプリに 1 回だけ入れる）がないと答えない。
  * 操作（`/events`）は個人の情報を含まないので、合言葉なしで答える。
+ * `/events` には、話した文の番号（`dictation`）だけを載せる。Hub アプリは番号が増えたら `/dictation` を読む。
+ * `/events?dictation=<知っている番号>` で問い合わせると、新しい文が届いたときも待ちを打ち切って答える。
  */
 class BridgeHttpHandler(
     private val queue: InputQueue,
@@ -65,6 +71,7 @@ class BridgeHttpHandler(
     private val onPoll: () -> Unit = {},
     private val notifications: () -> NotificationSnapshot = { NotificationSnapshot(0, emptyList(), null) },
     private val token: () -> String = { "" },
+    private val dictations: DictationStore = DictationStore(),
 ) {
     suspend fun handle(request: HttpRequest): HttpResponse {
         if (request.method == "OPTIONS") return HttpResponse(204, "No Content")
@@ -73,25 +80,43 @@ class BridgeHttpHandler(
             "/health" -> HttpResponse(200, "OK", """{"ok":true}""")
             "/events" -> events(request)
             "/notifications" -> notifications(request)
+            "/dictation" -> dictation(request)
             else -> HttpResponse(404, "Not Found", """{"error":"not_found"}""")
         }
     }
 
-    private fun notifications(request: HttpRequest): HttpResponse {
+    /** 合言葉が合うか（合言葉がまだ決まっていないときは、誰にも答えない） */
+    private fun authorized(request: HttpRequest): Boolean {
         val expected = token()
         val given = request.query["token"].orEmpty()
-        val ok = expected.isNotEmpty() &&
+        return expected.isNotEmpty() &&
             java.security.MessageDigest.isEqual(expected.toByteArray(), given.toByteArray())
-        if (!ok) return HttpResponse(401, "Unauthorized", """{"error":"token"}""")
+    }
+
+    private fun unauthorized() = HttpResponse(401, "Unauthorized", """{"error":"token"}""")
+
+    private fun notifications(request: HttpRequest): HttpResponse {
+        if (!authorized(request)) return unauthorized()
         return HttpResponse(200, "OK", notifications().toJson())
+    }
+
+    private fun dictation(request: HttpRequest): HttpResponse {
+        if (!authorized(request)) return unauthorized()
+        return HttpResponse(200, "OK", dictations.take().toJson(dictations.latest.value))
     }
 
     private suspend fun events(request: HttpRequest): HttpResponse {
         onPoll()
         val after = request.query["after"]?.toLongOrNull() ?: -1L
         val waitMillis = (request.query["wait"]?.toLongOrNull() ?: DEFAULT_WAIT_MILLIS).coerceIn(0, MAX_WAIT_MILLIS)
-        val batch = queue.awaitAfter(after, waitMillis)
-        return HttpResponse(200, "OK", batch.toJson())
+        // Hub アプリが知らない、話した文があれば待たずに答える。なければ、届いたときに待ちを打ち切る
+        val known = request.query["dictation"]?.toLongOrNull()
+        val batch = when {
+            known == null -> queue.awaitAfter(after, waitMillis)
+            dictations.latest.value != known -> queue.awaitAfter(after, 0)
+            else -> queue.awaitAfter(after, waitMillis, dictations.latest.filter { it != known }.map { })
+        }
+        return HttpResponse(200, "OK", batch.toJson(dictations.latest.value))
     }
 
     companion object {
@@ -102,8 +127,11 @@ class BridgeHttpHandler(
     }
 }
 
-/** 中身は決まった文字（英数字と _）だけなので、ライブラリを使わずに組み立てる。 */
-internal fun InputBatch.toJson(): String = buildString {
+/**
+ * 中身は決まった文字（英数字と _）だけなので、ライブラリを使わずに組み立てる。
+ * [dictation]: 最後に受け取った、話した文の番号（中身は載せない）
+ */
+internal fun InputBatch.toJson(dictation: Long): String = buildString {
     append("""{"next":""").append(next).append(""","events":[""")
     events.forEachIndexed { index, item ->
         if (index > 0) append(',')
@@ -114,5 +142,5 @@ internal fun InputBatch.toJson(): String = buildString {
         append(""","receivedAt":""").append(item.receivedAtMillis)
         append('}')
     }
-    append("]}")
+    append("""],"dictation":""").append(dictation).append('}')
 }

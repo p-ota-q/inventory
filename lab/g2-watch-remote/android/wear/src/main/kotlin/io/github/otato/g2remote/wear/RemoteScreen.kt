@@ -55,18 +55,28 @@ private const val PRESS_FLASH_MILLIS = 150L
  * - ダブルピンチ＝決定、手首の回転＝戻る（Pixel Watch 本来の意味のまま。モードで変えない）
  * - 画面は真ん中・上・下・左・右の 5 つに大きく分け、見ずに押せるようにする（[PadZone]）
  * - リューズ → 上下（時計回りで上。2026-12-08、実機で本人の好みに合わせた）
+ * - 画面の長押し → 音声入力（[onVoice]）。話した文は G2 に出て、そこで確かめて送る
  *
  * ジェスチャーの受け取りは、常時表示（アンビエント）の間も外さない（画面の中身だけを切り替える）。
  * 外すと、手首を上げた直後や起動直後に、手首の回転がシステムの「戻る」に回り、アプリが閉じてしまった。
  */
 @Composable
-fun RemoteScreen(sender: RemoteSender, ambient: Boolean, onExit: () -> Unit) {
+fun RemoteScreen(
+    sender: RemoteSender,
+    ambient: Boolean,
+    /** 話した文の結果。あれば、一番下の行に出す */
+    notice: String?,
+    onVoice: () -> Unit,
+    onClearNotice: () -> Unit,
+    onExit: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     var lastSent by remember { mutableStateOf<RemoteInput?>(null) }
     var lastResult by remember { mutableStateOf<SendResult?>(null) }
     val send: (RemoteInput) -> Unit = { input ->
         lastSent = input
         lastResult = null
+        onClearNotice()
         scope.launch { lastResult = sender.send(input) }
     }
 
@@ -84,7 +94,7 @@ fun RemoteScreen(sender: RemoteSender, ambient: Boolean, onExit: () -> Unit) {
             if (ambient) {
                 AmbientContent()
             } else {
-                Pad(send = send, status = statusText(lastSent, lastResult))
+                Pad(send = send, onVoice = onVoice, status = notice ?: statusText(lastSent, lastResult))
             }
         }
     }
@@ -142,9 +152,10 @@ private fun GestureSurface(send: (RemoteInput) -> Unit, content: @Composable () 
 
 /**
  * 5 つに分けた操作の画面。どこを押したかは振動でもわかるようにする（真ん中だけ強め）。
+ * どこでも長押しすると、音声入力を開く。
  */
 @Composable
-private fun Pad(send: (RemoteInput) -> Unit, status: String) {
+private fun Pad(send: (RemoteInput) -> Unit, onVoice: () -> Unit, status: String) {
     val haptics = LocalHapticFeedback.current
     var pressed by remember { mutableStateOf<PadZone?>(null) }
     LaunchedEffect(pressed) {
@@ -162,7 +173,12 @@ private fun Pad(send: (RemoteInput) -> Unit, status: String) {
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(Unit) {
-                detectTapGestures { offset ->
+                detectTapGestures(
+                    onLongPress = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onVoice()
+                    },
+                ) { offset ->
                     val zone = padZoneAt(offset.x, offset.y, size.width.toFloat(), size.height.toFloat())
                     pressed = zone
                     haptics.performHapticFeedback(
@@ -254,7 +270,7 @@ private fun AmbientContent() {
 
 /** どの操作が届いたか・送れたかを、失敗したときも出す（実機でジェスチャーを確かめるため） */
 private fun statusText(lastSent: RemoteInput?, result: SendResult?): String = when {
-    lastSent == null -> "ピンチ=決定 手首=戻る"
+    lastSent == null -> "ピンチ=決定 手首=戻る\n長押し=話す"
     result == null -> "送信中: ${label(lastSent)}"
     result is SendResult.Sent -> "送信: ${label(lastSent)}"
     result is SendResult.NoBridge -> "ブリッジなし"

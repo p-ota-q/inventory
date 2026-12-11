@@ -1,8 +1,12 @@
 package io.github.otato.g2remote.phone.bridge
 
 import io.github.otato.g2remote.protocol.RemoteInput
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** どこから来た操作か。Hub アプリでの表示と、出どころ別の扱い（Watch からは終了させない など）に使う。 */
@@ -65,11 +69,15 @@ class InputQueue(
     /**
      * [after] より新しい操作を返す。まだなければ、届くまで最大 [timeoutMillis] 待つ。
      * [after] が負のとき（Hub アプリの起動直後）は、待たずに今の番号だけを返す。
+     * [wakeUp] に値が流れたときも、待ちを打ち切って返す（話した文が届いたとき）。
      */
-    suspend fun awaitAfter(after: Long, timeoutMillis: Long): InputBatch {
+    suspend fun awaitAfter(after: Long, timeoutMillis: Long, wakeUp: Flow<Unit>? = null): InputBatch {
         val current = latestSeq.value
         if (after < 0 || after > current) return InputBatch(emptyList(), current)
-        withTimeoutOrNull(timeoutMillis) { latestSeq.first { it > after } }
+        withTimeoutOrNull(timeoutMillis) {
+            val inputs = latestSeq.filter { it > after }.map { }
+            if (wakeUp == null) inputs.first() else merge(inputs, wakeUp).first()
+        }
         return snapshotAfter(after)
     }
 

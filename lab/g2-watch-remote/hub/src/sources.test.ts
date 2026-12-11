@@ -21,7 +21,7 @@ import {
   type SessionList,
 } from './data';
 import type { RemoteInput } from './input';
-import { currentFrame, entriesOf, initialState, reduce, withData, type AppState } from './menu';
+import { currentFrame, entriesOf, initialState, reduce, tick, VOICE_SEND_GUARD_MS, withData, withVoice, type AppState } from './menu';
 import { PcApi, PcApiError } from './pc-api';
 import { lineCount, MAX_LINES, pageCount, render } from './render';
 import { requiredKeys, settlePage } from './sources';
@@ -247,6 +247,103 @@ describe('GitHub のブランチ・PR', () => {
     // そのときのコミットで読む
     const code = choose(state, 'コードを読む（claude/fix）');
     expect(requiredKeys(code)).toEqual([treeKey('me/app', '', 'a'.repeat(40))]);
+  });
+});
+
+describe('話した指示（Watch の音声入力）', () => {
+  const ID2 = '22222222-2222-4222-8222-222222222222';
+  const live = (patch: Partial<LiveState> = {}): LiveState => ({ connected: true, managed: true, state: 'idle', pending: null, ...patch });
+  const sessions = (...items: [string, string, LiveState | null][]): SessionList => ({
+    evenTerminal: 'connected',
+    sessions: items.map(([id, project, sessionLive]) => ({ id, project, title: '作業', updatedAt: T0, sizeBytes: 1, live: sessionLive })),
+  });
+  const labels = (state: AppState) => entriesOf(state).map((entry) => ('label' in entry ? entry.label : entry.kind));
+
+  it('見ていたセッションを送り先にして、決定 1 回で送る。送ったら元の画面に戻る', () => {
+    let state = choose(initialState(T0), 'Claude Code');
+    state = put(state, SESSIONS_KEY, sessions([ID, 'inv', live()], [ID2, 'other', live()]));
+    state = choose(state, 'inv: 作業');
+    state = put(state, sessionKey(ID), { entries: [{ kind: 'user', text: '前の指示', at: null }], live: live() });
+    state = choose(state, '最新を読む');
+
+    state = withVoice(state, 'README の誤字を直して', T0);
+    expect(state.page).toBeNull();
+    expect(requiredKeys(state)).toEqual([SESSIONS_KEY]);
+    expect(lines(state).slice(1, 6)).toEqual([
+      '「README の誤字を直して」',
+      '  ← 戻る',
+      '> 送る: inv',
+      '  ほかのセッションに送る >',
+      '  全文を読む',
+    ]);
+    // 文を読む間、自動送りは止まる
+    expect(tick(state, T0 + 3_000)).toBe(state);
+
+    const result = press(state, 'tap', T0 + VOICE_SEND_GUARD_MS);
+    expect(result.effect).toBe('action');
+    expect(result.action).toEqual({ type: 'prompt', sessionId: ID, text: 'README の誤字を直して' });
+    expect(currentFrame(result.state).menu.source).toBe(`cc:session:${ID}`);
+  });
+
+  it('見ていないときは、送れるセッションが 1 つならそこへ。2 つ以上なら選ぶ', () => {
+    const one = withVoice(put(initialState(T0), SESSIONS_KEY, sessions([ID, 'inv', live({ managed: false })], [ID2, 'other', live()])), '指示', T0);
+    expect(labels(one)).toEqual(['← 戻る', '送る: other', 'ほかのセッションに送る', '全文を読む']);
+
+    let two = withVoice(put(initialState(T0), SESSIONS_KEY, sessions([ID, 'inv', live()], [ID2, 'other', live()], [ID2, 'old', null])), '指示', T0);
+    expect(labels(two)).toEqual(['← 戻る', '送り先を選ぶ', '全文を読む']);
+    two = choose(two, '送り先を選ぶ');
+    // Even Terminal で動いていないセッション（old）は出さない
+    expect(lines(two)[1]).toBe('Even Terminal で開いたものだけ');
+    expect(labels(two)).toEqual(['← 戻る', 'inv', 'other']);
+    const result = press(press(two, 'scroll_down').state, 'scroll_down');
+    const sent = press(result.state, 'tap', T0 + VOICE_SEND_GUARD_MS);
+    expect(sent.action).toEqual({ type: 'prompt', sessionId: ID2, text: '指示' });
+    // 送り先の画面と確かめる画面を閉じて、一番上に戻る
+    expect(sent.state.stack).toHaveLength(1);
+  });
+
+  it('送れるセッションがなければ、そう出す', () => {
+    let state = withVoice(put(initialState(T0), SESSIONS_KEY, sessions([ID, 'inv', live({ managed: false })])), '指示', T0);
+    state = choose(state, '送り先を選ぶ');
+    expect(labels(state)).toEqual(['← 戻る', '（送れるセッションがない）']);
+  });
+
+  it('全文を読める。長すぎる指示は送れない', () => {
+    const text = 'テストを足して、型を確かめて、README も直す。'.repeat(4);
+    let state = withVoice(put(initialState(T0), SESSIONS_KEY, sessions([ID, 'inv', live()])), text, T0);
+    expect(lines(state).slice(1, 4).every((line) => line.length > 0)).toBe(true);
+    state = choose(state, '全文を読む');
+    expect(lines(state).join('').replace(/\s/g, '')).toContain('READMEも直す。テストを足して');
+
+    const long = withVoice(initialState(T0), 'あ'.repeat(2_001), T0);
+    expect(labels(long)).toEqual(['← 戻る', '長すぎる（2000 字まで）']);
+  });
+
+  it('確かめる画面が出た直後や、文が置き換わった直後の決定では送らない', () => {
+    let state = withVoice(put(initialState(T0), SESSIONS_KEY, sessions([ID, 'inv', live()])), '最初の指示', T0);
+    const early = press(state, 'tap', T0 + VOICE_SEND_GUARD_MS - 1);
+    expect(early.effect).toBe('none');
+    expect(early.state.notice).toBe('文を確かめてから、もう一度決定');
+    // 画面とカーソルはそのまま（もう一度決定すれば送れる）
+    expect(labels(early.state)[1]).toBe('送る: inv');
+    expect(currentFrame(early.state).cursor).toBe(1);
+
+    // 言い直しで中身が置き換わったら、また待つ
+    state = withVoice(early.state, '言い直した指示', T0 + 2_000);
+    expect(press(state, 'tap', T0 + 2_000 + VOICE_SEND_GUARD_MS - 1).effect).toBe('none');
+    const sent = press(state, 'tap', T0 + 2_000 + VOICE_SEND_GUARD_MS);
+    expect(sent.action).toEqual({ type: 'prompt', sessionId: ID, text: '言い直した指示' });
+  });
+
+  it('確かめる画面を開いたまま次の指示が来たら、中身を置き換える（送り先の候補は残す）', () => {
+    let state = choose(initialState(T0), 'Claude Code');
+    state = put(state, SESSIONS_KEY, sessions([ID, 'inv', live()], [ID2, 'other', live()]));
+    state = choose(state, 'other: 作業');
+    state = withVoice(state, '最初の指示', T0);
+    state = withVoice(state, '言い直した指示', T0 + 1_000);
+    expect(state.stack.filter((frame) => frame.menu.source === 'voice')).toHaveLength(1);
+    expect(state.voice).toEqual({ text: '言い直した指示', sessionId: ID2, at: T0 + 1_000 });
+    expect(labels(state)[1]).toBe('送る: other');
   });
 });
 

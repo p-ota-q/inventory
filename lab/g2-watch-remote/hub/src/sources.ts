@@ -38,7 +38,8 @@ import {
   type SessionList,
   type TreeData,
 } from './data';
-import type { AppState, MenuItem, MenuNode, PageRef } from './menu';
+import { PROMPT_MAX_CHARS } from './dictation';
+import type { AppState, MenuItem, MenuNode, PageRef, VoiceDraft } from './menu';
 import { dateTime, LINE_UNITS, maxTop, PAGE_BODY_LINES, pagesOf, truncate, wrapText } from './text';
 
 /**
@@ -110,13 +111,15 @@ function baseKey(key: string): string {
 /** メニューの source が使うデータのキー（通知は、ブリッジから読むので null） */
 export function dataKeyOfSource(source: string): string | null {
   if (source === 'notifications') return null;
+  // 話した指示の画面は、送り先を決めるのに、セッションの一覧を読む
+  if (source === VOICE_SOURCE || source === VOICE_TARGETS_SOURCE) return SESSIONS_KEY;
   const id = claudeSessionId(source);
   return id === null ? baseKey(source) : sessionKey(id);
 }
 
 /** ページが使うデータのキー */
 export function dataKeyOfPage(page: PageRef): string | null {
-  if (page.id !== 'doc' || !page.param) return null;
+  if (page.id !== 'doc' || !page.param || page.param === VOICE_TEXT_PAGE) return null;
   const id = claudeSessionId(page.param);
   return id === null ? baseKey(page.param) : sessionKey(id);
 }
@@ -334,6 +337,72 @@ export function attentionItems(state: AppState): MenuItem[] {
   return items;
 }
 
+// ── 話した指示（Watch の音声入力） ─────────────────────
+
+/** 話した指示を確かめる画面 */
+export const VOICE_SOURCE = 'voice';
+
+/** 送り先を選ぶ画面 */
+const VOICE_TARGETS_SOURCE = 'voice:to';
+
+/** 話した指示の全文を読むページ */
+const VOICE_TEXT_PAGE = 'voice:text';
+
+/** いま見ている Claude Code のセッション（開いているページ、上の階層の順に探す） */
+export function viewedSessionId(state: AppState): string | null {
+  const fromPage = state.page?.param ? claudeSessionId(state.page.param) : null;
+  if (fromPage !== null) return fromPage;
+  for (let i = state.stack.length - 1; i >= 0; i -= 1) {
+    const source = state.stack[i].menu.source;
+    const id = source ? claudeSessionId(source) : null;
+    if (id !== null) return id;
+  }
+  return null;
+}
+
+/**
+ * 指示を送れるセッション（Even Terminal が動かしているもの。一覧の新しい順）。
+ * ほかのセッションは、PC 側の API が断る（同じ会話に 2 つのプロセスが書き込まないように）
+ */
+function promptTargets(state: AppState): SessionInfo[] {
+  return (valueOf<SessionList>(state, SESSIONS_KEY)?.sessions ?? []).filter((session) => session.live?.connected && session.live.managed);
+}
+
+/** 送り先: 見ていたセッションに送れるならそれ、送れるセッションが 1 つだけならそれ */
+function voiceTarget(state: AppState, voice: VoiceDraft): SessionInfo | null {
+  const targets = promptTargets(state);
+  return targets.find((session) => session.id === voice.sessionId) ?? (targets.length === 1 ? targets[0] : null);
+}
+
+function voiceItems(source: string, state: AppState): MenuItem[] {
+  const voice = state.voice;
+  if (!voice) return [{ kind: 'label', label: '（話した指示はない）' }];
+  if (voice.text.length > PROMPT_MAX_CHARS) return [{ kind: 'label', label: `長すぎる（${PROMPT_MAX_CHARS} 字まで）` }];
+  const prompt = (session: SessionInfo, label: string, popAfter: number): MenuItem => ({
+    kind: 'action',
+    label,
+    action: { type: 'prompt', sessionId: session.id, text: voice.text },
+    popAfter,
+  });
+  if (source === VOICE_TARGETS_SOURCE) {
+    const targets = promptTargets(state);
+    if (targets.length > 0) return targets.map((session) => prompt(session, session.project || session.title, 2));
+    return [{ kind: 'label', label: valueOf(state, SESSIONS_KEY) ? '（送れるセッションがない）' : placeholder(state, SESSIONS_KEY) }];
+  }
+  const target = voiceTarget(state, voice);
+  const items: MenuItem[] = [];
+  if (target) items.push(prompt(target, `送る: ${target.project || target.title}`, 1));
+  items.push(
+    { kind: 'menu', label: target ? 'ほかのセッションに送る' : '送り先を選ぶ', menu: { title: '送り先', items: [], source: VOICE_TARGETS_SOURCE } },
+    { kind: 'page', label: '全文を読む', page: 'doc', param: VOICE_TEXT_PAGE },
+  );
+  return items;
+}
+
+function voiceDoc(state: AppState): Doc {
+  return { title: '話した指示', lines: state.voice ? wrapText(state.voice.text) : ['（話した指示はない）'], ready: true };
+}
+
 // ── ドキュメント（自分のドキュメントサイト） ─────────────────
 
 /** ニュースの一番上に置く、ドキュメントサイトへの入口（フィードを読む前から出す） */
@@ -515,6 +584,7 @@ function githubItems(source: string, value: unknown): MenuItem[] | null {
 
 /** データから作るメニューの項目。読めていなければ、理由の 1 行 */
 export function sourceItems(source: string, state: AppState): MenuItem[] {
+  if (source === VOICE_SOURCE || source === VOICE_TARGETS_SOURCE) return voiceItems(source, state);
   const claude = claudeItems(source, state);
   if (claude) return claude;
 
@@ -595,6 +665,8 @@ export function sourceHeader(menu: MenuNode, state: AppState, maxLines = 3): str
     const list = valueOf<SessionList>(state, SESSIONS_KEY);
     return list && list.evenTerminal !== 'connected' ? ['Even Terminal なし（読むだけ）'] : [];
   }
+  if (source === VOICE_SOURCE) return state.voice ? fit(`「${state.voice.text}」`) : [];
+  if (source === VOICE_TARGETS_SOURCE) return ['Even Terminal で開いたものだけ'];
   // PR: 状態と題名、CI の結果と変更の量
   if (source.startsWith('gh:pull:')) {
     const pull = valueOf<PullData>(state, source);
@@ -752,6 +824,7 @@ function pendingDoc(pending: PermissionPending): Doc {
 
 /** ページ（読む画面）の中身 */
 export function docOf(page: PageRef, state: AppState): Doc {
+  if (page.param === VOICE_TEXT_PAGE) return voiceDoc(state);
   const key = dataKeyOfPage(page);
   if (!key) return { title: '', lines: [], ready: false };
   const pendingId = page.param ? after(page.param, 'cc:pending:') : null;

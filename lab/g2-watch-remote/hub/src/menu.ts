@@ -1,7 +1,7 @@
 import { SESSIONS_KEY, type Loadable } from './data';
 import { isFromGlasses, type ReceivedInput } from './input';
 import type { BridgeNote, NotificationStatus } from './notifications';
-import { attentionItems, sourceItems } from './sources';
+import { attentionItems, sourceItems, viewedSessionId, VOICE_SOURCE } from './sources';
 import { maxTop, PAGE_BODY_LINES } from './text';
 
 /**
@@ -58,12 +58,23 @@ export interface MenuNode {
   attention?: boolean;
 }
 
-/** PC に頼む操作（Claude Code の承認・質問への答え・中断） */
+/** PC に頼む操作（Claude Code の承認・質問への答え・中断・指示） */
 export type Action =
   /** toolUseId: 答える承認・質問。待ちが別のものに変わっていたら、PC 側の API が断る */
   | { type: 'permission'; sessionId: string; decision: string; toolUseId?: string }
   | { type: 'question'; sessionId: string; answer: string; toolUseId?: string }
-  | { type: 'interrupt'; sessionId: string };
+  | { type: 'interrupt'; sessionId: string }
+  /** Watch で話した指示を送る */
+  | { type: 'prompt'; sessionId: string; text: string };
+
+/** Watch で話した、Claude Code への指示（G2 で確かめてから送る） */
+export interface VoiceDraft {
+  text: string;
+  /** 話したときに見ていた Claude Code のセッション（送り先の候補） */
+  sessionId: string | null;
+  /** 受け取った時刻 */
+  at: number;
+}
 
 export type MenuItem =
   | { kind: 'page'; label: string; page: PageId; param?: string; follow?: boolean; anchor?: number }
@@ -82,6 +93,9 @@ export const BACK_ENTRY: MenuEntry = { kind: 'back', label: '← 戻る' };
 export const NOTIFICATIONS_MENU: MenuNode = { title: '通知', items: [], source: 'notifications' };
 
 export const CLAUDE_MENU: MenuNode = { title: 'Claude Code', items: [], source: 'cc:sessions' };
+
+/** 話した指示を確かめる画面（中身は sources.ts の voiceItems） */
+export const VOICE_MENU: MenuNode = { title: '話した指示', items: [], source: VOICE_SOURCE };
 
 export const ROOT_MENU: MenuNode = {
   title: 'G2 リモコン',
@@ -150,6 +164,12 @@ export const MANUAL_PAUSE_MS = 4000;
  */
 export const SELECT_GRACE_MS = 500;
 
+/**
+ * 話した指示の確かめる画面が出て（中身が置き換わって）から、この時間は決定でも送らない。
+ * 画面が出る前の画面に向けた決定や、文が言い直された直後の決定で、読まないまま送らないため
+ */
+export const VOICE_SEND_GUARD_MS = 1500;
+
 export interface MenuFrame {
   menu: MenuNode;
   cursor: number;
@@ -181,6 +201,8 @@ export interface AppState {
   notes: NotesState;
   /** PC から読んだデータ（キーごと。data.ts） */
   data: Record<string, Loadable>;
+  /** Watch で話した指示（送るか、やめるまで持つ） */
+  voice: VoiceDraft | null;
 }
 
 /** exit: アプリを閉じる、action: PC に頼む（[ReduceResult.action]） */
@@ -215,6 +237,7 @@ export function initialState(now: number, auto: AutoAdvance = DEFAULT_AUTO_ADVAN
     lastAuto: null,
     notes: { status: 'loading', messages: [], navigation: null },
     data: {},
+    voice: null,
   };
 }
 
@@ -319,6 +342,31 @@ function followAttention(before: AppState, next: AppState, now: number): AppStat
   return { ...next, stack };
 }
 
+/**
+ * Watch で話した指示を受け取り、確かめる画面を一番上に重ねる（読んでいたページは閉じる）。
+ *
+ * - 送り先の候補は、いま見ている Claude Code のセッション
+ * - 確かめる画面を開いている間に次の指示が来たら、中身を置き換える（送り先の候補はそのまま）
+ * - カーソルは「送る」に置き、自動送りを少し止める（文を読んでから、ピンチで送れるように）
+ * - 出てから [VOICE_SEND_GUARD_MS] の間は、決定でも送らない（[reduce]）
+ */
+export function withVoice(state: AppState, text: string, now: number): AppState {
+  const reopening = currentFrame(state).menu.source === VOICE_MENU.source;
+  const stack = reopening ? state.stack.slice(0, -1) : state.stack;
+  const sessionId = reopening && state.voice ? state.voice.sessionId : viewedSessionId(state);
+  const next: AppState = {
+    ...state,
+    voice: { text, sessionId, at: now },
+    page: null,
+    stack: [...stack, { menu: VOICE_MENU, cursor: 0 }],
+    changedAt: now,
+    manualAt: now,
+    lastAuto: null,
+  };
+  const send = entriesOf(next).findIndex((entry) => entry.kind === 'action');
+  return send >= 0 ? withCursor(next, send) : next;
+}
+
 export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv): ReduceResult {
   const { now } = env;
   const log = [received, ...state.log].slice(0, LOG_SIZE);
@@ -389,6 +437,9 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
           return changed({ ...at, page });
         }
         case 'action': {
+          if (entry.action.type === 'prompt' && state.voice && now - state.voice.at < VOICE_SEND_GUARD_MS) {
+            return none({ ...at, notice: '文を確かめてから、もう一度決定' });
+          }
           const popped = entry.popAfter ? at.stack.slice(0, Math.max(1, at.stack.length - entry.popAfter)) : at.stack;
           return { state: { ...backTo(at, popped), changedAt: now, lastAuto: null }, effect: 'action', action: entry.action };
         }

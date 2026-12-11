@@ -118,6 +118,11 @@ private fun BridgeScreen(status: BridgeStatus, settings: BridgeSettings) {
                 },
             )
             Text("Hub アプリの最終アクセス: ${status.lastPollAtMillis?.let { ago(now, it) } ?: "まだない"}")
+            // 話した文の中身は出さない（画面をのぞかれても指示が読めないように）
+            Text(
+                status.lastDictation?.let { "最後に話した指示: ${it.text.length} 字（${ago(now, it.receivedAtMillis)}）" }
+                    ?: "最後に話した指示: まだない",
+            )
             if (status.running) {
                 OutlinedButton(onClick = { BridgeService.stop(context) }) { Text("停止") }
             } else {
@@ -149,7 +154,7 @@ private fun BridgeScreen(status: BridgeStatus, settings: BridgeSettings) {
         }
 
         Section("G2 アプリとの合言葉") {
-            Text("G2 のアプリが通知を読むのに使います。G2 アプリのスマホ側の画面に、1 回だけ貼り付けてください。")
+            Text("G2 のアプリが通知と、Watch で話した指示を読むのに使います。G2 アプリのスマホ側の画面に、1 回だけ貼り付けてください。")
             Text(settings.token, style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)
             OutlinedButton(onClick = {
                 context.getSystemService(ClipboardManager::class.java)
@@ -165,6 +170,9 @@ private fun BridgeScreen(status: BridgeStatus, settings: BridgeSettings) {
                     TestInputButton("決定", RemoteInput.TAP)
                     TestInputButton("戻る", RemoteInput.DOUBLE_TAP)
                     TestInputButton("長押し", RemoteInput.LONG_PRESS)
+                    OutlinedButton(onClick = { Bridge.receiveDictation(TEST_DICTATION, System.currentTimeMillis()) }) {
+                        Text("話した指示")
+                    }
                 }
             }
         }
@@ -189,6 +197,9 @@ private fun Section(title: String, content: @Composable () -> Unit) {
         }
     }
 }
+
+/** テスト入力の「話した指示」で送る文（Watch の音声入力の代わり） */
+private const val TEST_DICTATION = "（テスト）README の誤字を直して"
 
 @Composable
 private fun TestInputButton(label: String, input: RemoteInput) {
