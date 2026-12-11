@@ -64,6 +64,12 @@
 
 - [据え置き PC にスマホ・ノート PC からリモート接続する](../../notes/windows/remote-access-with-tailscale.md)（Tailscale・RDP・Remote Control）
 
+### デザインを AI で動くプロトタイプにしたい
+
+1. 事例を知る: [上流工程の工夫の事例](../../notes/upstream-prototyping/facts/company-cases.md)（国内・海外）
+2. 案から選ぶ: [できることの案](../../notes/upstream-prototyping/design/ideas.md) → [会社の条件ごとの選び方](../../notes/upstream-prototyping/design/choosing-by-company.md)
+3. Figma で作るなら: [Figma のプロトタイプの機能](../../notes/figma/facts/prototyping.md)・[プランと料金](../../notes/figma/facts/plans-and-pricing.md)
+
 ### 職場で情報を見つけやすくしたい
 
 - [解決策の一覧](../../notes/cross-tool-knowledge/design/solutions.md) → [始め方](../../notes/cross-tool-knowledge/design/getting-started.md)
