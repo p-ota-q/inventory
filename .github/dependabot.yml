@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # ドキュメントサイト（site/docs）の npm パッケージ。月に 1 回、まとめて 1 つの PR にする。
+  # PR のブランチでも docs-check が動くので、通れば取り込んでよい。
+  - package-ecosystem: npm
+    directory: /site/docs
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore(site/docs)"
+    groups:
+      docs-site:
+        patterns: ["*"]

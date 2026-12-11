@@ -1,5 +1,8 @@
+import type { Loadable } from './data';
 import { isFromGlasses, type ReceivedInput } from './input';
 import type { BridgeNote, NotificationStatus } from './notifications';
+import { sourceItems } from './sources';
+import { maxTop, PAGE_BODY_LINES } from './text';
 
 /**
  * G2 に出すメニューの動き（表示とは分けて、入力 → 次の状態だけを決める）。
@@ -14,34 +17,57 @@ import type { BridgeNote, NotificationStatus } from './notifications';
  * - メニューは、末尾の次で先頭に戻る
  * - 下の階層のメニューは、先頭に「← 戻る」を置く（一番上の階層には置かない）
  * - ページ（読むだけの画面）では、決定で次のページ、最後のページで決定するとメニューに戻る
+ * - 記事・コード・会話（doc）のページは長いので、端で折り返さない（最初の前・最後の次には行かない）。
+ *   位置は行で持つ（指示から選んだとき、その指示を画面の一番上から出せるように）
  * - 戻ったときは、前にいた位置にカーソルを戻す
  *
  * 一番上の画面でのダブルタップ（アプリの終了）は、G2 からだけ受け付ける。
  * 終了の確認は Even の画面で出て、Watch からは答えられないため。
  */
 
-/** note: 通知 1 件（param に通知の key）、nav: 道案内 */
-export type PageId = 'log' | 'bridge' | 'howto' | 'font' | 'long' | 'note' | 'nav';
+/**
+ * note: 通知 1 件（param に通知の key）、nav: 道案内、
+ * doc: PC から読んだ長い文（param に中身のキー。記事・コード・Claude の会話）
+ */
+export type PageId = 'log' | 'bridge' | 'howto' | 'font' | 'long' | 'note' | 'nav' | 'doc';
 export type SettingId = 'auto' | 'speed';
 
 export interface PageRef {
   id: PageId;
-  /** 何ページ目か（表示のときにページ数で割った余りを使う） */
+  /**
+   * doc 以外: 何ページ目か（表示のときにページ数で割った余りを使う）。
+   * doc: 画面の一番上に出す行
+   */
   index: number;
   param?: string;
+  /** 中身が増えたら、最後のページについていく（Claude の会話の「最新を読む」） */
+  follow?: boolean;
+  /** 中身が読めたら、この項目（Claude の会話の何件目か）のあるページへ動く */
+  anchor?: number;
 }
 
 export interface MenuNode {
   title: string;
   items: MenuItem[];
-  /** 項目を、データから作るメニュー（notifications: ブリッジが受け取った通知の一覧） */
-  source?: 'notifications';
+  /**
+   * 項目を、データから作るメニュー。
+   * notifications: ブリッジが受け取った通知、それ以外: PC から読んだデータ（sources.ts）
+   */
+  source?: string;
 }
 
+/** PC に頼む操作（Claude Code の承認・質問への答え・中断） */
+export type Action =
+  | { type: 'permission'; sessionId: string; decision: string }
+  | { type: 'question'; sessionId: string; answer: string }
+  | { type: 'interrupt'; sessionId: string };
+
 export type MenuItem =
-  | { kind: 'page'; label: string; page: PageId; param?: string }
+  | { kind: 'page'; label: string; page: PageId; param?: string; follow?: boolean; anchor?: number }
   | { kind: 'menu'; label: string; menu: MenuNode }
   | { kind: 'setting'; setting: SettingId }
+  /** 決定すると PC に頼む。popAfter: そのあと戻る階層の数 */
+  | { kind: 'action'; label: string; action: Action; popAfter?: number }
   /** 選べない、案内だけの行（通知がまだないときなど） */
   | { kind: 'label'; label: string };
 
@@ -52,11 +78,24 @@ export const BACK_ENTRY: MenuEntry = { kind: 'back', label: '← 戻る' };
 
 export const NOTIFICATIONS_MENU: MenuNode = { title: '通知', items: [], source: 'notifications' };
 
+export const CLAUDE_MENU: MenuNode = { title: 'Claude Code', items: [], source: 'cc:sessions' };
+
 export const ROOT_MENU: MenuNode = {
   title: 'G2 リモコン',
   items: [
-    { kind: 'menu', label: '通知', menu: NOTIFICATIONS_MENU },
-    { kind: 'page', label: '道案内', page: 'nav' },
+    { kind: 'menu', label: 'Claude Code', menu: CLAUDE_MENU },
+    { kind: 'menu', label: 'ニュース', menu: { title: 'ニュース', items: [], source: 'news' } },
+    {
+      kind: 'menu',
+      label: 'GitHub',
+      menu: {
+        title: 'GitHub',
+        items: [
+          { kind: 'menu', label: '自分のリポジトリ', menu: { title: '自分のリポジトリ', items: [], source: 'gh:repos:mine' } },
+          { kind: 'menu', label: 'スター付き', menu: { title: 'スター付き', items: [], source: 'gh:repos:starred' } },
+        ],
+      },
+    },
     {
       kind: 'menu',
       label: '設定',
@@ -69,6 +108,9 @@ export const ROOT_MENU: MenuNode = {
       },
     },
     { kind: 'page', label: '使い方', page: 'howto' },
+    // 通知（LINE・道案内）は、いまは使わないが残しておく（本人の希望、2026-12-11）
+    { kind: 'menu', label: '通知', menu: NOTIFICATIONS_MENU },
+    { kind: 'page', label: '道案内', page: 'nav' },
     {
       kind: 'menu',
       label: '確認用',
@@ -133,15 +175,26 @@ export interface AppState {
   /** 直前の自動送り（時刻と、動く前のカーソルの位置） */
   lastAuto: { at: number; previousCursor: number } | null;
   notes: NotesState;
+  /** PC から読んだデータ（キーごと。data.ts） */
+  data: Record<string, Loadable>;
 }
 
-export type Effect = 'none' | 'exit';
+/** exit: アプリを閉じる、action: PC に頼む（[ReduceResult.action]） */
+export type Effect = 'none' | 'exit' | 'action';
+
+export interface ReduceResult {
+  state: AppState;
+  effect: Effect;
+  action?: Action;
+}
 
 /** [reduce] に渡す、そのときの情報 */
 export interface ReduceEnv {
   now: number;
   /** ページの数（中身は表示の側で決まるので、外から渡す） */
   pageCount: (page: PageRef) => number;
+  /** 長い文（doc）の行の数 */
+  lineCount?: (page: PageRef) => number;
 }
 
 export const LOG_SIZE = 5;
@@ -157,6 +210,7 @@ export function initialState(now: number, auto: AutoAdvance = DEFAULT_AUTO_ADVAN
     manualAt: Number.NEGATIVE_INFINITY,
     lastAuto: null,
     notes: { status: 'loading', messages: [], navigation: null },
+    data: {},
   };
 }
 
@@ -173,7 +227,8 @@ const NOTES_STATUS_LABELS: Record<NotificationStatus, string> = {
 };
 
 function itemsOf(menu: MenuNode, state: AppState): MenuItem[] {
-  if (menu.source !== 'notifications') return menu.items;
+  if (!menu.source) return menu.items;
+  if (menu.source !== 'notifications') return sourceItems(menu.source, state);
   const { messages, status } = state.notes;
   if (messages.length === 0) return [{ kind: 'label', label: NOTES_STATUS_LABELS[status] }];
   return messages.map((note) => ({
@@ -210,17 +265,26 @@ function toggleAuto(state: AppState): AppState {
   return { ...state, auto: { ...state.auto, enabled }, notice: `自動送り: ${enabled ? 'オン' : 'オフ'}` };
 }
 
+/** 項目が減っても、カーソルがはみ出さないようにする */
+function clampCursor(state: AppState): AppState {
+  const length = entriesOf(state).length;
+  const { cursor } = currentFrame(state);
+  return cursor < length ? state : withCursor(state, Math.max(0, length - 1));
+}
+
 /**
  * ブリッジから読んだ通知を入れる。通知の一覧を開いているときは、数が減ってもカーソルがはみ出さないようにする
  */
 export function withNotes(state: AppState, notes: NotesState): AppState {
-  const next = { ...state, notes };
-  const length = entriesOf(next).length;
-  const { cursor } = currentFrame(next);
-  return cursor < length ? next : withCursor(next, Math.max(0, length - 1));
+  return clampCursor({ ...state, notes });
 }
 
-export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv): { state: AppState; effect: Effect } {
+/** PC から読んだデータを入れる */
+export function withData(state: AppState, key: string, value: Loadable): AppState {
+  return clampCursor({ ...state, data: { ...state.data, [key]: value } });
+}
+
+export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv): ReduceResult {
   const { now } = env;
   const log = [received, ...state.log].slice(0, LOG_SIZE);
   const base: AppState = { ...state, log, notice: null };
@@ -229,6 +293,25 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
   const changed = (next: AppState) => none({ ...next, changedAt: now, lastAuto: null });
 
   if (received.input === 'long_press') return changed(toggleAuto(base));
+
+  if (state.page?.id === 'doc') {
+    // 長い文: 1 画面分ずつ進む。端で折り返さない。最後まで来ているときは、中身が増えたらついていく
+    const page = state.page;
+    const lastTop = maxTop(env.lineCount?.(page) ?? 0);
+    const top = Math.max(0, Math.min(lastTop, page.index));
+    const goTo = (next: number) => changed({ ...base, page: { ...page, index: next, follow: next >= lastTop, anchor: undefined } });
+    switch (received.input) {
+      case 'tap':
+        if (top < lastTop) return goTo(Math.min(lastTop, top + PAGE_BODY_LINES));
+        return changed({ ...base, page: null });
+      case 'scroll_down':
+        return goTo(Math.min(lastTop, top + PAGE_BODY_LINES));
+      case 'scroll_up':
+        return goTo(Math.max(0, top - PAGE_BODY_LINES));
+      case 'double_tap':
+        return changed({ ...base, page: null });
+    }
+  }
 
   if (state.page) {
     const count = Math.max(1, env.pageCount(state.page));
@@ -264,8 +347,16 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
       switch (entry.kind) {
         case 'back':
           return changed({ ...at, stack: at.stack.slice(0, -1) });
-        case 'page':
-          return changed({ ...at, page: { id: entry.page, index: 0, param: entry.param } });
+        case 'page': {
+          const page: PageRef = { id: entry.page, index: 0, param: entry.param };
+          if (entry.follow) page.follow = true;
+          if (entry.anchor !== undefined) page.anchor = entry.anchor;
+          return changed({ ...at, page });
+        }
+        case 'action': {
+          const popped = entry.popAfter ? at.stack.slice(0, Math.max(1, at.stack.length - entry.popAfter)) : at.stack;
+          return { state: { ...at, stack: popped, changedAt: now, lastAuto: null }, effect: 'action', action: entry.action };
+        }
         case 'menu':
           return changed({ ...at, stack: [...at.stack, { menu: entry.menu, cursor: 0 }] });
         case 'setting':

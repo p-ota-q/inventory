@@ -1,0 +1,6 @@
+# site/docs/build.py が毎回作り直すもの（コミットしない）
+src/content/docs/
+src/generated/
+.astro/
+dist/
+node_modules/

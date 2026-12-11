@@ -1,23 +1,21 @@
 name: pages
 
 # モノレポなので Pages の「Deploy from a branch（/docs）」は使えない。
-# site/pages.json に書いたフォルダを site/build.py で _site に集め、
+# site/pages.json に書いたページを site/build.py で _site に集め、
 # ホームと共通ナビを付けて、1つのアーティファクトとして Pages に配信する。
 #   /                         ← ホーム（site/home.html から生成）
+#   /docs/                    ← ドキュメントサイト（site/docs/build.py が Markdown から生成）
 #   /zt-shiftleft-lecture/    ← learning/azure/zt-shiftleft-lecture
 #   /idol-tracker/            ← apps/idol-tracker/docs
+# main に push するたびに必ず組み立て直す（対象のフォルダの一覧を、ここに手で書いて保つ必要はない）。
+# 同じコミットからは同じサイトができるので、何度動かしても、やり直しても結果は変わらない。
+# リンク切れがあっても配信は止めない（見つけるのは docs-check.yml）。
 # Settings → Pages → Source を「GitHub Actions」にしておくこと。
 # （configure-pages の enablement での自動有効化は GITHUB_TOKEN の権限では不可）
 
 on:
   push:
     branches: [main]
-    # site/pages.json にページを足したら、その src もここに足す
-    paths:
-      - "site/**"
-      - "learning/azure/zt-shiftleft-lecture/**"
-      - "apps/idol-tracker/docs/**"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -32,13 +30,23 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 各ページの最終更新日を Git の履歴から出すため、履歴をすべて取る
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/docs/package-lock.json
       - uses: actions/configure-pages@v5
       - name: サイトを組み立てる
+        # npm のパッケージは build.py が package-lock.json のとおりに入れる
         run: python3 site/build.py --out _site
       - uses: actions/upload-pages-artifact@v3
         with:

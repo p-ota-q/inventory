@@ -39,7 +39,7 @@ function open(index: number, start = initialState(T0)): AppState {
   return run([...Array(index).fill('scroll_down'), 'tap'], 'watch', start);
 }
 
-/** 確認用 → 長い文（「← 戻る」「入力ログ」「ブリッジの状態」「文字の種類」の次）。3 ページある */
+/** 確認用 → 長い文（「← 戻る」「入力ログ」「ブリッジの状態」「文字の種類」の次）。9 行なので 2 ページある */
 function openLongPage(): AppState {
   return run(['scroll_down', 'scroll_down', 'scroll_down', 'scroll_down', 'tap'], 'watch', open(CHECK_MENU));
 }
@@ -70,8 +70,8 @@ describe('メニューの操作', () => {
   it('ページでは、決定で次のページ、最後のページで決定するとメニューに戻る', () => {
     let state = openLongPage();
     expect(state.page).toEqual({ id: 'long', index: 0, param: undefined });
-    state = run(['tap', 'tap'], 'watch', state);
-    expect(state.page?.index).toBe(2);
+    state = run(['tap'], 'watch', state);
+    expect(state.page?.index).toBe(1);
     state = press(state, 'tap').state;
     expect(state.page).toBeNull();
     expect(currentFrame(state).cursor).toBe(4);
@@ -177,11 +177,11 @@ describe('自動送り', () => {
   });
 
   it('自動送りの直後の決定は、動く前の項目に当てる', () => {
-    const moved = tick(initialState(T0), T0 + interval); // 0（通知）→ 1（道案内）
+    const moved = tick(initialState(T0), T0 + interval); // 0（Claude Code）→ 1（ニュース）
     const justAfter = press(moved, 'tap', 'watch', T0 + interval + SELECT_GRACE_MS - 1).state;
-    expect(justAfter.stack).toHaveLength(2); // 0 番目の「通知」を開いた
+    expect(currentFrame(justAfter).menu.title).toBe('Claude Code'); // 0 番目を開いた
     const later = press(moved, 'tap', 'watch', T0 + interval + SELECT_GRACE_MS).state;
-    expect(later.page).toEqual({ id: 'nav', index: 0, param: undefined }); // 1 番目の「道案内」
+    expect(currentFrame(later).menu.title).toBe('ニュース'); // 1 番目を開いた
   });
 
   it('手で動かしたあとは、しばらく止まる', () => {
@@ -225,12 +225,21 @@ describe('表示', () => {
     const state = run(['scroll_down', 'scroll_down'], 'watch', withMessages(initialState(T0), [note('a', 'A', '1')]));
     expect(render(state, { bridge: 'connected' }).split('\n')).toEqual([
       'G2 リモコン　ブリッジ OK　自動',
+      '  Claude Code >',
+      '  ニュース >',
+      '> GitHub >',
+      '  設定 >',
+      '  使い方',
+      '最後: Watch 下',
+    ]);
+    // 下の方の項目に動くと、見える範囲がずれる
+    const lower = run(Array(5).fill('scroll_down'), 'watch', state);
+    expect(render(lower, { bridge: 'connected' }).split('\n').slice(1, 6)).toEqual([
+      '  設定 >',
+      '  使い方',
       '  通知（1） >',
       '  道案内',
-      '> 設定 >',
-      '  使い方',
-      '  確認用 >',
-      '最後: Watch 下',
+      '> 確認用 >',
     ]);
   });
 
