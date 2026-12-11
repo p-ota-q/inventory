@@ -1,7 +1,7 @@
 # 認証・認可のある E2E テスト（Cognito・Entra ID・Easy Auth・ALB）
 
 > **事実のまとめ**。公式ドキュメントにある方法と制約を出典つきで並べる。コード例は公式の例を元に短くしたもの。どの方法を選ぶかの考察は [design/auth-test-design.md](../design/auth-test-design.md) に分ける。
-> 調べた日: 2026-12-03
+> 調べた日: 2026-12-03（9 節は 2026-12-12）
 
 ## まとめ
 
@@ -16,6 +16,8 @@
 - **クッキーでセッションを持つ構成**（Easy Auth・ALB の認証・BFF）は、UI で 1 回ログインすれば `storageState` で使い回せる。ALB が後ろに渡す `x-amzn-oidc-data` は、後ろのサーバーが署名を検証しなければならない
 - **MFA**: 認証アプリの TOTP なら、秘密鍵からコードを生成して自動化できる。SMS やプッシュ通知はこの方法では自動化できない
 - **認証の状態のファイルは秘密情報**。リポジトリに入れない
+- **トレースにも資格情報が平文で入る**。手元で確かめると、パスワード（入力の値・スナップショット・リクエストの本文）、トークン、クッキーが入っていた。HTML レポートにもトレースがコピーされる
+- **CI のランナーで動くジョブは、そのランナーの秘密と VM のロールを使える**。GitHub は環境（environment）の承認とデプロイできるブランチ、GitLab は保護されたランナーと保護された変数で、レビュー前のコードに渡すものを絞れる
 
 関連: [E2E の実装方法](e2e-tools-and-architectures.md)、既存のメモ（[Cognito を使う SPA](../../aws/cognito-spa-auth.md)、[BFF と ALB](../../aws/bff-and-alb-auth.md)、[Easy Auth と nginx](../../azure/easy-auth-token-relay.md)、[SPA の認証構成パターン](../../web-security/spa-auth-architecture.md)）
 
@@ -274,3 +276,87 @@ await page.reload();
   - Azure: `azure/login` とフェデレーション資格情報
 - テストユーザーのパスワードや TOTP の秘密鍵は、CI のシークレットか Key Vault・Secrets Manager に置く
 - 出典: [GitHub: OIDC in Azure](https://docs.github.com/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure)、[GitHub: OIDC in AWS](https://docs.github.com/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
+
+---
+
+## 9. 資格情報が漏れる経路（トレース・CI のランナー）
+
+> この節は 2026-12-12 に調べた。
+
+### Playwright のトレースに入るもの
+
+- トレースには、操作ごとの DOM のスナップショット・操作のログ・ソースの行・コンソール・通信が入る。通信は「request headers, response headers, request body and response body」まで見られる（[Trace viewer](https://playwright.dev/docs/trace-viewer)）
+- トレースの中の値を伏せる設定は、公式ドキュメントに見当たらない。伏せられるのはスクリーンショットの `mask`（指定した要素を塗りつぶす）だけで、動画には無い（[Page.screenshot](https://playwright.dev/docs/api/class-page#page-screenshot)、[TestOptions](https://playwright.dev/docs/api/class-testoptions)）
+- `trace` は `off`・`on`・`retain-on-failure`・`retain-on-first-failure`・`retain-on-failure-and-retries`・`on-first-retry`・`on-all-retries` から選び、プロジェクトの `use` やファイルの `test.use()` で上書きできる（[Test use options](https://playwright.dev/docs/test-use-options)）
+- HTML レポートからトレースを開ける（[Trace viewer](https://playwright.dev/docs/trace-viewer)）
+
+**手元で確かめた結果**（2026-12-12、Playwright 1.66.0・Edge・ローカルのサーバー。ダミーの値を入れて、トレースの zip の中を検索した）
+
+| 入れた値 | トレースの中で見つかった場所 |
+|---|---|
+| パスワード（`fill()` で入力） | 操作の引数とログ（`fill("…")`）、DOM のスナップショット（`type="password"` の入力欄の値も）、送信したリクエストの本文 |
+| トークン（localStorage から `Authorization: Bearer` で送る） | 通信のヘッダー、`storageState()` の戻り値 |
+| クッキー（HttpOnly） | 通信の `Cookie`・`Set-Cookie`、`storageState()` の戻り値 |
+| プログラムによるログイン（`request.post()` でトークンを取り、`page.evaluate()` と `addInitScript()` で localStorage に入れる） | パスワードは API の呼び出しの引数と本文、トークンは応答の本文・`evaluate()` の引数・`addInitScript()` のスクリプト |
+
+- 保存した状態から始めたテスト（ログインの操作なし）のトレースにも、通信のヘッダーとしてトークンとクッキーが入った
+- `use: { trace: 'off' }` にしたプロジェクトは、トレースのファイルを作らなかった
+- HTML レポートの `data/` に、トレースの zip がコピーされた
+- テストのコードもソースの表示用に入る（パスワードをコードに直接書くと、そこにも残る）
+
+### CI のログのマスク
+
+| CI | 内容 |
+|---|---|
+| GitHub Actions | 秘密はログで伏せられるが、「Because there are multiple ways a secret value can be transformed, automatic redaction is not guaranteed.」。JSON などの構造化データでは伏せられないことがある（[Secure use reference](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)） |
+| GitLab | masked の変数は、ジョブのログで `[MASKED]` に置き換わる。ただし「Masking a CI/CD variable is not a guaranteed way to prevent malicious users from accessing variable values.」（[CI/CD variables](https://docs.gitlab.com/ci/variables/)） |
+
+### 成果物の保存期間と、見られる人
+
+| CI | 保存期間 | 見られる人 |
+|---|---|---|
+| GitHub Actions | 既定 90 日。`actions/upload-artifact` の `retention-days` で 1〜90 日（リポジトリなどの設定の上限まで）（[Downloading workflow artifacts](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/downloading-workflow-artifacts)、[upload-artifact](https://github.com/actions/upload-artifact)） | リポジトリの読み取り権限が要る |
+| GitLab | `artifacts:expire_in`。書かなければインスタンスの設定 | `artifacts:access` で `all`（既定。公開のパイプラインなら匿名の人も）・`developer`・`maintainer`（18.4 から）・`none`。画面と API にだけ効き、ジョブのトークンからは取れる（[CI/CD YAML](https://docs.gitlab.com/ci/yaml/#artifactsaccess)） |
+
+### ランナーと秘密（GitHub Actions）
+
+出典: [Secure use reference](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)、[Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)、[Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)、[Managing access to self-hosted runners](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/manage-access)、[OIDC reference](https://docs.github.com/en/actions/reference/security/oidc)
+
+| 項目 | 内容 |
+|---|---|
+| フォークからの PR | `GITHUB_TOKEN` 以外の秘密は渡らない。`GITHUB_TOKEN` は読み取りだけ |
+| リポジトリの秘密 | 「Any user with write access to your repository has read access to all secrets configured in your repository.」 |
+| 環境（environment）の秘密 | その環境を参照するジョブだけが使える。必須のレビュアーがいれば、承認されるまで使えない。デプロイできるブランチを「保護されたブランチだけ」などに絞れる。ただし、環境と必須のレビューで守っても、セルフホストのランナーで動かすなら同じ危険が残る |
+| GitHub ホストのランナー | 「ephemeral and clean isolated virtual machines」で動く |
+| セルフホストのランナー | ワークフローの信頼できないコードで持続的に乗っ取られうる。1 つのランナーが 1 つのジョブだけを動かす保証はなく、コマンドラインの引数に渡した秘密は同じランナーのほかのジョブから `ps` で見える。ワークフローを起動できる人は、その環境に触れられる。公開リポジトリではほぼ使うべきでない。1 ジョブで消える JIT（ジャストインタイム）のランナーを API で作れる |
+| ランナーグループ | 組織（またはエンタープライズ）のランナーをまとめ、使えるリポジトリを絞れる。既定では非公開のリポジトリだけが使える。ジョブは `runs-on` のラベルとグループでランナーに割り当てられる。Enterprise Cloud のドキュメントには、グループを「選んだワークフロー」だけに絞る設定もある。ワークフローは `OWNER/REPO/.github/workflows/FILE@REF` で指定し、「Pin non-reusable workflows to a branch. Pin reusable workflows to a branch, tag, or full SHA.」。この節は Free・Team 向けのページには無い（[Enterprise Cloud: Managing access to self-hosted runners](https://docs.github.com/en/enterprise-cloud@latest/actions/how-tos/manage-runners/self-hosted-runners/manage-access)）。**GitLab の保護されたランナーのような「保護されたブランチのジョブだけ」という設定は無い** |
+| OIDC の `sub` | 環境を参照するジョブは `repo:ORG/REPO:environment:NAME`、PR は `repo:ORG/REPO:pull_request`、それ以外はブランチ名入りの `repo:ORG/REPO:ref:refs/heads/BRANCH`。クラウドのロールの信頼ポリシーで、これを条件にできる |
+
+### ランナーと秘密（GitLab）
+
+出典: [Configure runners](https://docs.gitlab.com/ci/runners/configure_runners/)、[CI/CD variables](https://docs.gitlab.com/ci/variables/)、[Merge request pipelines](https://docs.gitlab.com/ci/pipelines/merge_request_pipelines/)、[ID token authentication](https://docs.gitlab.com/ci/secrets/id_token_authentication/)、[Runner security](https://docs.gitlab.com/runner/security/)、[Use Docker to build Docker images](https://docs.gitlab.com/ci/docker/using_docker_build/)
+
+| 項目 | 内容 |
+|---|---|
+| 保護されたランナー | 「To ensure runners don't reveal sensitive information」、保護されたブランチ・タグのジョブだけを動かす設定にできる。MR のパイプラインも動かすかは選べる |
+| 保護された変数 | 保護されたブランチ・タグのパイプラインだけで使える |
+| フォークからの MR | 既定ではフォーク側で、フォークの設定・変数で動く。親のメンバーが親のプロジェクトで動かすこともでき、そのときは警告を承認する（フォークの MR は秘密を盗むコードを含みうる） |
+| ID トークンの `sub` | 既定は `project_path:{group}/{project}:ref_type:{type}:ref:{branch_name}`。保護された ref かを示す `ref_protected` もある |
+| 自前のランナーの危険 | プロジェクトの Developer の役割を持つ人は誰でも、ランナーのある環境を危うくしうる。使い捨てでないランナーでは、悪意のあるジョブが、同じランナーを使うほかのリポジトリを危うくしうる。shell executor のジョブは、同じサーバーで動くほかのプロジェクトのコードを盗める。Docker は非特権モードなら安全とみなせる |
+| Docker の特権モード | 「a user running a CI/CD job could gain full root access to the runner's host system」。どうしても使うなら、隔離された使い捨ての VM で、専用のランナーにし、保護されたブランチだけで動かす |
+| Docker のソケットの共有 | 特権モードは避けられるが、コンテナの守りを外し、ホストの権限昇格につながる点は同じ。ジョブの作るコンテナはランナーの兄弟になり、ボリュームはホストの上でマウントされる |
+
+### クラウドの VM に付けたロール
+
+| クラウド | 内容 |
+|---|---|
+| AWS | 「An application on the instance retrieves the security credentials provided by the role from the instance metadata item」（[Retrieve security credentials](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html)）。IMDSv2 のホップの上限が 1 だと、コンテナからの呼び出しに応答が届かないことがあり、コンテナの環境では 2 を検討するよう書いている（[Instance metadata](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html)） |
+| Azure | 「if a user has access to install or execute code on this resource, then the user has access to all the identities assigned/associated to the Azure resource」（[Managed identity best practices](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations)） |
+
+### トークンの有効期間と失効
+
+| IdP | 内容 |
+|---|---|
+| Cognito | アプリクライアントごとに設定できる。リフレッシュトークンは既定 30 日（60 分〜10 年）、アクセストークンと ID トークンは既定 1 時間（最長 1 日）（[Refresh tokens](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-the-refresh-token.html)、[UserPoolClientType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_UserPoolClientType.html)） |
+| Cognito の失効 | `AdminUserGlobalSignOut` は、Cognito が発行した ID・アクセス・リフレッシュトークンを無効にする。ただし失効したトークンも、署名と期限だけを確かめる JWT のライブラリで検証すれば、期限まで有効のまま（[AdminUserGlobalSignOut](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminUserGlobalSignOut.html)、[Token revocation](https://docs.aws.amazon.com/cognito/latest/developerguide/token-revocation.html)） |
+| Entra ID | トークンの有効期間のポリシーで変えられるのは、アクセス・ID・SAML のトークン（10 分〜1 日）。リフレッシュトークンとセッショントークンは、2021-01-30 から変えられない（[Configurable token lifetimes](https://learn.microsoft.com/en-us/entra/identity-platform/configurable-token-lifetimes)） |

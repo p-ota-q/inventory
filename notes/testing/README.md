@@ -22,6 +22,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   - FE と BE のリポジトリが分かれているなら、PR の E2E は既存の動線だけ。新機能は契約とモックで進め、両方がそろってから統合環境で E2E
   - テストは開発チームが持ち、期待値は PO とリファインメントで決める。完了の定義にテストを入れ、スプリントレビューで動くものを見せる
   - 企業では、社内のネットワークとライセンス、セキュリティを先に確認する
+  - E2E のトレースとレポートには、パスワード・トークン・クッキーが平文で入る。CI のランナーは「レビューの前のコードか」と「どの資格情報か」で分ける
   - コストは「作る・動かす・保つ・学ぶ・読む・待つ」で比べる。ランナー代より人の時間（flaky・保守・レビュー）のほうが高くつく
   - アプリの中で AI が動く機能は、決定的な部分を普通のテストで、出力の良さを **evals**（実際の失敗から 20〜50 件、合否の採点、率で見る）で守る
   - セキュリティは、速い検査（依存・SAST・シークレット）を PR に、重い検査（DAST・ファジング・人の診断）を右に置く。直した脆弱性は攻撃を再現するテストにする
@@ -76,7 +77,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [classic-test-strategies.md](facts/classic-test-strategies.md) | 従来のテスト戦略（ピラミッド・トロフィー・ハニカム・アイスクリームコーン・砂時計、Google のテストサイズ、Microsoft の L0〜L3、Test Desiderata、E2E の従来の評価） |
 | [ai-agent-era-testing.md](facts/ai-agent-era-testing.md) | AI エージェント時代のテスト（確かめる手段・ユニットテストの限界・テストの改ざん・AI が書いたテストの質・TDD の賛否・レビューの統計・E2E ツールの変化・研究） |
 | [e2e-tools-and-architectures.md](facts/e2e-tools-and-architectures.md) | E2E の実装方法（Playwright・Cypress・Selenium・Android のツール、アーキテクチャごとの公式の勧め、見た目の回帰、合成監視） |
-| [e2e-authentication.md](facts/e2e-authentication.md) | 認証・認可のある E2E（storageState・Cognito・Entra ID の ROPC と MSAL・Easy Auth・ALB・モックの OIDC・役割ごとのテスト・CI の資格情報） |
+| [e2e-authentication.md](facts/e2e-authentication.md) | 認証・認可のある E2E（storageState・Cognito・Entra ID の ROPC と MSAL・Easy Auth・ALB・モックの OIDC・役割ごとのテスト・CI の資格情報・トレースに入るもの・ランナーと秘密） |
 | [test-environments.md](facts/test-environments.md) | テスト環境の選択肢（モック・エミュレーター・Docker Compose・Testcontainers・一時的なクラウド環境・LocalStack の変更） |
 | [test-quality-techniques.md](facts/test-quality-techniques.md) | テストの品質を測る技法（カバレッジ・ミューテーション・プロパティベース・契約・見た目の回帰・オラクル・改ざんの防止・flaky） |
 | [signup-and-email-testing.md](facts/signup-and-email-testing.md) | 会員登録・初期設定・メールのテスト（Cypress と Playwright の勧め、メールの確かめ方 3 つ、Rails のメーラーのテスト、Mailpit・LocalStack・受信箱のサービス・SES の受信、SES のシミュレーターとサンドボックス、Cognito の確認コード・トリガー・メールの上限・パスワードのリセット、Entra External ID、CAPTCHA のテスト用キー、テスト用のアドレス） |
@@ -97,7 +98,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | [e2e-scope.md](design/e2e-scope.md) | AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の 5 つの条件と判定の問い・1 つの流れで何を確かめるか・判断表・例・削る判断） |
 | [test-strategy.md](design/test-strategy.md) | AI エージェント時代のテスト設計（何が変わったか・原則・層ごとの役割・E2E をどこまで増やすか・アーキテクチャ別の配分・始め方・弱いところ） |
 | [ci-pipeline.md](design/ci-pipeline.md) | CI とテスト環境の設計（6 段階・環境の選び方・Compose と Testcontainers とエミュレーターとクラウド・テストデータ・テストの完全性の検査・flaky・GitHub Actions の例） |
-| [auth-test-design.md](design/auth-test-design.md) | 認証・認可のテスト設計（認証の 5 段階・構成ごとのやり方・MSAL の sessionStorage・役割 × API の表・テスト用アカウント・エージェントと資格情報） |
+| [auth-test-design.md](design/auth-test-design.md) | 認証・認可のテスト設計（認証の 5 段階・構成ごとのやり方・MSAL の sessionStorage・役割 × API の表・テスト用アカウント・エージェントと資格情報・トレースから漏れる・ランナーを分ける） |
 | [signup-onboarding-email-tests.md](design/signup-onboarding-email-tests.md) | 会員登録・初期設定・メールのテスト設計（E2E でやるか・メールの 3 つの確かめ方・受信箱の選び方・確認コードの通し方・初期設定の状態の作り方・パスワードの変更と退会・使い捨てのユーザー・落とし穴） |
 | [scenario-workflow.md](design/scenario-workflow.md) | シナリオの作り方（Example Mapping の下書き・Figma の遷移から状態遷移・バリアントから状態・人の承認・対応表） |
 | [reviewing-ai-tests.md](design/reviewing-ai-tests.md) | AI が書いたテストのレビュー（見る順番・赤信号・質問のテンプレート・わざと壊す・チェックリスト） |

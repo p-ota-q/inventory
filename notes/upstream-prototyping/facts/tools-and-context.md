@@ -1,0 +1,127 @@
+# 事実: プロトタイプの道具・文脈の渡し方・共有と管理の仕組み
+
+> **事実のまとめ**。デザインを動くプロトタイプにする道具、既存のコードやデザインシステムを AI に渡す仕組み、プロトタイプを見せる・守る仕組み、会社が AI を管理する仕組みを並べる。Figma の料金や機能の細かいところは [figma/](../../figma/) にある。
+> 調べた日: 2026-12-11。β・プレビューの機能が多い
+
+## まとめ
+
+- **道具は 3 種類**
+  - デザインの道具の中で動かす: Figma Design のプロトタイプ（AI でつなぐ）・Figma Make・code layers
+  - 会話からデザインとプロトタイプを作る: Claude Design・Google Stitch・v0・Lovable・Bolt・Replit
+  - 既存のコードの中で作る: Claude Code・Cursor などのコーディングエージェント、Builder.io（既存のリポジトリに PR で返す）
+- **文脈の渡し方**
+  - Figma MCP（デザインを読む）と Code Connect（Figma の部品とコードの部品の対応）
+  - Code to Canvas（動いている画面を Figma の編集できるレイヤーにする。2026-02、Claude Code から）
+  - Storybook MCP（部品の説明・ストーリーをエージェントに渡す。React のみ・プレビュー）
+  - デザインシステムのガイドライン（Atlassian は 1 つの `guidelines.md` にまとめた）
+- **共有の守り方**
+  - Figma のプロトタイプはパスワード（有料プラン）や招待で守れる。**Figma Make の公開版はアクセスを制限できない**
+  - Vercel は認証（全プラン）・パスワード（Enterprise か Pro の追加料金）・共有リンクでプレビューを守れる
+- **会社の管理**
+  - Figma は組織の管理者が AI の機能をまとめて止められる。MCP のクライアント（Claude Code など）を許可制にできる
+  - Claude Code は Amazon Bedrock・Google Cloud・Microsoft Foundry 経由で動かせる（自社のクラウドの契約の中で使う）
+  - IPA が 2026-07 に、生成 AI と AI エージェントを安全に使うための手引書を出した
+
+---
+
+## 1. プロトタイプを作る道具
+
+| 道具 | 入力 | 出力 | 既存のデザインシステム・コード | 出典 |
+|---|---|---|---|---|
+| Figma Design ＋ AI（Add interactions・agent） | Figma の画面 | Figma のプロトタイプ（クリックで移動） | Figma のライブラリをそのまま使う | [figma/facts/prototyping.md](../../figma/facts/prototyping.md) |
+| Figma Make | プロンプト・Figma のデザインの添付 | コードで動くプロトタイプ・Web アプリ | Figma のデザインを添付。手元のデザインに見た目を寄せきれないという声もある | [figma/facts/products.md](../../figma/facts/products.md#figma-make) |
+| code layers（Figma） | Web ページ・デザインのフレーム・GitHub のリポジトリ・プロンプト | キャンバスの上のコード | **GitHub のリポジトリから始められる** | [figma/facts/products.md](../../figma/facts/products.md#code-layers) |
+| Claude Design | 会話 | デザイン・操作できるプロトタイプ・スライド | 最初に**コードとデザインのファイルを読んでデザインシステムを作る**。Claude Code に渡す束を作れる | [The New Stack](https://thenewstack.io/anthropic-claude-design-launch/)、[Claude Design のチュートリアル](https://claude.com/resources/tutorials/using-claude-design-for-prototypes-and-ux) |
+| Google Stitch | 文章・画像・声 | UI のデザイン・クリックできるプロトタイプ。2026-03 に無限のキャンバス・デザインのエージェント・5 画面同時の生成 | Figma・AI Studio・Antigravity へ書き出せる（二次情報） | [Google Stitch（UXPin）](https://www.uxpin.com/studio/blog/google-stitch-ai-design-tool-updates-ui-ux/)、[thesys](https://www.thesys.dev/blogs/google-stitch) |
+| v0（Vercel） | 文章 | Web アプリ（クライアントとサーバー）。本物のクラウドに載せる | — | [A guide to AI prototyping for product managers](https://www.lennysnewsletter.com/p/a-guide-to-ai-prototyping-for-product-managers) |
+| Bolt | 文章 | Web アプリ。サーバーのコードもブラウザの中で動く | — | 同上 |
+| Lovable | 文章 | Web サイト・アプリ（React など） | — | 同上 |
+| Replit | 文章 | 社内の道具・データを扱うアプリ向き | — | 同上 |
+| Builder.io（Fusion・Builder Code） | 既存のリポジトリ・Figma | 既存のコードの上の画面。**変更はリポジトリへの PR で返す** | デザインシステムのリポジトリを文脈に足せる（Enterprise は部品の索引を自動化） | [Introducing Fusion](https://www.builder.io/blog/introducing-fusion)、[Key concepts](https://builder.io/c/docs/key-concepts-fusion)（ベンダー） |
+| Claude Code・Cursor など | 依頼・リポジトリ・MCP | 既存のアプリの中のコード | **本物の部品とデータの形をそのまま使える** | [How Anthropic teams use Claude Code](https://claude.com/blog/how-anthropic-teams-use-claude-code) |
+
+- Lenny's Newsletter のガイド（2025-01）は、見た目が既定で良いのは v0、速さと柔軟さは Bolt、社内の道具は Replit、本番に近いものは Lovable と勧めている
+- Uber は Lovable・Figma Make・Claude Code・Cursor を使っている（[company-cases.md](company-cases.md#uber-プロトタイプと-prd-は組にする)）
+
+---
+
+## 2. 文脈（既存のデザイン・コード・知識）を渡す仕組み
+
+### Figma から
+
+| 仕組み | 内容 | 出典 |
+|---|---|---|
+| Figma MCP サーバー（読む） | 選んだ部分の設計情報と参考のコード・構造・スクリーンショット・変数を、エージェントが読む。ツールの一覧は [testing/facts/scenario-sources.md](../../testing/facts/scenario-sources.md#figma-mcp-サーバー) | [Get started with the Figma MCP server](https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server) |
+| Code Connect | Figma の部品とコードの部品を対応づける。MCP が出すコードで**本物の部品を使わせる** | [Code Connect and MCP](https://help.figma.com/hc/en-us/articles/42495296821911-Code-Connect-and-MCP) |
+| Code to Canvas（`generate_figma_design`） | ブラウザで動いている画面を、Figma の**編集できるレイヤー**にする。文字は文字、ボタンは部品、オートレイアウトつき。2026-02-17 に Figma と Anthropic が発表。Claude Code とリモートの MCP サーバーだけ | [Code to canvas（Figma 開発者向け）](https://developers.figma.com/docs/figma-mcp-server/code-to-canvas/)、[Agents, meet the Figma canvas](https://www.figma.com/blog/the-figma-canvas-is-now-open-to-agents/) |
+| Figma のスキル | `/figma-generate-design`（既存の部品と変数で新しいデザインを作る）など。Claude Code・Cursor などで使える | [Figma skills for MCP](https://help.figma.com/hc/en-us/articles/39166810751895-Figma-skills-for-MCP) |
+| `use_figma` | エージェントが Figma のファイルに直接書き込む | [Figma MCP server FAQs](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs) |
+| Figma Specs | 仕様の文書をキャンバスの横に置き、MCP でコーディングエージェントが仕様とつながったデザインを読む | [figma/facts/products.md](../../figma/facts/products.md#figma-specs) |
+
+- Code to Canvas は、フォーラムで「Claude Code のセッションで使えなくなった」という報告がある（[フォーラム](https://forum.figma.com/report-a-problem-6/generate-figma-design-not-available-in-claude-code-connector-51173/index3.html)）
+
+### コード・デザインシステムから
+
+| 仕組み | 内容 | 出典 |
+|---|---|---|
+| Storybook MCP | 部品の説明・ストーリー・API をエージェントに渡し、新しい部品を作らせずに**既存の部品を使わせる**。ストーリーの生成とテストの実行もできる。Storybook 10.3 以上・React のみ・プレビュー。Chromatic で MCP サーバーを公開できる | [Storybook MCP overview](https://storybook.js.org/docs/ai/mcp/overview)、[Storybook MCP for React](https://storybook.js.org/blog/storybook-mcp-for-react/) |
+| ガイドラインのファイル | Atlassian は、複数のファイルに分けた指示を AI の道具が読めなかったので `guidelines.md` 1 つにした。ロゴやナビゲーションは JSON の設定に | [Turning handoffs into handshakes（Atlassian）](https://www.atlassian.com/blog/design/turning-handoffs-into-handshakes-integrating-design-systems-for-ai-prototyping-at-scale) |
+| Claude Design のデザインシステム | コードとデザインのファイルから作る。複数持てて、あとから直せる | [The New Stack](https://thenewstack.io/anthropic-claude-design-launch/) |
+| Builder.io の文脈 | デザインシステムのリポジトリを文脈に足す。部品のパターン・コードの決まりを教える | [Key concepts Builder Code](https://www.builder.io/c/docs/key-concepts-builder-code) |
+
+### 要件・議論から
+
+- DeNA は、Notion の要件と Slack の議論を MCP で AI に取り込み、PRD を磨く（[company-cases.md](company-cases.md#dena-職種をまたいで-claude-code-を使う)）
+- メルカリの ASDD は、PRD・Figma の UI・既存のコードを材料に、AI 向けの仕様を作る（[company-cases.md](company-cases.md#メルカリ-ai-native-化と-asdd)）
+- 公式の MCP サーバーは Atlassian（Jira・Confluence）・GitHub・GitLab などにもある（[cross-tool-knowledge/facts/search-and-ai.md](../../cross-tool-knowledge/facts/search-and-ai.md)）
+
+### 動いているアプリから
+
+- Playwright MCP・Chrome DevTools MCP で、エージェントが既存のアプリを操作して画面と状態を確かめられる（[testing/facts/e2e-tools-and-architectures.md](../../testing/facts/e2e-tools-and-architectures.md)）
+- Code to Canvas で、既存の画面を Figma に取り込める（上記）
+
+---
+
+## 3. 見せる・守る仕組み
+
+| 仕組み | 内容 | 出典 |
+|---|---|---|
+| Figma のプロトタイプの共有 | リンク・招待。View の席は無料。パスワード・プロトタイプだけのリンクは有料プラン | [figma/facts/prototyping.md](../../figma/facts/prototyping.md#3-共有) |
+| Figma のスマホのミラー | パソコンで選んだ画面をスマホに映す。同じアカウントでログイン | [View prototypes on a mobile device](https://help.figma.com/hc/en-us/articles/360040321093-View-prototypes-on-a-mobile-device) |
+| Figma のオフラインの再生 | デスクトップでオフラインのまま見せる | [Present prototypes offline](https://help.figma.com/hc/en-us/articles/26463081577367-Present-prototypes-offline) |
+| Figma Make の公開 | 専用の URL で**誰でも開ける。公開版はアクセスを制限できない**。Full の席なら非公開で共有もできる | [Publish, update, or unpublish a Figma Make file](https://help.figma.com/hc/en-us/articles/31304586129559-Publish-update-or-unpublish-a-Figma-Make-file)、[Figma Make Is Now Available to All Users](https://www.figma.com/blog/figma-make-general-availability/) |
+| Vercel の Deployment Protection | Vercel Authentication（全プラン・既定）・共有リンク（チームの外の人に見せる）・パスワード（Enterprise、Pro は追加料金）。認証とパスワードは同時に使える。SAML SSO は Enterprise | [Deployment Protection](https://vercel.com/docs/deployment-protection)、[Methods to protect deployments](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments) |
+| Storybook の公開 | Chromatic で Storybook と MCP サーバーを公開できる | [Storybook MCP overview](https://storybook.js.org/docs/ai/mcp/overview) |
+
+- Vercel のパスワードの料金は資料で違う（古いブログは Pro の追加機能で $150、新しいドキュメントは保護するプロジェクトごとに月 $20）
+
+---
+
+## 4. 会社が AI と共有を管理する仕組み
+
+### Figma の管理者の設定
+
+| 設定 | 内容 | 出典 |
+|---|---|---|
+| AI の機能をまとめて止める | 組織の管理者が管理設定の AI の項目で切り替える。止めると code layers なども止まる | [Manage AI settings and content training](https://help.figma.com/hc/en-us/articles/17725942479127-Manage-AI-settings-and-content-training-for-your-team-or-organization) |
+| agent・Make の MCP コネクタ | 用意されたコネクタと独自のコネクタを切り替える。独自のコネクタを作れる人を管理者だけにできる | [Manage MCP connectors for the Figma agent and Figma Make](https://help.figma.com/hc/en-us/articles/36343926263703-Manage-MCP-connectors-for-the-Figma-agent-and-Figma-Make) |
+| OAuth のアプリと MCP のクライアント | Cursor・Claude Code などを「すべて許可（既定）」か「管理者が承認したものだけ」にする | [Manage OAuth apps and MCP clients for your organization](https://help.figma.com/hc/en-us/articles/44716871463319-Manage-OAuth-apps-and-MCP-clients-for-your-organization) |
+| MCP の認可を会社で管理 | Okta などで Figma MCP へのアクセスをまとめて管理。SAML SSO が前提 | [Set up enterprise-managed authorization for Figma MCP](https://help.figma.com/hc/en-us/articles/41992841175959-Set-up-enterprise-managed-authorization-for-Figma-MCP) |
+| AI の通信を Figma の AWS の中に限る | Enterprise の Governance+ の追加機能 | [Manage AI hosting controls](https://help.figma.com/hc/en-us/articles/45181724424215-Manage-AI-hosting-controls) |
+| Government | Figma Make は MCP コネクタで外の道具につなげない | [Figma for Government](https://help.figma.com/hc/en-us/articles/22932461365015-Figma-for-Government) |
+
+- MCP サーバーだけを止めるスイッチ（AI の機能は残す）があるかは、確かめられなかった
+
+### Claude Code を自社のクラウドの契約で使う
+
+- 環境変数で切り替える: `CLAUDE_CODE_USE_BEDROCK=1`（Amazon Bedrock）、`CLAUDE_CODE_USE_VERTEX=1`（Google Cloud）、`CLAUDE_CODE_USE_FOUNDRY=1`（Microsoft Foundry）
+- これらの経路では Anthropic の管理画面の制御は効かないので、管理者は managed settings（配る設定ファイル）を使う
+- 管理者は、モデルの版ごとに使うクラウドの資源（推論プロファイルなど）を決められる
+- 出典: [Claude Code on Amazon Bedrock](https://code.claude.com/docs/en/amazon-bedrock)、[Set up Claude Code for your organization](https://code.claude.com/docs/en/admin-setup)、[Model configuration](https://code.claude.com/docs/en/model-config)
+
+### 社内の AI のルール
+
+- IPA は 2026-07 に「生成 AI および AI エージェントを安全に活用するための手引書」を出した（[IPA](https://www.ipa.go.jp/jinzai/ics/core_human_resource/final_project/2026/rcu1hd0000018kkn-att/rcu1hd0000019kwj.pdf)）
+- 社内のガイドラインの例: 使える道具を「全社標準（会社契約・学習に使わせない設定）」「個別に承認」「禁止」に分ける。入力するデータを機密の度合いで分ける。情シスはアクセス制御、法務は個人情報と秘密保持を見る（[AI 利用ガイドラインのテンプレート（マネーフォワード Admina）](https://admina.moneyforward.com/jp/blog/ai-usage-guideline-template)、[Zenn: 社内 AI ガイドラインで決めておきたいこと](https://zenn.dev/linkedge/articles/1ebe85f104726c)）
+- ある調査では、回答者の 34.8% が組織の管理の外の AI を使った経験がある。禁止だけでは効きにくいという指摘（[@IT](https://atmarkit.itmedia.co.jp/ait/articles/2602/22/news004.html)）
+- 「プロトタイプの URL を社外に共有することを禁止する」という明文の規定の公開例は、見つからなかった
