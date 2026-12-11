@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 664" width="980" height="664" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo',sans-serif">
+<title>AI 機能のテストの層：決定的な部分は普通のテスト、出力の良さは evals</title>
+<rect width="980" height="664" fill="#fcfcfb"/>
+<text x="20" y="32" font-size="18" font-weight="700" fill="#1a1a19">AI 機能のテストの層</text>
+<text x="20" y="56" font-size="12.5" fill="#55554f">決定的な部分は普通のテスト（青）、モデルの出力の良さは evals（橙）。考察（design/llm-feature-testing.md）。</text>
+<text x="196" y="96" font-size="12" font-weight="700" fill="#55554f">層</text>
+<text x="300" y="96" font-size="12" font-weight="700" fill="#55554f">何を確かめるか</text>
+<text x="650" y="96" font-size="12" font-weight="700" fill="#55554f">どうやって</text>
+<text x="830" y="96" font-size="12" font-weight="700" fill="#55554f">いつ</text>
+<g><title>ユニット / プロンプトの組み立て・出力の解析・ツールの呼び出し / モデルはモック / PR</title>
+<rect x="170" y="112" width="790" height="72" rx="8" fill="#ffffff" stroke="#2a78d6" stroke-width="2"/>
+<rect x="170" y="112" width="9" height="72" rx="3" fill="#2a78d6"/>
+<text x="196" y="153.0" font-size="15" font-weight="700" fill="#1a1a19">ユニット</text>
+<text x="300" y="153.0" font-size="12.5" fill="#33332f">プロンプトの組み立て・出力の解析・ツールの呼び出し</text>
+<text x="650" y="153.0" font-size="12" fill="#55554f">モデルはモック</text>
+<text x="830" y="153.0" font-size="12" fill="#55554f">PR</text>
+</g>
+<g><title>統合 / 異常な出力・拒否・遅延で壊れないか、ツールの権限 / モデルはモック / PR</title>
+<rect x="170" y="194" width="790" height="72" rx="8" fill="#ffffff" stroke="#2a78d6" stroke-width="2"/>
+<rect x="170" y="194" width="9" height="72" rx="3" fill="#2a78d6"/>
+<text x="196" y="235.0" font-size="15" font-weight="700" fill="#1a1a19">統合</text>
+<text x="300" y="235.0" font-size="12.5" fill="#33332f">異常な出力・拒否・遅延で壊れないか、ツールの権限</text>
+<text x="650" y="235.0" font-size="12" fill="#55554f">モデルはモック</text>
+<text x="830" y="235.0" font-size="12" fill="#55554f">PR</text>
+</g>
+<g><title>evals（回帰） / できていたことが今もできるか（ほぼ 100%） / 本物のモデル・決まった課題 / PR（小さく）・夜間</title>
+<rect x="170" y="276" width="790" height="72" rx="8" fill="#ffffff" stroke="#d9822b" stroke-width="2"/>
+<rect x="170" y="276" width="9" height="72" rx="3" fill="#d9822b"/>
+<text x="196" y="317.0" font-size="15" font-weight="700" fill="#1a1a19">evals（回帰）</text>
+<text x="300" y="317.0" font-size="12.5" fill="#33332f">できていたことが今もできるか（ほぼ 100%）</text>
+<text x="650" y="317.0" font-size="12" fill="#55554f">本物のモデル・決まった課題</text>
+<text x="830" y="317.0" font-size="12" fill="#55554f">PR（小さく）・夜間</text>
+</g>
+<g><title>evals（能力） / どこまでできるか（低い率から上げる） / 本物のモデル・複数回の試行 / 夜間・モデルの更新</title>
+<rect x="170" y="358" width="790" height="72" rx="8" fill="#ffffff" stroke="#d9822b" stroke-width="2"/>
+<rect x="170" y="358" width="9" height="72" rx="3" fill="#d9822b"/>
+<text x="196" y="399.0" font-size="15" font-weight="700" fill="#1a1a19">evals（能力）</text>
+<text x="300" y="399.0" font-size="12.5" fill="#33332f">どこまでできるか（低い率から上げる）</text>
+<text x="650" y="399.0" font-size="12" fill="#55554f">本物のモデル・複数回の試行</text>
+<text x="830" y="399.0" font-size="12" fill="#55554f">夜間・モデルの更新</text>
+</g>
+<g><title>E2E / 画面から AI 機能まで、つながっているか（中身は見ない） / 1 本だけ / main 後</title>
+<rect x="170" y="440" width="790" height="72" rx="8" fill="#ffffff" stroke="#6b6b66" stroke-width="2"/>
+<rect x="170" y="440" width="9" height="72" rx="3" fill="#6b6b66"/>
+<text x="196" y="481.0" font-size="15" font-weight="700" fill="#1a1a19">E2E</text>
+<text x="300" y="481.0" font-size="12.5" fill="#33332f">画面から AI 機能まで、つながっているか（中身は見ない）</text>
+<text x="650" y="481.0" font-size="12" fill="#55554f">1 本だけ</text>
+<text x="830" y="481.0" font-size="12" fill="#55554f">main 後</text>
+</g>
+<g><title>本番 / 新しい失敗の種類を見つけ、課題に足す / トレースを読む / 継続</title>
+<rect x="170" y="522" width="790" height="72" rx="8" fill="#ffffff" stroke="#6b6b66" stroke-width="2"/>
+<rect x="170" y="522" width="9" height="72" rx="3" fill="#6b6b66"/>
+<text x="196" y="563.0" font-size="15" font-weight="700" fill="#1a1a19">本番</text>
+<text x="300" y="563.0" font-size="12.5" fill="#33332f">新しい失敗の種類を見つけ、課題に足す</text>
+<text x="650" y="563.0" font-size="12" fill="#55554f">トレースを読む</text>
+<text x="830" y="563.0" font-size="12" fill="#55554f">継続</text>
+</g>
+<path d="M150 112 H140 V266 H150" fill="none" stroke="#2a78d6" stroke-width="2"/>
+<text x="130" y="185.0" font-size="13" font-weight="700" fill="#2a78d6" text-anchor="end">普通のテスト</text>
+<text x="130" y="203.0" font-size="11.5" fill="#6b6b66" text-anchor="end">毎回同じ・合否</text>
+<path d="M150 276 H140 V430 H150" fill="none" stroke="#d9822b" stroke-width="2"/>
+<text x="130" y="349.0" font-size="13" font-weight="700" fill="#d9822b" text-anchor="end">evals</text>
+<text x="130" y="367.0" font-size="11.5" fill="#6b6b66" text-anchor="end">揺れる・率で見る</text>
+<path d="M150 440 H140 V594 H150" fill="none" stroke="#6b6b66" stroke-width="2"/>
+<text x="130" y="513.0" font-size="13" font-weight="700" fill="#6b6b66" text-anchor="end">つながりと本番</text>
+<text x="130" y="531.0" font-size="11.5" fill="#6b6b66" text-anchor="end">中身は evals へ</text>
+<text x="20" y="628" font-size="12" fill="#55554f">E2E で答えの中身を確かめると、揺れで flaky になる。本番で見つけた失敗は、evals の課題に足す。</text>
+</svg>
