@@ -34,7 +34,7 @@ FILES = {
     'notes/testing/README.md',
     'notes/testing/facts/glossary.md',
     'notes/testing/images/loop.svg',
-    'notes/dnp/生成AIユースケース.md',
+    'notes/ai-use-cases/生成AIユースケース.md',
     'lab/app/src/main.ts',
     'lab/app/CLAUDE.md',
     'learning/lecture/index.html',
@@ -44,7 +44,7 @@ PAGE_SLUGS = {
     'notes/aws/cognito.md': 'notes/aws/cognito',
     'notes/testing/README.md': 'notes/testing',
     'notes/testing/facts/glossary.md': 'notes/testing/facts/glossary',
-    'notes/dnp/生成AIユースケース.md': 'notes/dnp/生成AIユースケース',
+    'notes/ai-use-cases/生成AIユースケース.md': 'notes/ai-use-cases/生成AIユースケース',
 }
 DIR_SLUGS = {'notes': 'notes', 'notes/aws': 'notes/aws', 'notes/testing': 'notes/testing', 'notes/testing/facts': 'notes/testing/facts'}
 PAGES = {'learning/lecture': 'https://example.github.io/inventory/lecture/'}
@@ -94,8 +94,8 @@ class ResolveTest(unittest.TestCase):
             self.assertEqual(self.resolve(raw), (None, None, None), raw)
 
     def test_percent_encoded_and_root_relative_paths(self) -> None:
-        encoded = '../dnp/%E7%94%9F%E6%88%90AI%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9.md'
-        self.assertEqual(self.resolve(encoded)[0], '/inventory/docs/' + build.quote('notes/dnp/生成AIユースケース') + '/')
+        encoded = '../ai-use-cases/%E7%94%9F%E6%88%90AI%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9.md'
+        self.assertEqual(self.resolve(encoded)[0], '/inventory/docs/' + build.quote('notes/ai-use-cases/生成AIユースケース') + '/')
         self.assertEqual(self.resolve('/notes/aws/cognito.md')[0], '/inventory/docs/notes/aws/cognito/')
 
 
