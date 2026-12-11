@@ -177,7 +177,8 @@ async function ensureFreshToken(session: Session): Promise<Session> {
 ```
 
 - **同時に更新が走る問題**: ローテーションを有効にすると、画面が API を並行して呼んだときに、同じリフレッシュトークンで同時に更新しようとすることがある。
-  条件付きで書き込み、負けた側は読み直す
+  条件付きで書き込み、負けた側は読み直す。
+  アプリクライアントの猶予期間（`RetryGracePeriodSeconds`、0〜60 秒）を設けると、使い終えたリフレッシュトークンでの再試行もその間は通る
 - API からの `Set-Cookie` やホップ間のヘッダーは、ブラウザに中継しない
 - Lambda の同期応答は 6 MB まで。
   ファイルのダウンロードは S3 の署名付き URL を返す
@@ -290,6 +291,8 @@ MFA のやり取りも API サーバーが中継する。
 - **Cognito からはサーバーの IP に見える**: すべてのログインが NAT Gateway などの IP から来たように見え、脅威保護（不審なログインの検知）や IP ごとの制限が正しく働かない。
   ブラウザで集めた情報と利用者の IP（`UserContextData` など）を Cognito に渡す
 - **シークレット付きのアプリクライアント**: API の呼び出しにシークレットから計算した値（`SECRET_HASH`）が必要
+- **ローテーションとの組み合わせ**: リフレッシュトークンのローテーションを有効にすると、`InitiateAuth` の `REFRESH_TOKEN_AUTH` では更新できない。
+  `GetTokensFromRefreshToken` を使う
 
 ### ALB の後ろに API サーバー以外のサービスがある場合
 
@@ -341,14 +344,16 @@ ALB の HTTPS リスナーのルールに、「`authenticate-cognito` → `forwa
   - 理由: API 向けのアクセストークンにスコープを入れる
 - **セッションの期限（`SessionTimeout`）**
   - 設定: 業務に合わせる（例: 12 時間）。
-    既定は 7 日
-  - 理由: ログインしたままでいられる期間
+    既定は 7 日で、1 秒まで短くできる
+  - 理由: ログインしたままでいられる期間。
+    クッキー自体の期限は 7 日に固定で、セッションの長さとは別
 - **未認証のとき（画面のルール）**
   - 設定: `authenticate`（Cognito へリダイレクト）
   - 理由: 画面を開いたらログインさせる
 - **未認証のとき（API のルール）**
   - 設定: **`deny`**（401 を返す）
-  - 理由: `fetch` がリダイレクトを受けると CORS エラーになり、SPA で判別できないため
+  - 理由: `fetch` がリダイレクトを受けると CORS エラーになり、SPA で判別できないため。
+    ただし、期限の切れた認証情報（セッションクッキー）があるときは、`deny` でも Cognito へリダイレクトする
 - **ターゲットのセキュリティグループ**
   - 設定: ALB からの通信だけを許可する
   - 理由: ALB を迂回してヘッダーを偽装されないようにする
@@ -375,12 +380,12 @@ sequenceDiagram
   API-->>B: 結果（nginx・ALB 経由）
 ```
 
-ALB がターゲットに付けるヘッダー:
+ALB がターゲットに付けるヘッダー（ALB が署名するのは `x-amzn-oidc-data` だけ）:
 
 | ヘッダー | 中身 | 使い方 |
 |---|---|---|
-| `x-amzn-oidc-accesstoken` | Cognito のアクセストークン（そのまま） | API に Bearer で渡す |
-| `x-amzn-oidc-identity` | 利用者の ID（`sub`） | ログなど |
+| `x-amzn-oidc-accesstoken` | Cognito のアクセストークン（そのまま） | API に Bearer で渡す。API 側で検証する |
+| `x-amzn-oidc-identity` | 利用者の ID（`sub`） | ログなど。署名が無い |
 | `x-amzn-oidc-data` | 利用者情報（ALB が署名した JWT） | 利用者を識別するなら、署名と `signer`（自分の ALB の ARN）を検証してから使う |
 
 ### ALB の外の API を呼ぶ場合（nginx で中継）
@@ -424,9 +429,10 @@ location /api/ {
 ### セッション切れとログアウト
 
 - **セッション切れ**: `/api/*` が 401 を返したら、SPA は画面を開き直す（`location.reload()`）。
-  画面のルールは `authenticate` なので、ALB が Cognito へ誘導し、ログイン後に元の URL へ戻す
+  画面のルールは `authenticate` なので、ALB が Cognito へ誘導し、ログイン後に元の URL へ戻す。
+  期限の切れたクッキーが残っていると 401 ではなくリダイレクトになり、`fetch` は通信エラー（`TypeError`）になるので、それも同じく開き直す
 - **ログアウト**: ALB にはログアウトの機能が無いので、アプリで次の 2 つを行う
-  1. ターゲットの応答で、ALB のセッションクッキーを期限切れにして消す（大きいと `-0`・`-1` のように分割されるので、すべて消す）
+  1. ターゲットの応答で、ALB のセッションクッキーを期限切れにして消す（大きいと `-0`・`-1` のように最大 4 つに分割されるので、すべて消す）
   2. Cognito の `/logout` へリダイレクトする（マネージドログインのセッションも消す）
 - **トークンの失効**: リフレッシュトークンは ALB が持っているので、アプリからは失効できない。
   必要なら、バックエンドから管理 API（`AdminUserGlobalSignOut`）でその利用者のトークンをまとめて失効させる
@@ -443,10 +449,16 @@ location /api/ {
 ### 注意点
 
 - **internal ALB でも外向きの通信が必要**。
-  ALB 自身が Cognito のトークン取得や利用者情報の取得の口を呼ぶので、外へ出る経路（NAT Gateway など）が要る
+  ALB 自身が Cognito のトークン取得や利用者情報の取得の口を呼ぶので、外へ出る経路（NAT Gateway など）が要る。
+  この通信は IPv4 だけ
+- **利用者情報とアクセストークンの合計は 11K バイトまで**。
+  超えると ALB は 500 を返す
 - **CSRF 対策は ALB がしてくれない**。
   上の nginx のように、独自ヘッダーを必須にする
-- **確認してから使う点**: トークンの自動更新の動きと、セッションクッキーの属性（HttpOnly など）は、最新のドキュメントと実機で確かめる
+- **トークンの更新**: ALB はリフレッシュトークンを保存し、アクセストークンが切れるたびに更新する。
+  更新できなくなるか `SessionTimeout` に達すると、ログインし直しになる
+- **セッションクッキーの属性**: いつも `Secure` が付き、CORS のリクエストでは `SameSite=None` になる。
+  `HttpOnly` が付くかはドキュメントに書かれていないので、実機で確かめる
 
 ---
 
@@ -471,7 +483,8 @@ B・B'（と、CloudFront を前に置く C）で共通の注意点。
   - 起きること: API サーバーから見ると、送信元が CloudFront や ALB になる
   - 対策: `CloudFront-Viewer-Address` ヘッダーを転送して使うか、信頼するプロキシを設定する（セッションの記録や回数制限に必要）
 - **応答時間の上限**
-  - 起きること: CloudFront がオリジンの応答を待つのは既定で 30 秒
+  - 起きること: CloudFront がオリジンの応答を待つのは既定で 30 秒。
+    オリジンごとに 1〜120 秒で変えられ、それ以上は上限緩和の申請が要る
   - 対策: 長い処理は非同期にする（EventBridge・Step Functions・SQS など）
 - **WAF のルール**
   - 起きること: 静的ファイルと API で必要なルールが違う
@@ -507,11 +520,18 @@ B・B'・C のどれでも、SPA から見た形は同じになる。
 
 ## 確認が必要な点
 
-- ALB の Cognito 認証で、アクセストークンの期限が切れたときの更新の動きと、セッションクッキーの属性
-- Cognito のリフレッシュトークンのローテーションの猶予期間
-- CloudFront のオリジンの応答時間の上限を引き上げられる範囲
+- ALB のセッションクッキーに `HttpOnly` が付くか（ドキュメントに書かれていない）
+
+次の 3 つは、2026-12 に公式ドキュメントで確かめて本文に反映した。
+
+- ALB の Cognito 認証の、アクセストークンが切れたときの更新の動き
+- Cognito のリフレッシュトークンのローテーションの猶予期間（0〜60 秒）
+- CloudFront のオリジンの応答時間（1〜120 秒、それ以上は申請）
 
 ## 参考
 
 - [Application Load Balancer でユーザーを認証する](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-authenticate-users.html)
 - [Amazon Cognito: ユーザープールのトークンを使う](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-with-identity-providers.html)
+- [Amazon Cognito: リフレッシュトークン](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-the-refresh-token.html)
+- [Amazon Cognito: RefreshTokenRotationType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_RefreshTokenRotationType.html)
+- [Amazon CloudFront のクォータ](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html)
