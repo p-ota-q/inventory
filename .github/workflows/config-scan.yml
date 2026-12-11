@@ -46,7 +46,7 @@ jobs:
       - name: lab/ を検査する
         run: |
           lab/config-scan/scan.sh lab --out "$RUNNER_TEMP/config-scan/lab"
-          cat "$RUNNER_TEMP/config-scan/lab/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/config-scan/lab/summary.md"
 
       - name: わざと危ない見本を検査する
         if: always()
@@ -54,7 +54,7 @@ jobs:
           lab/config-scan/scan.sh lab/config-scan/samples \
             --workflows lab/config-scan/samples/github-actions \
             --out "$RUNNER_TEMP/config-scan/samples"
-          cat "$RUNNER_TEMP/config-scan/samples/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/config-scan/samples/summary.md"
 
       # v7.0.2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

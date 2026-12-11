@@ -77,7 +77,7 @@ lab/config-scan/scan.sh lab --tools "gitleaks zizmor" --out /tmp/scan
   新しく見つかった脆弱性に気づくため
 - 手で動かすとき（Actions の画面の Run workflow）
 
-結果は、実行の画面の Summary と、成果物 `config-scan-results`（14 日で消える）に置く。
+結果は、実行の画面の Summary・ログと、成果物 `config-scan-results`（14 日で消える）に置く。
 コードスキャン（Security のタブ）には、今は送らない。
 見本の指摘が混ざって、本物の警告が埋もれるため。
 
