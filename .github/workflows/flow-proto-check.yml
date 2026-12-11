@@ -1,0 +1,43 @@
+name: flow-proto check
+
+# lab/typescript/flow-proto（流れの文字から 1 ファイルのプロトタイプを作る CLI と Claude Code のプラグイン）の
+# 型・単体テストと、見本から HTML を作れることを確かめる。
+
+on:
+  pull_request:
+    paths:
+      - "lab/typescript/flow-proto/**"
+      - ".github/workflows/flow-proto-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lab/typescript/flow-proto/**"
+      - ".github/workflows/flow-proto-check.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: lab/typescript/flow-proto
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab/typescript/flow-proto/package-lock.json
+      - run: npm ci
+      - name: 型を調べる
+        run: npm run typecheck
+      - name: 単体テスト
+        run: npm test
+      - name: 見本を調べて HTML を作る（ビルドなしで Node が動かせること）
+        run: |
+          node src/cli.ts check examples/lending.flow.md --strict
+          node src/cli.ts build examples/lending.flow.md -o "$RUNNER_TEMP/lending.html"
