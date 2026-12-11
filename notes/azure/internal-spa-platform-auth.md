@@ -395,6 +395,91 @@ export default defineConfig({
 - **API のドメインが変わる**: APIM のバックエンド設定を変えるだけで、フロントには影響しない
 - **セキュリティの設定を直す**（CSP、ヘッダーの扱いなど）: ベースイメージを更新し、各チームはテンプレートどおりにバージョンを上げる
 
+## 検討した別案
+
+この設計は、トークンをサーバー側に置く BFF の一種にあたる。
+IETF の [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html)（2026-08、ブラウザアプリ向けの OAuth の指針）も、業務アプリには BFF を強く勧めている。
+ここでは、比べて選ばなかった案と、それが向く場面を残す。
+一般論は [SPA のトークンの置き場所](../web-security/spa-token-storage.md) にまとめている。
+
+| 案 | JS にトークンが出るか | 評価 |
+|---|---|---|
+| 今の設計（中継＋遮断） | 出ない | 採用 |
+| ブラウザの MSAL.js | 出る | 不採用 |
+| 自前の BFF | 出ない | 条件次第で候補 |
+| トークン仲介型 | 出る | 移行元 |
+| DPoP で鍵に結び付け | 出る | 時期尚早 |
+| localStorage のまま | 出る | 不採用 |
+
+### 今の設計の位置づけ
+
+- **`/.auth/me` を遮断して、初めて BFF になる**。
+  遮断する前は、XSS の攻撃コードが `/.auth/me` を呼べばトークンを取れる。
+  RFC 10017 の分類では、その間はトークン仲介型と同じ強さにとどまる
+- **ブラウザが持つのは Easy Auth のセッションクッキーだけ**。
+  リフレッシュトークンは Easy Auth が機密クライアントとして持つ
+- **CSRF の対策は独自ヘッダー（`X-CSRF`）**。
+  RFC 10017 が BFF に求める対策の 1 つに合っている
+
+### ブラウザの MSAL.js
+
+各アプリが MSAL.js（msal-browser）でログインし、sessionStorage かメモリにトークンを持つ案。
+
+- **ここでの形**: アプリ登録を「SPA」の種類にし、APIM に CORS を設定する。
+  各チームのコードが MSAL の設定とトークンの付与を持つ
+- **選ばなかった理由**: トークンが JS に出るので、持ち出しとログの誤用の経路が残る。
+  XSS の攻撃コードが自分でフローを走らせて新しいトークンを取ることも、ブラウザだけでは防げない（RFC 10017 の 5.1.3）
+- **使い勝手の弱さ**: SPA のリフレッシュトークンは 24 時間で切れる。
+  その後はサードパーティクッキーの制限で iframe での取り直しが効かず、画面遷移かポップアップが要る
+- **向いている場面**: サーバーを置けない静的配信だけの構成や、外部の API をブラウザから直接呼ぶとき。
+  扱うデータの重さが低いことも条件になる
+
+### 自前の BFF
+
+Node や .NET のサーバーがログインし、HttpOnly クッキーのセッションを発行する案。
+
+- **ここでの形**: アプリごとか共有で BFF のサーバーを置き、セッションストア（Redis など）を用意する
+- **選ばなかった理由**: 共有の App Service プランで常駐の処理が増え、コストと他チームへの影響が大きい。
+  BFF のコードと秘密情報の運用を各チームか基盤チームが持つことになる
+- **向いている場面**: Easy Auth で足りないとき。
+  たとえば、APIM 以外（Microsoft Graph など）も利用者の権限で呼ぶ、セッションの長さや失効を細かく制御する、Entra ID 以外の IdP も使う、など
+- 呼ぶ先が増えるなら、BFF が On-Behalf-Of フローで宛先ごとのトークンに替える形が素直
+
+### トークン仲介型
+
+`/.auth/me` からトークンを取り、JS で `Authorization` ヘッダーに付ける案。
+[移行元](#既存の構成からの移行)の構成はこれに当たる。
+
+- **選ばなかった理由**: アクセストークンが JS に出る。
+  RFC 10017 は、BFF が使えない事情があるときだけ検討するよう勧めている
+- **向いている場面**: 中継を通せない通信があるとき。
+  たとえば、大きなファイルをブラウザから別オリジンの API へ直接送る、など
+
+### DPoP でトークンを鍵に結び付ける
+
+トークンを、ブラウザの取り出せない鍵に結び付ける案（[RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449)）。
+持ち出されたトークンは、鍵が無い場所では使えない。
+
+- **選ばなかった理由**: 2026-12 時点で、組み合わせがそろっていない。
+  msal-browser の DPoP は開発中で、本番向けではないと案内されている。
+  APIM のトークン検証ポリシーの説明にも、DPoP の証明を確かめる項目は見当たらない
+- **効果の限界**: XSS の攻撃コードが自分の鍵で新しいトークンを取ることや、その場で API を呼ぶことは防げない
+- **向いている場面**: ブラウザで完結する構成を避けられず、IdP と API の両方が DPoP に対応しているとき
+
+### localStorage のまま
+
+- **選ばなかった理由**: タブを閉じても残り、汎用の攻撃コードでも読める。
+  msal-browser v4 からは localStorage のキャッシュが暗号化されるが、Microsoft 自身が「安全性を足すためではない」と書いている
+- **向いている場面**: トークンの置き場所としては無い。
+  ブラウザを閉じてもログインを保ちたいなら、BFF のクッキーの期限で実現する
+
+### 選び直す目安
+
+- **APIM 以外の API を利用者の権限で呼ぶ必要が出た**: 自前の BFF か、APIM の後ろにその API を回す
+- **App Service 以外で動かす**: Container Apps にも同じ組み込み認証とトークンストア（Blob に保存）がある。
+  中継の形は同じで済むかを確かめる
+- **Entra ID・MSAL・APIM が DPoP にそろって対応した**: ブラウザで完結する構成を使う場面では、DPoP を前提にする
+
 ## 既存の構成からの移行
 
 「ライブラリが `/.auth/me` から取ったトークンを localStorage に保存し、API のドメインは起動時に JS を書き換えて差し込む」構成から移行する場合の手順。
@@ -438,8 +523,16 @@ export default defineConfig({
 - `validate-azure-ad-token` の `required-claims` で、`scp` のような空白区切りのクレームを `separator` で扱えるか
 - 開発環境で Azure CLI のトークンを使う方式が、社内のポリシー上許されるか
 - Front Door で複数のアプリを同じホスト名のパスにまとめていないか（まとめていると、localStorage と Easy Auth のクッキーがアプリ間で共有される）
+- Easy Auth のセッションクッキーの属性（`SameSite`、`__Host-` 接頭辞）が、RFC 10017 の BFF の推奨とどこまで合うか
+- Easy Auth のセッションの猶予期間（既定 72 時間）を、業務に要る長さまで縮められるか
 
 ## 参考
 
 - [API Management の validate-azure-ad-token ポリシー](https://learn.microsoft.com/ja-jp/azure/api-management/validate-azure-ad-token-policy)
 - [チュートリアル: Azure App Service でエンドツーエンドでユーザーを認証・認可する](https://learn.microsoft.com/ja-jp/azure/app-service/tutorial-auth-aad)
+- [RFC 10017: OAuth 2.0 for Browser-Based Applications](https://www.rfc-editor.org/rfc/rfc10017.html)
+- [App Service 認証での OAuth トークンの操作](https://learn.microsoft.com/ja-jp/azure/app-service/configure-authentication-oauth-tokens)
+- [Container Apps のトークンストア](https://learn.microsoft.com/azure/container-apps/token-store)
+- [MSAL.js のキャッシュ](https://learn.microsoft.com/en-us/entra/msal/javascript/browser/caching)
+- [msal-browser の DPoP の開発状況（GitHub）](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8878)
+- [SPA とサードパーティクッキーの制限（Entra ID）](https://learn.microsoft.com/entra/identity-platform/reference-third-party-cookies-spas)
