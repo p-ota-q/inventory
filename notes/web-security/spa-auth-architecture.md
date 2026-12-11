@@ -16,6 +16,7 @@ SPA からバックエンドの API を呼ぶときに、トークンを誰が�
 - [HttpOnly クッキー](httponly-cookie.md)
 - Azure での実装: [App Service の Easy Auth と nginx でトークンを中継する](../azure/easy-auth-token-relay.md)
 - AWS での実装: [Cognito を使う SPA のトークンの扱いと構成の選び方](../aws/cognito-spa-auth.md)
+- 別案と比べて BFF を選んだ例: [社内共通 UI ライブラリへの認証の組み込み](../azure/internal-spa-platform-auth.md#検討した別案)
 
 ## パターン一覧
 
@@ -35,7 +36,9 @@ SPA からバックエンドの API を呼ぶときに、トークンを誰が�
   - XSS での持ち出し: されない
   - 例: 自前の BFF、Easy Auth ＋ nginx の中継 ＋ `/.auth/me` の遮断
 
-IETF の「OAuth 2.0 for Browser-Based Applications」も、安全な順に BFF、トークン仲介型、ブラウザで完結、と並べている。
+IETF のブラウザアプリ向けの指針 [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html)（2026-08、BCP 212）も、安全な順に BFF、トークン仲介型、ブラウザで完結、と並べている（6.1〜6.3 節）。
+業務アプリ・機微なアプリ・個人データを扱うアプリには、BFF を強く勧めている。
+構成ごとに XSS のどの攻撃を防げるかは、[XSS で起きる 4 つの攻撃](spa-token-storage.md#xss-で起きる-4-つの攻撃)にまとめている。
 
 ## A. ブラウザで完結する
 
@@ -260,4 +263,5 @@ Cognito で認証し、SPA を S3 ＋ CloudFront で配信する場合。
 
 ## 参考
 
-- [OAuth 2.0 for Browser-Based Applications（IETF）](https://datatracker.ietf.org/doc/draft-ietf-oauth-browser-based-apps/)
+- [RFC 10017: OAuth 2.0 for Browser-Based Applications](https://www.rfc-editor.org/rfc/rfc10017.html)
+- [RFC 9700: OAuth 2.0 のセキュリティの指針](https://www.rfc-editor.org/rfc/rfc9700.html)
