@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -50,6 +51,10 @@ class CheckTextTest(unittest.TestCase):
         # 文の終わりの閉じかっこ・引用されたの句点は数えない
         self.assertEqual(rules('（括弧の中で終わる。）'), [])
         self.assertEqual(rules('句点（。）のあとで改行する'), [])
+        # かっこ・かぎかっこの中の文は数えない（長ければ 1 行の長さで分かる）
+        self.assertEqual(rules('「A する。B する」と書いた'), [])
+        self.assertEqual(rules('案を出した（事例は無い。筆者の案）'), [])
+        self.assertEqual(rules('（事例は無い。）次の文'), ['multi-sentence'])
         # コードの中の句点は数えない
         self.assertEqual(rules('`a。b` を使う'), [])
 
@@ -64,7 +69,10 @@ class CheckTextTest(unittest.TestCase):
         self.assertEqual(rules('- a\n  - b\n- c\n  - d'), [])
 
     def test_table(self) -> None:
-        self.assertEqual(rules('| a | b | c | d | e |\n|---|---|---|---|---|'), ['table-columns'])
+        head = '| a | b | c | d | e |\n|---|---|---|---|---|\n'
+        self.assertEqual(rules(head + '| x | 長い説明を入れたセルは表に向かない | ○ | ○ | × |'), ['table-columns'])
+        # 記号や短い語だけの比較の表は、列が多くてもよい
+        self.assertEqual(rules(head + '| 機能の名前 | ○ | ○ | $20 | × |'), [])
         self.assertEqual(rules('| a | ' + 'あ' * 51 + ' |\n|---|---|'), ['table-cell'])
 
     def test_heading(self) -> None:
@@ -90,6 +98,16 @@ class CheckTextTest(unittest.TestCase):
 
 
 class MainTest(unittest.TestCase):
+    def test_code_length_is_advisory(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'a.md'
+            path.write_text('```bash\n' + 'x' * 101 + '\n```\n', encoding='utf-8')
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(style_check.main([str(path), '--strict']), 0)
+            path.write_text('1 文目。2 文目\n', encoding='utf-8')
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(style_check.main([str(path), '--strict']), 1)
+
     def test_exit_code(self) -> None:
         guide = str(Path(__file__).resolve().parents[2] / 'notes' / 'writing-guide.md')
         with contextlib.redirect_stdout(io.StringIO()):

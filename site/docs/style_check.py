@@ -2,6 +2,7 @@
 
 目安のうち、機械で数えられるもの（行・セル・見出しの長さ、表の列の数、リストの入れ子の深さなど）だけを見る。
 既定では知らせるだけで、失敗にしない（終了コードは 0）。`--strict` のときだけ、見つかれば 1 で終わる。
+ただしコードの行の長さは、折れないこともあるので `--strict` でも知らせるだけにする。
 
 実行（リポジトリ直下で）:
     python3 site/docs/style_check.py notes/testing/README.md   # ファイルを指定して、外れている所を全部出す
@@ -26,6 +27,7 @@ LIMITS = {
     'heading': 30,  # 見出しの字数
     'depth': 3,  # リストの入れ子の段（これ以上で知らせる）
     'code': 100,  # コードの 1 行の字数
+    'matrix': 12,  # 列の多い表でも、2 列目からのセルがこの字数までなら比較の表として認める
 }
 
 RULES = {
@@ -40,6 +42,9 @@ RULES = {
     'bare-url': 'URL をそのまま書いている',
 }
 
+# 折れないこともあるので、知らせるだけにして --strict でも失敗にしないもの
+ADVISORY = {'code-length'}
+
 FENCE = re.compile(r'^(\s*)(`{3,}|~{3,})\s*([^`\s]*)')
 LIST_ITEM = re.compile(r'^(\s*)([-*+]|\d{1,9}[.)])( +|$)')
 HEADING = re.compile(r'^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$')
@@ -49,8 +54,59 @@ LINK = re.compile(r'!?\[([^\]]*)\]\([^)]*\)')
 AUTOLINK = re.compile(r'<https?://[^>]+>')
 CODE_SPAN = re.compile(r'(`+)(.+?)\1')
 BARE_URL = re.compile(r'https?://[^\s)>\]|]+')
-# 「。」のあとに、閉じかっこ・強調の記号・空白を挟んで、まだ文字が続く
-NEXT_SENTENCE = re.compile(r'(?<![（「『(])。[）」』)\]*_\s]*(?=[^）」』)\]*_\s])')
+OPEN = '（「『([［【〔'
+CLOSE = '）」』)]］】〕'
+
+
+def sentence_breaks(text: str) -> list[int]:
+    """文の区切り（「。」と、それを閉じる記号のあと）の位置。かっこ・かぎかっこ・強調・コードの中は数えない。"""
+    breaks: list[int] = []
+    depth = 0
+    bold = False
+    ticks = ''
+    i = 0
+    n = len(text)
+    while i < n:
+        if text[i] == '`':
+            j = i
+            while j < n and text[j] == '`':
+                j += 1
+            run = text[i:j]
+            if not ticks and text.find(run, j) != -1:
+                ticks = run
+            elif run == ticks:
+                ticks = ''
+            i = j
+            continue
+        if ticks:
+            i += 1
+            continue
+        if text.startswith('**', i):
+            bold = not bold
+            i += 2
+            continue
+        ch = text[i]
+        if ch in OPEN:
+            depth += 1
+        elif ch in CLOSE:
+            depth = max(0, depth - 1)
+        elif ch == '。' and not (i > 0 and text[i - 1] in OPEN):  # 「（。）」は句点という字そのもの
+            # 句点のすぐあとの閉じかっこ・強調の終わり（「（…。）」「**…。**」）は句点の側に含める
+            j = i + 1
+            d, b = depth, bold
+            while j < n:
+                if b and text.startswith('**', j):
+                    b = False
+                    j += 2
+                elif d > 0 and text[j] in CLOSE:
+                    d -= 1
+                    j += 1
+                else:
+                    break
+            if d == 0 and not b and text[j:].strip():
+                breaks.append(j)
+        i += 1
+    return breaks
 
 
 @dataclass(frozen=True)
@@ -141,7 +197,13 @@ def check_text(path: str, text: str) -> list[Finding]:
             cells = split_cells(s)
             if re.fullmatch(r'[\s|:\-]+', s):
                 if len(cells) >= LIMITS['columns']:
-                    add(no, 'table-columns', f'（{len(cells)} 列）')
+                    body = []
+                    for row in lines[i + 1:]:
+                        if not row.strip().startswith('|'):
+                            break
+                        body += split_cells(row)[1:]
+                    if any(len(visible(c)) > LIMITS['matrix'] for c in body):
+                        add(no, 'table-columns', f'（{len(cells)} 列）')
                 continue
             for cell in cells:
                 if len(visible(cell)) > LIMITS['cell']:
@@ -171,8 +233,7 @@ def check_text(path: str, text: str) -> list[Finding]:
         shown = visible(body)
         if len(shown) > LIMITS['line']:
             add(no, 'line-length', f'（{len(shown)} 字）')
-        no_code = CODE_SPAN.sub('', LINK.sub(r'\1', body))
-        if NEXT_SENTENCE.search(no_code):
+        if sentence_breaks(LINK.sub(r'\1', body)):
             add(no, 'multi-sentence')
         no_links = CODE_SPAN.sub('', AUTOLINK.sub('', re.sub(r'\]\([^)]*\)', ']', body)))
         if BARE_URL.search(no_links):
@@ -200,7 +261,8 @@ def summarize(findings: list[Finding], total_files: int) -> str:
     out = [f'調べたファイル: {total_files}', '', '| 目安 | 件数 | ファイル数 |', '|---|---|---|']
     for rule in RULES:
         if hits[rule]:
-            out.append(f'| {RULES[rule]}（{rule}） | {hits[rule]} | {len(files[rule])} |')
+            note = '（目安）' if rule in ADVISORY else ''
+            out.append(f'| {RULES[rule]}{note}（{rule}） | {hits[rule]} | {len(files[rule])} |')
     if not findings:
         out.append('| （外れている所はない） | 0 | 0 |')
     per_file = Counter(f.path for f in findings)
@@ -234,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f)
         print(f'\n{len(findings)} 件（{len(files)} ファイル）。目安は notes/writing-guide.md')
 
-    return 1 if args.strict and findings else 0
+    return 1 if args.strict and any(f.rule not in ADVISORY for f in findings) else 0
 
 
 if __name__ == '__main__':
