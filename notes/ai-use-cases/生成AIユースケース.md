@@ -1,4 +1,4 @@
-# GitHub Copilot Agent による Dependabot 対応の自動化
+# Copilot による Dependabot 対応の自動化
 
 社内業務システムのモダナイズを担当するチームで、GitHub Copilot をカスタマイズし、Dependabot の更新提案（PR）への対応を AI に任せた取り組みの記録。
 

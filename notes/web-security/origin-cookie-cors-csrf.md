@@ -133,11 +133,21 @@ BFF は、ブラウザが HttpOnly クッキーを自動で付けて送ること
 そのため**絶対に必要なのは、ブラウザがクッキーを送ってくれる配置**で、最低でも同じサイトに置く必要がある。
 同じオリジンにすると、残りの問題もまとめて片付く。
 
-| 配置 | 例 | クッキー | CORS | CSRF 対策 |
-|---|---|---|---|---|
-| **同じオリジン** | `example.com` と `example.com/api` | 普通に届く | 不要 | `SameSite` と送信元の確認で足りる |
-| 同じサイト・別オリジン | `app.example.com` と `api.example.com` | 届く（`credentials: 'include'` が必要） | クッキー付きを許可する設定が要る | 他のサブドメインからの攻撃も考える |
-| 別サイト | `a.cloudfront.net` と `b.example-api.net` | **届かない**（サードパーティクッキー） | ― | ― |
+- **同じオリジン**
+  - 例: `example.com` と `example.com/api`
+  - クッキー: 普通に届く
+  - CORS: 不要
+  - CSRF 対策: `SameSite` と送信元の確認で足りる
+- **同じサイト・別オリジン**
+  - 例: `app.example.com` と `api.example.com`
+  - クッキー: 届く（`credentials: 'include'` が必要）
+  - CORS: クッキー付きを許可する設定が要る
+  - CSRF 対策: 他のサブドメインからの攻撃も考える
+- **別サイト**
+  - 例: `a.cloudfront.net` と `b.example-api.net`
+  - クッキー: **届かない**（サードパーティクッキー）
+  - CORS: ―
+  - CSRF 対策: ―
 
 同じオリジンにする利点:
 

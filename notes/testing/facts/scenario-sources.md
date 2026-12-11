@@ -120,7 +120,9 @@ figma.ui.postMessage(edges);
 
 ## 3. 動いているアプリから取る
 
-### Playwright Test Agents の planner
+### Test Agents の planner
+
+Playwright Test Agents の planner。
 
 - 入力: 依頼の文章、シードテスト（`tests/seed.spec.ts`）、任意で PRD
 - アプリを探索し、`specs/` に Markdown のテスト計画を書く

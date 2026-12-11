@@ -1,4 +1,4 @@
-# Cognito を使う SPA のトークンの扱いと構成の選び方
+# Cognito ＋ SPA のトークンの扱いと構成の選び方
 
 ## 概要
 
@@ -226,7 +226,7 @@ flowchart LR
   ID トークンで API を呼ばない
 - **外部サービスの API キーなどはブラウザに出さない**。
   Secrets Manager に置き、サーバーから呼ぶ
-- CloudFront で SPA と API を同じオリジンにする場合の注意点（エラーページの設定・キャッシュ・ALB への直接アクセスなど）は [BFF と ALB](bff-and-alb-auth.md#cloudfront-で-spa-と-api-を同じオリジンにするときの注意点) を参照
+- CloudFront で SPA と API を同じオリジンにする場合の注意点（エラーページの設定・キャッシュ・ALB への直接アクセスなど）は [BFF と ALB](bff-and-alb-auth.md#cloudfront-で同じオリジンにするときの注意点) を参照
 
 ## 確認が必要な点
 

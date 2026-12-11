@@ -137,7 +137,9 @@
 - **キーのない MR の割合**
   - 分子: タイトルとブランチ名に Jira キーがない、マージ済みの MR
   - 分母: 期間内にマージされた MR
-  - 取り方の例: GitLab の API（`GET /projects/:id/merge_requests?state=merged`）か `gh pr list --state merged --json title,headRefName` で取り、正規表現で数える
+  - 取り方の例: GitLab の API（`GET /projects/:id/merge_requests?state=merged`）で取る。
+    または `gh pr list --state merged --json title,headRefName` で取る。
+    取ったものを正規表現で数える
 - **デザインのリンクがない Ready のチケットの割合**
   - 分子: 画面の変更を含む Ready のチケットのうち、Figma のリンクがないもの
   - 分母: 画面の変更を含む Ready のチケット

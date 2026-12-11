@@ -202,7 +202,9 @@ tools: Bash, Read, Glob, Grep
 
 ---
 
-## 4. Playwright Test Agents を使うとき
+## 4. Test Agents を使うとき
+
+対象は Playwright Test Agents。
 
 - **planner**: 計画（`specs/*.md`）の期待値が、今の動きの写しになっていないか。
   承認してから generator へ

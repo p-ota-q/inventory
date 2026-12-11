@@ -1,7 +1,7 @@
 # Google Gemini モデル比較
 
 > 最終更新: 2026年4月14日  
-> 公式ドキュメント: https://ai.google.dev/gemini-api/docs/models
+> 公式ドキュメント: [Gemini API のモデル一覧](https://ai.google.dev/gemini-api/docs/models)
 
 ## モデルファミリー概要
 
@@ -84,6 +84,6 @@ xAI が開発するGrokファミリーのコーディング特化モデル。
 
 ## 参考リンク
 
-- Gemini API モデル一覧: https://ai.google.dev/gemini-api/docs/models
-- Gemini API 料金: https://ai.google.dev/gemini-api/docs/pricing
-- GitHub Copilot 対応モデル: https://docs.github.com/en/copilot/reference/ai-models/supported-models
+- [Gemini API モデル一覧](https://ai.google.dev/gemini-api/docs/models)
+- [Gemini API 料金](https://ai.google.dev/gemini-api/docs/pricing)
+- [GitHub Copilot 対応モデル](https://docs.github.com/en/copilot/reference/ai-models/supported-models)

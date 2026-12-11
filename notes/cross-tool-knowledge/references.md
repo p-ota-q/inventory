@@ -201,7 +201,8 @@
 - [arXiv 2510.10942](https://arxiv.org/abs/2510.10942)
   - 発行元: arXiv
   - 種類: 論文
-- [Efficient Knowledge Graph Construction and Retrieval from Unstructured Text for Large-Scale RAG Systems（arXiv 2507.03226）](https://arxiv.org/abs/2507.03226v3)
+- [Efficient Knowledge Graph Construction and Retrieval from Unstructured Text for Large-Scale RAG Systems](https://arxiv.org/abs/2507.03226v3)
+  （arXiv 2507.03226）
   - 発行元: SAP（arXiv）
   - 種類: 論文
 - [Benchmarking Deep Search over Heterogeneous Enterprise Data（arXiv 2506.23139）](https://arxiv.org/html/2506.23139v1)

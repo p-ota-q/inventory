@@ -152,7 +152,8 @@ flowchart LR
   チームのライブラリは使えない。
   Web に公開するにはコミュニティにも公開する必要がある
 
-- 出典: [Explore Figma Make](https://help.figma.com/hc/en-us/articles/31304412302231-Explore-Figma-Make)、[Figma Make FAQs](https://help.figma.com/hc/en-us/articles/31722591905559-Figma-Make-FAQs)、[Publish, update, or unpublish a Figma Make file](https://help.figma.com/hc/en-us/articles/31304586129559-Publish-update-or-unpublish-a-Figma-Make-file)、[Add a backend to a functional prototype or web app](https://help.figma.com/hc/en-us/articles/32640822050199-Add-a-backend-to-a-functional-prototype-or-web-app)、[Show Don't Tell: Embed Make Prototypes](https://www.figma.com/blog/introducing-figma-make-embeds/)
+- 出典: [Explore Figma Make](https://help.figma.com/hc/en-us/articles/31304412302231-Explore-Figma-Make)、[Figma Make FAQs](https://help.figma.com/hc/en-us/articles/31722591905559-Figma-Make-FAQs)、[Publish, update, or unpublish a Figma Make file](https://help.figma.com/hc/en-us/articles/31304586129559-Publish-update-or-unpublish-a-Figma-Make-file)、
+  [Add a backend to a functional prototype or web app](https://help.figma.com/hc/en-us/articles/32640822050199-Add-a-backend-to-a-functional-prototype-or-web-app)、[Show Don't Tell: Embed Make Prototypes](https://www.figma.com/blog/introducing-figma-make-embeds/)
 - 一般提供の発表（2025-07-24）の時点では、公開はまだβだった（[Figma Make Is Now Available to All Users](https://www.figma.com/blog/figma-make-general-availability/)）
 - Figma のブログは「不確かなことが多い・制約がはっきりしない」ときに Make を勧めている（[Prototypes Are the New PRDs](https://www.figma.com/blog/prototypes-are-the-new-prds/)）
 - 利用者からは「Make は手元のデザインに見た目を寄せきれない」という声がある（コミュニティ: [Figma Make should bridge the gap for hi-fi prototyping](https://forum.figma.com/share-your-feedback-26/figma-make-should-bridge-the-gap-for-hi-fi-prototyping-44082)）
@@ -169,7 +170,8 @@ flowchart LR
 - **クレジット**: 有料プランでは 2026-11-04 まで無料。
   今は AI クレジットを使う
 
-- 出典: [What's new from Config India 2026](https://help.figma.com/hc/en-us/articles/43663368947863-What-s-new-from-Config-India-2026)、[Figma Deepens Investment in India](https://www.figma.com/blog/figma-deepens-investment-in-india/)、GitHub に戻す点は [Figma Config 2026 Recap（dragdropship）](https://dragdropship.com/blog/figma-config-2026-what-it-actually-means-for-no-code-and-the-web)
+- 出典: [What's new from Config India 2026](https://help.figma.com/hc/en-us/articles/43663368947863-What-s-new-from-Config-India-2026)、[Figma Deepens Investment in India](https://www.figma.com/blog/figma-deepens-investment-in-india/)、
+  GitHub に戻す点は [Figma Config 2026 Recap（dragdropship）](https://dragdropship.com/blog/figma-config-2026-what-it-actually-means-for-no-code-and-the-web)
 
 ### Figma Sites
 

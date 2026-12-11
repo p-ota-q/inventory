@@ -15,7 +15,8 @@ Figma の料金や機能は [figma/](../figma/) にある。
   - Shopify は試作の段階を「AI での探索が中心」とした。
     Atlassian では AI のプロトタイプが 12,000 件を超え、前月比 35% で増えた。
     Figma は「プロトタイプが PRD に代わり始めた」と書いた
-  - 国内でも、メルカリ（AI 向けの仕様からデザインシステムで UI を自動生成）、DeNA（Notion と Slack を MCP で読ませて PRD を磨く）、LINE ヤフー（担当者がまず自分で試作）、NTT データ（複数案のモックで顧客と認識合わせ）などが取り組んでいる
+  - 国内でも、メルカリ（AI 向けの仕様からデザインシステムで UI を自動生成）や DeNA（Notion と Slack を MCP で読ませて PRD を磨く）が取り組んでいる。
+    LINE ヤフー（担当者がまず自分で試作）や NTT データ（複数案のモックで顧客と認識合わせ）なども取り組んでいる
 - **ただし文書はなくならない**（事実）: Uber は「プロトタイプは何を、PRD はなぜを残す。片方だけでは危うい」とした
 - **精度の鍵はデザインシステムと文脈**（事実）: Atlassian はデザインシステムを AI の道具で使えるように直し、ルールを 1 つの `guidelines.md` にまとめた。
   Figma MCP・Code Connect・Storybook MCP・Code to Canvas で、既存のデザインとコードを AI に渡せる
@@ -25,12 +26,15 @@ Figma の料金や機能は [figma/](../figma/) にある。
   Zalando は Figma Make で満足できず、Claude Code の上に「ZDS Capsule」を作った。
   英国政府の GOV.UK Prototype Kit は公開にパスワードを必須にしている。
   Figma 側にも、自分たちのデザインシステムを Make に持ち込む Make kit がある
-- **道具 5 段階 × 共有 3 段階で進め方を整理した**（考察）: L1 Figma だけ／L2 ソースコードとつなげる／L3 MCP／L4 コーディングエージェント／L5 自作の道具 × S1 URL を渡せる／S2 ファイルだけ／S3 画面共有か対面だけ。
+- **道具 5 段階 × 共有 3 段階で進め方を整理した**（考察）: 道具は L1 Figma だけ／L2 ソースコードとつなげる／L3 MCP／L4 コーディングエージェント／L5 自作の道具。
+  共有は S1 URL を渡せる／S2 ファイルだけ／S3 画面共有か対面だけ。
   Claude Code や MCP が禁止でも、L1・L2 でできることと、段階を上げる相談の仕方を書いた
 - **自作の道具と Figma の選び方**（考察）: Figma のプロトタイプ → Make kit → テンプレートのリポジトリ → 専用の環境、と 1 段ずつ。
   自作が向くかは 8 つの問いで見る
 - **案を 50 個並べた**（考察）: 作り方（10）・文脈の渡し方（9）・会議での使い方（9）・見せ方と共有（11）・AI の制約への対応（5）・運用の仕組み（6）
-- **基本の形**（考察）: Figma のデザイン → Claude Code が MCP でデザイン・部品・API の仕様・業務の知識を読む → 既存のリポジトリの中で本物の部品とダミーデータで組む → 会議 → 議事録から直す → 決まったことを仕様とテストへ
+- **基本の形**（考察）: Figma のデザイン → Claude Code が MCP でデザイン・部品・API の仕様・業務の知識を読む
+  → 既存のリポジトリの中で本物の部品とダミーデータで組む
+  → 会議 → 議事録から直す → 決まったことを仕様とテストへ
 - **会社の条件は 6 つの問いで見て、9 つの型ごとに組み合わせを示した**（考察）。
   URL を渡せない会社でも、画面共有・対面・録画・PDF・単一の HTML ファイル・得意先の環境に置く、などの見せ方がある
 
@@ -63,9 +67,15 @@ flowchart LR
 
 ### facts/ — 事実（出典つき、推測を入れない）
 
-- [company-cases.md](facts/company-cases.md): 国内の事例（メルカリの ASDD と PJ Aurora・DeNA・LINE ヤフー・NTT データ・Goodpatch・モンスターラボ・PdM 個人の実践・AWS の AI-DLC と国内の体験会）・海外の事例（Shopify・Figma・Uber・Atlassian・Anthropic・Meta・Microsoft・Stripe・Zalando）・調査・事例に共通すること
-- [in-house-tools.md](facts/in-house-tools.md): 自作のプロトタイプの環境（Reddit Proto・Zalando の ZDS Capsule・GOV.UK Prototype Kit）と、Figma にデザインシステムを持ち込む仕組み（Make kit・Code Connect）
-- [tools-and-context.md](facts/tools-and-context.md): プロトタイプを作る道具（Figma・Claude Design・Stitch・v0・Lovable・Builder.io・コーディングエージェント）・文脈の渡し方（Figma MCP・Code Connect・Code to Canvas・Storybook MCP・ガイドライン）・見せる・守る仕組み（Figma・Vercel）・会社の管理（Figma の管理者の設定・Claude Code を自社のクラウドで・IPA の手引書）
+- [company-cases.md](facts/company-cases.md): 国内の事例・海外の事例・調査・事例に共通すること。
+  国内の事例は、メルカリの ASDD と PJ Aurora・DeNA・LINE ヤフー・NTT データ・Goodpatch・モンスターラボ・PdM 個人の実践・AWS の AI-DLC と国内の体験会。
+  海外の事例は、Shopify・Figma・Uber・Atlassian・Anthropic・Meta・Microsoft・Stripe・Zalando
+- [in-house-tools.md](facts/in-house-tools.md): 自作のプロトタイプの環境（Reddit Proto・Zalando の ZDS Capsule・GOV.UK Prototype Kit）。
+  Figma にデザインシステムを持ち込む仕組み（Make kit・Code Connect）
+- [tools-and-context.md](facts/tools-and-context.md): プロトタイプを作る道具（Figma・Claude Design・Stitch・v0・Lovable・Builder.io・コーディングエージェント）。
+  文脈の渡し方（Figma MCP・Code Connect・Code to Canvas・Storybook MCP・ガイドライン）。
+  見せる・守る仕組み（Figma・Vercel）。
+  会社の管理（Figma の管理者の設定・Claude Code を自社のクラウドで・IPA の手引書）
 
 ### design/ — 考察（推測を含む）
 

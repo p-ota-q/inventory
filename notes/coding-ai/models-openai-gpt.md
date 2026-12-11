@@ -1,7 +1,7 @@
 # OpenAI GPT モデル比較
 
 > 最終更新: 2026年4月14日  
-> 公式ドキュメント: https://openai.com/index/introducing-gpt-5/
+> 公式ドキュメント: [Introducing GPT-5](https://openai.com/index/introducing-gpt-5/)
 
 ## モデルファミリー概要
 
@@ -74,6 +74,6 @@ GitHub Copilot のエージェントモードやクラウドエージェント�
 
 ## 参考リンク
 
-- GPT-5 発表: https://openai.com/index/introducing-gpt-5/
-- OpenAI API モデル一覧: https://platform.openai.com/docs/models
-- GitHub Copilot 対応モデル: https://docs.github.com/en/copilot/reference/ai-models/supported-models
+- [GPT-5 発表](https://openai.com/index/introducing-gpt-5/)
+- [OpenAI API モデル一覧](https://platform.openai.com/docs/models)
+- [GitHub Copilot 対応モデル](https://docs.github.com/en/copilot/reference/ai-models/supported-models)

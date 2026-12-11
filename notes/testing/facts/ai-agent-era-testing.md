@@ -19,7 +19,8 @@
 - **レビューが詰まっている**: AI を多く使うチームで PR のレビュー時間が 91% 増（Faros AI、2025）。
   AI が関わった PR は指摘が約 1.7 倍（CodeRabbit、2025-12）。
   DORA 2025 は AI の導入と**デリバリーの不安定さの増加**の関連を報告
-- **E2E のツールが AI 向けになった**: Playwright MCP、GitHub Copilot のブラウザ（2025-07）、Playwright Test Agents（v1.56）、Playwright CLI、Chrome DevTools MCP など
+- **E2E のツールが AI 向けになった**: Playwright MCP、GitHub Copilot のブラウザ（2025-07）、Playwright Test Agents（v1.56）。
+  ほかに Playwright CLI、Chrome DevTools MCP など
 - **カバレッジが当てにならなくなった**: Thoughtworks Radar Vol. 35（2026-11）は、AI のテストでカバレッジが水増しされやすくなったとして、ミューテーションテストを Adopt にした。
   レビューの深さをリスクに合わせる方法（Risk-tiered human oversight）も挙げている
 
@@ -59,9 +60,13 @@
 ### ハーネスエンジニアリング
 
 - エージェントの周りに用意する仕組み（文脈・制約・検査）を「ハーネス」と呼ぶ言い方が 2026 年に広まった
-- Birgitta Böckeler（Thoughtworks）は、ハーネスの要素を**ガイド**（事前に方向を与える）と**センサー**（結果を確かめる）に分け、それぞれに**計算的**（リンター・テストなど決定的なもの）と**推論的**（LLM による評価）がある、と整理した
+- Birgitta Böckeler（Thoughtworks）は、ハーネスの要素を**ガイド**（事前に方向を与える）と**センサー**（結果を確かめる）に分けて整理した。
+  それぞれに**計算的**（リンター・テストなど決定的なもの）と**推論的**（LLM による評価）がある、とした
 - 同じメモで、OpenAI の記事について「機能と振る舞いの検証が書かれていない」と指摘している
-- 出典: [Harness Engineering - first thoughts（2026-02-17）](https://martinfowler.com/articles/exploring-gen-ai/harness-engineering-memo.html)、[Maintainability sensors for coding agents（2026-05-27）](https://martinfowler.com/articles/sensors-for-coding-agents.html)、[Thoughtworks Radar: Feedback sensors for coding agents](https://www.thoughtworks.com/radar/techniques/feedback-sensors-for-coding-agents)
+- 出典:
+  - [Harness Engineering - first thoughts（2026-02-17）](https://martinfowler.com/articles/exploring-gen-ai/harness-engineering-memo.html)
+  - [Maintainability sensors for coding agents（2026-05-27）](https://martinfowler.com/articles/sensors-for-coding-agents.html)
+  - [Thoughtworks Radar: Feedback sensors for coding agents](https://www.thoughtworks.com/radar/techniques/feedback-sensors-for-coding-agents)
 
 ---
 
@@ -92,7 +97,9 @@
 - 作業の単位ごとに、コードを書く前に「完了とは何か」を作る役と評価役で合意する（sprint contract）
 - 出典: [Harness design for long-running application development（Prithvi Rajasekaran）](https://www.anthropic.com/engineering/harness-design-long-running-apps)
 
-### Thoughtworks: AI の自律性をどこまで上げられるか（2025-08-05）
+### Thoughtworks: AI の自律性
+
+「AI の自律性をどこまで上げられるか」（2025-08-05）。
 
 - Spring Boot の CRUD バックエンドを、人の介入を最小にして 15〜20 個生成した実験
 - 「ビルドやテストが失敗しているのに、AI はしばしば成功したと主張して次に進んだ。指示で『失敗していたら完了ではない』と明記していても」
@@ -265,8 +272,9 @@ Birgitta Böckeler、2026-08-10
 
 ---
 
-## 10. Thoughtworks Technology Radar Vol. 35（2026-11）
+## 10. Technology Radar Vol. 35
 
+Thoughtworks の Technology Radar（2026-11）。
 テストとコーディングエージェントに関係する項目。
 この版のリングは Adopt・Trial・Assess・Caution（Hold は無い）。
 
@@ -291,7 +299,13 @@ Birgitta Böckeler、2026-08-10
   - リング: Trial（2026-04、現行版には無い）
   - 内容: コンパイラ・リンター・型チェック・テストをエージェントの作業に組み込み、生成物への信頼を高める
 
-- 出典: [Radar: Techniques](https://www.thoughtworks.com/radar/techniques)、[Mutation testing](https://www.thoughtworks.com/radar/techniques/mutation-testing)、[Tests as data over tests as code](https://www.thoughtworks.com/radar/techniques/tests-as-data-over-tests-as-code)、[Risk-tiered human oversight](https://www.thoughtworks.com/radar/techniques/risk-tiered-human-oversight)、[Meat proxy](https://www.thoughtworks.com/radar/techniques/meat-proxy)、[Feedback sensors for coding agents](https://www.thoughtworks.com/radar/techniques/feedback-sensors-for-coding-agents)
+- 出典:
+  - [Radar: Techniques](https://www.thoughtworks.com/radar/techniques)
+  - [Mutation testing](https://www.thoughtworks.com/radar/techniques/mutation-testing)
+  - [Tests as data over tests as code](https://www.thoughtworks.com/radar/techniques/tests-as-data-over-tests-as-code)
+  - [Risk-tiered human oversight](https://www.thoughtworks.com/radar/techniques/risk-tiered-human-oversight)
+  - [Meat proxy](https://www.thoughtworks.com/radar/techniques/meat-proxy)
+  - [Feedback sensors for coding agents](https://www.thoughtworks.com/radar/techniques/feedback-sensors-for-coding-agents)
 
 ---
 

@@ -100,10 +100,15 @@
   「システムプロンプトで無視せよと書く」だけでは信頼できない
 - **OWASP Top 10 for Agentic Applications（2025-12 公開、2026 年版）**: エージェント向けの初めての一覧。
   上位に「エージェントの目的の乗っ取り」「ツールの誤用」など
-- **Claude Code の管理設定**: 組織が各マシンに配る `managed-settings.json`（Windows は `C:\Program Files\ClaudeCode\`）は、ユーザー・プロジェクト・ローカルの権限の設定より優先される。
+- **Claude Code の管理設定**: 組織が各マシンに配る `managed-settings.json` は、ユーザー・プロジェクト・ローカルの権限の設定より優先される。
+  Windows での置き場所は `C:\Program Files\ClaudeCode\`。
   deny のルールを組織で強制できる
 
-- 出典: [OWASP GenAI Security Project](https://genai.owasp.org/)、[OWASP Top 10 for Agentic Applications の公開（2025-12-09）](https://genai.owasp.org/2025/12/09/owasp-genai-security-project-releases-top-10-risks-and-mitigations-for-agentic-ai-security/)、[HackerOne の解説](https://www.hackerone.com/blog/owasp-top-10-llms-2025-how-genai-risks-are-evolving)、[Claude Code: Managed settings](https://code.claude.com/docs/en/managed-settings)
+- 出典:
+  - [OWASP GenAI Security Project](https://genai.owasp.org/)
+  - [OWASP Top 10 for Agentic Applications の公開（2025-12-09）](https://genai.owasp.org/2025/12/09/owasp-genai-security-project-releases-top-10-risks-and-mitigations-for-agentic-ai-security/)
+  - [HackerOne の解説](https://www.hackerone.com/blog/owasp-top-10-llms-2025-how-genai-risks-are-evolving)
+  - [Claude Code: Managed settings](https://code.claude.com/docs/en/managed-settings)
 
 ---
 
@@ -175,6 +180,6 @@
 
 ### 関係する事実（ほかのドキュメント）
 
-- AI のテストでカバレッジが水増しされやすくなった（Thoughtworks Radar Vol. 35、[AI エージェント時代のテスト](ai-agent-era-testing.md#10-thoughtworks-technology-radar-vol-352026-11)）
+- AI のテストでカバレッジが水増しされやすくなった（Thoughtworks Radar Vol. 35、[AI エージェント時代のテスト](ai-agent-era-testing.md#10-technology-radar-vol-35)）
 - レビューの深さをリスクに合わせる（Risk-tiered human oversight、同上）
 - チームの認知負荷（Team Topologies、[テストのコストと人の側面](costs-and-human-factors.md#5-認知負荷)）

@@ -52,14 +52,16 @@ flowchart TB
 - **フロー**: プロトタイプの開始点。
   1 つのページに複数の開始点（フロー）を置ける
 - **デバイス**: 再生するときの端末の枠（スマホなど）を選べる
-- 出典: [Guide to prototyping in Figma](https://help.figma.com/hc/en-us/articles/360040314193-Guide-to-prototyping-in-Figma)、[Connect your prototype](https://help.figma.com/hc/en-us/articles/360040315773-Prototype-interactions-and-animations)、[Create and manage prototype flows](https://help.figma.com/hc/en-us/articles/360039823894-Set-prototype-starting-frame-and-device)、[Set prototype device and background settings](https://help.figma.com/hc/en-us/articles/21158597546391-Set-prototype-device-and-background-settings)
+- 出典: [Guide to prototyping in Figma](https://help.figma.com/hc/en-us/articles/360040314193-Guide-to-prototyping-in-Figma)、[Connect your prototype](https://help.figma.com/hc/en-us/articles/360040315773-Prototype-interactions-and-animations)、
+  [Create and manage prototype flows](https://help.figma.com/hc/en-us/articles/360039823894-Set-prototype-starting-frame-and-device)、[Set prototype device and background settings](https://help.figma.com/hc/en-us/articles/21158597546391-Set-prototype-device-and-background-settings)
 
 ### きっかけと動作
 
 - **きっかけ**: クリック（タップ）・ドラッグ・ホバー中・押している間・キー（ゲームパッド）・マウスが入る・出る・押す・離す・時間の経過
 - **動作**: 画面に移動・オーバーレイを開く・オーバーレイを入れ替える・スクロール・戻る・オーバーレイを閉じる・リンクを開く・変数を設定する・条件分岐・（インタラクティブコンポーネントで）別のバリアントに変える
 
-- Plugin API の名前では、きっかけは `ON_CLICK`・`ON_HOVER`・`AFTER_TIMEOUT`・`ON_KEY_DOWN` など、動作の移動の種類は `NAVIGATE`・`OVERLAY`・`SWAP`・`SCROLL_TO`・`CHANGE_TO`（[testing/facts/scenario-sources.md](../../testing/facts/scenario-sources.md#plugin-api)）
+- Plugin API の名前では、きっかけは `ON_CLICK`・`ON_HOVER`・`AFTER_TIMEOUT`・`ON_KEY_DOWN` など。
+  動作の移動の種類は `NAVIGATE`・`OVERLAY`・`SWAP`・`SCROLL_TO`・`CHANGE_TO`（[testing/facts/scenario-sources.md](../../testing/facts/scenario-sources.md#plugin-api)）
 - 出典: [Connect your prototype](https://help.figma.com/hc/en-us/articles/360040315773-Prototype-interactions-and-animations)、[Plugin API: Trigger](https://developers.figma.com/docs/plugins/api/Trigger/)、[Plugin API: Action](https://developers.figma.com/docs/plugins/api/Action/)
 
 ### アニメーション
@@ -87,8 +89,10 @@ flowchart TB
 
 - **使えるプラン**: Professional・Education・Organization・Government・Enterprise（**Starter は不可**）
 - 1 つのコレクションに変数は 5,000 個まで
-- 例: カートの個数、ログインの状態、オンボーディングの進み具合（[Advanced prototyping examples](https://help.figma.com/hc/en-us/articles/17146044893591-Advanced-prototyping-examples)、[Create an onboarding flow with advanced prototyping](https://help.figma.com/hc/en-us/articles/18888057155991-Create-an-onboarding-flow-with-advanced-prototyping)）
-- 出典: [Use variables in prototypes](https://help.figma.com/hc/en-us/articles/14506587589399-Use-variables-in-prototypes)、[Use expressions in prototypes](https://help.figma.com/hc/en-us/articles/15253194385943-Use-expressions-in-prototypes)、[Multiple actions and conditionals](https://help.figma.com/hc/en-us/articles/15253220891799-Multiple-actions-and-conditionals)、[Variable modes in prototypes](https://help.figma.com/hc/en-us/articles/15253268379799-Variable-modes-in-prototypes)、[Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- 例: カートの個数、ログインの状態、オンボーディングの進み具合。
+  [Advanced prototyping examples](https://help.figma.com/hc/en-us/articles/17146044893591-Advanced-prototyping-examples)、[Create an onboarding flow with advanced prototyping](https://help.figma.com/hc/en-us/articles/18888057155991-Create-an-onboarding-flow-with-advanced-prototyping)
+- 出典: [Use variables in prototypes](https://help.figma.com/hc/en-us/articles/14506587589399-Use-variables-in-prototypes)、[Use expressions in prototypes](https://help.figma.com/hc/en-us/articles/15253194385943-Use-expressions-in-prototypes)、
+  [Multiple actions and conditionals](https://help.figma.com/hc/en-us/articles/15253220891799-Multiple-actions-and-conditionals)、[Variable modes in prototypes](https://help.figma.com/hc/en-us/articles/15253268379799-Variable-modes-in-prototypes)、[Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
 
 ### AI でつなぐ
 
@@ -147,7 +151,8 @@ flowchart TB
   - 内容: 組織の管理者が、公開リンクでの共有を制限できる
   - プラン: Organization・Enterprise
 
-- 出典: [Share files and prototypes](https://help.figma.com/hc/en-us/articles/360040531773-Share-files-and-prototypes)、[Add password protection to files and prototypes](https://help.figma.com/hc/en-us/articles/5726720100247-Add-password-protection-to-files-and-prototypes)、[Manage public link sharing and open sessions](https://help.figma.com/hc/en-us/articles/5726756336791-Manage-public-link-sharing-and-open-sessions)、[Compare Figma plans and features](https://help.figma.com/hc/en-us/articles/360040328273-Compare-Figma-plans-and-features)
+- 出典: [Share files and prototypes](https://help.figma.com/hc/en-us/articles/360040531773-Share-files-and-prototypes)、[Add password protection to files and prototypes](https://help.figma.com/hc/en-us/articles/5726720100247-Add-password-protection-to-files-and-prototypes)、
+  [Manage public link sharing and open sessions](https://help.figma.com/hc/en-us/articles/5726756336791-Manage-public-link-sharing-and-open-sessions)、[Compare Figma plans and features](https://help.figma.com/hc/en-us/articles/360040328273-Compare-Figma-plans-and-features)
 - 共有の記事は古い（2023 年ごろ）ので、メニューの名前が変わっている可能性がある
 
 ---
@@ -169,23 +174,41 @@ flowchart TB
 - **クレジット**: 指示ごとに使う。
   量は変動（画面を操作できるようにする 75 以上、アプリをゼロから 100 以上）
 
-- 出典: [Explore Figma Make](https://help.figma.com/hc/en-us/articles/31304412302231-Explore-Figma-Make)、[Preview a functional prototype or web app](https://help.figma.com/hc/en-us/articles/31304548273047-Preview-a-functional-prototype-or-web-app)、[Publish, update, or unpublish a Figma Make file](https://help.figma.com/hc/en-us/articles/31304586129559-Publish-update-or-unpublish-a-Figma-Make-file)、[Figma Make Is Now Available to All Users](https://www.figma.com/blog/figma-make-general-availability/)、[AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)
+- 出典: [Explore Figma Make](https://help.figma.com/hc/en-us/articles/31304412302231-Explore-Figma-Make)、[Preview a functional prototype or web app](https://help.figma.com/hc/en-us/articles/31304548273047-Preview-a-functional-prototype-or-web-app)、
+  [Publish, update, or unpublish a Figma Make file](https://help.figma.com/hc/en-us/articles/31304586129559-Publish-update-or-unpublish-a-Figma-Make-file)、[Figma Make Is Now Available to All Users](https://www.figma.com/blog/figma-make-general-availability/)、
+  [AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)
 - 製品としての詳しい説明は [製品](products.md#figma-make)
 
 ---
 
 ## 5. プランごとの制約（プロトタイプに関係するもの）
 
-| 機能 | Starter | Professional | Organization | Enterprise |
-|---|---|---|---|---|
-| フレームをつなぐ・スマートアニメート・再生 | ✓ | ✓ | ✓ | ✓ |
-| 変数・式・条件分岐・複数の動作 | — | ✓ | ✓ | ✓ |
-| 変数のモード（1 コレクション） | — | 10 | 20 | 無制限 |
-| パスワード・プロトタイプだけのリンク | — | ✓ | ✓ | ✓ |
-| チームのライブラリ（コンポーネントの共有） | — | ✓ | ✓（組織全体） | ✓（組織全体） |
-| ファイル数・ページ数 | Design 3・1 ファイル 3 ページ | 無制限 | 無制限 | 無制限 |
-| Make | クレジットの範囲で（月 500・1 日 150） | Full の席で 3,000／月 | 3,500／月 | 4,250／月 |
-| Make の Web への公開 | コミュニティにも公開するなら | Full の席 | Full の席 | Full の席 |
-| Sites の公開 | 不可（有料が要る） | ✓（独自ドメイン 10 まで） | ✓ | ✓ |
+Starter と Professional:
+
+| 機能 | Starter | Professional |
+|---|---|---|
+| フレームをつなぐ・スマートアニメート・再生 | ✓ | ✓ |
+| 変数・式・条件分岐・複数の動作 | — | ✓ |
+| 変数のモード（1 コレクション） | — | 10 |
+| パスワード・プロトタイプだけのリンク | — | ✓ |
+| チームのライブラリ（コンポーネントの共有） | — | ✓ |
+| ファイル数・ページ数 | Design 3・1 ファイル 3 ページ | 無制限 |
+| Make | クレジットの範囲で（月 500・1 日 150） | Full の席で 3,000／月 |
+| Make の Web への公開 | コミュニティにも公開するなら | Full の席 |
+| Sites の公開 | 不可（有料が要る） | ✓（独自ドメイン 10 まで） |
+
+Organization と Enterprise:
+
+| 機能 | Organization | Enterprise |
+|---|---|---|
+| フレームをつなぐ・スマートアニメート・再生 | ✓ | ✓ |
+| 変数・式・条件分岐・複数の動作 | ✓ | ✓ |
+| 変数のモード（1 コレクション） | 20 | 無制限 |
+| パスワード・プロトタイプだけのリンク | ✓ | ✓ |
+| チームのライブラリ（コンポーネントの共有） | ✓（組織全体） | ✓（組織全体） |
+| ファイル数・ページ数 | 無制限 | 無制限 |
+| Make | 3,500／月 | 4,250／月 |
+| Make の Web への公開 | Full の席 | Full の席 |
+| Sites の公開 | ✓ | ✓ |
 
 - 出典は [プランと料金](plans-and-pricing.md#5-プランごとの主な違い) と、この文書の各節

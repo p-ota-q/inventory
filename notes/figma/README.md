@@ -35,14 +35,27 @@ Figma でプロトタイプを作ることを考えるための下調べ。
 
 ### 席ごとに使える製品
 
-| 製品 | Full | Dev | Collab | View |
-|---|---|---|---|---|
-| Figma Design（作る） | ✓ | 見る・コメント | 見る・コメント | 見る |
-| Figma Make・Sites・Draw・Motion | ✓ | Make だけ下書きで試せる | Make だけ下書きで試せる | Make だけ下書きで試せる |
-| Dev Mode | ✓ | ✓ | 基本の検査だけ | — |
-| FigJam・Slides・Buzz・Specs | ✓ | ✓ | ✓ | 見る |
-| AI クレジット（Professional・1 か月） | 3,000 | 500 | 500 | 500 |
-| 料金（Professional・1 か月・年払い） | $16 | $12 | $3 | 無料 |
+Full と Dev の席:
+
+| 製品 | Full | Dev |
+|---|---|---|
+| Figma Design（作る） | ✓ | 見る・コメント |
+| Figma Make・Sites・Draw・Motion | ✓ | Make だけ下書きで試せる |
+| Dev Mode | ✓ | ✓ |
+| FigJam・Slides・Buzz・Specs | ✓ | ✓ |
+| AI クレジット（Professional・1 か月） | 3,000 | 500 |
+| 料金（Professional・1 か月・年払い） | $16 | $12 |
+
+Collab と View の席:
+
+| 製品 | Collab | View |
+|---|---|---|
+| Figma Design（作る） | 見る・コメント | 見る |
+| Figma Make・Sites・Draw・Motion | Make だけ下書きで試せる | Make だけ下書きで試せる |
+| Dev Mode | 基本の検査だけ | — |
+| FigJam・Slides・Buzz・Specs | ✓ | 見る |
+| AI クレジット（Professional・1 か月） | 500 | 500 |
+| 料金（Professional・1 か月・年払い） | $3 | 無料 |
 
 出典: [Plans & Pricing](https://www.figma.com/pricing/)、[How Figma AI credits work](https://help.figma.com/hc/en-us/articles/33459875669015-How-Figma-AI-credits-work)、[Figma Make FAQs](https://help.figma.com/hc/en-us/articles/31722591905559-Figma-Make-FAQs)
 
@@ -89,10 +102,14 @@ Figma でプロトタイプを作ることを考えるための下調べ。
 
 ### facts/ — 事実（出典つき、推測を入れない）
 
-- [plans-and-pricing.md](facts/plans-and-pricing.md): プランの一覧・席の種類と使える製品・米ドルの料金・円での支払い・料金の変遷（2025-03 の改定）・Starter の制限・プランごとの違い（ライブラリ・変数のモード・ブランチ・SSO）・Education
-- [products.md](facts/products.md): 製品の一覧と状態（β か一般提供か）・Figma Make（公開・Supabase・Design との行き来）・code layers・Figma Sites・Figma Motion・FigJam・Figma Specs・Dev Mode と Code Connect・大きな発表の時期
-- [ai-tools.md](facts/ai-tools.md): AI クレジット（席ごとの量・まとめ買い・従量課金・機能ごとの消費量）・Figma AI の機能・Figma の agent・Make と code layers と Weave tools・MCP サーバーの回数の上限
-- [prototyping.md](facts/prototyping.md): Figma Design のプロトタイプ（きっかけと動作・スマートアニメート・インタラクティブコンポーネント・変数と条件分岐）・AI でつなぐ・見せ方（スマホ・ミラー・オフライン・Slides）・共有とパスワード・Make のプロトタイプ・プランごとの制約
+- [plans-and-pricing.md](facts/plans-and-pricing.md): プランの一覧・席の種類と使える製品・米ドルの料金・円での支払い・
+  料金の変遷（2025-03 の改定）・Starter の制限・プランごとの違い（ライブラリ・変数のモード・ブランチ・SSO）・Education
+- [products.md](facts/products.md): 製品の一覧と状態（β か一般提供か）・Figma Make（公開・Supabase・Design との行き来）・
+  code layers・Figma Sites・Figma Motion・FigJam・Figma Specs・Dev Mode と Code Connect・大きな発表の時期
+- [ai-tools.md](facts/ai-tools.md): AI クレジット（席ごとの量・まとめ買い・従量課金・機能ごとの消費量）・
+  Figma AI の機能・Figma の agent・Make と code layers と Weave tools・MCP サーバーの回数の上限
+- [prototyping.md](facts/prototyping.md): Figma Design のプロトタイプ（きっかけと動作・スマートアニメート・インタラクティブコンポーネント・変数と条件分岐）・
+  AI でつなぐ・見せ方（スマホ・ミラー・オフライン・Slides）・共有とパスワード・Make のプロトタイプ・プランごとの制約
 
 ### その他
 

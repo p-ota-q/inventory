@@ -17,7 +17,7 @@
 
 ## 1. GitHub Copilot
 
-**公式ドキュメント**: https://docs.github.com/copilot
+**公式ドキュメント**: [GitHub Copilot のドキュメント](https://docs.github.com/copilot)
 
 ### 概要
 GitHub/Microsoft が提供するAIコーディングアシスタント。
@@ -44,13 +44,13 @@ VS Code, Visual Studio, JetBrains IDEs, Xcode, Neovim, Eclipse, Raycast, SQL Ser
 | Pro | $10 | 無制限補完、300プレミアムリクエスト、クラウドエージェント、コードレビュー |
 | Pro+ | $39 | 1,500プレミアムリクエスト、全モデルアクセス、GitHub Spark |
 
-**料金詳細**: https://github.com/features/copilot/plans
+**料金詳細**: [GitHub Copilot の料金プラン](https://github.com/features/copilot/plans)
 
 ---
 
 ## 2. Cursor
 
-**公式ドキュメント**: https://cursor.com/docs
+**公式ドキュメント**: [Cursor のドキュメント](https://cursor.com/docs)
 
 ### 概要
 Anysphere社が開発したAI特化型コードエディタ。
@@ -80,13 +80,13 @@ GitHub, Slackとの連携あり
 | Pro+ | $60 | 全モデルで3倍の使用量 |
 | Ultra | $200 | 全モデルで20倍の使用量、新機能優先アクセス |
 
-**料金詳細**: https://www.cursor.com/pricing
+**料金詳細**: [Cursor の料金](https://www.cursor.com/pricing)
 
 ---
 
 ## 3. Claude Code
 
-**公式ドキュメント**: https://code.claude.com/docs/en/overview
+**公式ドキュメント**: [Claude Code のドキュメント](https://code.claude.com/docs/en/overview)
 
 ### 概要
 Anthropic社が開発したエージェント型コーディングツール。
@@ -115,13 +115,13 @@ Anthropic社が開発したエージェント型コーディングツール。
 | Max 5x | $100 | 日常的な利用に最適、大規模コードベース対応 |
 | Max 20x | $200 | パワーユーザー向け、最大量のアクセス |
 
-**料金詳細**: https://claude.com/pricing
+**料金詳細**: [Claude の料金](https://claude.com/pricing)
 
 ---
 
 ## 4. Antigravity
 
-**公式サイト**: https://antigravity.dev/
+**公式サイト**: [Antigravity の公式サイト](https://antigravity.dev/)
 
 > ⚠️ 2026年4月14日現在、公式サイトにアクセスできない状態です。
 > 情報が確認でき次第追記します。

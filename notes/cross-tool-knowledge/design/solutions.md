@@ -94,7 +94,8 @@ flowchart LR
 
 - **8. 既製の横断検索・業務 AI**
   - 内容: **すでに契約している基盤に乗る**のが近道。
-    Atlassian 中心なら Rovo、Microsoft 365 なら Copilot、Google Workspace なら Gemini Enterprise、AWS なら Amazon Q／Quick、Slack 中心なら Slack の検索、基盤に寄せたくないなら Glean
+    Atlassian 中心なら Rovo、Microsoft 365 なら Copilot、Google Workspace なら Gemini Enterprise、
+    AWS なら Amazon Q／Quick、Slack 中心なら Slack の検索、基盤に寄せたくないなら Glean
   - コスト: 中
 - **9. OSS を自分でホストする**
   - 内容: データを外に出せないときは Onyx など。

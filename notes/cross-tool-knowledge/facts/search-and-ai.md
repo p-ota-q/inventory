@@ -10,7 +10,8 @@
 
 ## まとめ
 
-- **大手はどれも「コネクタで他社ツールを横断する」製品を出している**: Atlassian（Rovo・Teamwork Graph）、Glean、Slack、Microsoft 365 Copilot、Gemini Enterprise、Amazon Q Business。
+- **大手はどれも「コネクタで他社ツールを横断する」製品を出している**:
+  Atlassian（Rovo・Teamwork Graph）、Glean、Slack、Microsoft 365 Copilot、Gemini Enterprise、Amazon Q Business。
   OSS の Onyx もある
 - **方式は 2 つ**
   - **インデックス型**: 先に中身と権限を取り込んでおく（Rovo・Glean・Microsoft・Amazon Q・Onyx）
@@ -77,7 +78,8 @@
 ### 製品ごとの補足
 
 - **Atlassian Rovo**: GitHub のコネクタの使い方の例として、Jira のスプリントの作業と最近の PR の動きを比べる、が挙がっている（[GitHub in Rovo for software teams](https://www.atlassian.com/blog/context/rovo-github-software-teams)）。
-  Atlassian は、AI が Jira の課題を要約しても、計画を変えた Confluence の決定やリスクを入れた PR を見落とす、という「文脈の不足」を問題として挙げている（[closing the AI context gap](https://www.atlassian.com/blog/company-news/closing-the-ai-context-gap)、[context graph](https://www.atlassian.com/blog/context/ai-strategy-context-graph)）
+  Atlassian は、AI が Jira の課題を要約しても、計画を変えた Confluence の決定やリスクを入れた PR を見落とす、という「文脈の不足」を問題として挙げている。
+  [closing the AI context gap](https://www.atlassian.com/blog/company-news/closing-the-ai-context-gap)、[context graph](https://www.atlassian.com/blog/context/ai-strategy-context-graph)
 - **Glean**: ナレッジグラフは、取り込んだ中身・人・活動のあいだの実体と関係を表す。
   顧客ごとの専用の環境で機械学習で作る、と説明している（ベンダーの説明）
 - **Slack**: 使えるプランの条件は資料によって違う（Enterprise+ と書くページと、Enterprise Grid ＋ Slack AI と書くページがある）。
@@ -85,7 +87,8 @@
   組み込み以外の情報源は、Search Custom Connectors API で自作できる（2026-01-28 から Enterprise+ で利用可能）（[カスタムコネクタ](https://slack.dev/custom-ent-search/)）
 - **Microsoft**: Figma のコネクタは一覧に見つからなかった。
   各人が自分の資格情報で Jira・Confluence をつなぐ「セルフサービスのコネクタ」が案内されている（[Microsoft の韓国語ガイド](https://microsoft.github.io/mwkorea/copilot/SelfServeSyncConnectors/)。時期は変わっている可能性がある）
-- **Gemini Enterprise**: Atlassian によると、Gemini Enterprise の中で Jira・Confluence の文脈を使える Atlassian Rovo Agent が 2026-04-22 から一般提供（[Atlassian と Google の連携ガイド](https://www.atlassian.com/partnerships/google/guide)）。
+- **Gemini Enterprise**: Gemini Enterprise の中で Jira・Confluence の文脈を使える Atlassian Rovo Agent がある。
+  Atlassian によると、2026-04-22 から一般提供（[Atlassian と Google の連携ガイド](https://www.atlassian.com/partnerships/google/guide)）。
   Google のドキュメントは URL に Agentspace の名前が残っている
 - **Amazon Q Business**: AWS の FAQ に、新しい製品として Amazon Quick Suite が出たと書かれている。
   Q Business のコネクタの情報は変わっていく可能性がある（[FAQ](https://aws.amazon.com/es/q/business/faqs/)）
@@ -130,7 +133,8 @@
     Docker イメージがある
   - 出典: [mcp-atlassian の解説（日本語）](https://www.x-cmd.com/ja/install/mcp-atlassian)
 
-- Claude Code に Atlassian のサーバーを足すコマンドは `claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp` と案内されている。
+- Claude Code に Atlassian のサーバーを足すコマンドは、次のように案内されている。
+  `claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp`
   ただし資料によって URL の `v1`・`v2` が違うので、使う前に公式の手順を確かめる
 - Figma のリモートのサーバーは、Claude Code ではプラグイン（`claude plugin install figma@claude-plugins-official`）で入れるよう案内されている
 - 国内の自作の例は [問題の大きさと事例](problem-and-cases.md#3-国内の事例)（クラスメソッド）を参照

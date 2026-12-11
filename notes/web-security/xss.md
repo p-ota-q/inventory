@@ -62,7 +62,8 @@ sequenceDiagram
 サーバーは関係せず、**フロントの JS が、信用できない値を危険な場所に書き込む**ことで起きる。
 
 - 値の出どころ（ソース）: `location.search`、`location.hash`、`document.referrer`、`postMessage`、API のレスポンス、ストレージ
-- 危険な書き込み先（シンク）: `innerHTML`、`outerHTML`、`insertAdjacentHTML`、`document.write`、`eval`、`new Function`、`setTimeout('文字列')`、`location.href`、`a.href`、`iframe.src`
+- 危険な書き込み先（シンク）: `innerHTML`、`outerHTML`、`insertAdjacentHTML`、`document.write`、
+  `eval`、`new Function`、`setTimeout('文字列')`、`location.href`、`a.href`、`iframe.src`
 
 ```ts
 // 危険: URL のハッシュをそのまま HTML として差し込んでいる
@@ -146,7 +147,7 @@ sequenceDiagram
   participant A as 攻撃者（社外）
   participant V as 被害者のブラウザ（社内）
   participant API as API（IP 制限あり）
-  A->>V: 攻撃コードを仕込む（経路は上の表）
+  A->>V: 攻撃コードを仕込む（経路は上の一覧）
   V->>API: 攻撃コードが API を呼ぶ（社内の IP なので通る）
   API-->>V: 業務データ
   V->>A: データを社外へ送る
@@ -217,7 +218,9 @@ Content-Security-Policy:
 
 付け方:
 
-- nginx: `add_header Content-Security-Policy "..." always;`（location に `add_header` があると server の分を引き継がないので注意。[Easy Auth の中継](../azure/easy-auth-token-relay.md)を参照）
+- nginx: `add_header Content-Security-Policy "..." always;`
+  location に `add_header` があると、server の分を引き継がないので注意。
+  [Easy Auth の中継](../azure/easy-auth-token-relay.md)を参照
 - CloudFront: レスポンスヘッダーポリシーで設定する。
   S3 だけでは CSP ヘッダーを付けられない
 - HTML の `<meta http-equiv="Content-Security-Policy">` でも設定できるが、`frame-ancestors` などは効かない
