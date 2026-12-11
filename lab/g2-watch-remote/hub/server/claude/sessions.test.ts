@@ -52,6 +52,25 @@ describe('ClaudeSessions', () => {
     expect((await sessions.entries(OLD)).map((entry) => entry.text)).toEqual(['古い作業', 'はい', '続きです']);
   });
 
+  it('一覧は、何件目からでも読める（古いセッションまでたどれる）', async () => {
+    const sessions = new ClaudeSessions(dir);
+    expect(await sessions.page(0, 1)).toMatchObject({ total: 2, sessions: [{ id: NEW }] });
+    expect(await sessions.page(1, 1)).toMatchObject({ total: 2, sessions: [{ id: OLD }] });
+    expect((await sessions.page(2, 1)).sessions).toEqual([]);
+  });
+
+  it('最近のツールの呼び出しを、id で引ける（承認の中身）', async () => {
+    const sessions = new ClaudeSessions(dir);
+    const tool = JSON.stringify({
+      type: 'assistant',
+      timestamp: '2026-12-11T00:00:02Z',
+      message: { content: [{ type: 'tool_use', id: 'toolu_9', name: 'Bash', input: { command: 'git push' } }] },
+    });
+    appendFileSync(join(dir, 'C--dev-inv', `${OLD}.jsonl`), `${tool}\n`);
+    expect(await sessions.toolUse(OLD, 'toolu_9')).toMatchObject({ name: 'Bash', input: { command: 'git push' } });
+    expect(await sessions.toolUse(OLD, 'toolu_x')).toBeNull();
+  });
+
   it('おかしな番号・ない番号は断る', async () => {
     const sessions = new ClaudeSessions(dir);
     await expect(sessions.entries('../../etc/passwd')).rejects.toMatchObject({ status: 400 });

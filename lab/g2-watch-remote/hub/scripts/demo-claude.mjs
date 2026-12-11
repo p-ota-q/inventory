@@ -3,13 +3,15 @@
 //
 // - 作り物の会話の記録を <出力先>/projects/C--dev-demo-app/ に書く（CLAUDE_CONFIG_DIR に渡す）
 // - Even Terminal の代わりに、承認を 1 件待っているふりをするサーバーを 127.0.0.1:3499 で動かす
+//   （本物と同じく、60 秒で「許可しない」になる。POST /demo/rearm で、承認待ちを作り直す。
+//   POST /demo/rearm?tool=edit なら、ファイルの書き換えの承認待ち）
 //
 // 使い方:
 //   node scripts/demo-claude.mjs <出力先のフォルダ>
 //   （別の窓で）CLAUDE_CONFIG_DIR=<出力先> G2_ET_URL=http://127.0.0.1:3499 G2_ET_TOKEN=demo npm run dev
 
 import { createServer } from 'node:http';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const out = process.argv[2];
@@ -29,7 +31,15 @@ const cwd = 'C:\\dev\\demo-app';
 
 const user = (text) => ({ type: 'user', cwd, timestamp: at(), message: { role: 'user', content: text } });
 const say = (text) => ({ type: 'assistant', timestamp: at(), message: { content: [{ type: 'text', text }] } });
-const tool = (name, input) => ({ type: 'assistant', timestamp: at(), message: { content: [{ type: 'tool_use', name, input } ] } });
+// ツールの呼び出しの id は、起動ごとに変える（本物と同じく、前の起動の id と重ならないように）
+const RUN = Date.now().toString(36);
+let toolCount = 0;
+const toolRecord = (name, input, timestamp, id = `toolu_demo_${RUN}_${++toolCount}`) => ({
+  type: 'assistant',
+  timestamp,
+  message: { content: [{ type: 'tool_use', id, name, input }] },
+});
+const tool = (name, input) => toolRecord(name, input, at());
 
 const records = [
   { type: 'custom-title', customTitle: 'ログイン画面のテスト' },
@@ -38,26 +48,71 @@ const records = [
   tool('Read', { file_path: 'C:\\dev\\demo-app\\src\\login.test.ts' }),
   tool('Grep', { pattern: 'invalidPassword' }),
   say('パスワードが違うときの表示を確かめるテストがありません。次の 2 件を足します。\n1. エラーの文が出る\n2. 5 回間違えると、しばらくログインできない'),
-  tool('Edit', { file_path: 'C:\\dev\\demo-app\\src\\login.test.ts' }),
+  tool('Edit', {
+    file_path: 'C:\\dev\\demo-app\\src\\login.test.ts',
+    old_string: "  it('ログインできる', async () => {",
+    new_string: "  it('パスワードが違うと、エラーの文が出る', async () => {\n    await login('demo', 'wrong');\n    expect(screen.getByRole('alert')).toHaveTextContent('パスワードが違います');\n  });\n\n  it('ログインできる', async () => {",
+  }),
   tool('Bash', { command: 'npm test -- login' }),
   say('テストは 12 件すべて通りました。'),
   user('いいね。コミットして push して'),
   say('変更をコミットして、main に push します。'),
   tool('Bash', { command: 'git add src/login.test.ts && git commit -m "test: パスワードを間違えたときのテストを足す"' }),
-  tool('Bash', { command: 'git push origin main' }),
 ];
 
 const dir = join(out, 'projects', 'C--dev-demo-app');
+const file = join(dir, `${SESSION_ID}.jsonl`);
 mkdirSync(dir, { recursive: true });
-writeFileSync(join(dir, `${SESSION_ID}.jsonl`), records.map((record) => JSON.stringify(record)).join('\n') + '\n');
-console.log(`作り物の会話: ${join(dir, `${SESSION_ID}.jsonl`)}`);
+writeFileSync(file, records.map((record) => JSON.stringify(record)).join('\n') + '\n');
+console.log(`作り物の会話: ${file}`);
 
 // ── Even Terminal のふり ──
-let pending = true;
+const TIMEOUT_MS = 60_000;
+let messageId = 1;
+let messages = [{ id: messageId, type: 'status', state: 'busy' }];
+let pending = false;
+let timer = null;
+
+const EDIT_INPUT = {
+  file_path: 'C:\\dev\\demo-app\\src\\login.ts',
+  old_string: "  if (user.password !== password) {\n    throw new Error('error');\n  }",
+  new_string: "  if (user.password !== password) {\n    user.failedCount += 1;\n    throw new LoginError('パスワードが違います');\n  }",
+};
+
+/**
+ * 承認待ちを作る（会話の記録にも、いまの時刻でツールの呼び出しを書き足す）。
+ * tool: bash（git push）か edit（ファイルの書き換え）
+ */
+function rearm(tool = 'bash') {
+  const toolUseId = `toolu_demo_${RUN}_${++toolCount}`;
+  const record =
+    tool === 'edit'
+      ? toolRecord('Edit', EDIT_INPUT, new Date().toISOString(), toolUseId)
+      : toolRecord('Bash', { command: 'git push origin main', description: 'main に push する' }, new Date().toISOString(), toolUseId);
+  appendFileSync(file, `${JSON.stringify(record)}\n`);
+  const request =
+    tool === 'edit'
+      ? { ...permission, toolName: 'Edit', description: 'Edit login.ts +4 lines', detail: EDIT_INPUT.file_path }
+      : permission;
+  messages.push({ id: ++messageId, ...request, toolUseId });
+  pending = true;
+  clearTimeout(timer);
+  // 本物と同じく、60 秒で「許可しない」になる
+  timer = setTimeout(() => finish('denied'), TIMEOUT_MS);
+}
+
+function finish(decision) {
+  if (!pending) return;
+  pending = false;
+  clearTimeout(timer);
+  messages.push({ id: ++messageId, type: 'permission_result', decision });
+  console.log(`承認待ちが終わった: ${decision}`);
+}
+
 const permission = {
   type: 'permission_request',
   toolName: 'Bash',
-  description: 'git push origin main',
+  description: 'Bash main に push する',
   detail: 'git push origin main',
   options: [
     { text: 'Yes', key: 'allow' },
@@ -80,9 +135,7 @@ createServer((req, res) => {
     return json(res, 200, { state: pending ? 'awaiting' : 'busy', sessionId });
   }
   if (url.pathname === '/api/messages') {
-    const messages = [{ id: 1, type: 'status', state: 'busy' }];
-    if (pending) messages.push({ id: 2, ...permission });
-    else messages.push({ id: 2, ...permission }, { id: 3, type: 'permission_result', decision: 'allowed' });
+    if (sessionId !== SESSION_ID) return json(res, 200, { messages: [], state: 'idle', sessionId });
     return json(res, 200, { messages, state: pending ? 'awaiting' : 'busy', sessionId });
   }
   if (req.method === 'POST') {
@@ -90,10 +143,18 @@ createServer((req, res) => {
     req.on('data', (chunk) => (body += chunk));
     req.on('end', () => {
       console.log(`${url.pathname} ${body}`);
-      if (url.pathname === '/api/permission-response') pending = false;
+      if (url.pathname === '/demo/rearm') rearm(url.searchParams.get('tool') ?? 'bash');
+      if (url.pathname === '/api/permission-response') {
+        if (!pending) return json(res, 400, { error: 'no permission request is pending' });
+        const { decision } = JSON.parse(body || '{}');
+        finish(decision === 'deny' ? 'denied' : 'allowed');
+      }
       json(res, 200, { ok: true });
     });
     return;
   }
   json(res, 404, { error: 'not_found' });
-}).listen(PORT, '127.0.0.1', () => console.log(`Even Terminal のふり: http://127.0.0.1:${PORT}（合言葉 ${TOKEN}）`));
+}).listen(PORT, '127.0.0.1', () => {
+  rearm();
+  console.log(`Even Terminal のふり: http://127.0.0.1:${PORT}（合言葉 ${TOKEN}）`);
+});

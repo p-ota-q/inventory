@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanPrompt, collectTitleHints, describeTool, entriesFromLine, titleFrom, type TitleHints } from './transcript.ts';
+import { cleanPrompt, collectTitleHints, describeTool, entriesFromLine, formatToolInput, parseLine, titleFrom, type TitleHints } from './transcript.ts';
 
 const T = '2026-12-11T01:02:03.000Z';
 const AT = Date.parse(T);
@@ -94,5 +94,36 @@ describe('titleFrom', () => {
     expect(titleFrom(hints)).toBe('自動の名前');
     collectTitleHints(JSON.stringify({ type: 'custom-title', customTitle: '付けた名前' }), hints);
     expect(titleFrom(hints)).toBe('付けた名前');
+  });
+});
+
+describe('parseLine', () => {
+  it('ツールの呼び出しを、id と時刻と中身つきで取り出す（承認の中身に使う）', () => {
+    const line = JSON.stringify({
+      type: 'assistant',
+      timestamp: '2026-12-11T00:00:05Z',
+      message: { content: [{ type: 'tool_use', id: 'toolu_1', name: 'Bash', input: { command: 'npm test' } }] },
+    });
+    expect(parseLine(line).toolUses).toEqual([
+      { id: 'toolu_1', name: 'Bash', input: { command: 'npm test' }, at: Date.parse('2026-12-11T00:00:05Z') },
+    ]);
+    expect(parseLine(JSON.stringify({ type: 'user', message: { content: 'こんにちは' } })).toolUses).toEqual([]);
+  });
+});
+
+describe('formatToolInput', () => {
+  it('Bash は説明とコマンド全体、Edit は消す行と足す行を出す', () => {
+    expect(formatToolInput('Bash', { command: 'git add .\ngit commit -m "x"', description: 'コミット' })).toBe(
+      '（コミット）\ngit add .\ngit commit -m "x"',
+    );
+    expect(formatToolInput('Edit', { file_path: 'C:\\dev\\a.ts', old_string: 'const a = 1;', new_string: 'const a = 2;\nconst b = 3;' })).toBe(
+      'ファイル: C:\\dev\\a.ts\n- const a = 1;\n+ const a = 2;\n+ const b = 3;',
+    );
+    expect(formatToolInput('Write', { file_path: 'b.md', content: '# 見出し\n本文' })).toBe('ファイル: b.md（2 行を書く）\n# 見出し\n本文');
+    expect(formatToolInput('Other', { x: 1 })).toBe('{\n  "x": 1\n}');
+  });
+
+  it('長すぎる中身は切る', () => {
+    expect(formatToolInput('Bash', { command: 'a'.repeat(30_000) }).length).toBeLessThan(20_100);
   });
 });

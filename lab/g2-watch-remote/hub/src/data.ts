@@ -56,15 +56,23 @@ export interface FileData {
   note?: string;
 }
 
-export interface PermissionPending {
+interface PendingBase {
+  toolUseId?: string;
+  /** この時刻を過ぎると、Even Terminal が自動で答える（承認は「許可しない」、質問は「スキップ」） */
+  expiresAt?: number | null;
+}
+
+export interface PermissionPending extends PendingBase {
   kind: 'permission';
   toolName: string;
   description: string;
   detail: string;
   options: { key: string; text: string }[];
+  /** ツールに渡す値の全体（Bash のコマンド、Edit の差分など） */
+  input?: string;
 }
 
-export interface QuestionPending {
+export interface QuestionPending extends PendingBase {
   kind: 'question';
   questions: {
     question: string;
@@ -95,6 +103,10 @@ export interface SessionInfo {
 export interface SessionList {
   evenTerminal: 'connected' | 'disconnected';
   sessions: SessionInfo[];
+  /** 何件目からか（古いセッションのページ） */
+  offset?: number;
+  /** 記録の全部の数 */
+  total?: number;
 }
 
 export type EntryKind = 'user' | 'assistant' | 'tool' | 'error' | 'note';
@@ -114,6 +126,12 @@ export interface SessionData {
 // ── キー ─────────────────────────────────────────
 
 export const SESSIONS_KEY = 'cc:sessions';
+
+/** 一覧の 1 ページの件数（hub/server と合わせる） */
+export const SESSION_PAGE_SIZE = 30;
+
+/** 古いセッションの一覧（offset 件目から） */
+export const sessionsPageKey = (offset: number) => (offset === 0 ? SESSIONS_KEY : `cc:sessions:${offset}`);
 
 export const sessionKey = (id: string) => `cc:session:${id}`;
 export const feedKey = (id: string) => `news:${id}`;
@@ -146,6 +164,7 @@ export async function loadKey(api: PcApi, key: string, previous?: unknown): Prom
   if (key === SESSIONS_KEY) return api.get<SessionList>('/claude/sessions');
 
   let rest: string | null;
+  if ((rest = after(key, 'cc:sessions:')) !== null) return api.get<SessionList>(`/claude/sessions?offset=${q(rest)}`);
   if ((rest = after(key, 'news:')) !== null) return api.get<FeedData>(`/news/feeds/${q(rest)}`);
   if ((rest = after(key, 'article:')) !== null) return api.get<ArticleData>(`/news/article?url=${q(rest)}`);
   if ((rest = after(key, 'gh:repos:')) !== null) return api.get<RepoList>(`/github/repos?kind=${q(rest)}`);
@@ -186,10 +205,16 @@ async function loadSession(api: PcApi, id: string, previous?: SessionData): Prom
  */
 export function refreshInterval(key: string): number | null {
   if (key.startsWith('cc:session:')) return 2_000;
-  if (key === SESSIONS_KEY) return 5_000;
+  if (key === SESSIONS_KEY) return CLAUDE_WATCH_MS;
   if (key.startsWith('news:') || key.startsWith('gh:repos:')) return 10 * 60_000;
   return null;
 }
+
+/**
+ * Claude Code の承認待ちを見張る間隔（どの画面でも）。
+ * Even Terminal は承認を 60 秒しか待たないので、気づくまでの時間を短くしておく
+ */
+export const CLAUDE_WATCH_MS = 3_000;
 
 /** 失敗したあと、もう一度読むまでの間 */
 export const RETRY_MS = 5_000;

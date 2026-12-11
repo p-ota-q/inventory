@@ -7,6 +7,7 @@ import {
   reposKey,
   SESSIONS_KEY,
   sessionKey,
+  sessionsPageKey,
   shouldLoad,
   treeKey,
   type Entry,
@@ -42,7 +43,7 @@ function put(state: AppState, key: string, value: unknown): AppState {
   return settlePage(withData(state, key, ok(value)));
 }
 
-const lines = (state: AppState) => render(state, { bridge: 'connected' }).split('\n');
+const lines = (state: AppState, now = T0) => render(state, { bridge: 'connected', now }).split('\n');
 
 /** いまのメニューで、ラベルに指定の文字を含む項目まで手で動かして決定する */
 function choose(state: AppState, label: string): AppState {
@@ -149,17 +150,74 @@ describe('Claude Code', () => {
     return put(state, sessionKey(ID), data);
   }
 
-  it('承認待ちは、一番上のメニューと一番下の行に出る', () => {
+  it('承認待ちは、一番上のメニューの先頭（近道）と、一番下の行に出る', () => {
     const state = put(initialState(T0), SESSIONS_KEY, list(live({ state: 'awaiting', pending: PERMISSION })));
-    expect(lines(state)[1]).toBe('> Claude Code（承認待ち 1） >');
+    expect(lines(state).slice(1, 3)).toEqual(['> 承認: inv Bash >', '  Claude Code（承認待ち 1） >']);
     expect(lines(state)[MAX_LINES - 1]).toBe('Claude: 承認待ち（inv）');
+  });
+
+  it('近道から、一覧やセッションを通らずに承認できる。答えたら一番上に戻る', () => {
+    let state = put(initialState(T0), SESSIONS_KEY, list(live({ state: 'awaiting', pending: PERMISSION })));
+    state = choose(state, '承認: inv');
+    // セッションの中身を読む前でも、一覧の状態だけで選択肢が出る
+    expect(lines(state).slice(0, 4)).toEqual(['承認: inv　ブリッジ OK　自動', 'Bash: git push origin main', '> ← 戻る', '  許可する']);
+    const result = press(run(['scroll_down'], state), 'tap');
+    expect(result.action).toEqual({ type: 'permission', sessionId: ID, decision: 'allow' });
+    expect(result.state.stack).toHaveLength(1);
+  });
+
+  it('承認待ちがあるときは、カーソルを近道に置く（来たとき一番上にいれば、すぐ。ほかの画面なら、一番上に戻ったとき）', () => {
+    const atRoot = run(['scroll_down'], initialState(T0));
+    expect(currentFrame(atRoot).cursor).toBe(1);
+    const jumped = put(atRoot, SESSIONS_KEY, list(live({ pending: PERMISSION })));
+    expect(currentFrame(jumped).cursor).toBe(0);
+
+    const inNews = choose(initialState(T0), 'ニュース');
+    const waiting = put(inNews, SESSIONS_KEY, list(live({ pending: PERMISSION })));
+    // 戻る項目の決定でも、手首の回転（戻る）でも同じ
+    for (const back of [press(waiting, 'double_tap').state, choose(waiting, '← 戻る')]) {
+      expect(lines(back).slice(1, 3)).toEqual(['> 承認: inv Bash >', '  Claude Code（承認待ち 1） >']);
+    }
+  });
+
+  it('承認待ちが消えたら、一番上のカーソルは前にいた項目のまま', () => {
+    const waiting = put(choose(initialState(T0), 'ニュース'), SESSIONS_KEY, list(live({ pending: PERMISSION })));
+    const answered = put(waiting, SESSIONS_KEY, list(live()));
+    expect(lines(press(answered, 'double_tap').state)[2]).toBe('> ニュース >');
+  });
+
+  it('一番下の行に、承認の残り時間（5 秒きざみ）を出す。記事を読んでいる間も出す', () => {
+    const pending = { ...PERMISSION!, expiresAt: T0 + 43_000 };
+    let state = put(initialState(T0), SESSIONS_KEY, list(live({ pending })));
+    expect(lines(state)[MAX_LINES - 1]).toBe('Claude: 承認待ち 残り 45 秒（inv）');
+    expect(lines(state, T0 + 61_000)[MAX_LINES - 1]).toBe('Claude: 承認待ち 期限切れ（inv）');
+
+    state = choose(choose(state, 'ニュース'), '← 戻る');
+    state = choose(state, 'ニュース');
+    state = put(state, 'news', { feeds: [{ id: 'zenn', title: 'Zenn' }] });
+    state = choose(state, 'Zenn');
+    state = put(state, feedKey('zenn'), { title: 'Zenn', items: [{ title: '記事', url: 'https://zenn.dev/a', publishedAt: null, summary: '', site: 'zenn.dev' }] });
+    state = choose(state, '記事');
+    state = put(state, articleKey('https://zenn.dev/a'), { title: '記事', site: 'zenn.dev', url: 'https://zenn.dev/a', text: '本文' });
+    expect(state.page?.id).toBe('doc');
+    expect(lines(state)[MAX_LINES - 1]).toBe('Claude: 承認待ち 残り 45 秒（inv）');
+  });
+
+  it('承認の中身（コマンド全体・差分）を読める', () => {
+    const input = ['ファイル: src/a.ts', '- const a = 1;', '+ const a = 2;'].join('\n');
+    let state = openSession({ entries: entries(3), live: live({ pending: { ...PERMISSION!, input } }) });
+    state = choose(state, '承認待ち: Bash');
+    expect(entriesOf(state).map((entry) => ('label' in entry ? entry.label : ''))).toContain('中身を読む');
+    state = choose(state, '中身を読む');
+    expect(lines(state).slice(0, 4)).toEqual(['Bash の中身', 'ファイル: src/a.ts', '- const a = 1;', '+ const a = 2;']);
   });
 
   it('承認待ちを開くと、中身と選択肢が出て、決定すると PC に頼んで戻る', () => {
     let state = openSession({ entries: entries(4), live: live({ state: 'awaiting', pending: PERMISSION }) });
     expect(lines(state)[0]).toBe('inv: 承認待ち　ブリッジ OK　自動');
     state = choose(state, '承認待ち: Bash');
-    expect(lines(state).slice(1, 5)).toEqual(['Bash: git push origin main', '> ← 戻る', '  許可する', '  今後も許可する']);
+    // 「許可する」の次は「許可しない」。取り消しにくい「今後も許可する」は最後
+    expect(lines(state).slice(1, 6)).toEqual(['Bash: git push origin main', '> ← 戻る', '  許可する', '  許可しない', '  今後も許可する']);
 
     const result = press(run(['scroll_down'], state), 'tap');
     expect(result.effect).toBe('action');
@@ -217,6 +275,41 @@ describe('Claude Code', () => {
     expect(lines(readOnly)[0]).toBe('inv: 読むだけ　ブリッジ OK　自動');
   });
 
+  it('問いが 2 つ以上あれば、1 問ずつ選び、最後にまとめて送る', () => {
+    const pending: LiveState['pending'] = {
+      kind: 'question',
+      questions: [
+        { question: '色は？', header: '色', multiSelect: false, options: [{ label: '赤', description: '' }, { label: '青', description: '' }] },
+        { question: '形は？', header: '形', multiSelect: true, options: [{ label: '丸', description: '' }] },
+      ],
+    };
+    let state = openSession({ entries: entries(3), live: live({ pending }) });
+    state = choose(state, '質問に答える');
+    expect(lines(state).slice(0, 2)).toEqual(['質問 1/2　ブリッジ OK　自動', '色は？']);
+    state = choose(state, '青');
+    expect(lines(state).slice(0, 2)).toEqual(['質問 2/2　ブリッジ OK　自動', '形は？（1 つ選ぶ）']);
+    const result = press(run(['scroll_down'], state), 'tap');
+    expect(result.action).toEqual({ type: 'question', sessionId: ID, answer: JSON.stringify({ '色は？': '青', '形は？': '丸' }) });
+    // 問いの画面を全部閉じて、セッションの画面に戻る
+    expect(currentFrame(result.state).menu.source).toBe(sessionKey(ID));
+  });
+
+  it('古いセッションも、30 件ずつたどれる', () => {
+    let state = choose(initialState(T0), 'Claude Code');
+    const sessions = Array.from({ length: 30 }, (_, i) => ({
+      id: `${String(i).padStart(8, '0')}-1111-4111-8111-111111111111`,
+      project: 'inv',
+      title: `作業 ${i}`,
+      updatedAt: T0,
+      sizeBytes: 1,
+      live: null,
+    }));
+    state = put(state, SESSIONS_KEY, { evenTerminal: 'connected', offset: 0, total: 45, sessions });
+    state = choose(state, 'もっと前');
+    expect(requiredKeys(state)).toEqual([sessionsPageKey(30)]);
+    expect(lines(state)[0]).toBe('Claude Code（31〜）　ブリッジ OK　自動');
+  });
+
   it('質問には、選択肢とスキップで答える', () => {
     const pending: LiveState['pending'] = {
       kind: 'question',
@@ -254,6 +347,12 @@ describe('データの読み込み', () => {
     });
     return { api, paths };
   }
+
+  it('古いセッションの一覧は、offset を付けて読む', async () => {
+    const { api, paths } = fakeApi({ '/claude/sessions?offset=30': { evenTerminal: 'disconnected', sessions: [] } });
+    await loadKey(api, sessionsPageKey(30));
+    expect(paths).toEqual(['/claude/sessions?offset=30']);
+  });
 
   it('Claude の会話は、続きだけを読み足す', async () => {
     const one: Entry = { kind: 'user', text: '1', at: null };

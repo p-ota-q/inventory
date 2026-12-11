@@ -1,5 +1,6 @@
-import { EvenTerminalClient, type LiveState } from './claude/even-terminal.ts';
-import { checkSessionId, ClaudeSessions } from './claude/sessions.ts';
+import { EvenTerminalClient, withDeadline, type LiveState } from './claude/even-terminal.ts';
+import { checkSessionId, ClaudeSessions, SESSION_PAGE_SIZE } from './claude/sessions.ts';
+import { formatToolInput } from './claude/transcript.ts';
 import type { FetchFn } from './fetch-text.ts';
 import { GitHubService, type TokenProvider } from './github.ts';
 import { ApiError, Router } from './http.ts';
@@ -16,7 +17,7 @@ import { NewsService } from './news.ts';
  * | GET /github/repos?kind=mine\|starred | リポジトリの一覧 |
  * | GET /github/tree?repo=&path= | フォルダの中身 |
  * | GET /github/file?repo=&path= | ファイルの中身 |
- * | GET /claude/sessions | Claude Code のセッションの一覧（Even Terminal の状態つき） |
+ * | GET /claude/sessions?offset= | Claude Code のセッションの一覧（30 件ずつ。最初の 10 件は Even Terminal の状態つき） |
  * | GET /claude/sessions/:id?after= | 会話の中身（after 番目から後ろ）といまの状態 |
  * | POST /claude/sessions/:id/permission | 承認する・しない（`{"decision":"allow"\|"allowAlways"\|"deny"}`） |
  * | POST /claude/sessions/:id/question | 質問に答える（`{"answer":"..."}`） |
@@ -42,6 +43,21 @@ export function createServices(options: { fetchFn?: FetchFn; githubToken?: Token
 /** 一覧で Even Terminal の状態を確かめるのは、新しい方からこの数まで */
 const LIVE_CHECK_COUNT = 10;
 
+/**
+ * 承認・質問の待ちに、会話の記録から分かることを足す。
+ * - 待ち始めた時刻: ツールを呼び出した記録の時刻（PC 側の API が最初に見た時刻より正確）
+ * - 承認の中身: ツールに渡す値の全体（Even Terminal は 1 行の説明しか渡さない）
+ */
+async function withTranscript(sessions: ClaudeSessions, id: string, live: LiveState, detail: boolean): Promise<LiveState> {
+  const pending = live.pending;
+  if (!pending?.toolUseId) return live;
+  const use = await sessions.toolUse(id, pending.toolUseId).catch(() => null);
+  if (!use) return live;
+  let next = use.at !== null && pending.requestedAt !== null ? withDeadline(pending, Math.min(use.at, pending.requestedAt)) : pending;
+  if (detail && next.kind === 'permission') next = { ...next, input: formatToolInput(use.name, use.input) };
+  return { ...live, pending: next };
+}
+
 function bodyField(body: unknown, name: string): string {
   const value = (body as Record<string, unknown> | undefined)?.[name];
   if (typeof value !== 'string') throw new ApiError(400, name);
@@ -58,13 +74,20 @@ export function createRouter(services: ApiServices): Router {
     .get('/github/repos', async ({ query }) => github.repos(query.get('kind') ?? 'mine'))
     .get('/github/tree', async ({ query }) => github.tree(query.get('repo'), query.get('path')))
     .get('/github/file', async ({ query }) => github.file(query.get('repo'), query.get('path')))
-    .get('/claude/sessions', async () => {
-      const list = await sessions.list();
+    .get('/claude/sessions', async ({ query }) => {
+      const offset = Math.max(0, Math.floor(Number(query.get('offset')) || 0));
+      const { sessions: list, total } = await sessions.page(offset, SESSION_PAGE_SIZE);
+      // 古い方のページは、Even Terminal に聞かない（承認待ちは新しいセッションにしかない）
       const lives = await Promise.all(
-        list.map((session, index) => (index < LIVE_CHECK_COUNT ? evenTerminal.live(session.id) : null)),
+        list.map(async (session, index) => {
+          if (offset > 0 || index >= LIVE_CHECK_COUNT) return null;
+          return withTranscript(sessions, session.id, await evenTerminal.live(session.id), false);
+        }),
       );
       return {
         evenTerminal: lives.some((live) => live?.connected) ? 'connected' : 'disconnected',
+        offset,
+        total,
         sessions: list.map((session, index) => ({ ...session, live: lives[index] satisfies LiveState | null })),
       };
     })
@@ -75,7 +98,7 @@ export function createRouter(services: ApiServices): Router {
         total: entries.length,
         start: after,
         entries: entries.slice(after),
-        live: await evenTerminal.live(params.id),
+        live: await withTranscript(sessions, params.id, await evenTerminal.live(params.id), true),
       };
     })
     .post('/claude/sessions/:id/permission', async ({ params, body }) =>

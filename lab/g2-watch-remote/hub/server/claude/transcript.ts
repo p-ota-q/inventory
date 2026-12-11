@@ -15,8 +15,22 @@ export interface Entry {
   at: number | null;
 }
 
-/** 1 件の文の長さの上限（返事が長すぎるときは、ここで切る） */
-export const MAX_ENTRY_CHARS = 6000;
+/**
+ * 1 件の文の長さの上限（返事が長すぎるときは、ここで切る）。
+ * 全角 20 字 × 5 行のページで 200 ページ分。さかのぼって読むのに困らない長さにしてある
+ */
+export const MAX_ENTRY_CHARS = 20_000;
+
+/** 承認の中身（ツールに渡す値）の長さの上限 */
+export const MAX_TOOL_INPUT_CHARS = 20_000;
+
+/** ツールの呼び出し（承認の中身を出すのに使う） */
+export interface ToolUse {
+  id: string;
+  name: string;
+  input: Record<string, unknown>;
+  at: number | null;
+}
 
 const MAX_TOOL_CHARS = 160;
 
@@ -100,15 +114,46 @@ function timeOf(record: Record<string, unknown>): number | null {
 
 type Block = Record<string, unknown>;
 
+export interface ParsedLine {
+  entries: Entry[];
+  toolUses: ToolUse[];
+}
+
+const EMPTY: ParsedLine = { entries: [], toolUses: [] };
+
 /** 記録の 1 行を、読む文の並びにする（読まない行は空） */
 export function entriesFromLine(line: string): Entry[] {
+  return parseLine(line).entries;
+}
+
+/** 記録の 1 行を、読む文の並びと、ツールの呼び出しにする */
+export function parseLine(line: string): ParsedLine {
   let record: Record<string, unknown>;
   try {
     record = JSON.parse(line) as Record<string, unknown>;
   } catch {
-    return [];
+    return EMPTY;
   }
-  if (record.isSidechain === true) return [];
+  if (record.isSidechain === true) return EMPTY;
+  const entries = entriesFromRecord(record);
+  return { entries, toolUses: record.type === 'assistant' ? toolUsesFromRecord(record) : [] };
+}
+
+function toolUsesFromRecord(record: Record<string, unknown>): ToolUse[] {
+  const content = (record.message as { content?: unknown } | undefined)?.content;
+  if (!Array.isArray(content)) return [];
+  const at = timeOf(record);
+  return (content as Block[])
+    .filter((block) => block.type === 'tool_use' && typeof block.id === 'string' && typeof block.name === 'string')
+    .map((block) => ({
+      id: block.id as string,
+      name: block.name as string,
+      input: (block.input ?? {}) as Record<string, unknown>,
+      at,
+    }));
+}
+
+function entriesFromRecord(record: Record<string, unknown>): Entry[] {
   const at = timeOf(record);
 
   if (record.type === 'system' && record.subtype === 'compact_boundary') {
@@ -186,6 +231,58 @@ export function collectTitleHints(line: string, hints: TitleHints): void {
       if (entry?.kind === 'user') hints.firstPrompt = entry.text.split('\n')[0];
     }
   }
+}
+
+/** 文の各行の頭に印を付ける（差分の「- 」「+ 」） */
+function prefixLines(text: unknown, mark: string): string[] {
+  if (typeof text !== 'string' || text === '') return [];
+  return text.split('\n').map((line) => `${mark}${line}`);
+}
+
+/**
+ * 承認の中身を、G2 で読む文にする（Bash はコマンド全体、Edit は消す行と足す行）。
+ * 1 行目は、何に対する操作か
+ */
+export function formatToolInput(name: string, input: Record<string, unknown>): string {
+  const lines: string[] = [];
+  const path = typeof (input.file_path ?? input.notebook_path) === 'string' ? String(input.file_path ?? input.notebook_path) : '';
+  switch (name) {
+    case 'Bash':
+    case 'PowerShell':
+      if (typeof input.description === 'string' && input.description) lines.push(`（${input.description}）`);
+      lines.push(...prefixLines(input.command, ''));
+      break;
+    case 'Edit':
+      lines.push(`ファイル: ${path}`);
+      if (input.replace_all === true) lines.push('（同じ所をすべて置き換える）');
+      lines.push(...prefixLines(input.old_string, '- '), ...prefixLines(input.new_string, '+ '));
+      break;
+    case 'MultiEdit': {
+      lines.push(`ファイル: ${path}`);
+      const edits = Array.isArray(input.edits) ? (input.edits as Record<string, unknown>[]) : [];
+      edits.forEach((edit, index) => {
+        lines.push(`── ${index + 1}/${edits.length}`, ...prefixLines(edit.old_string, '- '), ...prefixLines(edit.new_string, '+ '));
+      });
+      break;
+    }
+    case 'Write': {
+      const content = typeof input.content === 'string' ? input.content : '';
+      lines.push(`ファイル: ${path}（${content.split('\n').length} 行を書く）`, ...prefixLines(content, ''));
+      break;
+    }
+    case 'NotebookEdit':
+      lines.push(`ノートブック: ${path}`, ...prefixLines(input.new_source, '+ '));
+      break;
+    case 'WebFetch':
+      lines.push(`URL: ${String(input.url ?? '')}`, ...prefixLines(input.prompt, ''));
+      break;
+    case 'WebSearch':
+      lines.push(`検索: ${String(input.query ?? '')}`);
+      break;
+    default:
+      lines.push(JSON.stringify(input, null, 2));
+  }
+  return clip(lines.join('\n'), MAX_TOOL_INPUT_CHARS);
 }
 
 export function titleFrom(hints: TitleHints): string {

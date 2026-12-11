@@ -9,7 +9,7 @@ import {
   waitForEvenAppBridge,
 } from '@evenrealities/even_hub_sdk';
 import { BridgeClient, type BridgeEvent, type BridgeState } from './bridge-client';
-import { loadKey, SESSIONS_KEY, sessionKey, shouldLoad } from './data';
+import { CLAUDE_WATCH_MS, loadKey, SESSIONS_KEY, sessionKey, shouldLoad } from './data';
 import { inputFromHubEvent, type ReceivedInput } from './input';
 import { DEFAULT_AUTO_ADVANCE, initialState, reduce, tick, withData, withNotes, type Action, type AutoAdvance } from './menu';
 import { NotificationsClient } from './notifications';
@@ -86,8 +86,11 @@ const TOKEN_KEY = 'g2remote.token';
 /** PC 側の API の合言葉の保存先。QR の URL の `?pc=` で渡される */
 const PC_TOKEN_KEY = 'g2remote.pcToken';
 
-/** 画面に出ていなくても、Claude Code の承認待ちを見張る間隔 */
-const CLAUDE_WATCH_MS = 15_000;
+/**
+ * 一時的な案内（「許可しました」「自動送り: オン」など）を出しておく時間。
+ * 残したままだと、一番下の行の承認待ちが隠れる
+ */
+const NOTICE_MS = 4_000;
 
 /** 要るデータを読むかを確かめる間隔 */
 const DATA_CHECK_MS = 500;
@@ -185,6 +188,18 @@ async function main(): Promise<void> {
   let drawing = false;
   let dirty = false;
   let drawn = '';
+  let noticeShown: { text: string; at: number } | null = null;
+
+  /** 案内が出てから [NOTICE_MS] たったら消す（同じ案内が出し直されたら、そこから数え直す） */
+  function expireNotice(now: number): void {
+    if (!state.notice) {
+      noticeShown = null;
+      return;
+    }
+    if (!noticeShown || noticeShown.text !== state.notice) noticeShown = { text: state.notice, at: now };
+    else if (now - noticeShown.at >= NOTICE_MS) state = { ...state, notice: null };
+  }
+
   async function draw(): Promise<void> {
     if (drawing) {
       dirty = true;
@@ -194,7 +209,9 @@ async function main(): Promise<void> {
     try {
       do {
         dirty = false;
-        const content = render(state, { bridge: bridgeState });
+        const now = Date.now();
+        expireNotice(now);
+        const content = render(state, { bridge: bridgeState, now });
         if (content === drawn) continue;
         await bridge.textContainerUpgrade(
           new TextContainerUpgrade({ containerID: MAIN.id, containerName: MAIN.name, content }),
@@ -356,6 +373,8 @@ async function main(): Promise<void> {
   client.start();
   notifications.start();
   setInterval(ensureData, DATA_CHECK_MS);
+  // 承認の残り時間を書き換える（中身が変わったときだけ G2 に送る）
+  setInterval(() => void draw(), 1_000);
   ensureData();
 }
 
