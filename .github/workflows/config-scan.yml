@@ -1,0 +1,65 @@
+name: config-scan
+
+# アプリの構成（IaC・コンテナ・CI の設定・依存・シークレット・コード）をまとめて検査する。
+# 中身は lab/config-scan/scan.sh。使い方と結果の読み方は lab/config-scan/README.md。
+#   - lab/ を検査する（わざと危なく書いた見本 lab/config-scan/samples/ は除く）
+#   - 見本だけを別に検査して、道具が見つけるはずのものを見つけているかを見る
+# 今は報告だけ。見つかっても失敗にしない。道具が動かなかったときだけ失敗にする。
+# 結果は、実行の画面の Summary と、成果物（config-scan-results）に置く。
+# クラウドの資格情報もシークレットも使わない。
+
+on:
+  pull_request:
+    paths:
+      - 'lab/**'
+      - '.github/workflows/**'
+  push:
+    branches: [main]
+    paths:
+      - 'lab/**'
+      - '.github/workflows/**'
+  schedule:
+    # 毎週月曜 09:00（日本時間）。新しく見つかった脆弱性に気づくため
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: config-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # 版の札（タグ）は付け替えられることがあるので、コミットの SHA で固定する（v7.0.1）
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: まとめ役（summarize.py）のテスト
+        run: python3 -m unittest discover -s lab/config-scan -p 'test_*.py' -v
+
+      - name: lab/ を検査する
+        run: |
+          lab/config-scan/scan.sh lab --out "$RUNNER_TEMP/config-scan/lab"
+          cat "$RUNNER_TEMP/config-scan/lab/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: わざと危ない見本を検査する
+        if: always()
+        run: |
+          lab/config-scan/scan.sh lab/config-scan/samples \
+            --workflows lab/config-scan/samples/github-actions \
+            --out "$RUNNER_TEMP/config-scan/samples"
+          cat "$RUNNER_TEMP/config-scan/samples/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: config-scan-results
+          path: ${{ runner.temp }}/config-scan
+          retention-days: 14

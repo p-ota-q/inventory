@@ -1,0 +1,124 @@
+# 構成のセキュリティ検査（config-scan）
+
+アプリの構成（IaC・コンテナ・CI の設定・依存・シークレット・コード）を、6 つの OSS でまとめて検査し、1 つの Markdown のまとめにする。
+道具の選び方は [構成まで含めたセキュリティ検査](../../notes/security-scanning/README.md) に書いた。
+
+## まとめ
+
+- `lab/config-scan/scan.sh` 1 本で、6 つの道具を順に動かす
+- 道具は Docker のイメージで動かし、版をダイジェストで固定している。
+  手元に要るのは Docker と Python 3 だけ
+- 結果は `summary.md`（まとめ）と、道具ごとの SARIF・ログ
+- CI（`config-scan`）は今は報告だけ。
+  見つかっても落とさず、道具が動かなかったときだけ落とす
+- クラウドの資格情報は使わない。
+  動いているクラウドを見る道具（Prowler など）は動かさない
+- `samples/` は、わざと危なく書いた見本。
+  道具が見つけるはずのものを見つけているかを確かめるためにある
+
+## 道具と係
+
+| 道具 | 見るもの | ネットワーク |
+|---|---|---|
+| OSV-Scanner | 依存の脆弱性 | 使う |
+| gitleaks | 鍵・トークン | 切る |
+| Checkov | IaC（Bicep も） | 切る |
+| Trivy | IaC・Dockerfile | 使う |
+| zizmor | GitHub Actions | 切る |
+| Semgrep CE | コード | 使う |
+
+- 版とダイジェストは `scan.sh` の先頭にまとめている
+- ネットワークを使う道具は、脆弱性のデータベース・検査のルールを取りに行く
+- Trivy と Semgrep は、利用状況の送信を切る指定を付けている
+
+## 手元で動かす
+
+Docker（Windows なら Docker Desktop と WSL）・Git・Python 3 が要る。
+リポジトリの直下で動かす。
+
+```bash
+# lab/ を検査する（samples/ は除く）
+lab/config-scan/scan.sh
+
+# わざと危ない見本を検査する
+lab/config-scan/scan.sh lab/config-scan/samples \
+  --workflows lab/config-scan/samples/github-actions
+
+# 道具を選ぶ・結果の置き場所を変える
+lab/config-scan/scan.sh lab --tools "gitleaks zizmor" --out /tmp/scan
+```
+
+- 結果は、既定でリポジトリの直下の `config-scan-out/` に置く（Git には入れない）
+- 結果の置き場所にある古い `*.sarif`・`*.log`・`summary.md` は、動かすたびに消して作り直す
+- 道具を PATH に入れてあるなら、`--runner local` で Docker を使わずに動かせる
+- `--workflows` は、zizmor で見る GitHub Actions のファイルの場所（既定は `.github/workflows`）
+- まとめ役（`summarize.py`）のテストは `python3 -m unittest discover -s lab/config-scan -p 'test_*.py'`
+
+## 結果の読み方
+
+`summary.md` の最初の表で、道具ごとの件数をつかむ。
+そのあとに、道具ごとに重いものから 15 件を並べる。
+
+- **重さ**: SARIF の level をそのまま使う（error が高、warning が中、note が低）
+- **Checkov**: 有料の基盤につながないと重さを付けないので、全部「高」になる。
+  ルールの番号（`CKV_AZURE_14` など）で中身を読む
+- **対象なし**: 依存のファイルや GitHub Actions のファイルが無かった
+- **動かなかった**: 道具が SARIF を書けなかった。
+  同じ場所の `道具の名前.log` を見る
+- 全部の指摘は、道具ごとの SARIF にある。
+  VS Code の拡張「SARIF Viewer」で開くと、ファイルの行に飛べる
+
+## CI
+
+`.github/workflows/config-scan.yml` が、次のときに動く。
+
+- `lab/` か `.github/workflows/` を変える PR と、`main` への push
+- 毎週月曜の 09:00（日本時間）。
+  新しく見つかった脆弱性に気づくため
+- 手で動かすとき（Actions の画面の Run workflow）
+
+結果は、実行の画面の Summary と、成果物 `config-scan-results`（14 日で消える）に置く。
+コードスキャン（Security のタブ）には、今は送らない。
+見本の指摘が混ざって、本物の警告が埋もれるため。
+
+## 誤検知の外し方
+
+外すときは、理由を書いて、道具ごとの書き方で外す。
+
+- **gitleaks**: 指摘の指紋を `.gitleaksignore` に書く
+- **Checkov**: リソースの中に `checkov:skip=CKV_AZURE_14:理由` と書く
+- **Trivy**: ルールの番号を `.trivyignore` に書く
+- **zizmor**: 行の終わりに `# zizmor: ignore[unpinned-uses]` と書く
+- **Semgrep**: 行の終わりに `# nosemgrep: ルールの名前` と書く
+
+## 版の上げ方
+
+1. 道具のリリースノートと、セキュリティの告知を読む。
+   出て数日の版は、すぐに入れない（[乗っ取られた事件](../../notes/security-scanning/facts/supply-chain-incidents.md)）
+2. 新しいタグのダイジェストを調べる
+3. `scan.sh` の先頭の、タグとダイジェストを両方書き換える
+4. 見本を検査して、前と同じように見つけるかを確かめる
+
+```bash
+docker buildx imagetools inspect docker.io/aquasec/trivy:0.77.0 \
+  --format '{{json .Manifest.Digest}}'
+```
+
+## 今の lab/ の結果
+
+2026-12-11 に手元で動かした結果（Semgrep は除く）。
+
+- **zizmor**: 38 件。
+  多くは、ワークフローのアクションを SHA で固定していないこと（unpinned-uses）
+- **gitleaks**: 4 件。
+  どれも誤検知（トークンに使う文字の一覧と、JWT のヘッダーの例）
+- **OSV-Scanner・Checkov・Trivy**: 0 件。
+  `lab/` には IaC の定義が無い
+
+## 試せなかったこと
+
+- この環境からは、Semgrep のルールの配布元と OSV のデータベースにつながらなかった。
+  この 2 つは CI で確かめる
+- GHCR のイメージ（OSV-Scanner・zizmor）は、この環境では取り込めなかった。
+  Docker での動作は CI で確かめる
+- Windows の Docker Desktop の上では試していない

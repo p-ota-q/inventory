@@ -1,0 +1,24 @@
+# わざと危なく書いた見本。.github/workflows/ には置かないこと（置くと動いてしまう）。
+# ここに置いている限り GitHub Actions は動かさない。
+# 検査の道具が何を見つけるかを確かめるためだけに置いている。
+name: insecure-sample
+
+# フォークからの PR でも、書き込みの権限とシークレットを持って動く
+on:
+  pull_request_target:
+
+# 権限を絞っていない
+permissions: write-all
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 版をタグで指している（SHA で固定していない）
+      # PR の側のコードを、権限のあるところで取り出している
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      # PR のタイトル（誰でも書ける）を、そのままシェルに埋め込んでいる
+      - run: |
+          echo "${{ github.event.pull_request.title }}"
