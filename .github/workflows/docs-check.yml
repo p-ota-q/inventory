@@ -3,7 +3,7 @@ name: docs-check
 # どのブランチでも push のたびに、サイト全体（ドキュメントサイトを含む）を組み立てて、次を確かめる。
 #   - 組み立てのスクリプトのテスト（site/docs/test_build.py）
 #   - 文書のリンク切れ（ファイル・見出し）。GitHub で見てもサイトで見ても壊れるものを失敗にする
-#   - notes/ の書き方の目安（notes/writing-guide.md）から外れている所の件数。数えて結果の画面に出すだけで、失敗にはしない
+#   - notes/ が書き方の目安（notes/writing-guide.md）から外れていないか。外れていれば失敗にする（コードの行の長さは数えるだけ）
 # 配信は pages.yml がする。ここは確かめるだけで、何も書き換えない。
 
 on:
@@ -34,5 +34,5 @@ jobs:
         run: python3 -m unittest discover -s site/docs -p 'test_*.py' -v
       - name: サイトを組み立てて、リンク切れを調べる
         run: python3 site/build.py --out _site --strict
-      - name: 書き方の目安から外れている所を数える（失敗にはしない）
-        run: python3 site/docs/style_check.py --summary notes
+      - name: notes の書き方の目安から外れている所を調べる
+        run: python3 site/docs/style_check.py --summary --strict notes

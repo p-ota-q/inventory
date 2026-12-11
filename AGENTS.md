@@ -28,7 +28,7 @@
 ## Markdown の書き方
 
 - `notes/` の文書は [notes/writing-guide.md](notes/writing-guide.md) に従う（1 行に 1 文・リストの入れ子は 2 段まで・表は 3 列まで など）。`lab/`・`learning/`・`apps/` の文書も、これに合わせる（`articles/` は投稿先の書き方に従う）
-- 書いたり直したりした Markdown は `python3 site/docs/style_check.py <ファイル>` で確かめる。既存の文書を、頼まれずにまとめて書き直さない
+- 書いたり直したりした Markdown は `python3 site/docs/style_check.py <ファイル>` で確かめる。`notes/` は CI（`docs-check`）でも調べ、外れていれば失敗になる
 
 ## コーディングスタイル
 
