@@ -21,6 +21,22 @@ const mermaidBlocks = {
   },
 };
 
+// 段落の中の改行を、そのまま改行（<br>）にする。
+// 文書は「1 文 1 行」で書いてあることが多く、GitHub の表示（改行は空白）のままだと、スマホでは長い塊になって読みにくいため。
+// 行頭・行末の空白は捨てる。コードブロック・インラインコードの中の改行はそのまま（text ではないので、ここには来ない）。
+const softBreaks = {
+  name: 'soft-breaks',
+  text(node, ctx) {
+    if (!node.value.includes('\n')) return;
+    const nodes = [];
+    node.value.split(/[ \t]*\n[ \t]*/).forEach((value, i) => {
+      if (i > 0) nodes.push({ type: 'break' });
+      if (value) nodes.push({ type: 'text', value });
+    });
+    ctx.replaceNode(node, nodes);
+  },
+};
+
 export default defineConfig({
   site: siteUrl.origin,
   base: siteUrl.pathname,
@@ -33,7 +49,7 @@ export default defineConfig({
   vite: { build: { chunkSizeWarningLimit: 4096 } },
   markdown: {
     // GitHub と同じ見え方にするため、引用符やダッシュの自動変換はしない
-    processor: satteri({ mdastPlugins: [mermaidBlocks], features: { smartPunctuation: false } }),
+    processor: satteri({ mdastPlugins: [mermaidBlocks, softBreaks], features: { smartPunctuation: false } }),
   },
   integrations: [
     starlight({

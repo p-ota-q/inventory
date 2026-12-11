@@ -54,6 +54,8 @@ GitHub Pages（`https://p-ota-q.github.io/inventory/`）に配信するサイト
 
 `notes/`・`articles/`・`lab/`・`apps/`・`learning/` の Markdown を、スマホでも読みやすいサイトにします。
 文書は GitHub で読むときと同じ書き方（CommonMark ＋ GFM）のまま使い、元のファイルは書き換えません。
+ただし段落の中の改行は、サイトではそのまま改行にします（GitHub では空白になる）。1 文 1 行で書いた文書が、スマホで長い塊にならないようにするためです。
+字間・行間・リストの字下げ・表の横スクロールなど、スマホで読むための見た目は `docs/src/custom.css` にまとめています。
 
 | ファイル | 役割 |
 |---|---|
