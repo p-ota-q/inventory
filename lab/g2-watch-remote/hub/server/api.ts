@@ -19,8 +19,8 @@ import { NewsService } from './news.ts';
  * | GET /github/file?repo=&path= | ファイルの中身 |
  * | GET /claude/sessions?offset= | Claude Code のセッションの一覧（30 件ずつ。最初の 10 件は Even Terminal の状態つき） |
  * | GET /claude/sessions/:id?after= | 会話の中身（after 番目から後ろ）といまの状態 |
- * | POST /claude/sessions/:id/permission | 承認する・しない（`{"decision":"allow"\|"allowAlways"\|"deny"}`） |
- * | POST /claude/sessions/:id/question | 質問に答える（`{"answer":"..."}`） |
+ * | POST /claude/sessions/:id/permission | 承認する・しない（`{"decision":"allow"\|"allowAlways"\|"deny","toolUseId"?:"..."}`。待ちが変わっていたら 409） |
+ * | POST /claude/sessions/:id/question | 質問に答える（`{"answer":"...","toolUseId"?:"..."}`） |
  * | POST /claude/sessions/:id/interrupt | 中断する |
  */
 
@@ -56,6 +56,20 @@ async function withTranscript(sessions: ClaudeSessions, id: string, live: LiveSt
   let next = use.at !== null && pending.requestedAt !== null ? withDeadline(pending, Math.min(use.at, pending.requestedAt)) : pending;
   if (detail && next.kind === 'permission') next = { ...next, input: formatToolInput(use.name, use.input) };
   return { ...live, pending: next };
+}
+
+/**
+ * 答えようとしている承認・質問が、いまも待っているものかを確かめる（body の toolUseId があるときだけ）。
+ * Even Terminal はセッションの番号だけで答えるので、G2 で見ていた承認が期限切れになり、
+ * 次の承認に変わったあとで決定すると、見ていない操作を許可してしまう。それを断る
+ */
+async function expectPending(evenTerminal: EvenTerminalClient, id: string, kind: 'permission' | 'question', body: unknown): Promise<void> {
+  const expected = (body as Record<string, unknown> | undefined)?.toolUseId;
+  if (typeof expected !== 'string' || expected === '') return;
+  const { pending } = await evenTerminal.live(id);
+  if (pending?.kind !== kind || pending.toolUseId !== expected) {
+    throw new ApiError(409, kind === 'permission' ? '承認待ちが変わりました' : '質問が変わりました');
+  }
 }
 
 function bodyField(body: unknown, name: string): string {
@@ -101,11 +115,15 @@ export function createRouter(services: ApiServices): Router {
         live: await withTranscript(sessions, params.id, await evenTerminal.live(params.id), true),
       };
     })
-    .post('/claude/sessions/:id/permission', async ({ params, body }) =>
-      evenTerminal.respondPermission(checkSessionId(params.id), bodyField(body, 'decision')),
-    )
-    .post('/claude/sessions/:id/question', async ({ params, body }) =>
-      evenTerminal.respondQuestion(checkSessionId(params.id), bodyField(body, 'answer')),
-    )
+    .post('/claude/sessions/:id/permission', async ({ params, body }) => {
+      const id = checkSessionId(params.id);
+      await expectPending(evenTerminal, id, 'permission', body);
+      return evenTerminal.respondPermission(id, bodyField(body, 'decision'));
+    })
+    .post('/claude/sessions/:id/question', async ({ params, body }) => {
+      const id = checkSessionId(params.id);
+      await expectPending(evenTerminal, id, 'question', body);
+      return evenTerminal.respondQuestion(id, bodyField(body, 'answer'));
+    })
     .post('/claude/sessions/:id/interrupt', async ({ params }) => evenTerminal.interrupt(checkSessionId(params.id)));
 }

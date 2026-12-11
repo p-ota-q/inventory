@@ -1,6 +1,6 @@
 import { open, readdir, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { basename, join } from 'node:path';
+import { join, win32 } from 'node:path';
 import { ApiError } from '../http.ts';
 import { collectTitleHints, parseLine, titleFrom, type Entry, type TitleHints, type ToolUse } from './transcript.ts';
 
@@ -144,7 +144,8 @@ export class ClaudeSessions {
     }
     const summary: SessionSummary = {
       id: file.id,
-      project: hints.cwd ? basename(hints.cwd) : '',
+      // 記録の cwd は Windows のパスのこともある（win32.basename は / と \ のどちらでも切る）
+      project: hints.cwd ? win32.basename(hints.cwd) : '',
       title: titleFrom(hints),
       updatedAt: Math.round(file.mtimeMs),
       sizeBytes: file.size,

@@ -264,10 +264,10 @@ async function main(): Promise<void> {
     const id = encodeURIComponent(action.sessionId);
     try {
       if (action.type === 'permission') {
-        await api.post(`/claude/sessions/${id}/permission`, { decision: action.decision });
+        await api.post(`/claude/sessions/${id}/permission`, { decision: action.decision, toolUseId: action.toolUseId });
         state = { ...state, notice: ACTION_NOTICES[action.decision] ?? '答えました' };
       } else if (action.type === 'question') {
-        await api.post(`/claude/sessions/${id}/question`, { answer: action.answer });
+        await api.post(`/claude/sessions/${id}/question`, { answer: action.answer, toolUseId: action.toolUseId });
         state = { ...state, notice: '答えました' };
       } else {
         await api.post(`/claude/sessions/${id}/interrupt`, {});

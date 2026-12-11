@@ -158,7 +158,7 @@ function permissionItems(id: string, pending: PermissionPending): MenuItem[] {
   const items: MenuItem[] = options.map((option) => ({
     kind: 'action' as const,
     label: PERMISSION_LABELS[option.key] ?? option.text,
-    action: { type: 'permission' as const, sessionId: id, decision: option.key },
+    action: { type: 'permission' as const, sessionId: id, decision: option.key, toolUseId: pending.toolUseId },
     popAfter: 1,
   }));
   // 中身（コマンド全体・差分）は、会話の記録から取れたときだけ読める
@@ -189,14 +189,14 @@ function questionItems(id: string, pending: QuestionPending, answers: readonly s
     return {
       kind: 'action' as const,
       label: option.label,
-      action: { type: 'question' as const, sessionId: id, answer: JSON.stringify(map) },
+      action: { type: 'question' as const, sessionId: id, answer: JSON.stringify(map), toolUseId: pending.toolUseId },
       popAfter: questions.length,
     };
   });
   items.push({
     kind: 'action',
     label: '答えない（スキップ）',
-    action: { type: 'question', sessionId: id, answer: 'skip' },
+    action: { type: 'question', sessionId: id, answer: 'skip', toolUseId: pending.toolUseId },
     popAfter: index + 1,
   });
   return items;

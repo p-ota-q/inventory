@@ -60,8 +60,9 @@ export interface MenuNode {
 
 /** PC に頼む操作（Claude Code の承認・質問への答え・中断） */
 export type Action =
-  | { type: 'permission'; sessionId: string; decision: string }
-  | { type: 'question'; sessionId: string; answer: string }
+  /** toolUseId: 答える承認・質問。待ちが別のものに変わっていたら、PC 側の API が断る */
+  | { type: 'permission'; sessionId: string; decision: string; toolUseId?: string }
+  | { type: 'question'; sessionId: string; answer: string; toolUseId?: string }
   | { type: 'interrupt'; sessionId: string };
 
 export type MenuItem =

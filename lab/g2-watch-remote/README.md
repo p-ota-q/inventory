@@ -181,8 +181,8 @@ PC の Claude Code の会話を、G2 で最初から全部読める。承認・�
 | `GET /api/github/file?repo=&path=` | ファイルの中身（400 KB まで。バイナリは読まない） |
 | `GET /api/claude/sessions?offset=<件数>` | セッションの一覧（30 件ずつ）と、Even Terminal での状態（承認待ちと期限） |
 | `GET /api/claude/sessions/:id?after=<件数>` | 会話（`after` から先だけ）と、いまの状態（承認待ちの中身つき） |
-| `POST /api/claude/sessions/:id/permission` | 承認（`{"decision":"allow\|allowAlways\|deny"}`） |
-| `POST /api/claude/sessions/:id/question` | 質問への答え |
+| `POST /api/claude/sessions/:id/permission` | 承認（`{"decision":"allow\|allowAlways\|deny","toolUseId":"..."}`。`toolUseId` を付けると、いま待っている承認がそれと違うときは 409 で断る） |
+| `POST /api/claude/sessions/:id/question` | 質問への答え（`toolUseId` は承認と同じ） |
 | `POST /api/claude/sessions/:id/interrupt` | 中断 |
 
 環境変数で変えられるもの: `G2_PC_TOKEN`（合言葉）、`G2_ET_URL`・`G2_ET_TOKEN`（Even Terminal のつなぎ先）、`CLAUDE_CONFIG_DIR`（会話の記録の場所。Claude Code と同じ）。
@@ -386,7 +386,7 @@ Wear OS 7.0 のエミュレーターには、ジェスチャーを試す仕組�
 | ニュース・GitHub | 記事を開いて読み進め、戻れる。ファイルが読める |
 | 通知・道案内 | `cmd notification post` のテストの通知が、通知の一覧・1 件・道案内に出る。道案内の通知を消すと、G2 の表示からも消える |
 | Watch のアプリ（Wear OS 7.1） | ダブルピンチ・手首の回転で送信を試みる（スマホとつながっていないので「ブリッジなし」）。手首の回転でアプリは閉じない |
-| 単体テスト | Android（Gradle）、Hub アプリと PC 側の API で 117 件が通る |
+| 単体テスト | Android（Gradle）、Hub アプリと PC 側の API で 118 件が通る |
 
 Watch とスマホの間（Data Layer）は、エミュレーター同士をつなげないので確かめていない（2026-12-08 に実機で確かめた）。
 

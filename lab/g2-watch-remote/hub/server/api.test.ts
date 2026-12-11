@@ -74,6 +74,16 @@ describe('Claude Code の API', () => {
     });
   });
 
+  it('承認・質問は、G2 で見ていたもの（toolUseId）が待っているときだけ送る', async () => {
+    const router = createRouter(services(TOOL_AT + 5_000));
+    const post = (path: string, body: unknown) => router.dispatch({ method: 'POST', path, query: new URLSearchParams(), body });
+    await expect(post(`/claude/sessions/${ID}/permission`, { decision: 'allow', toolUseId: 'toolu_1' })).resolves.toEqual({ ok: true });
+    await expect(post(`/claude/sessions/${ID}/permission`, { decision: 'allow', toolUseId: 'toolu_old' })).rejects.toMatchObject({ status: 409 });
+    await expect(post(`/claude/sessions/${ID}/question`, { answer: 'skip', toolUseId: 'toolu_1' })).rejects.toMatchObject({ status: 409 });
+    // toolUseId がなければ、これまでどおり送る
+    await expect(post(`/claude/sessions/${ID}/permission`, { decision: 'deny' })).resolves.toEqual({ ok: true });
+  });
+
   it('一覧は期限だけを足し（中身は送らない）、古いページは offset で読む', async () => {
     const router = createRouter(services(TOOL_AT + 5_000));
     const list = (await get(router, '/claude/sessions')) as { total: number; sessions: { live: { pending: Record<string, unknown> } }[] };
