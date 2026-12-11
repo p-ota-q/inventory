@@ -21,6 +21,7 @@ notes/
 ├── azure/              # Azure での実装メモ
 ├── coding-ai/          # AI コーディングツール・モデル関連
 ├── cross-tool-knowledge/  # ツールをまたいだ情報の見つけやすさ（横断検索・MCP・連携・分析）
+├── dashboard-oss/      # 情報を俯瞰するダッシュボードの OSS（BI・監視・コードで書くレポート）
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
@@ -73,6 +74,10 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [facts/linking-and-sync.md](cross-tool-knowledge/facts/linking-and-sync.md): 事実: Jira × GitLab・Figma for Jira・両方向の同期・議事録と ADR・個人の入口
 - [facts/portals-and-analytics.md](cross-tool-knowledge/facts/portals-and-analytics.md): 事実: 開発者ポータル・データ分析・開発生産性の SaaS
 - [references.md](cross-tool-knowledge/references.md): 参考文献
+
+### dashboard-oss/ — 情報を俯瞰するダッシュボード
+
+- [comparison.md](dashboard-oss/comparison.md): Metabase・Superset・Grafana・Evidence・Observable Framework・Glance・Homepage・Backstage の比較と、個人のリポジトリに使うときの考え
 
 ### figma/ — Figma（プラン・製品・AI・プロトタイプ）
 
