@@ -17,6 +17,7 @@
     "*/skills/*",
     "*/prompts/*",
     "*/node_modules/*",
+    "*/vendor/*",
     "*.flow.md"
   ],
   "recent": 10

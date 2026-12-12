@@ -16,7 +16,8 @@
     "test": "vitest run",
     "example": "node src/cli.ts build examples/lending.flow.md -o examples/lending.html",
     "e2e": "playwright test",
-    "gallery": "node src/cli.ts gallery examples -o examples/gallery"
+    "gallery": "node src/cli.ts gallery examples -o examples/gallery",
+    "sync-syntax": "node scripts/sync-flow-syntax.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

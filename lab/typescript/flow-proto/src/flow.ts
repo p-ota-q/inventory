@@ -1,3 +1,4 @@
 // 流れの書き方は lab/typescript/flow-syntax の 1 か所にまとめている（書き方の説明は flow-syntax/docs/format.md）。
-// ここは読み込みの場所を変えずに済むよう、そのまま出し直すだけ。
-export * from '../../flow-syntax/src/flow.ts';
+// プラグインとして入れると、このフォルダーだけがキャッシュに写されるので、写し（vendor/flow-syntax）から読む。
+// 写しは npm run sync-syntax で作り、元と同じかを test/vendor.test.ts で確かめる。
+export * from '../vendor/flow-syntax/flow.ts';

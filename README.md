@@ -36,6 +36,26 @@ inventory/
 | `site/` | GitHub Pages で公開するページの設定と、ホーム・共通ナビ・ドキュメントサイト（[site/README.md](site/README.md)） |
 | `scripts/` | リポジトリや開発環境の運用のための自動化スクリプト |
 
+## Claude Code のプラグインとスキル
+
+このリポジトリは Claude Code のプラグインの置き場所（marketplace）を兼ねている（`.claude-plugin/marketplace.json`）。
+Claude Code のセッションで次を打つと入る。
+
+```text
+/plugin marketplace add p-ota-q/inventory
+/plugin install flow-proto@ota-inventory
+```
+
+| プラグイン | できること |
+|-------------|------|
+| `flow-proto` | 画面の流れの文字から、1 ファイルで動くワイヤーのプロトタイプを作る（[lab/typescript/flow-proto](lab/typescript/flow-proto/README.md)） |
+
+GitHub に SSH の鍵を置いていない PC では、Claude Code を起動する前に環境変数 `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` を設定する。
+
+このリポジトリを開いたときだけ使うスキルは `.claude/skills/` にある。
+
+- `autonomous-work`: 持ち主が見ていない間に、issue を使って作業を進める決まり（計画・進み具合のコメント・PR・マージしてよい範囲・公開してよいかの点検）
+
 ## セットアップ
 
 ### GitHub Copilot（モノレポ対応）

@@ -13,7 +13,7 @@ HTML は自分で書かない。
 
 ## 手順
 
-1. 書き方を読む: `${CLAUDE_PLUGIN_ROOT}/../flow-syntax/docs/format.md`（Figma のプラグインと共通）
+1. 書き方を読む: `${CLAUDE_PLUGIN_ROOT}/vendor/flow-syntax/format.md`（Figma のプラグインと共通。元は lab/typescript/flow-syntax）
 2. 材料を読み、画面と流れを決める。
    画面は 3〜8 枚ほどにとどめ、流れと分岐を先に決める
 3. `<名前>.flow.md` を書く。

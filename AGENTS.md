@@ -25,6 +25,10 @@
 - 「やりたいことから探す」（`site/docs/index.md`）だけは手で書く。新しいテーマの文書を足したら、合う項目があれば足す
 - リンク切れは CI（`docs-check`）が見つける。手元では `python3 site/build.py --out /tmp/pages/inventory --strict`
 
+## 自律作業
+
+ラベル `autonomous` の issue を進めるときは、スキル `.claude/skills/autonomous-work/SKILL.md` の決まりに従う（issue に計画と進み具合を書く・PR に `Refs #番号`・公開してはいけないことを書かない）。
+
 ## Markdown の書き方
 
 - `notes/` の文書は [notes/writing-guide.md](notes/writing-guide.md) に従う（1 行に 1 文・リストの入れ子は 2 段まで・表は 3 列まで など）。`lab/`・`learning/`・`apps/` の文書も、これに合わせる（`articles/` は投稿先の書き方に従う）

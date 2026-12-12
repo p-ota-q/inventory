@@ -72,14 +72,22 @@ node src/cli.ts gallery examples -o examples/gallery
 
 ## Claude Code で使う
 
-プラグインとして読み込む。
+このリポジトリの置き場所（marketplace）から入れる。
+Claude Code のセッションで次を打つ。
 
-```bash
-claude --plugin-dir <このフォルダー>
+```text
+/plugin marketplace add p-ota-q/inventory
+/plugin install flow-proto@ota-inventory
 ```
 
-流れの読み書きと書き方の説明は、となりの `../flow-syntax` を読む。
-このフォルダーだけを別の場所に写すと動かないので、リポジトリの中のまま読み込む。
+GitHub に SSH の鍵を置いていない PC では、Claude Code を起動する前に環境変数 `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` を設定する。
+手元で直しながら試すときは、入れずに `claude --plugin-dir <このフォルダー>` で 1 回だけ読み込める。
+
+入れると、このフォルダーだけが Claude Code のキャッシュに写される。
+そのため、流れの読み書きと書き方の説明は、`../flow-syntax` の写し（`vendor/flow-syntax/`）から読む。
+写しは手で直さない。
+元の `../flow-syntax` を直してから `npm run sync-syntax` を動かす。
+写しが元と違えば、テスト（`test/vendor.test.ts`）が失敗する。
 
 - **スキル `/flow-proto:prototype`**: 材料（要件・議事録・画面のメモ）を渡すと、`.flow.md` を書き、調べて、HTML を作る。
   決まっていないことは推測で埋めず「未決」に書く。
@@ -120,6 +128,7 @@ claude --plugin-dir <このフォルダー>
 - Node で作った HTML のスクリプトが、HTML の中で動くこと（happy-dom）
 - CSP のハッシュが、埋め込んだスクリプトとスタイルに合うこと
 - `claude plugin validate` が通ること
+- GitHub の置き場所から入れたキャッシュの写しで、CLI とフックが動くこと
 - 本物のブラウザー（Chromium）で、PC の幅とスマホの大きさの両方について、次のこと（`e2e/`。CI の `flow-proto-check` で動く）
   - CSP に止められずにスクリプトが動き、コンソールに CSP の違反やエラーが出ない
   - 外部へ通信しない
@@ -133,7 +142,7 @@ CI の結果（Artifacts の `flow-proto-e2e-report`）に、スマホの大き�
 
 - Edge・Safari（iPhone）での見た目と動き
 - 印刷して PDF にしたときの、紙の上での見た目
-- Claude Code にプラグインとして読み込んで、スキルとフックが動くか
+- Claude Code の会話の中で、スキルが呼ばれ、フックが働くか（キャッシュの写しで CLI とフックが動くことは確かめた）
 
 ## 開発
 
@@ -149,7 +158,8 @@ npx playwright install chromium
 npm run e2e
 ```
 
-- `src/flow.ts`: 流れの文字の読み書き（[flow-syntax](../flow-syntax/README.md) を出し直す）
+- `src/flow.ts`: 流れの文字の読み書き（[flow-syntax](../flow-syntax/README.md) の写しを出し直す）
+- `vendor/flow-syntax/`・`scripts/sync-flow-syntax.ts`: flow-syntax の写しと、写すスクリプト
 - `src/skeleton.ts`: 流れの文字から .flow.md のたたき台を作る（`init --from`）
 - `src/spec.ts`: Markdown を読み、画面ごとの中身に分ける
 - `src/check.ts`・`src/graph.ts`: 調べる・たどる
