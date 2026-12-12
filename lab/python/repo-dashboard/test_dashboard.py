@@ -53,8 +53,14 @@ class FreshnessTest(unittest.TestCase):
         just_old = TODAY.toordinal() - d.OLD_DAYS
         self.assertEqual(d.freshness(doc("a.md", date.fromordinal(just_old)), TODAY)[0], "old")
 
+    def test_falls_back_to_updated(self) -> None:
+        # 調べた日が無ければ、Git の最終更新日（doc() では 2026-12-01）で測る
+        self.assertEqual(d.freshness(doc("a.md", None), TODAY), ("new", 11))
+        old = d.DocInfo("a.md", "文書", None, date(2026, 1, 1))
+        self.assertEqual(d.freshness(old, TODAY)[0], "old")
+
     def test_no_date(self) -> None:
-        self.assertIsNone(d.freshness(doc("a.md", None), TODAY))
+        self.assertIsNone(d.freshness(d.DocInfo("a.md", "文書", None, None), TODAY))
 
 
 class IncludedTest(unittest.TestCase):
@@ -135,11 +141,126 @@ class ApiParseTest(unittest.TestCase):
         merged = d.recent_merged(raws, TODAY)
         self.assertEqual([m.number for m in merged], [4, 3])
 
+    def test_recent_closed_skips_pulls(self) -> None:
+        raws = [
+            {"number": 5, "title": "閉じた課題", "closed_at": "2026-12-10T00:00:00Z"},
+            {"number": 6, "title": "閉じた PR", "closed_at": "2026-12-10T00:00:00Z", "pull_request": {}},
+            {"number": 7, "title": "前の週", "closed_at": "2026-12-01T00:00:00Z"},
+        ]
+        self.assertEqual([i.number for i in d.recent_closed(raws, TODAY)], [5])
+
+
+class NoteTest(unittest.TestCase):
+    def test_prefers_next_section(self) -> None:
+        body = "着手しました。\n\n## 終えたこと\n\n- A\n\n## 次にやること\n\n- `B` を **直す**\n- C\n\n## 確かめたいこと\n\nなし\n\n---\n_署名_"
+        self.assertEqual(d.summarize_comment(body), "B を 直す C")
+
+    def test_head_and_limit(self) -> None:
+        body = "# 見出し\n```\nコード\n```\n" + "あ" * 300 + "\n---\n署名"
+        text = d.summarize_comment(body, limit=20)
+        self.assertTrue(text.startswith("見出し あ"))
+        self.assertEqual(len(text), 20)
+        self.assertTrue(text.endswith("…"))
+
+    def test_latest_per_issue(self) -> None:
+        raws = [
+            {"issue_url": "https://api.github.com/repos/o/r/issues/45", "created_at": "2026-12-11T00:00:00Z", "body": "古い"},
+            {"issue_url": "https://api.github.com/repos/o/r/issues/45", "created_at": "2026-12-12T00:00:00Z", "body": "新しい"},
+            {"issue_url": "https://api.github.com/repos/o/r/issues/46", "created_at": "2026-12-10T00:00:00Z", "body": "別"},
+            {"issue_url": "なにか", "created_at": "2026-12-12T00:00:00Z", "body": "無視"},
+        ]
+        notes = d.latest_notes(raws)
+        self.assertEqual(set(notes), {45, 46})
+        self.assertEqual(notes[45].text, "新しい")
+        self.assertEqual(notes[45].day, date(2026, 12, 12))
+
+
+class HistoryTest(unittest.TestCase):
+    def test_parse_drops_bad_points(self) -> None:
+        text = (
+            '{"points": [{"date": "2026-12-10", "issues": 3, "pulls": null, "stale_docs": 1, "extra": "x"},'
+            ' {"date": "だめ", "issues": 1}, {"date": "2026-12-11", "issues": -1},'
+            ' {"date": "2026-12-11", "issues": true}, "文字"]}'
+        )
+        self.assertEqual(
+            d.parse_history(text), [{"date": "2026-12-10", "issues": 3, "pulls": None, "stale_docs": 1}]
+        )
+        with self.assertRaises(ValueError):
+            d.parse_history("[]")
+
+    def test_add_point_replaces_today_and_trims(self) -> None:
+        # HISTORY_DAYS 日前の分は捨てる（今日を含めて HISTORY_DAYS 日分を残す）
+        too_old = date.fromordinal(TODAY.toordinal() - d.HISTORY_DAYS).isoformat()
+        history = [
+            {"date": too_old, "issues": 1, "pulls": 1, "stale_docs": 1},
+            {"date": "2026-12-11", "issues": 2, "pulls": 2, "stale_docs": 2},
+            {"date": "2026-12-12", "issues": 9, "pulls": 9, "stale_docs": 9},
+        ]
+        today = {"date": "2026-12-12", "issues": 3, "pulls": 3, "stale_docs": 3}
+        result = d.add_point(history, today, TODAY)
+        self.assertEqual([p["date"] for p in result], ["2026-12-11", "2026-12-12"])
+        self.assertEqual(result[-1]["issues"], 3)
+
+    def test_load_without_url_or_not_https(self) -> None:
+        self.assertEqual(d.load_history(None), ([], None))
+        points, note = d.load_history("http://example.com/history.json")
+        self.assertEqual(points, [])
+        self.assertIn("https", note or "")
+
+    def test_metrics_point(self) -> None:
+        self.assertEqual(
+            d.metrics_point(TODAY, None, 2), {"date": "2026-12-12", "issues": None, "pulls": None, "stale_docs": 2}
+        )
+
+    def test_sparkline(self) -> None:
+        points = [
+            {"date": "2026-12-10", "issues": 4, "pulls": None, "stale_docs": 0},
+            {"date": "2026-12-12", "issues": 6, "pulls": None, "stale_docs": 0},
+        ]
+        svg = d.sparkline(points, "issues", "開いている課題")
+        self.assertIn("<polyline", svg)
+        self.assertIn("前回から +2", svg)
+        self.assertIn("<title>2026-12-10: 4</title>", svg)
+        self.assertIn("まだ記録がありません", d.sparkline(points, "pulls", "開いている PR"))
+        one = d.sparkline(points[:1], "issues", "開いている課題")
+        self.assertNotIn("<polyline", one)
+        self.assertIn("あすから線になる", one)
+
 
 class RenderTest(unittest.TestCase):
     def gh(self) -> d.GitHubData:
         issues, pulls = d.split_open([ApiParseTest.raw_issue, ApiParseTest.raw_pr])
         return d.GitHubData(issues=issues, pulls=pulls, merged=[])
+
+    def test_waiting_pr_and_note_on_autonomous(self) -> None:
+        gh = self.gh()
+        gh.pulls[0].draft = False
+        gh.notes = {33: d.Note(TODAY, "次は B を直す")}
+        page = d.render([], gh, TODAY, NOW, "o/r")
+        work = page.split("<h2>自動で進めている作業</h2>")[1].split("</section>")[0]
+        self.assertIn("確認待ち", work)
+        self.assertIn("#34 PR", work)
+        self.assertIn("最後のメモ（2026-12-12）", work)
+        self.assertIn("次は B を直す", work)
+        self.assertIn('<div class="value">1</div><div class="label">確認待ちの PR', page)
+
+    def test_retro(self) -> None:
+        gh = self.gh()
+        gh.merged = [d.Item(50, "マージした", "https://github.com/o/r/pull/50", True, merged=TODAY)]
+        gh.closed = [d.Item(51, "閉じた", "https://github.com/o/r/issues/51", False, closed=TODAY)]
+        added = d.DocInfo("notes/n.md", "足した文書", None, TODAY, TODAY)
+        older = d.DocInfo("notes/o.md", "前からの文書", None, TODAY, date(2026, 11, 1))
+        page = d.render([added, older], gh, TODAY, NOW, "o/r")
+        retro = page.split("のふりかえり</h2>")[1].split("</section>")[0]
+        self.assertIn("マージした PR（1）", retro)
+        self.assertIn("閉じた課題（1）", retro)
+        self.assertIn("足した文書（1）", retro)
+        self.assertIn("足した文書</a>", retro)
+        self.assertNotIn("前からの文書", retro)
+
+    def test_retro_folds_long_lists(self) -> None:
+        html = d.subsection("x", [f"<li>{n}</li>" for n in range(10)], "なし", visible=8)
+        self.assertIn("ほか 2 件を開く", html)
 
     def test_escapes_titles(self) -> None:
         gh = self.gh()
@@ -167,8 +288,10 @@ class RenderTest(unittest.TestCase):
         review = page.split("<h2>見直しどきの文書</h2>")[1].split("</section>")[0]
         self.assertIn("古い文書", review)
         self.assertNotIn("新しい文書", review)
-        self.assertIn("1 件を開く", page)
-        self.assertIn("「調べた日」の無い文書 1 件", page)
+        # 調べた日の無い文書も、最終更新日で測ってたたんだ一覧に出る
+        self.assertIn("2 件を開く", page)
+        self.assertIn("調べた日なし ・ 最終更新 2026-12-01（11 日前）", page)
+        self.assertIn("「調べた日」の無い文書 1 件は最終更新日で測った", page)
         self.assertIn("コミット 0123456", page)
 
     def test_offline_and_error(self) -> None:

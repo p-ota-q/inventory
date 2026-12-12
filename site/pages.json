@@ -16,7 +16,7 @@
       "slug": "status",
       "build": ["{python}", "lab/python/repo-dashboard/dashboard.py", "--out", "{out}"],
       "title": "リポジトリの様子",
-      "description": "開いている課題と PR、自動で進めている作業の進み具合、見直しどきの文書を 1 枚で見られます。",
+      "description": "確認待ちの PR、自動で進めている作業の進み具合、数の推移、この 7 日のふりかえり、見直しどきの文書を 1 枚で見られます。",
       "category": "ドキュメント"
     },
     {
