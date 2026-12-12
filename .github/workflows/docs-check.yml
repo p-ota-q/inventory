@@ -1,7 +1,7 @@
 name: docs-check
 
 # どのブランチでも push のたびに、サイト全体（ドキュメントサイトを含む）を組み立てて、次を確かめる。
-#   - 組み立てのスクリプトのテスト（site/docs/test_build.py）
+#   - 組み立てのスクリプトのテスト（site/docs/test_build.py・lab/python/repo-dashboard/test_dashboard.py）
 #   - 文書のリンク切れ（ファイル・見出し）。GitHub で見てもサイトで見ても壊れるものを失敗にする
 #   - notes/・lab/・learning/・apps/ が書き方の目安（notes/writing-guide.md）から外れていないか。外れていれば失敗にする（コードの行の長さは数えるだけ）
 #     articles/ は投稿先の書き方に従うので調べない。サイトに載せないファイル（docs.json の exclude）も調べない
@@ -13,6 +13,9 @@ on:
 
 permissions:
   contents: read
+  # リポジトリの様子（/status/）を組み立てるときに、公開の課題と PR を読む
+  issues: read
+  pull-requests: read
 
 concurrency:
   group: docs-check-${{ github.ref }}
@@ -33,8 +36,12 @@ jobs:
           cache: npm
           cache-dependency-path: site/docs/package-lock.json
       - name: 組み立てのスクリプトのテスト
-        run: python3 -m unittest discover -s site/docs -p 'test_*.py' -v
+        run: |
+          python3 -m unittest discover -s site/docs -p 'test_*.py' -v
+          python3 -m unittest discover -s lab/python/repo-dashboard -p 'test_*.py' -v
       - name: サイトを組み立てて、リンク切れを調べる
         run: python3 site/build.py --out _site --strict
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: 書き方の目安から外れている所を調べる
         run: python3 site/docs/style_check.py --summary --strict notes lab learning apps

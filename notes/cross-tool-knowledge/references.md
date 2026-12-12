@@ -124,6 +124,9 @@
 - [Amazon Q Business の FAQ](https://aws.amazon.com/es/q/business/faqs/)
   - 発行元: AWS
   - 種類: 公式
+- [Amazon Quick と Amazon Quick Sight が AWS Quick と AWS Quick Sight に名称変更](https://dev.classmethod.jp/articles/20261109-amazon-quick-aws-quick/)
+  - 発行元: クラスメソッド
+  - 種類: コミュニティ
 - [Onyx Connectors](https://onyx.app/connectors)
   - 発行元: Onyx
   - 種類: 公式

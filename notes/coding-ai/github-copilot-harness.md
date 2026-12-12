@@ -14,9 +14,8 @@
 - **既定のハーネスが Local → Copilot になった？**: **確認済み（ただし段階的ロールアウト）**。
   1.140〜1.141 で「既定になっている場合がある」、1.142 で「新規セッションの既定として段階的に展開中」と明記。
   全員一斉ではなく、実験（ExP）フラグで順次切り替わる。
-- **Local は今後削除される？**: **方向性は確認済み、時期は未発表**。
-  公式の設定非推奨メッセージに「この設定と **Local agent harness は将来のリリースで削除される**」と明記。
-  ただし削除日やバージョンは発表されていない。
+- **Local は今後削除される？**: **確認済み。2027 年 2 月に削除予定**。
+  調査日の時点では時期が未発表だったが、2026-12-11 に見た公式ドキュメントには削除の時期が書かれていた（[1.2](#12-local-の削除予告)）。
 - **Copilot ハーネスでは GitHub MCP が既定で接続される？**: **確認済み**。
   Copilot ハーネス（Agent Host）には `chat.agentHost.githubMcpServer.enabled`（既定 `true`）がある。
   これにより、Copilot ランタイム（Copilot CLI と同じもの）の**組み込み `github-mcp-server`** が自動で有効になる。
@@ -79,8 +78,11 @@
 - 1.142 で「Local ハーネスでの Windows サンドボックスは非推奨」。
 - Local を残す管理設定の名前自体が `temporary`DefaultToLocalHarness。
 
-**ただし削除時期の発表はない**。
-リリースノートや公式ブログに「◯◯で削除」という告知は見つからなかった。
+調査日（2026-10-20）の時点では、リリースノートや公式ブログに「◯◯で削除」という告知は見つからなかった。
+
+**追記（2026-12-11）**: その後、[Understand agent harnesses](https://code.visualstudio.com/docs/agents/concepts/agent-harnesses) に削除の時期が書かれた。
+「The Local harness is deprecated and will be removed in February 2027.」とあり、それまでに Copilot ハーネスへ移るよう勧めている。
+どの版で非推奨になったかは書かれていない。
 
 > 参考: JetBrains 版でも同様の流れがある。
 > [公式ブログ（2026-06-15）](https://devblogs.microsoft.com/java/github-copilot-for-jetbrains-is-moving-to-copilot-cli-as-the-default-agent-harness/)で「Copilot CLI が既定ハーネスに。local agent harness は将来非推奨になる可能性があり、時期は改めて案内する」と告知されている。

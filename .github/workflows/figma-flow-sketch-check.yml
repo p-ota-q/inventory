@@ -1,0 +1,40 @@
+name: figma-flow-sketch check
+
+# Figma のプラグイン（lab/typescript/figma-flow-sketch）の型・単体テスト・ビルドを確かめる。
+
+on:
+  pull_request:
+    paths:
+      - "lab/typescript/figma-flow-sketch/**"
+      - ".github/workflows/figma-flow-sketch-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lab/typescript/figma-flow-sketch/**"
+      - ".github/workflows/figma-flow-sketch-check.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: lab/typescript/figma-flow-sketch
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab/typescript/figma-flow-sketch/package-lock.json
+      - run: npm ci
+      - name: 型を調べる
+        run: npm run typecheck
+      - name: 単体テスト
+        run: npm test
+      - name: ビルド
+        run: npm run build

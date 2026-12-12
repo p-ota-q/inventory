@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+// flow-proto のコマンド。Node の型の取り除き（22.18 以上）で、ビルドせずに動く。
+//
+//   node src/cli.ts build  <ファイル.flow.md> [-o 出力.html] [--frame phone|wide]
+//   node src/cli.ts check  <ファイル.flow.md> [--strict]
+//   node src/cli.ts scenarios <ファイル.flow.md> [-o 出力.md]
+//   node src/cli.ts init   [ファイル.flow.md]
+
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+import { checkSpec, formatFindings } from './check.ts';
+import type { Finding } from './check.ts';
+import { renderHtml } from './render.ts';
+import type { Frame } from './render.ts';
+import { toScenarios } from './scenarios.ts';
+import { parseSpec } from './spec.ts';
+
+const USAGE = `使い方:
+  flow-proto build <ファイル.flow.md> [-o 出力.html] [--frame phone|wide]
+      1 つで動く HTML を作る（出力を省くと、同じ場所に .html で作る）
+  flow-proto check <ファイル.flow.md> [--strict]
+      直したほうがよい所を知らせる（エラーがあれば終了コード 1、--strict なら注意でも 1）
+  flow-proto scenarios <ファイル.flow.md> [-o 出力.md]
+      つながりごとの Given / When / Then のたたき台を書き出す（出力を省くと画面に出す）
+  flow-proto init [ファイル.flow.md]
+      書き方の見本を置く（既定は prototype.flow.md。あれば上書きしない）`;
+
+export interface CliIo {
+  stdout: (text: string) => void;
+  stderr: (text: string) => void;
+}
+
+const defaultIo: CliIo = {
+  stdout: (text) => process.stdout.write(text),
+  stderr: (text) => process.stderr.write(text),
+};
+
+/** 終了コードを返す（テストしやすいよう process.exit は呼ばない） */
+export function runCli(argv: string[], io: CliIo = defaultIo): number {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        out: { type: 'string', short: 'o' },
+        frame: { type: 'string' },
+        strict: { type: 'boolean' },
+        help: { type: 'boolean', short: 'h' },
+      },
+    });
+  } catch (error) {
+    io.stderr(`${(error as Error).message}\n\n${USAGE}\n`);
+    return 2;
+  }
+  const { values, positionals } = parsed;
+  const [command, file] = positionals;
+  if (values.help === true || command === undefined) {
+    io.stdout(`${USAGE}\n`);
+    return command === undefined && values.help !== true ? 2 : 0;
+  }
+
+  if (command === 'init') {
+    const target = file ?? 'prototype.flow.md';
+    if (existsSync(target)) {
+      io.stderr(`${target} はもうあるので、上書きしません\n`);
+      return 1;
+    }
+    writeFileSync(target, readExample(), 'utf8');
+    io.stdout(`${target} に見本を置きました\n`);
+    return 0;
+  }
+
+  if (!['build', 'check', 'scenarios'].includes(command)) {
+    io.stderr(`知らないコマンドです: ${command}\n\n${USAGE}\n`);
+    return 2;
+  }
+  if (file === undefined) {
+    io.stderr(`ファイルを指定してください\n\n${USAGE}\n`);
+    return 2;
+  }
+  let text: string;
+  try {
+    text = readFileSync(file, 'utf8');
+  } catch {
+    io.stderr(`${file} を読めません\n`);
+    return 1;
+  }
+  const spec = parseSpec(text);
+  const findings = checkSpec(spec);
+  const errors = findings.filter((f) => f.level === 'error');
+
+  if (command === 'check') {
+    if (findings.length === 0) {
+      io.stdout(`${file}: 問題は見つかりませんでした\n`);
+      return 0;
+    }
+    io.stdout(`${formatFindings(file, findings)}\n${summaryLine(findings)}\n`);
+    const failed = errors.length > 0 || (values.strict === true && findings.some((f) => f.level === 'warning'));
+    return failed ? 1 : 0;
+  }
+
+  if (command === 'scenarios') {
+    const md = toScenarios(spec);
+    if (values.out === undefined) {
+      io.stdout(md);
+    } else {
+      writeFileSync(values.out, md, 'utf8');
+      io.stdout(`${values.out} に書き出しました\n`);
+    }
+    return 0;
+  }
+
+  // build
+  if (errors.length > 0) {
+    io.stderr(`${formatFindings(file, errors)}\nエラーがあるので作りませんでした\n`);
+    return 1;
+  }
+  const frame = values.frame ?? 'wide';
+  if (frame !== 'phone' && frame !== 'wide') {
+    io.stderr(`--frame は phone か wide です: ${frame}\n`);
+    return 2;
+  }
+  const out = values.out ?? join(dirname(file), `${basename(file).replace(/(\.flow)?\.md$/i, '')}.html`);
+  writeFileSync(out, renderHtml(spec, { frame: frame as Frame }), 'utf8');
+  const warnings = findings.filter((f) => f.level === 'warning');
+  if (warnings.length > 0) {
+    io.stderr(`${formatFindings(file, warnings)}\n`);
+  }
+  io.stdout(`${out} を作りました（画面 ${spec.flow.screens.length}・つながり ${spec.flow.links.length}）\n`);
+  return 0;
+}
+
+function summaryLine(findings: Finding[]): string {
+  const count = (level: Finding['level']): number => findings.filter((f) => f.level === level).length;
+  return `エラー ${count('error')}・注意 ${count('warning')}・情報 ${count('info')}`;
+}
+
+function readExample(): string {
+  const here = dirname(fileURLToPath(import.meta.url));
+  return readFileSync(join(here, '..', 'examples', 'lending.flow.md'), 'utf8');
+}
+
+// 直接動かしたときだけ実行する（テストから import したときは動かさない）
+// npm の bin のようにリンクから動かしたときも、元のファイルの場所で比べる
+if (process.argv[1] !== undefined && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) {
+  process.exitCode = runCli(process.argv.slice(2));
+}
