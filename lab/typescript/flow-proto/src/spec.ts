@@ -1,7 +1,7 @@
 // プロトタイプの元になる Markdown（流れ＋画面ごとの中身＋未決のメモ）を読む。
 // 外部の Markdown のライブラリは使わず、決まった少しの書き方だけを読む。
 
-import { parseFlow } from './flow.ts';
+import { FLOW_FENCE, parseFlow } from './flow.ts';
 import type { Flow, ParseIssue } from './flow.ts';
 
 /** 画面の中身の 1 かたまり */
@@ -48,7 +48,6 @@ export interface Spec {
   notes: Note[];
 }
 
-const FLOW_FENCE = /^```\s*flow\s*$/;
 const FENCE = /^```/;
 
 /** Markdown を読む。読めない書き方は段落として扱い、失敗はしない */

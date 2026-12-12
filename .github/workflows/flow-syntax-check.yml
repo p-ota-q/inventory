@@ -1,0 +1,42 @@
+name: flow-syntax check
+
+# 流れの書き方の共通部品（lab/typescript/flow-syntax）の型と単体テストを確かめる。
+# 使う側（figma-flow-sketch・flow-proto）のテストと往復のテストは、それぞれの check が同じ変更で動く。
+# アクションはコミットの SHA で固定する（タグの付け替えで中身が変わらないように）。版はコメントに書く。
+
+on:
+  pull_request:
+    paths:
+      - "lab/typescript/flow-syntax/**"
+      - ".github/workflows/flow-syntax-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lab/typescript/flow-syntax/**"
+      - ".github/workflows/flow-syntax-check.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: lab/typescript/flow-syntax
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab/typescript/flow-syntax/package-lock.json
+      - run: npm ci
+      - name: 型を調べる
+        run: npm run typecheck
+      - name: 単体テスト
+        run: npm test

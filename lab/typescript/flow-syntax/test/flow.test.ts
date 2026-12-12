@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { displayLabel, parseFlow, toFlowText, toJson, toMermaid } from '../src/flow';
+import { displayLabel, flowSource, parseFlow, parseFlowSource, toFlowText, toJson, toMermaid } from '../src/flow.ts';
 
 describe('parseFlow', () => {
   it('stateDiagram の書き方を読む', () => {
@@ -199,5 +199,53 @@ describe('toJson', () => {
       starts: ['一覧'],
       links: [{ from: '一覧', to: null, label: '戻る', kind: 'back' }],
     });
+  });
+});
+
+describe('flowSource・parseFlowSource', () => {
+  const md = [
+    '# 見本',
+    '',
+    '```text',
+    '一覧 --> 違う',
+    '```',
+    '',
+    '```flow',
+    '[*] --> 一覧',
+    '一覧 --> 詳細: 開く',
+    '一覧 -->',
+    '```',
+    '',
+    '```flow',
+    '二つ目 --> 読まない',
+    '```',
+    '',
+    '## 一覧',
+    '',
+    '(開く)',
+  ].join('\n');
+
+  it('.flow.md なら、最初の流れのコードブロックだけを取り出す', () => {
+    expect(flowSource(md)).toEqual({
+      text: '[*] --> 一覧\n一覧 --> 詳細: 開く\n一覧 -->',
+      lineOffset: 7,
+      fenced: true,
+    });
+  });
+
+  it('コードブロックがなければ、そのまま返す', () => {
+    expect(flowSource('A --> B')).toEqual({ text: 'A --> B', lineOffset: 0, fenced: false });
+  });
+
+  it('読めない行の番号を、元の文字での番号にする', () => {
+    const result = parseFlowSource(md);
+    expect(result.fenced).toBe(true);
+    expect(result.flow.screens.map((s) => s.name)).toEqual(['一覧', '詳細']);
+    expect(result.issues).toEqual([{ line: 10, message: '矢印の後に画面の名前がありません' }]);
+  });
+
+  it('そのままの流れの文字は parseFlow と同じに読む', () => {
+    const text = '[*] --> A\nA -.-> B: 開く\nB --> [back]';
+    expect(parseFlowSource(text)).toEqual({ ...parseFlow(text), fenced: false });
   });
 });
