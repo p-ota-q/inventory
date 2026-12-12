@@ -96,7 +96,8 @@ AI に「Dependabot 対応の専門家」という役割を与え、以下を一
 
 ## 今後の展望
 
-- 他部署への展開（GitHub Copilot 導入済みであれば、Agent / Skill を共有するだけで追加費用なしで利用可能）
+- 他部署への展開（GitHub Copilot 導入済みであれば、Agent / Skill を共有するだけで使える）。
+  ただし 2026-06-01 から Copilot は使ったトークンの量で AI Credits を消費する課金になったので、毎月の割り当てを超えた分は費用がかかる（[GitHub Copilot 対応 AI モデル一覧](../coding-ai/models-overview.md)）
 - Dependabot 以外の定型作業への応用（新規プロジェクトの初期設定、コードフォーマット修正、不要コードの定期削除など）
 - Agent / Skill を組織内で共有・改善しあう文化づくり
 

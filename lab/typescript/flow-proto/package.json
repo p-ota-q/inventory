@@ -1,0 +1,25 @@
+{
+  "name": "flow-proto",
+  "version": "0.1.0",
+  "private": true,
+  "description": "画面の流れの文字から、1 ファイルで動くワイヤーのプロトタイプを作る CLI と Claude Code のプラグイン",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "flow-proto": "src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "example": "node src/cli.ts build examples/lending.flow.md -o examples/lending.html"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "happy-dom": "^21.0.4",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
