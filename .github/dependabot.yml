@@ -37,11 +37,12 @@ updates:
       docs-site:
         patterns: ["*"]
 
-  # lab/ のうち、ロックファイルを持つ npm のもの（Pixel Pal・Figma のプラグイン・G2 のハブ）
+  # lab/ のうち、ロックファイルを持つ npm のもの。lab/ にロックファイルのある npm のものを足したら、ここにも足す
   - package-ecosystem: npm
     directories:
       - /lab/typescript/vscode-grogu
       - /lab/typescript/figma-flow-sketch
+      - /lab/typescript/flow-proto
       - /lab/g2-watch-remote/hub
     schedule:
       interval: weekly
