@@ -14,7 +14,7 @@ CLI と、Claude Code のプラグイン（スキルとフック）を一緒に�
 - **Claude Code で使う**: スキルが要件や議事録から Markdown を書き、フックが書き換えのたびに調べる。
   AI は HTML を書かず、形は CLI が決まった形で作る
 - **Figma がなくてもよい**: 流れの書き方は Figma のプラグイン（figma-flow-sketch）と同じ。
-  Figma があれば、同じ文字をワイヤーの画面にもできる
+  Figma があれば、同じ文字をワイヤーの画面にもでき、Figma で直した流れを `init --from` で戻せる
 
 見本は GitHub Pages に置いている（<https://p-ota-q.github.io/inventory/flow-proto/>）。
 スマホでも開いて、ボタンで画面を移れる。
@@ -38,6 +38,9 @@ CLI と、Claude Code のプラグイン（スキルとフック）を一緒に�
 # 見本を置く
 node src/cli.ts init prototype.flow.md
 
+# Figma（Flow Sketch）から書き出した流れから、たたき台を作る
+node src/cli.ts init prototype.flow.md --from flow.txt --title 備品の貸し出し
+
 # 調べる（エラーがあれば終了コード 1。--strict なら注意でも 1）
 node src/cli.ts check prototype.flow.md
 
@@ -51,7 +54,7 @@ node src/cli.ts scenarios prototype.flow.md -o prototype.scenarios.md
 node src/cli.ts gallery examples -o examples/gallery
 ```
 
-書き方は [flow-proto の書き方](docs/format.md) にまとめた。
+書き方は [流れとプロトタイプの書き方](../flow-syntax/docs/format.md) にまとめた（Figma のプラグインと共通）。
 見本は `examples/` にある。
 どれも架空の中身。
 
@@ -74,6 +77,9 @@ node src/cli.ts gallery examples -o examples/gallery
 ```bash
 claude --plugin-dir <このフォルダー>
 ```
+
+流れの読み書きと書き方の説明は、となりの `../flow-syntax` を読む。
+このフォルダーだけを別の場所に写すと動かないので、リポジトリの中のまま読み込む。
 
 - **スキル `/flow-proto:prototype`**: 材料（要件・議事録・画面のメモ）を渡すと、`.flow.md` を書き、調べて、HTML を作る。
   決まっていないことは推測で埋めず「未決」に書く。
@@ -143,7 +149,8 @@ npx playwright install chromium
 npm run e2e
 ```
 
-- `src/flow.ts`: 流れの文字を読む（figma-flow-sketch の写し）
+- `src/flow.ts`: 流れの文字の読み書き（[flow-syntax](../flow-syntax/README.md) を出し直す）
+- `src/skeleton.ts`: 流れの文字から .flow.md のたたき台を作る（`init --from`）
 - `src/spec.ts`: Markdown を読み、画面ごとの中身に分ける
 - `src/check.ts`・`src/graph.ts`: 調べる・たどる
 - `src/render.ts`・`src/client.ts`: HTML を作る・HTML の中で動くスクリプト

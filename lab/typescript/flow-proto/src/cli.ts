@@ -4,7 +4,7 @@
 //   node src/cli.ts build  <ファイル.flow.md> [-o 出力.html] [--frame phone|wide]
 //   node src/cli.ts check  <ファイル.flow.md> [--strict]
 //   node src/cli.ts scenarios <ファイル.flow.md> [-o 出力.md]
-//   node src/cli.ts init   [ファイル.flow.md]
+//   node src/cli.ts init   [ファイル.flow.md] [--from 流れの文字] [--title 名前]
 //   node src/cli.ts gallery <フォルダー> -o <出力フォルダー> [--strict] [--source-base URL] [--home URL]
 
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -18,6 +18,7 @@ import { readEntries, writeGallery } from './gallery.ts';
 import { renderHtml } from './render.ts';
 import type { Frame } from './render.ts';
 import { toScenarios } from './scenarios.ts';
+import { skeletonFromFlow } from './skeleton.ts';
 import { parseSpec } from './spec.ts';
 
 const USAGE = `使い方:
@@ -27,8 +28,10 @@ const USAGE = `使い方:
       直したほうがよい所を知らせる（エラーがあれば終了コード 1、--strict なら注意でも 1）
   flow-proto scenarios <ファイル.flow.md> [-o 出力.md]
       つながりごとの Given / When / Then のたたき台を書き出す（出力を省くと画面に出す）
-  flow-proto init [ファイル.flow.md]
+  flow-proto init [ファイル.flow.md] [--from 流れの文字のファイル] [--title 名前]
       書き方の見本を置く（既定は prototype.flow.md。あれば上書きしない）
+      --from を付けると、流れの文字（Figma の Flow Sketch の書き出しなど）から、
+      画面ごとの見出しとボタンを置いたたたき台を作る（- なら標準入力から読む）
   flow-proto gallery <フォルダー> -o <出力フォルダー> [--strict] [--source-base URL] [--home URL]
       フォルダーの *.flow.md を全部 HTML にし、一覧のページ（index.html）を作る
       （エラーがあれば作らない。--strict か環境変数 SITE_STRICT=1 なら注意でも作らない）`;
@@ -56,6 +59,8 @@ export function runCli(argv: string[], io: CliIo = defaultIo): number {
         strict: { type: 'boolean' },
         'source-base': { type: 'string' },
         home: { type: 'string' },
+        from: { type: 'string' },
+        title: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -75,6 +80,9 @@ export function runCli(argv: string[], io: CliIo = defaultIo): number {
     if (existsSync(target)) {
       io.stderr(`${target} はもうあるので、上書きしません\n`);
       return 1;
+    }
+    if (values.from !== undefined) {
+      return runInitFrom(target, values.from, values.title, io);
     }
     writeFileSync(target, readExample(), 'utf8');
     io.stdout(`${target} に見本を置きました\n`);
@@ -180,6 +188,27 @@ function runGallery(
   }
   const result = writeGallery(entries, values.out, { sourceBase: values['source-base'], homeHref: values.home });
   io.stdout(`${values.out} に見本 ${entries.length} 件と一覧を作りました（ファイル ${result.files.length}）\n`);
+  return 0;
+}
+
+function runInitFrom(target: string, from: string, title: string | undefined, io: CliIo): number {
+  let text: string;
+  try {
+    text = readFileSync(from === '-' ? 0 : from, 'utf8');
+  } catch {
+    io.stderr(`${from} を読めません\n`);
+    return 1;
+  }
+  const name = title ?? basename(target).replace(/(\.flow)?\.md$/i, '');
+  const result = skeletonFromFlow(text, name);
+  if (!result.ok) {
+    const errors: Finding[] = result.issues.map((issue) => ({ level: 'error', line: issue.line, message: issue.message }));
+    const head = errors.length > 0 ? `${formatFindings(from, errors)}\n` : '';
+    io.stderr(`${head}${result.message}。作りませんでした\n`);
+    return 1;
+  }
+  writeFileSync(target, result.markdown, 'utf8');
+  io.stdout(`${target} にたたき台を置きました（画面 ${result.screens}・つながり ${result.links}）\n`);
   return 0;
 }
 
