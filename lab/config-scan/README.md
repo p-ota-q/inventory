@@ -122,17 +122,15 @@ docker buildx imagetools inspect docker.io/aquasec/trivy:0.77.0 \
 
 ## 今の lab/ の結果
 
-2026-12-11 に CI で動かした結果。
+2026-12-12 に CI で全部の道具を動かした結果。「高」は 0 件。
 
-- **zizmor**: 38 件。
-  多くは、ワークフローのアクションを SHA で固定していないこと（unpinned-uses）
-- **Semgrep**: 29 件。
-  上位に多いのは、Pixel Pal の `path.join` の使い方（パスの抜け道）の指摘
-- **OSV-Scanner**: 24 件。
-  どれも Pixel Pal（`lab/typescript/vscode-grogu`）のロックファイルの依存
-- **gitleaks**: 4 件。
-  どれも誤検知（トークンに使う文字の一覧と、JWT のヘッダーの例）で、`.gitleaksignore` で外した
-- **Checkov・Trivy**: 0 件。
+- **Semgrep**: 31 件（中 30・低 1）。
+  多いのは、Pixel Pal の `path.join` の使い方（パスの抜け道）の指摘。
+  ほかに、Android のアクティビティの公開、`postMessage` の相手の確かめ方など
+- **zizmor**: 1 件（中）。
+  idol-tracker collect の checkout が資格情報を残す指摘で、PR を作るために残している
+- **OSV-Scanner・gitleaks・Checkov・Trivy**: 0 件。
+  Pixel Pal の依存は更新で直り、gitleaks の誤検知 4 件は `.gitleaksignore` で外した。
   `lab/` には IaC の定義が無い
 
 ## 試せなかったこと
