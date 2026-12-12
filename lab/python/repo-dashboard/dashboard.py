@@ -140,8 +140,9 @@ def included(path: str, sections: list[str], exclude: list[str]) -> bool:
 
 
 def git(*args: str) -> str:
+    # core.quotepath=false: 日本語のファイル名を「\346…」と引用符で囲まずに、そのまま出させる
     return subprocess.run(
-        ["git", *args], cwd=REPO_ROOT, check=True, capture_output=True, text=True
+        ["git", "-c", "core.quotepath=false", *args], cwd=REPO_ROOT, check=True, capture_output=True, text=True
     ).stdout
 
 

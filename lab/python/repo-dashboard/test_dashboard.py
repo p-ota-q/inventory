@@ -5,7 +5,10 @@ python3 -m unittest discover -s lab/python/repo-dashboard -p 'test_*.py'
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
+import tempfile
 import unittest
 from datetime import date, datetime
 from pathlib import Path
@@ -78,6 +81,37 @@ class IncludedTest(unittest.TestCase):
         sections, exclude = d.load_docs_config()
         self.assertIn("notes", sections)
         self.assertIsInstance(exclude, list)
+
+
+class GitDatesTest(unittest.TestCase):
+    """日本語のファイル名でも、Git の日付が取れること。手元に作った使い捨てのリポジトリで確かめる。"""
+
+    def test_non_ascii_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def run(*args: str) -> None:
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+
+            run("init", "-q")
+            (root / "notes").mkdir()
+            (root / "notes" / "生成AI.md").write_text("# 題\n", encoding="utf-8")
+            (root / "notes" / "a.md").write_text("# 題\n", encoding="utf-8")
+            run("add", ".")
+            env_date = "2026-12-10T12:00:00+09:00"
+            subprocess.run(
+                ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "x"],
+                cwd=root, check=True, capture_output=True,
+                env={**os.environ, "GIT_AUTHOR_DATE": env_date, "GIT_COMMITTER_DATE": env_date},
+            )
+            original = d.REPO_ROOT
+            d.REPO_ROOT = root
+            try:
+                paths = ["notes/a.md", "notes/生成AI.md"]
+                self.assertEqual(d.last_commit_dates(paths)["notes/生成AI.md"], date(2026, 12, 10))
+                self.assertIn("notes/生成AI.md", d.added_dates(paths, date(2026, 12, 5)))
+            finally:
+                d.REPO_ROOT = original
 
 
 class DocsUrlTest(unittest.TestCase):
