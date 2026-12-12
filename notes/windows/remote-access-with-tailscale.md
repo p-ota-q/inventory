@@ -203,18 +203,27 @@ flowchart LR
    claude auth login
    ```
 
-2. タスクを登録して、すぐに起動する
+2. 待ち受けるフォルダを、ユーザーの環境変数 `CLAUDE_RC_WORKDIR` に入れておく。
+   スクリプトは `-WorkDir` を省くとこの値を使う（フォルダの場所をリポジトリに書かないため）。
+   設定したあとに開いたターミナルから読める
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable('CLAUDE_RC_WORKDIR', 'C:\path\to\inventory', 'User')
+   ```
+
+3. 新しく開いたターミナルで、タスクを登録して、すぐに起動する。
+   タスクにはフォルダの場所がそのまま書き込まれるので、環境変数を変えたら登録し直す
 
    ```powershell
    pwsh -File C:\path\to\inventory\scripts\windows\register-claude-remote-control.ps1
    Start-ScheduledTask -TaskName 'Claude Remote Control (inv)'
    ```
 
-3. タスクバーの「Claude Remote Control - C:\path\to\inventory」のウィンドウを開き、`Enable Remote Control? (y/n)` に `y` と Enter で答える。
+4. タスクバーの「Claude Remote Control - C:\path\to\inventory」のウィンドウを開き、`Enable Remote Control? (y/n)` に `y` と Enter で答える。
    **答えるまでサーバーに登録されず、スマホに出てこない**（アプリには「`claude remote-control` を実行して」と表示される）。
    ウィンドウは最小化で起動するため、この確認が出ていることに気づきにくい。
    答えは `~/.claude.json` に保存される（`remoteDialogSeen`）ので、聞かれるのは最初の 1 回だけ（2026-11-11 に回答済み）
-4. ウィンドウに `✔ Connected · inventory · main` と出ればつながっている。
+5. ウィンドウに `✔ Connected · inventory · main` と出ればつながっている。
    スマホの Claude アプリの Code に、`<据え置き PC の名前>-...` という名前のセッションが出る
 
 ほかのフォルダでも待ち受けたいときは、フォルダごとにタスクを登録する（1 フォルダにつき 1 プロセス）。

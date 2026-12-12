@@ -7,13 +7,17 @@
   管理者権限は不要（自分のユーザーで、サインイン中だけ動くタスクとして登録する）。
   同じ名前のタスクがあれば上書きする。-Unregister で削除する。
 
+.PARAMETER WorkDir
+  待ち受けるフォルダ。省略したときは、環境変数 CLAUDE_RC_WORKDIR の値を使う。
+  登録するタスクには、このフォルダをそのまま書き込む（あとで環境変数を変えても、登録し直すまで変わらない）。
+
 .EXAMPLE
   pwsh -File .\register-claude-remote-control.ps1
-  pwsh -File .\register-claude-remote-control.ps1 -WorkDir C:\dev\isucon2026 -TaskName 'Claude Remote Control (isucon2026)'
+  pwsh -File .\register-claude-remote-control.ps1 -WorkDir C:\path\to\other-repo -TaskName 'Claude Remote Control (other-repo)'
   pwsh -File .\register-claude-remote-control.ps1 -Unregister
 #>
 param(
-  [string]$WorkDir = 'C:\dev\inv',
+  [string]$WorkDir = $env:CLAUDE_RC_WORKDIR,
   [string]$TaskName = 'Claude Remote Control (inv)',
   [switch]$Unregister
 )
@@ -25,6 +29,14 @@ if ($Unregister) {
   Write-Host "削除しました: $TaskName"
   return
 }
+
+if (-not $WorkDir) {
+  throw '待ち受けるフォルダがない。-WorkDir を付けるか、環境変数 CLAUDE_RC_WORKDIR を設定する'
+}
+if (-not (Test-Path -LiteralPath $WorkDir -PathType Container)) {
+  throw "待ち受けるフォルダが見つからない: $WorkDir"
+}
+$WorkDir = (Resolve-Path -LiteralPath $WorkDir).Path
 
 $startScript = Join-Path $PSScriptRoot 'start-claude-remote-control.ps1'
 $pwsh = (Get-Command pwsh).Source

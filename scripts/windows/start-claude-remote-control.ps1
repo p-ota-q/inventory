@@ -19,6 +19,7 @@
 
 .PARAMETER WorkDir
   待ち受けるフォルダ。事前に一度 claude を起動して「信頼する」を選んでおくこと。
+  省略したときは、環境変数 CLAUDE_RC_WORKDIR の値を使う。どちらもなければエラーで止まる（-Stop のときは不要）。
 
 .PARAMETER RestartDelaySec
   終了してから起動し直すまでの秒数。
@@ -44,7 +45,7 @@
   pwsh -File .\start-claude-remote-control.ps1 -Stop
 #>
 param(
-  [string]$WorkDir = 'C:\dev\inv',
+  [string]$WorkDir = $env:CLAUDE_RC_WORKDIR,
   [int]$RestartDelaySec = 30,
   [int]$StaleMinutes = 5,
   [int]$CheckIntervalSec = 30,
@@ -103,6 +104,13 @@ if ($Stop) {
   $count = (Stop-Launcher) + (Stop-OrphanedRemoteControl)
   Write-Host "止めた待ち受け: $count 件"
   return
+}
+
+if (-not $WorkDir) {
+  throw '待ち受けるフォルダがない。-WorkDir を付けるか、環境変数 CLAUDE_RC_WORKDIR を設定する'
+}
+if (-not (Test-Path -LiteralPath $WorkDir -PathType Container)) {
+  throw "待ち受けるフォルダが見つからない: $WorkDir"
 }
 
 $null = Stop-OrphanedRemoteControl
