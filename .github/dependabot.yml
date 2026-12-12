@@ -51,6 +51,17 @@ updates:
       timezone: Asia/Tokyo
     cooldown:
       default-days: 7
+    # 型と TypeScript の大きい版の上げは、tsconfig の直しと一緒に手でする
+    #   - typescript: 大きい版で既定（読み込む型・lib）が変わり、型の検査が落ちる
+    #   - @types/node: 動かす Node（22）に合わせる。型だけ先に進むと、無い API に気づけない
+    #   - @types/vscode: 拡張機能の engines.vscode に合わせる
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/vscode"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     commit-message:
       prefix: "chore(lab)"
     groups:
