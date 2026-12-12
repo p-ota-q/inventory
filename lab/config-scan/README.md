@@ -9,8 +9,8 @@
 - 道具は Docker のイメージで動かし、版をダイジェストで固定している。
   手元に要るのは Docker と Python 3 だけ
 - 結果は `summary.md`（まとめ）と、道具ごとの SARIF・ログ
-- CI（`config-scan`）は今は報告だけ。
-  見つかっても落とさず、道具が動かなかったときだけ落とす
+- CI（`config-scan`）は、`lab/` に「高」が 1 件でもあれば落とす（Checkov は数えない）。
+  「中」「低」は報告だけで、道具が動かなかったときも落とす
 - クラウドの資格情報は使わない。
   動いているクラウドを見る道具（Prowler など）は動かさない
 - `samples/` は、わざと危なく書いた見本。
@@ -51,6 +51,7 @@ lab/config-scan/scan.sh lab --tools "gitleaks zizmor" --out /tmp/scan
 - 結果は、既定でリポジトリの直下の `config-scan-out/` に置く（Git には入れない）
 - 結果の置き場所にある古い `*.sarif`・`*.log`・`summary.md` は、動かすたびに消して作り直す
 - 道具を PATH に入れてあるなら、`--runner local` で Docker を使わずに動かせる
+- `--fail-on-high` を付けると、「高」が 1 件でもあれば終了コードを 3 にする（CI と同じ。Checkov は数えない）
 - `--workflows` は、zizmor で見る GitHub Actions のファイルの場所（既定は `.github/workflows`）
 - まとめ役（`summarize.py`）と道具選び（`select_tools.py`）のテストは `python3 -m unittest discover -s lab/config-scan -p 'test_*.py'`
 
@@ -89,6 +90,9 @@ lab/config-scan/scan.sh lab --tools "gitleaks zizmor" --out /tmp/scan
 | 道具そのもの（`lab/config-scan/`・`config-scan.yml`） | 全部と、見本の検査 |
 
 - PR では、変わったファイルにある指摘を、差分の行に注釈で出す（重い順に、警告と注意をそれぞれ 10 件まで）
+- `lab/` の検査で「高」が 1 件でもあれば、ジョブを失敗にする。
+  Checkov は重さを付けず全部「高」になるので数えない。
+  見本の検査は報告だけ
 - 結果は、実行の画面の Summary・ログと、成果物 `config-scan-results`（14 日で消える）に置く
 - まとめには検査したファイルから来た文が入るので、ログに出す間はワークフローのコマンドとして読ませない
 - コードスキャン（Security のタブ）には、今は送らない。

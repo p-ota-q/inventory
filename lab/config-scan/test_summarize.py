@@ -133,5 +133,30 @@ class AnnotationsTest(unittest.TestCase):
         self.assertEqual(len(summarize.annotations(findings, {"lab/a.py"}, limit=10)), 10)
 
 
+class CountHighTest(unittest.TestCase):
+    def test_excluded_tools_are_not_counted(self) -> None:
+        findings = [
+            summarize.Finding("checkov", "error", "CKV_1", "lab/a.tf:1", "m"),
+            summarize.Finding("semgrep", "error", "R1", "lab/a.py:1", "m"),
+            summarize.Finding("semgrep", "warning", "R2", "lab/a.py:2", "m"),
+        ]
+        self.assertEqual(summarize.count_high(findings, ["checkov"]), 1)
+        self.assertEqual(summarize.count_high(findings, []), 2)
+
+    def test_main_writes_the_count(self) -> None:
+        data = sarif([result("R1", "error", "a.tf", 1, "m"), result("R2", "note", "b.tf", 1, "n")])
+        with tempfile.TemporaryDirectory() as d:
+            sarif_path = Path(d) / "trivy.sarif"
+            sarif_path.write_text(json.dumps(data), encoding="utf-8")
+            count = Path(d) / "high-count.txt"
+            out = Path(d) / "summary.md"
+            summarize.main(["--out", str(out), "--high-count", str(count), str(sarif_path)])
+            self.assertEqual(count.read_text(encoding="utf-8").strip(), "1")
+            summarize.main(
+                ["--out", str(out), "--high-count", str(count), "--high-exclude", "trivy", str(sarif_path)]
+            )
+            self.assertEqual(count.read_text(encoding="utf-8").strip(), "0")
+
+
 if __name__ == "__main__":
     unittest.main()

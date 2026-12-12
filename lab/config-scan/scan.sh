@@ -13,9 +13,11 @@
 #   --tools "a b"     動かす道具（既定: osv-scanner gitleaks checkov trivy zizmor semgrep）
 #   --runner MODE     docker（既定・道具はコンテナで動かす）か local（PATH にある道具を使う）
 #   --annotate FILE   FILE に書いたパスにある指摘を、GitHub Actions の注釈として書く（CI 用）
+#   --fail-on-high    「高」（SARIF の error）が 1 件でもあれば、終了コードを 3 にする。
+#                     Checkov は重さを付けず全部「高」になるので数えない（CONFIG_SCAN_HIGH_EXCLUDE で変えられる）
 #
-# 見つかったものがあっても、終了コードは 0（報告だけ）。
-# 道具が動かなかった（SARIF ができなかった）ときだけ、終了コードを 1 にする。
+# 見つかったものがあっても、既定では終了コードは 0（報告だけ）。
+# 道具が動かなかった（SARIF ができなかった）ときは、終了コードを 1 にする。
 # クラウドの資格情報は使わない。動いているクラウドを見る道具（Prowler など）は動かさない。
 
 set -euo pipefail
@@ -32,7 +34,7 @@ SEMGREP_IMAGE='docker.io/semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878
 SAMPLES_DIR='lab/config-scan/samples'
 
 usage() {
-  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 TARGET=''
@@ -41,6 +43,8 @@ WORKFLOWS='.github/workflows'
 TOOLS='osv-scanner gitleaks checkov trivy zizmor semgrep'
 RUNNER="${CONFIG_SCAN_RUNNER:-docker}"
 ANNOTATE=''
+FAIL_ON_HIGH=''
+HIGH_EXCLUDE="${CONFIG_SCAN_HIGH_EXCLUDE-checkov}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -53,6 +57,7 @@ while [ $# -gt 0 ]; do
     --tools) TOOLS="$2"; shift 2 ;;
     --runner) RUNNER="$2"; shift 2 ;;
     --annotate) ANNOTATE="$2"; shift 2 ;;
+    --fail-on-high) FAIL_ON_HIGH=1; shift ;;
     -h|--help) usage; exit 0 ;;
     -*) echo "知らないオプション: $1" >&2; usage >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
@@ -81,7 +86,7 @@ esac
 
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
-rm -f "$OUT"/*.sarif "$OUT"/*.log "$OUT"/summary.md
+rm -f "$OUT"/*.sarif "$OUT"/*.log "$OUT"/summary.md "$OUT"/high-count.txt
 
 # 見本を除くのは、見本を含む外側（lab/ など）を検査するときだけ
 EXCLUDE=''
@@ -241,6 +246,7 @@ sum_args=(--target "$TARGET" --out "$OUT/summary.md")
 if [ ${#failed[@]} -gt 0 ]; then sum_args+=(--failed "${failed[*]}"); fi
 if [ ${#skipped[@]} -gt 0 ]; then sum_args+=(--skipped "${skipped[*]}"); fi
 if [ -n "$ANNOTATE" ]; then sum_args+=(--annotate "$ANNOTATE"); fi
+sum_args+=(--high-count "$OUT/high-count.txt" --high-exclude "$HIGH_EXCLUDE")
 python3 "$ROOT/lab/config-scan/summarize.py" "${sum_args[@]}" "$OUT"/*.sarif
 
 echo
@@ -249,4 +255,10 @@ echo "まとめ: $OUT/summary.md"
 if [ ${#failed[@]} -gt 0 ]; then
   echo "動かなかった道具: ${failed[*]}" >&2
   exit 1
+fi
+
+high="$(cat "$OUT/high-count.txt" 2>/dev/null || echo 0)"
+if [ -n "$FAIL_ON_HIGH" ] && [ "$high" -gt 0 ]; then
+  echo "「高」が ${high} 件ある（数えない道具: ${HIGH_EXCLUDE:-なし}）" >&2
+  exit 3
 fi
