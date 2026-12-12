@@ -1,76 +1,129 @@
 # GitHub Copilot 対応 AI モデル一覧
 
-> 最終更新: 2026年4月14日  
-> 公式ドキュメント: [GitHub Copilot の対応モデル](https://docs.github.com/en/copilot/using-github-copilot/ai-models/supported-ai-models-in-copilot)
+> 最終更新: 2026年12月11日（2026年4月14日の版を、公式ドキュメントで確かめ直した）  
+> 公式ドキュメント: [GitHub Copilot の対応モデル](https://docs.github.com/en/copilot/reference/ai-models/supported-models) ／ [モデルと料金](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 
-## モデル一覧サマリー
+## 4 月の版から変わったこと
 
-GitHub Copilot で利用可能な全モデルの横断比較。
-倍率はチャットでのプレミアムリクエスト消費量を示す（0x = 無料、0.25x〜0.33x = 低コスト、1x = 標準、3x+ = 高コスト）。
+- **課金の単位**: 2026-06-01 から、全プランが「GitHub AI Credits」の消費量で課金される。
+  プレミアムリクエストと倍率（0x・1x・3x など）は、年払いの Pro・Pro+ に残る「旧方式」になった
+- **プラン**: Free・Pro・Pro+ に、上位の Max（月 $100）が加わった
+- **モデル**: 4 月の表のモデルの多くは提供が終わった（[提供が終わったモデル](#提供が終わったモデル)）
 
-## 全モデル比較表
+出典は [Updates to GitHub Copilot billing and plans（2026-06-01）](https://github.blog/changelog/2026-06-01-updates-to-github-copilot-billing-and-plans/)。
 
-| モデル | 開発元 | 倍率 | ステータス | Free | Pro | Pro+ |
-|--------|--------|------|----------|------|-----|------|
-| **Claude Haiku 4.5** | Anthropic | 0.33x | GA | ✅ | ✅ | ✅ |
-| **Claude Sonnet 4** | Anthropic | 1x | GA | ❌ | ✅ | ✅ |
-| **Claude Sonnet 4.5** | Anthropic | 1x | GA | ❌ | ✅ | ✅ |
-| **Claude Sonnet 4.6** | Anthropic | 1x | GA | ❌ | ✅ | ✅ |
-| **Claude Opus 4.5** | Anthropic | 3x | GA | ❌ | ✅ | ✅ |
-| **Claude Opus 4.6** | Anthropic | 3x | GA | ❌ | ✅ | ✅ |
-| **Claude Opus 4.6 (fast)** | Anthropic | 30x | Preview | ❌ | ❌ | ✅ |
-| **GPT-4.1** | OpenAI | 0x | GA | ✅ | ✅ | ✅ |
-| **GPT-5 mini** | OpenAI | 0x | GA | ✅ | ✅ | ✅ |
-| **GPT-5.2** | OpenAI | 1x | GA | ❌ | ✅ | ✅ |
-| **GPT-5.2-Codex** | OpenAI | 1x | GA | ❌ | ✅ | ✅ |
-| **GPT-5.3-Codex** | OpenAI | 1x | GA | ❌ | ✅ | ✅ |
-| **GPT-5.4** | OpenAI | 1x | GA | ❌ | ✅ | ✅ |
-| **GPT-5.4 mini** | OpenAI | 0.33x | GA | ❌ | ✅ | ✅ |
-| **Gemini 2.5 Pro** | Google | 1x | GA | ❌ | ✅ | ✅ |
-| **Gemini 3 Flash** | Google | 0.33x | Preview | ❌ | ✅ | ✅ |
-| **Gemini 3.1 Pro** | Google | 1x | Preview | ❌ | ✅ | ✅ |
-| **Grok Code Fast 1** | xAI | 0.25x | GA | ✅ | ✅ | ✅ |
-| **Raptor mini** | GitHub | 0x | Preview | ✅ | ✅ | ✅ |
-| **Goldeneye** | GitHub | — | Preview | ✅ | ❌ | ❌ |
+## 課金のしくみ
 
-## コスト効率ランキング
+- 1 回のやり取りで使った入力・出力・キャッシュのトークンに、モデルごとの単価をかける
+- 合計を AI Credits に換算する（1 AI Credit = $0.01）
+- 毎月の割り当てを超えた分は、追加の予算を設定していれば月末に請求される
+- コード補完と次の編集の提案は AI Credits を使わず、有料プランでは無制限
+- Copilot のコードレビューは、AI Credits に加えて GitHub Actions の分数も使う
 
-プレミアムリクエスト消費が少ない順（コスト効率が高い順）:
+## プランごとの月額と割り当て
 
-- **0x（無料）**: GPT-4.1, GPT-5 mini, Raptor mini
-- **0.25x**: Grok Code Fast 1
-- **0.33x**: Claude Haiku 4.5, GPT-5.4 mini, Gemini 3 Flash
-- **1x**: Claude Sonnet 4/4.5/4.6, GPT-5.2, GPT-5.2/5.3-Codex, GPT-5.4, Gemini 2.5 Pro, Gemini 3.1 Pro
-- **3x**: Claude Opus 4.5, Claude Opus 4.6
-- **30x**: Claude Opus 4.6 (fast mode)
+| プラン | 月額 | 毎月の AI Credits |
+|--------|------|------------------|
+| Free | $0 | 少量（金額の記載なし） |
+| Pro | $10 | $15 分 |
+| Pro+ | $39 | $70 分 |
+| Max | $100 | $200 分 |
 
-## プランごとの月額と含まれるプレミアムリクエスト
+- Free はチャットとエージェントの量が限られ、補完は月 2,000 回まで
+- Free と Student では、モデルは自動選択だけで選べない
+- Business と Enterprise は、ユーザーごとの割り当てを請求先でまとめて使う
 
-| プラン | 月額 | プレミアムリクエスト | 補足 |
-|--------|------|---------------------|------|
-| Free | $0 | チャット・エージェント 50回/月、補完 2,000回/月 | Haiku 4.5, GPT-5 mini 等の無料モデルのみ |
-| Pro | $10 | 300回/月（追加購入可） | GPT-5 mini でのチャット・エージェントは無制限、インライン補完も無制限 |
-| Pro+ | $39 | 1,500回/月（Proの5倍、追加購入可） | GPT-5.4, Opus 4.6 fast 等の上位モデルにもアクセス可 |
+出典は [Copilot のプラン](https://github.com/features/copilot/plans)（2026-12-11 に確認）。
 
-> **注**: プレミアムリクエストは倍率で重み付きカウントされる。
-> 例: Opus 4.6（3x）を1回使用 = 3回分消費。
+## 料金表に載っているモデル
 
-## 用途別おすすめモデル
+[モデルと料金](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) に載っているもの（2026-12-10 時点）。
+単価は 100 万トークンあたりの米ドルで、入力の短い既定の段階のもの。
+区分は GitHub が付けている軽量・汎用・高性能の 3 つ。
 
-### コスト重視（無料/低消費）
-- **GPT-4.1**: 無料で基本的なコーディング支援
-- **GPT-5 mini**: 無料でGPT-5の高速応答
-- **Grok Code Fast 1**: 0.25xでコーディング特化
+### Anthropic
 
-### バランス重視（日常利用）
-- **Claude Sonnet 4.6**: 1xで高い知能と速度のバランス
-- **GPT-5.3-Codex**: 1xでコーディング特化の最新モデル
-- **Gemini 2.5 Pro**: 1xで安定した推論能力
+| モデル | 区分 | 入力 | 出力 |
+|--------|------|------|------|
+| Claude Haiku 4.5 | 汎用 | $1.00 | $5.00 |
+| Claude Haiku 5.5 | 軽量 | $0.10 | $0.50 |
+| Claude Sonnet 5 | 汎用 | $2.00 | $10.00 |
+| Claude Sonnet 5.5 | 汎用 | $2.00 | $10.00 |
+| Claude Opus 4.8 | 高性能 | $5.00 | $25.00 |
+| Claude Opus 5.5 | 高性能 | $4.00 | $20.00 |
+| Claude Fable 5.2 | 高性能 | $8.00 | $40.00 |
 
-### 品質重視（複雑なタスク）
-- **Claude Opus 4.6**: 3xだが最高水準の推論能力
-- **GPT-5.4**: 1xで最新のフラッグシップ（Pro以上）
-- **Gemini 3.1 Pro**: 1xでGoogle最新のエージェント対応モデル
+Claude Fable 5・5.1 も載っている（$10 と $50）。
+Haiku 5.5 は、入力が 10 万トークンを超えると単価が上がる。
+
+### OpenAI
+
+| モデル | 区分 | 入力 | 出力 |
+|--------|------|------|------|
+| GPT-5.3-Codex | 高性能 | $1.75 | $14.00 |
+| GPT-5.6 Luna | 軽量 | $0.20 | $1.20 |
+| GPT-6 Luna | 軽量 | $0.10 | $0.50 |
+| GPT-6.1 Terra | 汎用 | $1.00 | $5.00 |
+| GPT-6.2 Sol | 高性能 | $2.00 | $10.00 |
+| GPT-6.2 Astra | 高性能 | $8.00 | $40.00 |
+
+GPT-5.6 Sol・GPT-6 Sol・GPT-6 Astra・GPT-6.1 Sol も載っている。
+GPT-5.4 nano は、Pro+ の Codex 用の VS Code 拡張機能でだけ使え、Copilot Chat では使えない。
+GPT の多くは、入力が 27.2 万トークンを超えると単価が上がる。
+
+### Google
+
+| モデル | 区分 | 入力 | 出力 |
+|--------|------|------|------|
+| Gemini 3.8 Flash | 汎用 | $0.75 | $3.75 |
+| Gemini 4 Hydrogen | 汎用 | $1.50 | $7.50 |
+| Gemini 4 Neon | 汎用 | $3.00 | $15.00 |
+| Gemini 4 Argon | 高性能 | $4.00 | $20.00 |
+| Gemini 4 Carbon | 高性能 | $4.00 | $20.00 |
+
+Gemini 3.8 Flash の単価は、2026-12-31 までのキャンペーン価格。
+
+### そのほか
+
+| モデル | 開発元 | 入力・出力 |
+|--------|--------|-----------|
+| Grok 4.5〜4.7 | xAI | $2.00・$6.00 |
+| Kimi K3 | Moonshot AI | $3.00・$15.00 |
+| MAI-Code-1.1-Flash | Microsoft | $0.20・$1.20 |
+| MAI Code 2 | Microsoft | $0.50・$2.50 |
+| MAI Code 2 Flash | Microsoft | $0.05・$0.25 |
+
+- MAI Code 2 と MAI Code 2 Flash は、2027-05-17 までのキャンペーン価格（そのあと倍になる）
+- Kimi K3 は公開されたモデルの重みを使うもので、Enterprise では既定で無効
+- GitHub が独自に調整したモデル（4 月にあった Raptor mini など）は、今は載っていない
+
+## 提供が終わったモデル
+
+4 月の表にあったモデルの提供が終わった日。
+[対応モデル](https://docs.github.com/en/copilot/reference/ai-models/supported-models) の一覧（2026-11-09 の版）から。
+
+- **2026-04-15**: GPT-5.1
+- **2026-05-01**: Claude Sonnet 4
+- **2026-05-15**: Grok Code Fast 1
+- **2026-06-01**: GPT-4.1
+- **2026-06-05**: GPT-5.2、GPT-5.2-Codex
+- **2026-06-29**: Claude Opus 4.6（fast）
+- **2026-07-31**: Gemini 2.5 Pro、Gemini 3 Flash
+- **2026-09-01**: Claude Opus 4.5・4.6、Claude Sonnet 4.5・4.6、Gemini 3.1 Pro、Raptor mini
+- **2026-10-19**: GPT-5 mini、GPT-5.4、GPT-5.4 mini
+
+4 月の表の Goldeneye は、今の一覧には名前がない。
+
+## 選び方の目安
+
+倍率がなくなったので、トークンの単価でコストを比べる。
+同じ作業でも、考える量（推論）の多いモデルは出力のトークンが増える。
+
+- **コスト重視**: 軽量のモデル（Claude Haiku 5.5・GPT-6 Luna・MAI Code 2 Flash など）
+- **日常の開発**: 汎用のモデル（Claude Sonnet 5.5・GPT-6.1 Terra・Gemini 4 Hydrogen など）
+- **難しいタスク**: 高性能のモデル（Claude Opus 5.5・GPT-6.2 Sol・Gemini 4 Argon など）
+
+モデルの入れ替わりが速いので、使う前に公式の一覧で確かめる。
 
 ## 各社モデルの詳細ドキュメント
 
@@ -80,5 +133,7 @@ GitHub Copilot で利用可能な全モデルの横断比較。
 
 ## 参考リンク
 
-- [GitHub Copilot 対応モデル一覧](https://docs.github.com/en/copilot/using-github-copilot/ai-models/supported-ai-models-in-copilot)
+- [GitHub Copilot 対応モデル一覧](https://docs.github.com/en/copilot/reference/ai-models/supported-models)
+- [GitHub Copilot のモデルと料金](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 - [GitHub Copilot 料金プラン](https://github.com/features/copilot/plans)
+- [Updates to GitHub Copilot billing and plans](https://github.blog/changelog/2026-06-01-updates-to-github-copilot-billing-and-plans/)
