@@ -83,6 +83,7 @@
 4. 自作の道具を考える: [Figma で作るか、自作の道具を持つか](../../notes/upstream-prototyping/design/in-house-vs-figma.md)
 5. Figma で作るなら: [Figma のプロトタイプの機能](../../notes/figma/facts/prototyping.md)・[プランと料金](../../notes/figma/facts/plans-and-pricing.md)
 6. 画面の流れだけ先に作るなら: [Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（流れの文字から Figma のワイヤーとつながりを作るプラグイン）
+7. Figma を使わずに動く画面を見せるなら: [flow-proto](../../lab/typescript/flow-proto/README.md)（同じ流れの文字から、クリックで画面を移れる HTML を 1 ファイルで作る）
 
 ### 職場で情報を見つけやすくしたい
 
@@ -91,7 +92,7 @@
 ### 作ったもの・書いたものを見る
 
 - 記事: [ISUCON2026 に「パートナーズ」で参加しました](../../articles/isucon2026-partners.md)・[AI 時代の ISUCON2026](../../articles/isucon2026-ai.md)
-- 検証: [G2 Watch リモコン](../../lab/g2-watch-remote/README.md)（[作った経過](../../lab/g2-watch-remote/docs/devlog.md)）・[Pixel Pal](../../lab/typescript/vscode-grogu/README.md)（VS Code にドット絵のペット）・[Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（Figma のプラグイン）
+- 検証: [G2 Watch リモコン](../../lab/g2-watch-remote/README.md)（[作った経過](../../lab/g2-watch-remote/docs/devlog.md)）・[Pixel Pal](../../lab/typescript/vscode-grogu/README.md)（VS Code にドット絵のペット）・[Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（Figma のプラグイン）・[flow-proto](../../lab/typescript/flow-proto/README.md)（流れの文字から 1 ファイルで動くプロトタイプ）
 - アプリ: [アプリの一覧](../../apps/README.md)
 - 勉強会資料: [ゼロトラストとシフトレフト](../../learning/azure/zt-shiftleft-lecture/README.md)
 

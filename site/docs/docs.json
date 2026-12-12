@@ -16,7 +16,8 @@
     "*/AGENTS.md",
     "*/skills/*",
     "*/prompts/*",
-    "*/node_modules/*"
+    "*/node_modules/*",
+    "*.flow.md"
   ],
   "recent": 10
 }

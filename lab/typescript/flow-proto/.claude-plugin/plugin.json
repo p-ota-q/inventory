@@ -1,0 +1,19 @@
+{
+  "name": "flow-proto",
+  "displayName": "flow-proto",
+  "version": "0.1.0",
+  "description": "画面の流れの文字から、1 ファイルで動くワイヤーのプロトタイプを作る。要件や議事録から流れを書くスキルと、書き換えたら自動で調べるフックつき",
+  "author": {
+    "name": "p-ota-q"
+  },
+  "repository": "https://github.com/p-ota-q/inventory",
+  "license": "MIT",
+  "keywords": [
+    "prototype",
+    "wireframe",
+    "screen-flow"
+  ],
+  "network": {
+    "hosts": []
+  }
+}
