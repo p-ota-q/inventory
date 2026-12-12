@@ -1,2 +1,5 @@
 node_modules/
 examples/*.html
+examples/gallery/
+test-results/
+playwright-report/

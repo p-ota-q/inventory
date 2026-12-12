@@ -16,6 +16,9 @@ CLI と、Claude Code のプラグイン（スキルとフック）を一緒に�
 - **Figma がなくてもよい**: 流れの書き方は Figma のプラグイン（figma-flow-sketch）と同じ。
   Figma があれば、同じ文字をワイヤーの画面にもできる
 
+見本は GitHub Pages に置いている（<https://p-ota-q.github.io/inventory/flow-proto/>）。
+スマホでも開いて、ボタンで画面を移れる。
+
 ねらいは [できることの案](../../../notes/upstream-prototyping/design/ideas.md) の A6（単一の HTML）・A10（流れだけ先に）・B8（作り方をスキルに）・C6（未決を画面に）・C8（テストのシナリオ）。
 
 ---
@@ -43,10 +46,26 @@ node src/cli.ts build prototype.flow.md --frame phone
 
 # シナリオのたたき台
 node src/cli.ts scenarios prototype.flow.md -o prototype.scenarios.md
+
+# フォルダーの *.flow.md を全部 HTML にし、一覧のページ（index.html）を作る
+node src/cli.ts gallery examples -o examples/gallery
 ```
 
 書き方は [flow-proto の書き方](docs/format.md) にまとめた。
-見本は `examples/lending.flow.md`（備品の貸し出し）。
+見本は `examples/` にある。
+どれも架空の中身。
+
+| ファイル | 中身 | 試せる書き方 |
+|---|---|---|
+| `lending.flow.md` | 備品の貸し出し | 一覧・重ねて開く絞り込み・申請 |
+| `signup.flow.md` | 勉強会の参加申し込み | 入力・確認・完了と、確認からの戻り |
+| `settings.flow.md` | 通知の設定 | 設定の入口・重ねて開く確認・点線のボタン |
+| `error-recovery.flow.md` | 送信に失敗したときの戻り | 失敗からのやり直し・下書き |
+
+`gallery` が作るのは、見本ごとに PC の幅（`<名前>.html`）とスマホの枠（`<名前>.phone.html`）の 2 つと、一覧の `index.html`。
+エラーがあれば作らず、`--strict`（または環境変数 `SITE_STRICT=1`）なら注意でも作らない。
+`main` に push すると、`site/pages.json` の設定で Pages の `/inventory/flow-proto/` に置かれる。
+共通ナビは差し込まない（外のスクリプトになり、CSP で止まるため）。
 
 ## Claude Code で使う
 
@@ -91,16 +110,23 @@ claude --plugin-dir <このフォルダー>
 
 ## 確かめたこと
 
-- 単体テスト 49 件（読む・調べる・シナリオ・HTML・画面の動き・CLI・フック）
+- 単体テスト 57 件（読む・調べる・シナリオ・HTML・画面の動き・CLI・フック・一覧）
 - Node で作った HTML のスクリプトが、HTML の中で動くこと（happy-dom）
 - CSP のハッシュが、埋め込んだスクリプトとスタイルに合うこと
 - `claude plugin validate` が通ること
+- 本物のブラウザー（Chromium）で、PC の幅とスマホの大きさの両方について、次のこと（`e2e/`。CI の `flow-proto-check` で動く）
+  - CSP に止められずにスクリプトが動き、コンソールに CSP の違反やエラーが出ない
+  - 外部へ通信しない
+  - 開始の画面から、ボタンを押すだけで全部の画面に移れる
+  - どのつながりのボタンも、移る・重ねて開く・戻るのとおりに動く（重ねた画面は Esc でも閉じる）
+  - 点線のボタン・未決のメモの切り替え・URL の `#s1`・印刷のときに全部の画面が並ぶこと
+
+CI の結果（Artifacts の `flow-proto-e2e-report`）に、スマホの大きさで開いた各画面の写真が入る。
 
 ## まだ確かめていないこと
 
-- 本物のブラウザー（Chrome・Edge・Safari）での見た目と動き。
-  CSP のハッシュで、スクリプトが止められずに動くか
-- 印刷と PDF にしたときの見た目
+- Edge・Safari（iPhone）での見た目と動き
+- 印刷して PDF にしたときの、紙の上での見た目
 - Claude Code にプラグインとして読み込んで、スキルとフックが動くか
 
 ## 開発
@@ -110,6 +136,11 @@ npm ci
 npm run typecheck
 npm test
 npm run example   # examples/lending.html を作る
+npm run gallery   # examples/gallery/ に全部の見本と一覧を作る
+
+# 本物のブラウザーで確かめる（初回だけ Chromium を入れる）
+npx playwright install chromium
+npm run e2e
 ```
 
 - `src/flow.ts`: 流れの文字を読む（figma-flow-sketch の写し）
@@ -117,5 +148,8 @@ npm run example   # examples/lending.html を作る
 - `src/check.ts`・`src/graph.ts`: 調べる・たどる
 - `src/render.ts`・`src/client.ts`: HTML を作る・HTML の中で動くスクリプト
 - `src/scenarios.ts`: シナリオのたたき台
+- `src/gallery.ts`: 見本を全部 HTML にし、一覧のページを作る
+- `e2e/`: 本物のブラウザーでの確かめ（Playwright）。
+  `e2e/serve.ts` が一覧を作って `/inventory/flow-proto/` の下で配る
 - `src/cli.ts`・`src/hook.ts`: CLI と Claude Code のフック
 - `.claude-plugin/`・`skills/`・`hooks/`: Claude Code のプラグイン
