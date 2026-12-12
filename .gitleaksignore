@@ -1,0 +1,11 @@
+# gitleaks（lab/config-scan）の誤検知を外す。1 行に 1 つ、gitleaks の指摘の指紋（ファイル:ルール:行）を書く。
+# 行がずれると指紋も変わるので、そのファイルを直したら、ここも直す。
+# 外すときは、すぐ上に理由を書く。本物の鍵やトークンは外さず、鍵を取り消してからファイルから消す。
+
+# 文書の中の JWT のヘッダーの例（eyJhbGciOi… は {"alg":"HS256","typ":"JWT"} を Base64 にしただけ）
+lab/AppService_AcceccToken/docs/security-guide.md:generic-api-key:211
+lab/AppService_AcceccToken/docs/security-guide.md:generic-api-key:330
+
+# 合言葉を作るときに使う文字の一覧（TOKEN_CHARS）。合言葉そのものではない
+lab/g2-watch-remote/hub/server/pc-token.ts:generic-api-key:11
+lab/g2-watch-remote/android/phone/src/main/kotlin/io/github/otato/g2remote/phone/BridgeSettings.kt:generic-api-key:33

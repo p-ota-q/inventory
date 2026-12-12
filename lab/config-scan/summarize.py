@@ -4,6 +4,9 @@
 標準ライブラリだけで動く。
 道具ごとの件数（重さ別）と、重いものから順に上位の指摘を並べる。
 指摘の文はファイルの中身から来ることがあるので、Markdown や HTML として効かないように無害にする。
+
+--annotate を付けると、そのファイルに書いたパス（PR で変わったファイル）にある指摘を、
+GitHub Actions の注釈（::warning など）として標準出力に書く。PR の差分の行に出る。
 """
 
 from __future__ import annotations
@@ -23,6 +26,10 @@ LEVEL_LABEL = {"error": "高", "warning": "中", "note": "低", "none": "情報"
 # 道具ごとに、まとめに載せる指摘の数の上限
 DEFAULT_LIMIT = 15
 MESSAGE_MAX = 120
+
+# 注釈の数の上限。GitHub は 1 つのステップで warning と notice をそれぞれ 10 件までしか出さない
+ANNOTATE_LIMIT = 10
+ANNOTATION_COMMAND = {"error": "warning", "warning": "warning", "note": "notice", "none": "notice"}
 
 
 @dataclass(frozen=True)
@@ -50,6 +57,43 @@ def clean(text: str, limit: int = MESSAGE_MAX) -> str:
     ):
         one_line = one_line.replace(ch, rep)
     return one_line
+
+
+def escape_data(text: str) -> str:
+    """注釈の本文を、ワークフローのコマンドとして効かない形にする（改行で次のコマンドを始めさせない）。"""
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def escape_property(text: str) -> str:
+    """注釈の file・title などの値を、ワークフローのコマンドとして効かない形にする。"""
+    return escape_data(text).replace(":", "%3A").replace(",", "%2C")
+
+
+def split_location(location: str) -> tuple[str, int | None]:
+    path, _, line = location.rpartition(":")
+    if path and line.isdigit():
+        return path, int(line)
+    return location, None
+
+
+def annotations(findings: list[Finding], changed: set[str], limit: int = ANNOTATE_LIMIT) -> list[str]:
+    """変わったファイルにある指摘を、重い順に、GitHub Actions の注釈の行にする。"""
+    picked: dict[str, list[str]] = {"warning": [], "notice": []}
+    hits = [f for f in findings if split_location(f.location)[0] in changed]
+    hits.sort(key=lambda f: (LEVEL_ORDER[f.level], f.location, f.tool, f.rule))
+    for f in hits:
+        command = ANNOTATION_COMMAND[f.level]
+        if len(picked[command]) >= limit:
+            continue
+        path, line = split_location(f.location)
+        props = [f"file={escape_property(path)}"]
+        if line:
+            props.append(f"line={line}")
+        title = f"config-scan {f.tool}（{LEVEL_LABEL[f.level]}）: {f.rule}"
+        props.append(f"title={escape_property(' '.join(title.split())[:100])}")
+        message = " ".join(str(f.message).split())[:MESSAGE_MAX * 2]
+        picked[command].append(f"::{command} {','.join(props)}::{escape_data(message)}")
+    return picked["warning"] + picked["notice"]
 
 
 def rule_levels(run: dict) -> dict[str, str]:
@@ -187,6 +231,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--failed", default="", help="動かなかった道具（空白で区切る）")
     parser.add_argument("--skipped", default="", help="対象が無くて飛ばした道具（空白で区切る）")
     parser.add_argument("--limit", type=int, default=DEFAULT_LIMIT)
+    parser.add_argument(
+        "--annotate",
+        type=Path,
+        help="このファイルに書いたパス（1 行に 1 つ）にある指摘を、GitHub Actions の注釈として書く",
+    )
     args = parser.parse_args(argv)
 
     findings: list[Finding] = []
@@ -210,6 +259,14 @@ def main(argv: list[str] | None = None) -> int:
         render(args.target, findings, versions, tools, failed, args.skipped.split(), args.limit),
         encoding="utf-8",
     )
+    if args.annotate and args.annotate.is_file():
+        changed = {
+            line.strip().removeprefix("./")
+            for line in args.annotate.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+        for line in annotations(findings, changed):
+            print(line)
     return 0
 
 

@@ -52,7 +52,7 @@ lab/config-scan/scan.sh lab --tools "gitleaks zizmor" --out /tmp/scan
 - 結果の置き場所にある古い `*.sarif`・`*.log`・`summary.md` は、動かすたびに消して作り直す
 - 道具を PATH に入れてあるなら、`--runner local` で Docker を使わずに動かせる
 - `--workflows` は、zizmor で見る GitHub Actions のファイルの場所（既定は `.github/workflows`）
-- まとめ役（`summarize.py`）のテストは `python3 -m unittest discover -s lab/config-scan -p 'test_*.py'`
+- まとめ役（`summarize.py`）と道具選び（`select_tools.py`）のテストは `python3 -m unittest discover -s lab/config-scan -p 'test_*.py'`
 
 ## 結果の読み方
 
@@ -72,20 +72,36 @@ lab/config-scan/scan.sh lab --tools "gitleaks zizmor" --out /tmp/scan
 
 `.github/workflows/config-scan.yml` が、次のときに動く。
 
-- `lab/` か `.github/workflows/` を変える PR と、`main` への push
-- 毎週月曜の 09:00（日本時間）。
-  新しく見つかった脆弱性に気づくため
-- 手で動かすとき（Actions の画面の Run workflow）
+- `lab/`・`.github/workflows/`・`.gitleaksignore`・`.trivyignore` を変える PR と、`main` への push。
+  変わったファイルに関係する道具だけを動かす
+- 毎週月曜の 09:00（日本時間）と、手で動かすとき（Actions の画面の Run workflow）。
+  全部の道具で `lab/` を検査して、新しく見つかった脆弱性に気づく
 
-結果は、実行の画面の Summary・ログと、成果物 `config-scan-results`（14 日で消える）に置く。
-コードスキャン（Security のタブ）には、今は送らない。
-見本の指摘が混ざって、本物の警告が埋もれるため。
+動かす道具は `select_tools.py` が、変わったファイルから選ぶ。
+
+| 変わったファイル | 動かす道具 |
+|---|---|
+| `lab/` の下のファイル全部 | gitleaks |
+| 依存のファイル（ロックファイルなど） | OSV-Scanner |
+| IaC・コンテナ（`*.tf`・`*.bicep`・`Dockerfile`・YAML・JSON） | Checkov・Trivy |
+| コード（`*.py`・`*.ts` など）と Dockerfile・YAML | Semgrep |
+| `.github/workflows/` | zizmor |
+| 道具そのもの（`lab/config-scan/`・`config-scan.yml`） | 全部と、見本の検査 |
+
+- PR では、変わったファイルにある指摘を、差分の行に注釈で出す（重い順に、警告と注意をそれぞれ 10 件まで）
+- 結果は、実行の画面の Summary・ログと、成果物 `config-scan-results`（14 日で消える）に置く
+- まとめには検査したファイルから来た文が入るので、ログに出す間はワークフローのコマンドとして読ませない
+- コードスキャン（Security のタブ）には、今は送らない。
+  見本の指摘が混ざって、本物の警告が埋もれるため
+- 依存とアクションの更新の PR は、Dependabot が週 1 回出す（`.github/dependabot.yml`）。
+  出て 7 日たたない版は入れない
 
 ## 誤検知の外し方
 
 外すときは、理由を書いて、道具ごとの書き方で外す。
 
-- **gitleaks**: 指摘の指紋を `.gitleaksignore` に書く
+- **gitleaks**: 指摘の指紋（`ファイル:ルール:行`）を、リポジトリの直下の `.gitleaksignore` に書く。
+  行がずれると指紋も変わるので、そのファイルを直したら一緒に直す
 - **Checkov**: リソースの中に `checkov:skip=CKV_AZURE_14:理由` と書く
 - **Trivy**: ルールの番号を `.trivyignore` に書く
 - **zizmor**: 行の終わりに `# zizmor: ignore[unpinned-uses]` と書く
@@ -115,7 +131,7 @@ docker buildx imagetools inspect docker.io/aquasec/trivy:0.77.0 \
 - **OSV-Scanner**: 24 件。
   どれも Pixel Pal（`lab/typescript/vscode-grogu`）のロックファイルの依存
 - **gitleaks**: 4 件。
-  どれも誤検知（トークンに使う文字の一覧と、JWT のヘッダーの例）
+  どれも誤検知（トークンに使う文字の一覧と、JWT のヘッダーの例）で、`.gitleaksignore` で外した
 - **Checkov・Trivy**: 0 件。
   `lab/` には IaC の定義が無い
 

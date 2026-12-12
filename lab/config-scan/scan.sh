@@ -12,6 +12,7 @@
 #   --workflows DIR   zizmor で見る GitHub Actions のファイルの場所（既定: .github/workflows）
 #   --tools "a b"     動かす道具（既定: osv-scanner gitleaks checkov trivy zizmor semgrep）
 #   --runner MODE     docker（既定・道具はコンテナで動かす）か local（PATH にある道具を使う）
+#   --annotate FILE   FILE に書いたパスにある指摘を、GitHub Actions の注釈として書く（CI 用）
 #
 # 見つかったものがあっても、終了コードは 0（報告だけ）。
 # 道具が動かなかった（SARIF ができなかった）ときだけ、終了コードを 1 にする。
@@ -31,7 +32,7 @@ SEMGREP_IMAGE='docker.io/semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878
 SAMPLES_DIR='lab/config-scan/samples'
 
 usage() {
-  sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 TARGET=''
@@ -39,10 +40,11 @@ OUT=''
 WORKFLOWS='.github/workflows'
 TOOLS='osv-scanner gitleaks checkov trivy zizmor semgrep'
 RUNNER="${CONFIG_SCAN_RUNNER:-docker}"
+ANNOTATE=''
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --out|--workflows|--tools|--runner)
+    --out|--workflows|--tools|--runner|--annotate)
       if [ $# -lt 2 ]; then echo "$1 には値が要る" >&2; exit 2; fi ;;
   esac
   case "$1" in
@@ -50,6 +52,7 @@ while [ $# -gt 0 ]; do
     --workflows) WORKFLOWS="$2"; shift 2 ;;
     --tools) TOOLS="$2"; shift 2 ;;
     --runner) RUNNER="$2"; shift 2 ;;
+    --annotate) ANNOTATE="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     -*) echo "知らないオプション: $1" >&2; usage >&2; exit 2 ;;
     *) TARGET="$1"; shift ;;
@@ -237,6 +240,7 @@ done
 sum_args=(--target "$TARGET" --out "$OUT/summary.md")
 if [ ${#failed[@]} -gt 0 ]; then sum_args+=(--failed "${failed[*]}"); fi
 if [ ${#skipped[@]} -gt 0 ]; then sum_args+=(--skipped "${skipped[*]}"); fi
+if [ -n "$ANNOTATE" ]; then sum_args+=(--annotate "$ANNOTATE"); fi
 python3 "$ROOT/lab/config-scan/summarize.py" "${sum_args[@]}" "$OUT"/*.sarif
 
 echo
