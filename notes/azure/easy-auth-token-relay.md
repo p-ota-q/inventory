@@ -42,7 +42,8 @@ sequenceDiagram
   CORS は不要で、クッキーも自動で付く
 - `/.auth/*`（ログイン・トークン更新など）は Easy Auth がコンテナより手前で処理する。
   nginx には届かないので、nginx の設定に書く必要はない
-- 中継が動くのは、Easy Auth のトークンストアを有効にしているときだけ
+- 中継が動くのは、Easy Auth のトークンストアを有効にしているときだけ。
+  保存先は既定でファイルシステムで、Blob ストレージも選べる（`tokenStore.azureBlobStorage.sasUrlSettingName`）
 
 ## トークンの扱い方の案の比較
 
@@ -107,7 +108,9 @@ sequenceDiagram
   - 値: 有効
 - **クライアントシークレット**
   - 値: 使えるなら、マネージド ID をフェデレーション資格情報にする
-  - 理由: シークレットの期限切れ対応をなくせる（対応状況は要確認）
+  - 理由: シークレットの期限切れ対応をなくせる。
+    手順は [Use a managed identity instead of a secret](https://learn.microsoft.com/en-us/azure/app-service/configure-authentication-provider-aad) にある（ユーザー割り当てのマネージド ID と、アプリ設定 `OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID`）。
+    社員向け（workforce）の構成だけで使える
 - アプリ設定 `API_HOST`
   - 値: API のホスト名
   - 理由: nginx の中継先
@@ -247,6 +250,9 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
 - Easy Auth はトークンを自動では更新しない。
   切れたら SPA から `/.auth/refresh` を呼ぶ
 - `/.auth/refresh` は、`loginParameters` に `offline_access` を入れてリフレッシュトークンを受け取っている場合にだけ使える
+- Easy Auth のセッションは 8 時間で切れる。
+  その後の猶予期間（既定 72 時間）の間は、ログインし直さずに `/.auth/refresh` で延ばせる。
+  猶予期間は `--token-refresh-extension-hours` で変えられ、Microsoft は既定のままか、できるだけ短くするよう勧めている
 - 同時に複数の 401 が返る場合に備えて、更新は 1 回にまとめる（[社内共通 UI ライブラリ](internal-spa-platform-auth.md)のコードを参照）
 
 ## `/.auth/me` を Front Door で遮断
@@ -332,16 +338,18 @@ customRules: {
 調べた範囲では確証が持てなかったもの。
 使う前に最新のドキュメントか実機で確認する。
 
-- Easy Auth で、クライアントシークレットの代わりにマネージド ID（フェデレーション資格情報）を使えるか
-- 複数インスタンスで動かすとき、トークンストアがインスタンス間で共有されるか（Blob ストレージを保存先に指定できる）
+- 複数インスタンスで動かすとき、既定のファイルシステムのトークンストアがインスタンス間で共有されるか（ドキュメントに書かれていない。迷うなら Blob ストレージを保存先にする）
 - `/.auth/me` の応答にリフレッシュトークンが含まれるか
 - `/.auth/refresh` の応答にトークンが含まれないこと
 - Easy Auth 側に `/.auth/me` を無効にする設定が本当に無いか
-- `X-MS-CLIENT-PRINCIPAL` に入るクレームの種類名（`name_typ`・`role_typ` で指す名前）
+- `X-MS-CLIENT-PRINCIPAL` の `name_typ`・`role_typ` に実際に入る値。
+  ドキュメントには「多くは URI」とだけあり、`typ` も既定のクレームの対応付けで変わることがある
 
 ## 参考
 
 - [Azure App Service 認証での OAuth トークンの操作](https://learn.microsoft.com/ja-jp/azure/app-service/configure-authentication-oauth-tokens)
 - [チュートリアル: Azure App Service でエンドツーエンドでユーザーを認証・認可する](https://learn.microsoft.com/ja-jp/azure/app-service/tutorial-auth-aad)
 - [Azure Front Door の WAF のカスタムルール](https://learn.microsoft.com/ja-jp/azure/web-application-firewall/afds/waf-front-door-custom-rules)
+- [App Service 認証のユーザーの情報（X-MS-CLIENT-PRINCIPAL）](https://learn.microsoft.com/ja-jp/azure/app-service/configure-authentication-user-identities)
+- [App Service 認証の構成ファイル（トークンストアの保存先）](https://learn.microsoft.com/ja-jp/azure/app-service/configure-authentication-file-based)
 - [nginx の公式イメージ（テンプレートと環境変数）](https://hub.docker.com/_/nginx)
