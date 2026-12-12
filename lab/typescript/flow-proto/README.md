@@ -89,6 +89,9 @@ GitHub に SSH の鍵を置いていない PC では、Claude Code を起動す�
 元の `../flow-syntax` を直してから `npm run sync-syntax` を動かす。
 写しが元と違えば、テスト（`test/vendor.test.ts`）が失敗する。
 
+入れた人に変更が届くのは、`.claude-plugin/plugin.json` の `version` が変わったときだけ。
+プラグインの中身（`src/`・`skills/`・`hooks/`・`vendor/`）を変えたら、`version` を上げる。
+
 - **スキル `/flow-proto:prototype`**: 材料（要件・議事録・画面のメモ）を渡すと、`.flow.md` を書き、調べて、HTML を作る。
   決まっていないことは推測で埋めず「未決」に書く。
   データはダミーにする
