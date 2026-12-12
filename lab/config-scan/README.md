@@ -122,7 +122,7 @@ docker buildx imagetools inspect docker.io/aquasec/trivy:0.77.0 \
 
 ## 今の lab/ の結果
 
-2026-12-12 に CI で全部の道具を動かした結果。「高」は 0 件。
+2026-12-12 に CI で全部の道具を動かした結果で、「高」は 0 件。
 
 - **Semgrep**: 31 件（中 30・低 1）。
   多いのは、Pixel Pal の `path.join` の使い方（パスの抜け道）の指摘。
