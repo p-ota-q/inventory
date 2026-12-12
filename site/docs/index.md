@@ -58,7 +58,7 @@
 
 ### AI コーディングツールやモデルを選びたい
 
-1. ツール: [AI コーディングツール比較](../../notes/coding-ai/ai-coding-tools-comparison.md)（Copilot / Cursor / Claude Code）
+1. ツール: [AI コーディングツール比較](../../notes/coding-ai/ai-coding-tools-comparison.md)（Copilot / Grok Build（旧 Cursor） / Claude Code / Antigravity）
 2. モデル: [GitHub Copilot 対応モデル一覧](../../notes/coding-ai/models-overview.md) → [Claude](../../notes/coding-ai/models-anthropic-claude.md)・[GPT](../../notes/coding-ai/models-openai-gpt.md)・[Gemini](../../notes/coding-ai/models-google-gemini.md)
 3. 仕組みを知る: [VS Code の Copilot ハーネス調査](../../notes/coding-ai/github-copilot-harness.md)
 
@@ -83,15 +83,18 @@
 3. 案を見る: [できることの案](../../notes/upstream-prototyping/design/ideas.md) → [会社の条件ごとの選び方](../../notes/upstream-prototyping/design/choosing-by-company.md)
 4. 自作の道具を考える: [Figma で作るか、自作の道具を持つか](../../notes/upstream-prototyping/design/in-house-vs-figma.md)
 5. Figma で作るなら: [Figma のプロトタイプの機能](../../notes/figma/facts/prototyping.md)・[プランと料金](../../notes/figma/facts/plans-and-pricing.md)
+6. 画面の流れだけ先に作るなら: [Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（流れの文字から Figma のワイヤーとつながりを作るプラグイン）
+7. Figma を使わずに動く画面を見せるなら: [flow-proto](../../lab/typescript/flow-proto/README.md)（同じ流れの文字から、クリックで画面を移れる HTML を 1 ファイルで作る）
 
 ### 職場で情報を見つけやすくしたい
 
 - [解決策の一覧](../../notes/cross-tool-knowledge/design/solutions.md) → [始め方](../../notes/cross-tool-knowledge/design/getting-started.md)
+- 全体を一目で見る道具を選ぶ: [情報を俯瞰するダッシュボードの OSS](../../notes/dashboard-oss/comparison.md)（作った例: [リポジトリの様子](../../lab/python/repo-dashboard/README.md)）
 
 ### 作ったもの・書いたものを見る
 
 - 記事: [ISUCON2026 に「パートナーズ」で参加しました](../../articles/isucon2026-partners.md)・[AI 時代の ISUCON2026](../../articles/isucon2026-ai.md)
-- 検証: [G2 Watch リモコン](../../lab/g2-watch-remote/README.md)（[作った経過](../../lab/g2-watch-remote/docs/devlog.md)）・[Pixel Pal](../../lab/typescript/vscode-grogu/README.md)（VS Code にドット絵のペット）
+- 検証: [G2 Watch リモコン](../../lab/g2-watch-remote/README.md)（[作った経過](../../lab/g2-watch-remote/docs/devlog.md)）・[Pixel Pal](../../lab/typescript/vscode-grogu/README.md)（VS Code にドット絵のペット）・[Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（Figma のプラグイン）・[flow-proto](../../lab/typescript/flow-proto/README.md)（流れの文字から 1 ファイルで動くプロトタイプ）
 - アプリ: [アプリの一覧](../../apps/README.md)
 - 勉強会資料: [ゼロトラストとシフトレフト](../../learning/azure/zt-shiftleft-lecture/README.md)
 

@@ -21,6 +21,7 @@ notes/
 ├── azure/              # Azure での実装メモ
 ├── coding-ai/          # AI コーディングツール・モデル関連
 ├── cross-tool-knowledge/  # ツールをまたいだ情報の見つけやすさ（横断検索・MCP・連携・分析）
+├── dashboard-oss/      # 情報を俯瞰するダッシュボードの OSS（BI・監視・コードで書くレポート）
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
@@ -53,11 +54,11 @@ notes/
 
 ### coding-ai/ — AI コーディングツール・モデル
 
-- [models-overview.md](coding-ai/models-overview.md): GitHub Copilot 対応 AI モデル一覧（全モデル横断比較）
-- [models-anthropic-claude.md](coding-ai/models-anthropic-claude.md): Anthropic Claude モデル比較（Opus / Sonnet / Haiku）
-- [models-openai-gpt.md](coding-ai/models-openai-gpt.md): OpenAI GPT モデル比較（GPT-4.1 〜 GPT-5.4）
-- [models-google-gemini.md](coding-ai/models-google-gemini.md): Google Gemini モデル比較（2.5 Pro / 3 Flash / 3.1 Pro）
-- [ai-coding-tools-comparison.md](coding-ai/ai-coding-tools-comparison.md): AI コーディングツール比較（Copilot / Cursor / Claude Code）
+- [models-overview.md](coding-ai/models-overview.md): GitHub Copilot 対応 AI モデル一覧（全モデル横断比較・AI Credits の課金・提供が終わったモデル）
+- [models-anthropic-claude.md](coding-ai/models-anthropic-claude.md): Anthropic Claude モデル比較（Fable / Opus / Sonnet / Haiku）
+- [models-openai-gpt.md](coding-ai/models-openai-gpt.md): OpenAI GPT モデル比較（GPT-6 世代の Astra / Sol / Terra / Luna）
+- [models-google-gemini.md](coding-ai/models-google-gemini.md): Google Gemini モデル比較（Gemini 4 世代と 3.8 Flash）
+- [ai-coding-tools-comparison.md](coding-ai/ai-coding-tools-comparison.md): AI コーディングツール比較（Copilot / Grok Build（旧 Cursor） / Claude Code / Antigravity）
 - [claude-code-meeting-questions.md](coding-ai/claude-code-meeting-questions.md): Claude Code 導入検討 — AWS営業打ち合わせ質問集
 - [github-copilot-harness.md](coding-ai/github-copilot-harness.md): VS Code の Copilot ハーネス調査（Local と Copilot の違い・組み込み GitHub MCP・セキュリティ）
 
@@ -74,6 +75,10 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [facts/linking-and-sync.md](cross-tool-knowledge/facts/linking-and-sync.md): 事実: Jira × GitLab・Figma for Jira・両方向の同期・議事録と ADR・個人の入口
 - [facts/portals-and-analytics.md](cross-tool-knowledge/facts/portals-and-analytics.md): 事実: 開発者ポータル・データ分析・開発生産性の SaaS
 - [references.md](cross-tool-knowledge/references.md): 参考文献
+
+### dashboard-oss/ — 情報を俯瞰するダッシュボード
+
+- [comparison.md](dashboard-oss/comparison.md): Metabase・Superset・Grafana・Evidence・Observable Framework・Glance・Homepage・Backstage の比較と、個人のリポジトリに使うときの考え
 
 ### figma/ — Figma（プラン・製品・AI・プロトタイプ）
 

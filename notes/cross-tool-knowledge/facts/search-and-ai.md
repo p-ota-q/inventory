@@ -5,7 +5,7 @@
 > **事実のまとめ**。
 > 製品・ドキュメント・研究を出典つきで並べる。
 > 筆者の推測・考察は入れない（考察は [design/](../design/) に分ける）。
-> 調べた日: 2026-12-08。
+> 調べた日: 2026-12-08（2026-12-11 に公式の情報で見直した）。
 > 多くはベンダー自身の資料で、効果の主張は独立した検証を見つけていない
 
 ## まとめ
@@ -82,7 +82,8 @@
   [closing the AI context gap](https://www.atlassian.com/blog/company-news/closing-the-ai-context-gap)、[context graph](https://www.atlassian.com/blog/context/ai-strategy-context-graph)
 - **Glean**: ナレッジグラフは、取り込んだ中身・人・活動のあいだの実体と関係を表す。
   顧客ごとの専用の環境で機械学習で作る、と説明している（ベンダーの説明）
-- **Slack**: 使えるプランの条件は資料によって違う（Enterprise+ と書くページと、Enterprise Grid ＋ Slack AI と書くページがある）。
+- **Slack**: ヘルプでは、使えるのは Enterprise+ と、旧来の Slack AI のアドオンを付けた Enterprise Grid（2026-12-11 に確認）。
+  設定できるのは組織のオーナーと管理者。
   Jira・Confluence はサブドメインを 5 つまで、GitHub は Organization を 5 つまで追加できる。
   組み込み以外の情報源は、Search Custom Connectors API で自作できる（2026-01-28 から Enterprise+ で利用可能）（[カスタムコネクタ](https://slack.dev/custom-ent-search/)）
 - **Microsoft**: Figma のコネクタは一覧に見つからなかった。
@@ -90,8 +91,11 @@
 - **Gemini Enterprise**: Gemini Enterprise の中で Jira・Confluence の文脈を使える Atlassian Rovo Agent がある。
   Atlassian によると、2026-04-22 から一般提供（[Atlassian と Google の連携ガイド](https://www.atlassian.com/partnerships/google/guide)）。
   Google のドキュメントは URL に Agentspace の名前が残っている
-- **Amazon Q Business**: AWS の FAQ に、新しい製品として Amazon Quick Suite が出たと書かれている。
-  Q Business のコネクタの情報は変わっていく可能性がある（[FAQ](https://aws.amazon.com/es/q/business/faqs/)）
+- **Amazon Q Business**: AWS の FAQ は、AWS Quick を「Q Business の次の形」と位置づけている。
+  今の Q Business は使い続けられ、Q のインデックスを Quick で使うこともできる。
+  終了の日付は書かれていない（2026-12-11 に確認。[FAQ](https://aws.amazon.com/es/q/business/faqs/)）
+- **AWS Quick の名前**: Amazon Quick Suite → Amazon Quick → AWS Quick と変わった。
+  AWS Quick への変更は 2026-11（二次情報の [クラスメソッドの記事](https://dev.classmethod.jp/articles/20261109-amazon-quick-aws-quick/)）
 - **Onyx**: コアは MIT ライセンス、企業向けの機能は別のライセンス。
   ほとんどのコネクタは定期的に変更を同期する
 - **Unblocked**: チケットを、それを閉じた PR や、議論したスレッドと結ぶと説明している。
@@ -105,7 +109,7 @@
 - **Atlassian Rovo MCP Server**
   - できること: Jira・Confluence などを検索・要約し、自然な言葉で課題やページを作成・更新する
   - 権限・注意: Jira・Confluence・Jira Service Management・Bitbucket・Compass のユーザーの権限に従う。
-    2025 年に Claude と組んでベータ、その後 GA。
+    2025 年に Claude と組んでベータ、2026-02-04 に GA を告知。
     サイトごとに呼び出し回数の上限がある（Free 500 回／時、Standard 1,000 回／時と書く日本語のページがある）
   - 出典: [Atlassian Rovo MCP Server](https://www.atlassian.com/platform/remote-mcp-server)、[GA の告知](https://www.atlassian.com/blog/announcements/atlassian-rovo-mcp-ga)、[ベータの告知（日本語）](https://www.atlassian.com/ja/blog/remote-mcp-server)、[GitHub](https://github.com/atlassian/atlassian-mcp-server)
 - **Figma MCP サーバー**
@@ -135,7 +139,8 @@
 
 - Claude Code に Atlassian のサーバーを足すコマンドは、次のように案内されている。
   `claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp`
-  ただし資料によって URL の `v1`・`v2` が違うので、使う前に公式の手順を確かめる
+  古い資料には `v1` の URL もある。
+  公式の製品ページ（2026-12-11 に確認）の設定のリンクは `v2/mcp` を使っている
 - Figma のリモートのサーバーは、Claude Code ではプラグイン（`claude plugin install figma@claude-plugins-official`）で入れるよう案内されている
 - 国内の自作の例は [問題の大きさと事例](problem-and-cases.md#3-国内の事例)（クラスメソッド）を参照
 
@@ -158,5 +163,4 @@
 
 - 各製品の効果（時間の削減など）の独立した検証
 - Microsoft 365 Copilot の Figma コネクタ
-- Atlassian Rovo MCP Server の GA の正確な日付（二次情報の [MindStudio の記事](https://www.mindstudio.ai/blog/atlassian-mcp-server-ga-claude-reads-writes-jira-confluence-compass-oauth) では 2026-02 とされている）
 - Gemini Enterprise と Agentspace の名前の変更の公式の告知（二次情報の [Zapier の記事](https://zapier.com/blog/gemini-connectors/) のみ）

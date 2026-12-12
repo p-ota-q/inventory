@@ -13,6 +13,13 @@
       "nav": false
     },
     {
+      "slug": "status",
+      "build": ["{python}", "lab/python/repo-dashboard/dashboard.py", "--out", "{out}"],
+      "title": "リポジトリの様子",
+      "description": "開いている課題と PR、自動で進めている作業の進み具合、見直しどきの文書を 1 枚で見られます。",
+      "category": "ドキュメント"
+    },
+    {
       "slug": "zt-shiftleft-lecture",
       "src": "learning/azure/zt-shiftleft-lecture",
       "title": "ゼロトラストとシフトレフト",
