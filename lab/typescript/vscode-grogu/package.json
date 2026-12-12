@@ -106,9 +106,12 @@
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@types/vscode": "~1.93.0",
-    "@vscode/vsce": "^3.0.0",
+    "@vscode/vsce": "^4.1.1",
     "gifenc": "^1.0.3",
     "typescript": "^5.4.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.12"
   },
   "repository": {
     "type": "git",

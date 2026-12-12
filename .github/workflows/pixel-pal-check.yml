@@ -1,0 +1,38 @@
+name: pixel-pal check
+
+on:
+  pull_request:
+    paths:
+      - "lab/typescript/vscode-grogu/**"
+      - ".github/workflows/pixel-pal-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lab/typescript/vscode-grogu/**"
+      - ".github/workflows/pixel-pal-check.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: lab/typescript/vscode-grogu
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - run: npm ci --ignore-scripts
+      - name: ビルド
+        run: npm run compile
+      - name: パッケージを作れるか確認
+        run: npm run package
+      - name: 依存の既知の脆弱性（報告だけ）
+        continue-on-error: true
+        run: npm audit

@@ -3,7 +3,7 @@
 > **事実のまとめ**。
 > Gemini アプリで選べるモデルと、Google が公式に示している「指示の書き方」を出典つきで並べる。
 > どう使い分けるかの考察は [design/layering.md](../design/layering.md) に分ける。
-> 調べた日: 2026-12-06。
+> 調べた日: 2026-12-06（2026-12-11 に公式のヘルプとリリースノートで見直した）。
 > 書き方の指針は **API 向け**の公式ドキュメント（aistudio.google.com/docs。ai.google.dev から転送される）で、アプリ向けの指針は見つからなかった。
 
 ## まとめ
@@ -55,10 +55,23 @@ Google AI Pro のアカウントで、日本語の Web 版（gemini.google.com�
 | 自動モード | ユーザーのニーズに適応 | 選ばれていた |
 | 日々の暮らしをサポート | 4 Hydrogen | 選べる |
 | 詳細な分析 | 4 Neon | 選べる |
-| コードと複雑な作業 | 4 Carbon | 鍵付き（Ultra のみと見られる） |
+| コードと複雑な作業 | 4 Carbon | 鍵付き（Ultra のみ） |
 
 - 思考レベルを選ぶ項目は無かった（各モデルにカーソルを合わせても出ない）
 - 選んだモデルが次のチャットに引き継がれるかは試していない
+
+### プランごとのモデル（公式のプランのページ）
+
+2026-12-11 に [プラン] で確かめた。
+
+| プラン | アプリで使えるモデル |
+|---|---|
+| AI Plus | 4 Hydrogen |
+| AI Pro | 4 Neon・4 Hydrogen |
+| AI Ultra | 4 Carbon・4 Neon・4 Hydrogen |
+
+- AI Pro でも、検索の AI モードでは 4 Carbon を使える
+- 鍵付きの 4 Carbon が Ultra のみなのは、このページと合う
 
 同じ日の後半に見たときの変化:
 
@@ -73,9 +86,8 @@ Google AI Pro のアカウントで、日本語の Web 版（gemini.google.com�
 ### 二次情報（公式で確かめられていない）
 
 - 2026-11-18 に 4 Neon が出て、AI Pro のピッカーで 4 Argon と古い Pro に置き換わった。
-  4 Carbon は Ultra のみ。
-  無料・AI Plus には Neon が無い。
-  順次展開 [notebookcheck]・[theaiconsultinglab]
+  順次展開 [notebookcheck]・[theaiconsultinglab]・[9to5google]
+- 4 Carbon は 2026-11-10 から Ultra のアプリに出た [9to5google-carbon]
 - ピッカーの表示は「自動」「Everyday help（Hydrogen）」「Deeper analysis（Neon）」「Code & complex work（Carbon）」[theaiconsultinglab]
 - 思考の深さが独立したモードではなく、ピッカーの中の「思考レベル（低・中・高）」になったという報告がある [datapopcorn]・[izzedo]
 - 「自動」では多くの質問が Flash-Lite に回り、難しいものだけ Flash や Pro が使われるという報告がある [techbloat]
@@ -139,7 +151,7 @@ Google AI Pro のアカウントで、日本語の Web 版（gemini.google.com�
 ### API のモデル一覧（2026-12 時点）[models]
 
 - 4 Argon は非推奨。
-  2026-12-15 から 4 Carbon に転送される
+  2026-12-15 から 4 Carbon に転送される（料金は Carbon と同じ）[carbon]
 - 4 Hydrogen は無料枠でも使える。
   日常の作業の既定とされている
 - アプリのリリースノートに無い 3.8 Flash が、API では安定版として載っている
@@ -170,6 +182,9 @@ Google AI Pro のアカウントで、日本語の Web 版（gemini.google.com�
 - [neon] [What's new in Gemini 4 Neon](https://aistudio.google.com/docs/whats-new-gemini-4-neon)
 - [carbon] [What's new in Gemini 4 Carbon](https://aistudio.google.com/docs/whats-new-gemini-4-carbon)
 - [models] [Models](https://aistudio.google.com/docs/models)
+- [プラン] [Google AI のプラン](https://gemini.google/plans/)
+- [9to5google] [Gemini 4 Neon の発表](https://9to5google.com/2026/11/18/gemini-4-neon-announcement/)（二次情報）
+- [9to5google-carbon] [Gemini アプリの 4 Carbon](https://9to5google.com/2026/11/10/gemini-app-4-carbon/)（二次情報）
 - [notebookcheck] [Gemini 4 Neon replaces Argon for Google AI Pro subscribers](https://www.notebookcheck.net/Gemini-4-Neon-replaces-Argon-for-Google-AI-Pro-subscribers.1454281.0.html)（二次情報）
 - [theaiconsultinglab] [Which Gemini Model Should I Use?](https://theaiconsultinglab.com/which-gemini-model-to-use/)（二次情報）
 - [datapopcorn] [Gemini 4 Argon を Pro プランで試す](https://datapopcorn.ai/blog/en/gemini-4-argon-review)（二次情報）

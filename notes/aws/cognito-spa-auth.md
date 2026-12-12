@@ -60,10 +60,12 @@ Amazon Cognito のユーザープールで利用者を認証し、SPA を S3（C
   ID トークンで API を呼ばない
 - **ログアウト時の失効（`RevokeToken`、グローバルサインアウト）はリフレッシュトークンに効く**: API Gateway の JWT オーソライザーのように署名と期限だけを見る検証では、失効させたアクセストークンも期限までは通る。
   **アクセストークンの有効期間を短くする**ことが重要
-- **リフレッシュトークンのローテーション**: 2025 年に追加された（使える機能プランは要確認）。
+- **リフレッシュトークンのローテーション**: 2025-04 に追加された。
+  Essentials プランの機能で、Plus でも使える（[Essentials の機能](https://docs.aws.amazon.com/cognito/latest/developerguide/feature-plans-features-essentials.html)）。
   ブラウザにリフレッシュトークンを持たせるなら有効にする
 - **マネージドログインのセッション**: マネージドログインは自分のドメインにセッションクッキーを持ち、その間は再ログインなしで戻ってこられる。
-  長さは既定で 1 時間程度（要確認）
+  アプリクライアントごとに 0 分〜90 日で決められ、既定は 60 分（[ユーザーのセッションの管理](https://docs.aws.amazon.com/cognito/latest/developerguide/managing-user-sessions.html) の `SSOSession.MaxValidityMinutes`）。
+  0 にすると毎回ログインを求める
 - **AWS WAF**: ユーザープールにも関連付けられる。
   ログインやトークン取得の口に、IP 制限や回数制限を掛けられる
 
@@ -186,13 +188,18 @@ flowchart LR
   ```
 
   メモリに置く場合は、`setItem`・`getItem`・`removeItem`・`clear` を `Map` で実装したものを渡す
-- **有効期間**: アクセストークンは 5〜15 分、リフレッシュトークンは業務に合わせて数時間〜1 日程度にし、ローテーションを有効にする
+- **有効期間**: アクセストークンは 5〜15 分、リフレッシュトークンは業務に合わせて数時間〜1 日程度にし、ローテーションを有効にする。
+  ローテーションで受け取った新しいリフレッシュトークンも、期限は最初のものと同じで延びない（[リフレッシュトークン](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-the-refresh-token.html)）
+- **ローテーションと更新の API**: ローテーションを有効にしたアプリクライアントでは、`InitiateAuth` の `REFRESH_TOKEN_AUTH` で更新できない。
+  トークンエンドポイントか `GetTokensFromRefreshToken` を使う（Amplify の更新処理は `GetTokensFromRefreshToken` を呼んでいる）
 - **ログアウト**: リフレッシュトークンを失効させる（Amplify の `signOut` のグローバルサインアウト）
 - **CSP**: CloudFront のレスポンスヘッダーポリシーで付ける。
   `connect-src` には Cognito のドメインと API のドメインを入れる
 - **API 側**: アクセストークンを受け取り、`token_use`・`client_id`・発行元・期限・スコープを検証する。
   API Gateway なら HTTP API の JWT オーソライザーで検証できる
-- **AWS WAF**: ユーザープールと API に関連付け、ログインの口に回数制限、社内向けなら IP 制限を掛ける
+- **AWS WAF**: ユーザープールと API に関連付け、ログインの口に回数制限、社内向けなら IP 制限を掛ける。
+  ユーザープールの WAF が見るのは、マネージドログインと OAuth のエンドポイント、AWS の資格情報なしで呼ぶ API（`InitiateAuth` など）。
+  どの機能プランでも使える（[ユーザープールに WAF を関連付ける](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-waf.html)）
 
 ## ログイン状態の保持
 
@@ -230,13 +237,16 @@ flowchart LR
 
 ## 確認が必要な点
 
-使う前に、最新のドキュメントか実機で確かめる。
+2026-12 に公式ドキュメントで確かめ、本文に反映した。
 
-- リフレッシュトークンのローテーションを使える機能プランと、猶予期間の設定
-- マネージドログインのセッションの長さ
-- AWS WAF をユーザープールに関連付けたとき、どのエンドポイントが対象になるか
+- リフレッシュトークンのローテーション: 使える機能プランは本文の「押さえておく性質」。
+  古いトークンを残す猶予は 0〜60 秒（`RetryGracePeriodSeconds`）
+- マネージドログインのセッションの長さ: 本文の「押さえておく性質」
+- ユーザープールの AWS WAF の対象: 本文の「A. SPA で完結させる場合の対策」
 
 ## 参考
 
 - [Amazon Cognito: ユーザープールのトークンを使う](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-with-identity-providers.html)
 - [Application Load Balancer でユーザーを認証する](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-authenticate-users.html)
+- [Amazon Cognito: Essentials プランの機能](https://docs.aws.amazon.com/cognito/latest/developerguide/feature-plans-features-essentials.html)
+- [Amazon Cognito: ユーザーのセッションの管理](https://docs.aws.amazon.com/cognito/latest/developerguide/managing-user-sessions.html)
