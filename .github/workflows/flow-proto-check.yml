@@ -9,11 +9,15 @@ on:
   pull_request:
     paths:
       - "lab/typescript/flow-proto/**"
+      # 流れの読み書きの共通部品
+      - "lab/typescript/flow-syntax/**"
       - ".github/workflows/flow-proto-check.yml"
   push:
     branches: [main]
     paths:
       - "lab/typescript/flow-proto/**"
+      # 流れの読み書きの共通部品
+      - "lab/typescript/flow-syntax/**"
       - ".github/workflows/flow-proto-check.yml"
 
 permissions:

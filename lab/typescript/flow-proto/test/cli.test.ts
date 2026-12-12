@@ -96,6 +96,30 @@ describe('runCli', () => {
     expect(err).toContain('上書きしません');
   });
 
+  it('init --from は流れの文字からたたき台を作り、そのまま build できる', () => {
+    const flow = join(dir, 'figma.txt');
+    writeFileSync(flow, '%% figma-flow-sketch\n[*] --> 一覧\n一覧 --> 詳細: 開く\n詳細 --> [back]\n');
+    const file = join(dir, 'from.flow.md');
+    expect(run('init', file, '--from', flow, '--title', '貸し出し')).toBe(0);
+    expect(out).toContain('画面 2・つながり 2');
+    const md = readFileSync(file, 'utf8');
+    expect(md).toContain('# 貸し出し\n');
+    expect(md).toContain('## 一覧\n\n(開く)\n');
+    expect(run('check', file, '--strict')).toBe(0);
+    expect(run('build', file)).toBe(0);
+    expect(existsSync(join(dir, 'from.html'))).toBe(true);
+  });
+
+  it('init --from は読めない行があれば作らない', () => {
+    const flow = join(dir, 'bad.txt');
+    writeFileSync(flow, '[*] --> A\nA -->\n');
+    const file = join(dir, 'bad.flow.md');
+    expect(run('init', file, '--from', flow)).toBe(1);
+    expect(err).toContain(`${flow}:2: エラー: 矢印の後に画面の名前がありません`);
+    expect(existsSync(file)).toBe(false);
+    expect(run('init', file, '--from', join(dir, 'none.txt'))).toBe(1);
+  });
+
   it('使い方の間違い', () => {
     expect(run()).toBe(2);
     expect(run('--help')).toBe(0);

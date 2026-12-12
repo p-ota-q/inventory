@@ -1,6 +1,6 @@
 // プラグインの画面（iframe の中で動く）。本体（code.ts）とはメッセージでやりとりする。
 
-import { parseFlow } from './flow';
+import { parseFlowSource } from './flow';
 import type { ParseIssue } from './flow';
 import type { PluginToUi, UiToPlugin } from './messages';
 import { isPresetName } from './layout';
@@ -55,8 +55,10 @@ function showIssues(issues: ParseIssue[]): void {
 }
 
 function refreshPreview(): void {
-  const { flow, issues } = parseFlow(input.value);
-  summary.textContent = `画面 ${flow.screens.length} 個・つながり ${flow.links.length} 個`;
+  const { flow, issues, fenced } = parseFlowSource(input.value);
+  // flow-proto の .flow.md を貼ったときは、流れのコードブロックだけを読む
+  const from = fenced ? '（.flow.md の流れのコードブロックから）' : '';
+  summary.textContent = `画面 ${flow.screens.length} 個・つながり ${flow.links.length} 個${from}`;
   showIssues(issues);
 }
 

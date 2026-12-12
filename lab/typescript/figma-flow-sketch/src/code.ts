@@ -1,7 +1,7 @@
 // Figma の中で動く本体。画面（ui.html）からの指示で、ワイヤーを作る・つながりを書き出す。
 // 外部とは通信しない（manifest の networkAccess も none）。
 
-import { displayLabel, parseFlow, toFlowText, toJson, toMermaid } from './flow';
+import { displayLabel, parseFlowSource, toFlowText, toJson, toMermaid } from './flow';
 import type { Flow, FlowLink } from './flow';
 import { SCREEN_PRESETS, isPresetName, layoutFlow } from './layout';
 import type { ScreenSize } from './layout';
@@ -148,7 +148,8 @@ function overlaySize(size: ScreenSize): ScreenSize {
 }
 
 async function generate(text: string, size: ScreenSize): Promise<void> {
-  const { flow, issues } = parseFlow(text);
+  // flow-proto の .flow.md をそのまま貼っても、流れのコードブロックだけを読む
+  const { flow, issues } = parseFlowSource(text);
   if (flow.screens.length === 0) {
     post({ type: 'error', message: '画面が 1 つも読めませんでした', issues });
     return;

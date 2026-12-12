@@ -13,11 +13,13 @@ HTML は自分で書かない。
 
 ## 手順
 
-1. 書き方を読む: `${CLAUDE_PLUGIN_ROOT}/docs/format.md`
+1. 書き方を読む: `${CLAUDE_PLUGIN_ROOT}/../flow-syntax/docs/format.md`（Figma のプラグインと共通）
 2. 材料を読み、画面と流れを決める。
    画面は 3〜8 枚ほどにとどめ、流れと分岐を先に決める
 3. `<名前>.flow.md` を書く。
-   場所の指定がなければ、作業しているフォルダーの `prototypes/` に置く
+   場所の指定がなければ、作業しているフォルダーの `prototypes/` に置く。
+   Figma（Flow Sketch）から書き出した流れを渡されたら、先にたたき台を作り、画面の中身を書き足す。
+   たたき台は `node "${CLAUDE_PLUGIN_ROOT}/src/cli.ts" init <ファイル> --from <流れ>` で作る
 4. 調べる: `node "${CLAUDE_PLUGIN_ROOT}/src/cli.ts" check <ファイル>`。
    エラーと注意を直す。
    情報（行き止まり・中身なし）は、意図したものなら残してよい
