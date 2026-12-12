@@ -3,7 +3,7 @@
 > **事実のまとめ**。
 > 製品・発表・報道を出典つきで並べる。
 > 筆者の推測・考察は入れない（考察は [design/](../design/) に分ける）。
-> 調べた日: 2026-12-08。
+> 調べた日: 2026-12-08（2026-12-11 に公式の情報で見直した）。
 > 比較記事の多くは競合するベンダーが書いたもので、相手の評価には偏りがありうる
 
 ## まとめ
@@ -86,7 +86,7 @@
 
 - DX の買収: 2025-09-18 に発表、約 10 億ドル（現金と譲渡制限付き株式）。
   DX の顧客のほとんどは、すでに Atlassian の顧客だった。
-  完了の日付は資料によって違う（2025-10 とする報道がある）（[SiliconANGLE](https://siliconangle.com/2025/09/18/atlassian-acquires-developer-productivity-startup-dx-1b/)、[Nasdaq のプレスリリース](https://www.nasdaq.com/press-release/atlassian-completes-acquisition-dx-advancing-engineering-intelligence-enterprises)）
+  買収の完了は 2025-11-10 に Atlassian が発表した（[SiliconANGLE](https://siliconangle.com/2025/09/18/atlassian-acquires-developer-productivity-startup-dx-1b/)、[完了のプレスリリース](https://www.nasdaq.com/press-release/atlassian-completes-acquisition-dx-advancing-engineering-intelligence-enterprises)）
 
 ---
 

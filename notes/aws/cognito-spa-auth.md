@@ -60,10 +60,12 @@ Amazon Cognito のユーザープールで利用者を認証し、SPA を S3（C
   ID トークンで API を呼ばない
 - **ログアウト時の失効（`RevokeToken`、グローバルサインアウト）はリフレッシュトークンに効く**: API Gateway の JWT オーソライザーのように署名と期限だけを見る検証では、失効させたアクセストークンも期限までは通る。
   **アクセストークンの有効期間を短くする**ことが重要
-- **リフレッシュトークンのローテーション**: 2025 年に追加された（使える機能プランは要確認）。
+- **リフレッシュトークンのローテーション**: 2025-04 に追加された。
+  Essentials プランの機能で、Plus でも使える（[Essentials の機能](https://docs.aws.amazon.com/cognito/latest/developerguide/feature-plans-features-essentials.html)）。
   ブラウザにリフレッシュトークンを持たせるなら有効にする
 - **マネージドログインのセッション**: マネージドログインは自分のドメインにセッションクッキーを持ち、その間は再ログインなしで戻ってこられる。
-  長さは既定で 1 時間程度（要確認）
+  アプリクライアントごとに 0 分〜90 日で決められ、既定は 60 分（[ユーザーのセッションの管理](https://docs.aws.amazon.com/cognito/latest/developerguide/managing-user-sessions.html) の `SSOSession.MaxValidityMinutes`）。
+  0 にすると毎回ログインを求める
 - **AWS WAF**: ユーザープールにも関連付けられる。
   ログインやトークン取得の口に、IP 制限や回数制限を掛けられる
 
@@ -246,3 +248,5 @@ flowchart LR
 
 - [Amazon Cognito: ユーザープールのトークンを使う](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-with-identity-providers.html)
 - [Application Load Balancer でユーザーを認証する](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-authenticate-users.html)
+- [Amazon Cognito: Essentials プランの機能](https://docs.aws.amazon.com/cognito/latest/developerguide/feature-plans-features-essentials.html)
+- [Amazon Cognito: ユーザーのセッションの管理](https://docs.aws.amazon.com/cognito/latest/developerguide/managing-user-sessions.html)
