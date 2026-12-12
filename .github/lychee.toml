@@ -1,0 +1,51 @@
+# 週 1 回のリンク切れチェック（.github/workflows/link-check.yml）で lychee が読む設定。
+# 書ける項目は lychee の lychee.example.toml（lycheeverse/lychee）にある。
+# 調べるのは外部のリンクだけ。リポジトリの中のリンク（ファイル・見出し）は docs-check が調べる。
+
+#############################  何を調べるか  #############################
+
+# http と https のリンクだけを調べる（相対パスや mailto は調べない）
+scheme = ["https", "http"]
+
+# コードブロックの中の URL は、見本やプレースホルダーが多いので調べない（lychee の既定）
+include_verbatim = false
+
+# localhost・127.0.0.1・社内の IP は調べない
+exclude_all_private = true
+
+# わざと危なく書いた見本（config-scan の samples）は調べない
+exclude_path = [
+    '(^|/)lab/config-scan/samples/',
+    '(^|/)node_modules/',
+]
+
+# 調べない URL（正規表現）。足すときは、なぜ除くかを 1 行添える
+exclude = [
+    # 見本のドメイン（example.com・api.example.com・evil.example など）
+    '^https?://([^/]*\.)?example(\.(com|net|org))?(:\d+)?([/?#]|$)',
+    # 文書の中のプレースホルダー（実在しないか、持ち主ごとに違うもの）
+    '^https?://([^/]*\.)?(yourapp\.com|your-apim\.azure-api\.net|example-api\.net|external-api\.com|attacker\.com)',
+    '^https?://[ab]\.cloudfront\.net',
+    # API や MCP の入り口。ブラウザーで開くページではない
+    '^https?://api\.(github|figma|githubcopilot)\.com',
+    '^https?://mcp\.(figma|atlassian)\.com',
+    # ログインが要る所。外からは開けないのが正しい
+    '^https?://(login\.microsoftonline\.com|account\.microsoft\.com)',
+    '^https?://claude\.ai/',
+]
+
+#############################  どう問い合わせるか  #############################
+
+# 相手に負荷をかけないように、並列を少なくする
+max_concurrency = 8
+host_concurrency = 2
+host_request_interval = "300ms"
+
+# 一時的な失敗のためのリトライは少なめ
+max_retries = 2
+retry_wait_time = 5
+timeout = 20
+max_redirects = 10
+
+# 2xx は正常。429（問い合わせが多すぎる）は相手の都合なので、リンク切れには数えない
+accept = ["200..=299", "429"]
