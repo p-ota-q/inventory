@@ -26,6 +26,7 @@ notes/
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
 ├── prompt/             # AI に渡すプロンプトの下書き
+├── security-scanning/  # 構成まで含めたセキュリティ検査（IaC・依存・鍵・CI の OSS）
 ├── testing/            # テストの考え方・E2E・CI（AI エージェント時代）
 ├── upstream-prototyping/  # AI 時代の上流工程とプロトタイプ（事例・得意先との会議・案）
 ├── web-security/       # Web セキュリティ・認証の基礎
@@ -114,6 +115,16 @@ Figma でプロトタイプを作ることを考えるための下調べ。
 
 - [AppService_アクセストークン.md](prompt/AppService_アクセストークン.md): App Service（Easy Auth）のトークンを API Management で検証する Vue アプリを、`lab/` に作らせるプロンプト
 - [デザインシステム.md](prompt/デザインシステム.md): （未記入）
+
+### security-scanning/ — 構成まで含めたセキュリティ検査
+
+依存・コンテナ・IaC・クラウドの設定・鍵・CI の設定を検査する OSS の比較と選び方。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [security-scanning/README.md](security-scanning/README.md)、動かせる形は [lab/config-scan](../lab/config-scan/README.md)。
+
+- [facts/tools.md](security-scanning/facts/tools.md): 事実: 道具ごとのライセンス・版・見るものの表（Trivy・Checkov・KICS・Semgrep・OSV-Scanner・gitleaks・zizmor・Prowler など）
+- [facts/supply-chain-incidents.md](security-scanning/facts/supply-chain-incidents.md): 事実: 2026 年に検査の道具が乗っ取られた事件（Trivy・KICS）
+- [design/minimal-set.md](security-scanning/design/minimal-set.md): 考察: 一人で使う最小の組み合わせ・入れる順番・道具そのものを守る
 
 ### testing/ — テスト（AI エージェント時代のテスト設計）
 
