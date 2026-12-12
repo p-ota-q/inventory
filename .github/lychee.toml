@@ -32,6 +32,15 @@ exclude = [
     # ログインが要る所。外からは開けないのが正しい
     '^https?://(login\.microsoftonline\.com|account\.microsoft\.com)',
     '^https?://claude\.ai/',
+    # ボット対策で、自動の問い合わせに 403 を返すサイト（2026-12 の初回の実行で確かめた）
+    '^https?://(www\.)?npmjs\.com/',
+    '^https?://([^/]*\.)?medium\.com/',
+    '^https?://([^/]*\.)?substack\.com/',
+    '^https?://codezine\.jp/',
+    '^https?://analyticsindiamag\.com/',
+    '^https?://(cacm|queue)\.acm\.org/',
+    '^https?://portal\.fis\.tum\.de/',
+    '^https?://support\.parsec\.app/',
 ]
 
 #############################  どう問い合わせるか  #############################
@@ -46,6 +55,9 @@ max_retries = 2
 retry_wait_time = 5
 timeout = 20
 max_redirects = 10
+
+# ページとして問い合わせる（Accept が無いと 406 を返すサイトがある）
+header = { "accept" = "text/html,application/xhtml+xml,*/*;q=0.8" }
 
 # 2xx は正常。429（問い合わせが多すぎる）は相手の都合なので、リンク切れには数えない
 accept = ["200..=299", "429"]
