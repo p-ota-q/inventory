@@ -110,6 +110,20 @@ npx vsce ls --no-dependencies
 npm run package
 ```
 
+パッケージ化に使う `@vscode/vsce` は v4 以降で Node.js 22 以降が必要です。
+
+## 依存の脆弱性
+
+依存はすべて開発用（`devDependencies`）で、配布する `.vsix` には入りません（`--no-dependencies`）。
+
+```sh
+npm audit
+```
+
+`package.json` の `overrides` で、`@vscode/vsce` が使う `minimatch` を直った版（v11）に上げています。
+`@vscode/vsce` 自体が直った版を使うようになったら、`overrides` を消します。
+CI（`.github/workflows/pixel-pal-check.yml`）でビルド・パッケージ化・`npm audit` を確かめます（`npm audit` は報告だけ）。
+
 `pixel-pal-<版>.vsix` ができます。
 次のコマンドで、マーケットプレイスを通さずにインストールできます。
 
