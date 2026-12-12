@@ -104,11 +104,11 @@
     "demo": "node scripts/make-demo-gif.js"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "@types/vscode": "~1.93.0",
+    "@types/node": "^26.6.11",
+    "@types/vscode": "~1.146.0",
     "@vscode/vsce": "^4.1.1",
     "gifenc": "^1.0.3",
-    "typescript": "^5.4.0"
+    "typescript": "^7.0.2"
   },
   "overrides": {
     "minimatch": "^11.0.12"
