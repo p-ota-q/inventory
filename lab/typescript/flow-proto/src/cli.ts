@@ -5,6 +5,7 @@
 //   node src/cli.ts check  <ファイル.flow.md> [--strict]
 //   node src/cli.ts scenarios <ファイル.flow.md> [-o 出力.md]
 //   node src/cli.ts init   [ファイル.flow.md]
+//   node src/cli.ts gallery <フォルダー> -o <出力フォルダー> [--strict] [--source-base URL] [--home URL]
 
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -13,6 +14,7 @@ import { parseArgs } from 'node:util';
 
 import { checkSpec, formatFindings } from './check.ts';
 import type { Finding } from './check.ts';
+import { readEntries, writeGallery } from './gallery.ts';
 import { renderHtml } from './render.ts';
 import type { Frame } from './render.ts';
 import { toScenarios } from './scenarios.ts';
@@ -26,7 +28,10 @@ const USAGE = `使い方:
   flow-proto scenarios <ファイル.flow.md> [-o 出力.md]
       つながりごとの Given / When / Then のたたき台を書き出す（出力を省くと画面に出す）
   flow-proto init [ファイル.flow.md]
-      書き方の見本を置く（既定は prototype.flow.md。あれば上書きしない）`;
+      書き方の見本を置く（既定は prototype.flow.md。あれば上書きしない）
+  flow-proto gallery <フォルダー> -o <出力フォルダー> [--strict] [--source-base URL] [--home URL]
+      フォルダーの *.flow.md を全部 HTML にし、一覧のページ（index.html）を作る
+      （エラーがあれば作らない。--strict か環境変数 SITE_STRICT=1 なら注意でも作らない）`;
 
 export interface CliIo {
   stdout: (text: string) => void;
@@ -49,6 +54,8 @@ export function runCli(argv: string[], io: CliIo = defaultIo): number {
         out: { type: 'string', short: 'o' },
         frame: { type: 'string' },
         strict: { type: 'boolean' },
+        'source-base': { type: 'string' },
+        home: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -72,6 +79,10 @@ export function runCli(argv: string[], io: CliIo = defaultIo): number {
     writeFileSync(target, readExample(), 'utf8');
     io.stdout(`${target} に見本を置きました\n`);
     return 0;
+  }
+
+  if (command === 'gallery') {
+    return runGallery(file, values, io);
   }
 
   if (!['build', 'check', 'scenarios'].includes(command)) {
@@ -131,6 +142,44 @@ export function runCli(argv: string[], io: CliIo = defaultIo): number {
     io.stderr(`${formatFindings(file, warnings)}\n`);
   }
   io.stdout(`${out} を作りました（画面 ${spec.flow.screens.length}・つながり ${spec.flow.links.length}）\n`);
+  return 0;
+}
+
+function runGallery(
+  dir: string | undefined,
+  values: { out?: string; strict?: boolean; 'source-base'?: string; home?: string },
+  io: CliIo,
+): number {
+  if (dir === undefined || values.out === undefined) {
+    io.stderr(`フォルダーと -o（出力先）を指定してください\n\n${USAGE}\n`);
+    return 2;
+  }
+  let entries;
+  try {
+    entries = readEntries(dir);
+  } catch (error) {
+    io.stderr(`${(error as Error).message}\n`);
+    return 1;
+  }
+  if (entries.length === 0) {
+    io.stderr(`${dir} に .flow.md がありません\n`);
+    return 1;
+  }
+  const strict = values.strict === true || process.env.SITE_STRICT === '1';
+  let failed = false;
+  for (const entry of entries) {
+    const bad = entry.findings.filter((f) => f.level === 'error' || (strict && f.level === 'warning'));
+    if (bad.length > 0) {
+      io.stderr(`${formatFindings(join(dir, entry.file), bad)}\n`);
+      failed = true;
+    }
+  }
+  if (failed) {
+    io.stderr('直す所があるので、一覧を作りませんでした\n');
+    return 1;
+  }
+  const result = writeGallery(entries, values.out, { sourceBase: values['source-base'], homeHref: values.home });
+  io.stdout(`${values.out} に見本 ${entries.length} 件と一覧を作りました（ファイル ${result.files.length}）\n`);
   return 0;
 }
 
