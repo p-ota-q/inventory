@@ -108,5 +108,30 @@ class RenderTest(unittest.TestCase):
             self.assertIn("| 道具 | 件数 |", out.read_text(encoding="utf-8"))
 
 
+class AnnotationsTest(unittest.TestCase):
+    def test_only_changed_files_heaviest_first(self) -> None:
+        findings = [
+            summarize.Finding("semgrep", "note", "R3", "lab/a.py:9", "low"),
+            summarize.Finding("trivy", "error", "R1", "lab/a.py:2", "high"),
+            summarize.Finding("trivy", "error", "R2", "lab/other.py:1", "not changed"),
+        ]
+        lines = summarize.annotations(findings, {"lab/a.py"})
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(lines[0].startswith("::warning file=lab/a.py,line=2,title=config-scan trivy"))
+        self.assertTrue(lines[0].endswith("::high"))
+        self.assertTrue(lines[1].startswith("::notice file=lab/a.py,line=9,"))
+
+    def test_text_cannot_start_another_command(self) -> None:
+        findings = [summarize.Finding("x", "warning", "a,b:c", "lab/a.py:1", "m %\n::error::boom")]
+        (line,) = summarize.annotations(findings, {"lab/a.py"})
+        self.assertEqual(line.count("\n"), 0)
+        self.assertIn("a%2Cb%3Ac", line)
+        self.assertIn("m %25", line)
+
+    def test_limit_per_kind(self) -> None:
+        findings = [summarize.Finding("x", "warning", "R", f"lab/a.py:{i}", "m") for i in range(1, 20)]
+        self.assertEqual(len(summarize.annotations(findings, {"lab/a.py"}, limit=10)), 10)
+
+
 if __name__ == "__main__":
     unittest.main()

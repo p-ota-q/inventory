@@ -1,13 +1,74 @@
 version: 2
+
+# 依存と、ワークフローで SHA に固定したアクションの更新 PR を、Dependabot に出してもらう。
+#   - 種類ごとに、まとめて 1 本の PR にする（groups）
+#   - 出て 7 日たたない版は入れない（cooldown）。乗っ取られた版がすぐ消されることが多いため
+#     （notes/security-scanning/facts/supply-chain-incidents.md）
+#   - PR のブランチでも docs-check・config-scan などが動くので、通れば取り込んでよい
+#   - 週 1 回は、月曜 09:00（日本時間）。config-scan の週 1 回の検査と同じ時刻
+
 updates:
-  # ドキュメントサイト（site/docs）の npm パッケージ。月に 1 回、まとめて 1 つの PR にする。
-  # PR のブランチでも docs-check が動くので、通れば取り込んでよい。
+  # ワークフローのアクション。SHA で固定していても、Dependabot が新しい版の SHA に上げ、版のコメントも書き換える
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # ドキュメントサイト（site/docs）の npm パッケージ。月に 1 回でよい
   - package-ecosystem: npm
     directory: /site/docs
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "chore(site/docs)"
     groups:
       docs-site:
+        patterns: ["*"]
+
+  # lab/ のうち、ロックファイルを持つ npm のもの。lab/ にロックファイルのある npm のものを足したら、ここにも足す
+  - package-ecosystem: npm
+    directories:
+      - /lab/typescript/vscode-grogu
+      - /lab/typescript/figma-flow-sketch
+      - /lab/typescript/flow-proto
+      - /lab/g2-watch-remote/hub
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(lab)"
+    groups:
+      lab-npm:
+        patterns: ["*"]
+
+  # idol-tracker の収集の Python パッケージ
+  - package-ecosystem: pip
+    directory: /apps/idol-tracker/pipeline
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(apps/idol-tracker)"
+    groups:
+      idol-tracker-pip:
         patterns: ["*"]
