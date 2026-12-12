@@ -25,6 +25,18 @@
       "title": "推し年表",
       "description": "アイドルのプロフィールと活動記録を、出典つきの表と年表で見るための個人用サイト。",
       "category": "アプリ"
+    },
+    {
+      "slug": "flow-proto",
+      "build": [
+        "node", "lab/typescript/flow-proto/src/cli.ts", "gallery", "lab/typescript/flow-proto/examples", "-o", "{out}",
+        "--source-base", "https://github.com/p-ota-q/inventory/blob/main/lab/typescript/flow-proto/examples/",
+        "--home", "../"
+      ],
+      "title": "flow-proto の見本",
+      "description": "画面の流れを書いた Markdown から作った、ボタンで画面を移れるワイヤーのプロトタイプ。スマホでも触れます。",
+      "category": "道具の見本",
+      "nav": false
     }
   ]
 }

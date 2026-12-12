@@ -83,7 +83,7 @@
 4. 自作の道具を考える: [Figma で作るか、自作の道具を持つか](../../notes/upstream-prototyping/design/in-house-vs-figma.md)
 5. Figma で作るなら: [Figma のプロトタイプの機能](../../notes/figma/facts/prototyping.md)・[プランと料金](../../notes/figma/facts/plans-and-pricing.md)
 6. 画面の流れだけ先に作るなら: [Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（流れの文字から Figma のワイヤーとつながりを作るプラグイン）
-7. Figma を使わずに動く画面を見せるなら: [flow-proto](../../lab/typescript/flow-proto/README.md)（同じ流れの文字から、クリックで画面を移れる HTML を 1 ファイルで作る）
+7. Figma を使わずに動く画面を見せるなら: [flow-proto](../../lab/typescript/flow-proto/README.md)（同じ流れの文字から、クリックで画面を移れる HTML を 1 ファイルで作る。[見本](https://p-ota-q.github.io/inventory/flow-proto/)はスマホでも触れる）
 
 ### 職場で情報を見つけやすくしたい
 

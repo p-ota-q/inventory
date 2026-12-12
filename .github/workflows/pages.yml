@@ -7,6 +7,7 @@ name: pages
 #   /docs/                    ← ドキュメントサイト（site/docs/build.py が Markdown から生成）
 #   /zt-shiftleft-lecture/    ← learning/azure/zt-shiftleft-lecture
 #   /idol-tracker/            ← apps/idol-tracker/docs
+#   /flow-proto/              ← lab/typescript/flow-proto の見本（examples/ から gallery で作る）
 # main に push するたびに必ず組み立て直す（対象のフォルダの一覧を、ここに手で書いて保つ必要はない）。
 # 同じコミットからは同じサイトができるので、何度動かしても、やり直しても結果は変わらない。
 # リンク切れがあっても配信は止めない（見つけるのは docs-check.yml）。
