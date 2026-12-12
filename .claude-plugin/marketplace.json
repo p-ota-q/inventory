@@ -1,0 +1,14 @@
+{
+  "name": "ota-inventory",
+  "description": "p-ota-q/inventory で作った Claude Code のプラグイン",
+  "owner": {
+    "name": "p-ota-q"
+  },
+  "plugins": [
+    {
+      "name": "flow-proto",
+      "source": "./lab/typescript/flow-proto",
+      "category": "prototyping"
+    }
+  ]
+}

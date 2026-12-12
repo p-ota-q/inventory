@@ -31,6 +31,10 @@
 export * from '../../flow-syntax/src/flow.ts';
 ```
 
+flow-proto だけは、Claude Code のプラグインとして入れたときにこのフォルダーが見えなくなるので、写し（`flow-proto/vendor/flow-syntax/`）から読む。
+ここを直したら、flow-proto で `npm run sync-syntax` を動かして写しも直す。
+忘れると、flow-proto のテストが失敗して知らせる。
+
 - npm の workspaces は使っていない。
   相対の import にすると、esbuild（Flow Sketch）と Node の型の取り除き（flow-proto）の両方がそのまま読める
 - Flow Sketch の `tsconfig` は、`.ts` 付きの import を読むため `allowImportingTsExtensions` にしている
