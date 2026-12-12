@@ -26,6 +26,7 @@
 - [オリジン・クッキー・CORS・CSRF](../../notes/web-security/origin-cookie-cors-csrf.md)
 - [SPA のトークンの置き場所](../../notes/web-security/spa-token-storage.md) — XSS 以外の漏れ方も含めて
 - [セキュリティガイド](../../lab/AppService_AcceccToken/docs/security-guide.md)・[アクセストークンの扱い方の比較](../../lab/AppService_AcceccToken/docs/implementation-comparison.md)（Easy Auth の検証から）
+- [構成まで含めたセキュリティ検査](../../notes/security-scanning/README.md) — IaC・依存・鍵・CI の設定を見る OSS の選び方と、[動かせる形](../../lab/config-scan/README.md)
 
 ### AI にコードを書かせるときのテストを決めたい
 
@@ -88,6 +89,7 @@
 ### 職場で情報を見つけやすくしたい
 
 - [解決策の一覧](../../notes/cross-tool-knowledge/design/solutions.md) → [始め方](../../notes/cross-tool-knowledge/design/getting-started.md)
+- 全体を一目で見る道具を選ぶ: [情報を俯瞰するダッシュボードの OSS](../../notes/dashboard-oss/comparison.md)（作った例: [リポジトリの様子](../../lab/python/repo-dashboard/README.md)）
 
 ### 作ったもの・書いたものを見る
 

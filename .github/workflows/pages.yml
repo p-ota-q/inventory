@@ -5,11 +5,12 @@ name: pages
 # ホームと共通ナビを付けて、1つのアーティファクトとして Pages に配信する。
 #   /                         ← ホーム（site/home.html から生成）
 #   /docs/                    ← ドキュメントサイト（site/docs/build.py が Markdown から生成）
+#   /status/                  ← リポジトリの様子（lab/python/repo-dashboard/dashboard.py が生成）
 #   /zt-shiftleft-lecture/    ← learning/azure/zt-shiftleft-lecture
 #   /idol-tracker/            ← apps/idol-tracker/docs
 #   /flow-proto/              ← lab/typescript/flow-proto の見本（examples/ から gallery で作る）
 # main に push するたびに必ず組み立て直す（対象のフォルダの一覧を、ここに手で書いて保つ必要はない）。
-# 同じコミットからは同じサイトができるので、何度動かしても、やり直しても結果は変わらない。
+# 同じコミットからは同じサイトができるので、何度動かしても、やり直しても結果は変わらない（/status/ の課題と PR、ホームの更新日時を除く）。
 # リンク切れがあっても配信は止めない（見つけるのは docs-check.yml）。
 # Settings → Pages → Source を「GitHub Actions」にしておくこと。
 # （configure-pages の enablement での自動有効化は GITHUB_TOKEN の権限では不可）
@@ -17,10 +18,16 @@ name: pages
 on:
   push:
     branches: [main]
+  # リポジトリの様子（/status/）の課題と PR を、push が無い日も新しくする（毎朝 6 時・日本時間）
+  schedule:
+    - cron: "0 21 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  # リポジトリの様子（/status/）が、開いている課題と PR を読むため
+  issues: read
+  pull-requests: read
   pages: write
   id-token: write
 
@@ -36,21 +43,25 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           # 各ページの最終更新日を Git の履歴から出すため、履歴をすべて取る
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: site/docs/package-lock.json
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - name: サイトを組み立てる
         # npm のパッケージは build.py が package-lock.json のとおりに入れる
+        # GITHUB_TOKEN はリポジトリの様子（/status/）が公開の課題と PR を読むのに使う
         run: python3 site/build.py --out _site
-      - uses: actions/upload-pages-artifact@v3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: _site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
