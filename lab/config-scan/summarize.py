@@ -96,6 +96,11 @@ def annotations(findings: list[Finding], changed: set[str], limit: int = ANNOTAT
     return picked["warning"] + picked["notice"]
 
 
+def count_high(findings: list[Finding], exclude: list[str]) -> int:
+    """「高」（error）の件数。exclude の道具は数えない。"""
+    return sum(1 for f in findings if f.level == "error" and f.tool not in exclude)
+
+
 def rule_levels(run: dict) -> dict[str, str]:
     """ルールの既定の level（結果に level が無いときに使う）。"""
     levels: dict[str, str] = {}
@@ -176,7 +181,7 @@ def render(
     out.append("")
     out.append(f"対象: `{clean(target)}`（{now}）")
     out.append("")
-    out.append("見つかっても CI は落とさない（報告だけ）。")
+    out.append("CI の lab/ の検査は、「高」が 1 件でもあると落とす（Checkov は数えない）。")
     out.append("重さは SARIF の level（error=高・warning=中・note=低）。")
     out.append("")
 
@@ -236,6 +241,16 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="このファイルに書いたパス（1 行に 1 つ）にある指摘を、GitHub Actions の注釈として書く",
     )
+    parser.add_argument(
+        "--high-count",
+        type=Path,
+        help="「高」（SARIF の error）の件数を、このファイルに書く（--high-exclude の道具は数えない）",
+    )
+    parser.add_argument(
+        "--high-exclude",
+        default="",
+        help="「高」を数えない道具（空白で区切る。例: checkov）",
+    )
     args = parser.parse_args(argv)
 
     findings: list[Finding] = []
@@ -259,6 +274,10 @@ def main(argv: list[str] | None = None) -> int:
         render(args.target, findings, versions, tools, failed, args.skipped.split(), args.limit),
         encoding="utf-8",
     )
+    if args.high_count:
+        args.high_count.write_text(
+            f"{count_high(findings, args.high_exclude.split())}\n", encoding="utf-8"
+        )
     if args.annotate and args.annotate.is_file():
         changed = {
             line.strip().removeprefix("./")
