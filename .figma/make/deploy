@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+npx vite build
+test -f dist/index.html
+figma make deploy --build-dir dist
