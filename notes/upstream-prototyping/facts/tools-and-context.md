@@ -43,8 +43,9 @@
     手元のデザインに見た目を寄せきれないという声もある
   - 出典: [figma/facts/products.md](../../figma/facts/products.md#figma-make)
 - **code layers（Figma）**
-  - 入力: Web ページ・デザインのフレーム・GitHub のリポジトリ・プロンプト
-  - 出力: キャンバスの上のコード
+  - 入力: Web ページ・デザインのフレーム・GitHub のリポジトリ・手元のフォルダー・プロンプト・MCP
+  - 出力: キャンバスの上のコード。
+    複製して別案を作り、Extract designs でふつうのレイヤーに戻せる
   - 既存のデザインシステム・コード: **GitHub のリポジトリから始められる**
   - 出典: [figma/facts/products.md](../../figma/facts/products.md#code-layers)
 - **Claude Design**

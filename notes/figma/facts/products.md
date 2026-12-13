@@ -163,14 +163,25 @@ flowchart LR
 - **何か**: キャンバスの上でコードを扱うレイヤー。
   Figma Make の仕組みで動く。
   案を出す・比べる・チームで話すのに使う
-- **始め方**: Web ページから取り込む（Chrome の拡張機能）・デザインのフレームから・つないだ GitHub のリポジトリから・プロンプトから
+- **始め方**: Web ページから取り込む（Chrome の拡張機能）・デザインのフレームから・つないだ GitHub のリポジトリから・手元のフォルダーから・プロンプトから
+- **フレームから**: フレームを選んで Code → Build selection。
+  プロトタイプの矢印をつないでおくと、エージェントが動きを作りやすい。
+  複数のフレームをまとめて選べる
+- **MCP から**: AI エージェントに取り込みを頼める。
+  Full 席が要り、10 分以上かかることがある。
+  取り込み自体はクレジットを使わず、そのあとのエージェントの変更は使う
+- **別案と戻し方**: 複製して並べて比べられる。
+  エージェントに 2 つの案をまぜてもらえる。
+  Extract designs でふつうのレイヤーに戻し、直してから戻せる
+- **見せ方**: Play で動かせる。
+  複数の code layer をまとめて Play できる
 - **GitHub**: リポジトリから取り込み、変更をつないだリポジトリに戻せる（二次情報）
 - **状態**: Config 2026（2026-06）で「近日」として発表。
   Config India 2026（2026-10-15）で全プランのオープンβ
 - **クレジット**: 有料プランでは 2026-11-04 まで無料。
   今は AI クレジットを使う
 
-- 出典: [What's new from Config India 2026](https://help.figma.com/hc/en-us/articles/43663368947863-What-s-new-from-Config-India-2026)、[Figma Deepens Investment in India](https://www.figma.com/blog/figma-deepens-investment-in-india/)、
+- 出典: [Code layers in Figma Design](https://help.figma.com/hc/en-us/articles/44193259600535-Code-layers-in-Figma-Design)（2026-12-13 に確かめた）、[What's new from Config India 2026](https://help.figma.com/hc/en-us/articles/43663368947863-What-s-new-from-Config-India-2026)、[Figma Deepens Investment in India](https://www.figma.com/blog/figma-deepens-investment-in-india/)、
   GitHub に戻す点は [Figma Config 2026 Recap（dragdropship）](https://dragdropship.com/blog/figma-config-2026-what-it-actually-means-for-no-code-and-the-web)
 
 ### Figma Sites
