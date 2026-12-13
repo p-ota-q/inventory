@@ -35,6 +35,8 @@ Figma の料金や機能は [figma/](../figma/) にある。
 - **基本の形**（考察）: Figma のデザイン → Claude Code が MCP でデザイン・部品・API の仕様・業務の知識を読む
   → 既存のリポジトリの中で本物の部品とダミーデータで組む
   → 会議 → 議事録から直す → 決まったことを仕様とテストへ
+- **会議の前に code layers で動かす**（考察）: Make はゼロからの案出し、code layers はデザインの上で動かして得意先に見せる、Claude Code は本物の部品で組む。
+  架空の画面で試した結果も書いた
 - **会社の条件は 6 つの問いで見て、9 つの型ごとに組み合わせを示した**（考察）。
   URL を渡せない会社でも、画面共有・対面・録画・PDF・単一の HTML ファイル・得意先の環境に置く、などの見せ方がある
 
@@ -58,8 +60,9 @@ flowchart LR
 3. 自分の現場の道具と共有のルールから探す: [使える道具と共有のルールごとの進め方](design/by-environment.md)
 4. 案を見る: [できることの案（50 個）](design/ideas.md)
 5. 会社の型に当てはめる: [会社の条件ごとの選び方・始め方・落とし穴](design/choosing-by-company.md)
-6. 自作の道具を考える: [自作の道具の事例](facts/in-house-tools.md) → [Figma で作るか、自作の道具を持つか](design/in-house-vs-figma.md)
-7. 出典を確かめる: [参考文献](references.md)
+6. 機能ごとの会議の前に動かす: [会議の前に code layers で動かす](design/code-layers-refinement.md)
+7. 自作の道具を考える: [自作の道具の事例](facts/in-house-tools.md) → [Figma で作るか、自作の道具を持つか](design/in-house-vs-figma.md)
+8. 出典を確かめる: [参考文献](references.md)
 
 ---
 
@@ -82,6 +85,7 @@ flowchart LR
 - [by-environment.md](design/by-environment.md): 道具の段階 5 つ（Figma だけ〜自作の道具）ごとにできること・手順・向く現場・限界、共有の段階 3 つ（URL・ファイル・画面共有）、15 の組み合わせの表、禁止や制約があるときの考え方
 - [in-house-vs-figma.md](design/in-house-vs-figma.md): Figma のプロトタイプ・Make kit・テンプレートのリポジトリ・専用の環境の比較、自作が向くかを見る 8 つの問い、進め方、落とし穴
 - [ideas.md](design/ideas.md): できることの案 50 個（A 作り方・B 文脈の渡し方・C 会議での使い方・D 見せ方と共有・E AI の制約への対応・F 運用の仕組み）・デザイナーの負担を増やさないために
+- [code-layers-refinement.md](design/code-layers-refinement.md): Make・code layers・Claude Code の使い分け、機能ごとの会議の前に動く案と別案を作る流れ、ほかの手段との比較、試した結果
 - [choosing-by-company.md](design/choosing-by-company.md): 会社の条件を見る 6 つの問い・見せ方の決め方の図・会社の型 9 つごとの組み合わせ・始め方の段階・落とし穴・次に確かめたいこと
 
 ### その他

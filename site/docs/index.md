@@ -82,9 +82,10 @@
 2. 自分の現場から選ぶ: [使える道具と共有のルールごとの進め方](../../notes/upstream-prototyping/design/by-environment.md)（Figma だけ・MCP・Claude Code・自作の道具 × URL・ファイル・画面共有）
 3. 案を見る: [できることの案](../../notes/upstream-prototyping/design/ideas.md) → [会社の条件ごとの選び方](../../notes/upstream-prototyping/design/choosing-by-company.md)
 4. 自作の道具を考える: [Figma で作るか、自作の道具を持つか](../../notes/upstream-prototyping/design/in-house-vs-figma.md)
-5. Figma で作るなら: [Figma のプロトタイプの機能](../../notes/figma/facts/prototyping.md)・[プランと料金](../../notes/figma/facts/plans-and-pricing.md)
-6. 画面の流れだけ先に作るなら: [Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（流れの文字から Figma のワイヤーとつながりを作るプラグイン）
-7. Figma を使わずに動く画面を見せるなら: [flow-proto](../../lab/typescript/flow-proto/README.md)（同じ流れの文字から、クリックで画面を移れる HTML を 1 ファイルで作る。[見本](https://p-ota-q.github.io/inventory/flow-proto/)はスマホでも触れる）
+5. 機能ごとの会議の前に動かす: [会議の前に code layers で動かす](../../notes/upstream-prototyping/design/code-layers-refinement.md)
+6. Figma で作るなら: [Figma のプロトタイプの機能](../../notes/figma/facts/prototyping.md)・[プランと料金](../../notes/figma/facts/plans-and-pricing.md)
+7. 画面の流れだけ先に作るなら: [Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（流れの文字から Figma のワイヤーとつながりを作るプラグイン）
+8. Figma を使わずに動く画面を見せるなら: [flow-proto](../../lab/typescript/flow-proto/README.md)（同じ流れの文字から、クリックで画面を移れる HTML を 1 ファイルで作る。[見本](https://p-ota-q.github.io/inventory/flow-proto/)はスマホでも触れる）
 
 ### 職場で情報を見つけやすくしたい
 
