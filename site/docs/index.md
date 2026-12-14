@@ -30,6 +30,7 @@
 
 ### 侵入を早く見つけたい・AI の時代の対策を知りたい
 
+- [多層防御](../../notes/defense-in-depth/README.md) — 守りを何層も重ねる考え方と、ゼロトラストとの関係。[層の並べ方の例](../../notes/defense-in-depth/design/applying.md) もある
 - [サイバーデセプション](../../notes/cyber-deception/README.md) — ハニーポット・ハニートークンで侵入を見つける。[自分のラボで試す手順](../../notes/cyber-deception/design/adoption-and-lab.md) もある
 - [AI の時代に注目されるセキュリティ対策](../../notes/ai-era-security/README.md) — AI エージェントの守り・エージェントの ID・AI を使った攻撃と守り
 
