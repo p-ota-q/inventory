@@ -502,6 +502,7 @@ location /api/ {
 3. **API Management での多層防御**
 - すべてのリクエストで JWT 検証を実施
 - 不正なトークン使用を検知・ブロック
+- 考え方は [多層防御の考え方と使い方](../../../notes/defense-in-depth/design/applying.md) にまとめた
 
 **重要**: Nginx 設定は慎重にレビューし、設定ミスによるセキュリティリスクを防ぐこと。
 

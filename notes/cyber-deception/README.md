@@ -23,5 +23,6 @@
 
 関連:
 
+- [多層防御](../defense-in-depth/README.md)（デセプションは「見つける層」に入る）
 - [AI の時代に注目されるセキュリティ対策](../ai-era-security/README.md)（AI エージェント向けのおとりも含む）
 - [構成まで含めたセキュリティ検査](../security-scanning/README.md)

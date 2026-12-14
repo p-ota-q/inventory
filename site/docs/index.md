@@ -22,6 +22,7 @@
 
 ### Web アプリの安全性を見直したい
 
+- [多層防御](../../notes/defense-in-depth/README.md) — 守りを何層も重ねる考え方と、ゼロトラストとの関係。[層の並べ方の例](../../notes/defense-in-depth/design/applying.md) もある
 - [XSS（クロスサイトスクリプティング）](../../notes/web-security/xss.md) — Vue / React でも起きる書き方と対策
 - [オリジン・クッキー・CORS・CSRF](../../notes/web-security/origin-cookie-cors-csrf.md)
 - [SPA のトークンの置き場所](../../notes/web-security/spa-token-storage.md) — XSS 以外の漏れ方も含めて

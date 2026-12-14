@@ -24,6 +24,7 @@
 
 関連:
 
+- [多層防御](../defense-in-depth/README.md)（ゼロトラストとの関係・AI の対策がどの層に入るか）
 - [サイバーデセプション](../cyber-deception/README.md)
 - [セキュリティテストの事実](../testing/facts/security-testing.md)（OWASP Top 10 for LLM を含む）
 - [構成まで含めたセキュリティ検査](../security-scanning/README.md)
