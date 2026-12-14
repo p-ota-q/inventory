@@ -16,11 +16,13 @@
 
 ```text
 notes/
+├── ai-era-security/    # AI の時代に注目されるセキュリティ対策（エージェント・ID・AI の攻撃と守り）
 ├── ai-use-cases/       # 生成 AI の活用事例
 ├── aws/                # AWS での実装メモ
 ├── azure/              # Azure での実装メモ
 ├── coding-ai/          # AI コーディングツール・モデル関連
 ├── cross-tool-knowledge/  # ツールをまたいだ情報の見つけやすさ（横断検索・MCP・連携・分析）
+├── cyber-deception/    # サイバーデセプション（ハニーポット・ハニートークン・AI 向けのおとり）
 ├── dashboard-oss/      # 情報を俯瞰するダッシュボードの OSS（BI・監視・コードで書くレポート）
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
@@ -34,6 +36,17 @@ notes/
 ```
 
 ## ドキュメント一覧
+
+### ai-era-security/ — AI の時代のセキュリティ対策
+
+ゼロトラストのような基本とは別に、AI の広がりで注目され始めた対策。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [ai-era-security/README.md](ai-era-security/README.md)、出典は [references.md](ai-era-security/references.md)。
+
+- [facts/agent-and-llm-app-defense.md](ai-era-security/facts/agent-and-llm-app-defense.md): 事実: OWASP の LLM と Agentic の Top 10・Rule of Two・MCP の手引き・NHI と Entra Agent ID
+- [facts/ai-powered-attacks.md](ai-era-security/facts/ai-powered-attacks.md): 事実: AI エージェントによる攻撃・ディープフェイク・パッケージの幻覚
+- [facts/ai-for-defense.md](ai-era-security/facts/ai-for-defense.md): 事実: AI の SOC・AI で穴を探す・AI 向けのおとり・モデルの署名と ML-BOM・C2PA
+- [design/priorities.md](ai-era-security/design/priorities.md): 考察: 対策ごとの成熟度と使いどころ・始める順番
 
 ### ai-use-cases/ — 生成 AI の活用事例
 
@@ -75,6 +88,16 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [facts/linking-and-sync.md](cross-tool-knowledge/facts/linking-and-sync.md): 事実: Jira × GitLab・Figma for Jira・両方向の同期・議事録と ADR・個人の入口
 - [facts/portals-and-analytics.md](cross-tool-knowledge/facts/portals-and-analytics.md): 事実: 開発者ポータル・データ分析・開発生産性の SaaS
 - [references.md](cross-tool-knowledge/references.md): 参考文献
+
+### cyber-deception/ — サイバーデセプション
+
+おとり（ハニーポット・ハニートークン・おとりのアカウント）で侵入を早く見つける守り方。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [cyber-deception/README.md](cyber-deception/README.md)、出典は [references.md](cyber-deception/references.md)。
+
+- [facts/overview.md](cyber-deception/facts/overview.md): 事実: 定義（NIST・MITRE Engage）・おとりの種類・長所と限界
+- [facts/tools.md](cyber-deception/facts/tools.md): 事実: OSS（OpenCanary・T-Pot・Canarytokens・Beelzebub・Galah）と商用製品
+- [design/adoption-and-lab.md](cyber-deception/design/adoption-and-lab.md): 考察: 入れる順番・運用・注意すること・自分のラボで試す手順
 
 ### dashboard-oss/ — 情報を俯瞰するダッシュボード
 
