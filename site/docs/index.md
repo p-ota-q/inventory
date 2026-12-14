@@ -28,6 +28,11 @@
 - [セキュリティガイド](../../lab/AppService_AcceccToken/docs/security-guide.md)・[アクセストークンの扱い方の比較](../../lab/AppService_AcceccToken/docs/implementation-comparison.md)（Easy Auth の検証から）
 - [構成まで含めたセキュリティ検査](../../notes/security-scanning/README.md) — IaC・依存・鍵・CI の設定を見る OSS の選び方と、[動かせる形](../../lab/config-scan/README.md)
 
+### 侵入を早く見つけたい・AI の時代の対策を知りたい
+
+- [サイバーデセプション](../../notes/cyber-deception/README.md) — ハニーポット・ハニートークンで侵入を見つける。[自分のラボで試す手順](../../notes/cyber-deception/design/adoption-and-lab.md) もある
+- [AI の時代に注目されるセキュリティ対策](../../notes/ai-era-security/README.md) — AI エージェントの守り・エージェントの ID・AI を使った攻撃と守り
+
 ### AI にコードを書かせるときのテストを決めたい
 
 1. 全体をつかむ: [AI エージェント時代のテスト設計](../../notes/testing/design/test-strategy.md)
