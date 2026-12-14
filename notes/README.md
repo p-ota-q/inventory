@@ -23,8 +23,8 @@ notes/
 ├── coding-ai/          # AI コーディングツール・モデル関連
 ├── cross-tool-knowledge/  # ツールをまたいだ情報の見つけやすさ（横断検索・MCP・連携・分析）
 ├── cyber-deception/    # サイバーデセプション（ハニーポット・ハニートークン・AI 向けのおとり）
-├── defense-in-depth/   # 多層防御（定義・層の分け方・ゼロトラストとの関係）
 ├── dashboard-oss/      # 情報を俯瞰するダッシュボードの OSS（BI・監視・コードで書くレポート）
+├── defense-in-depth/   # 多層防御（定義・層の分け方・ゼロトラストとの関係）
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
@@ -100,6 +100,10 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [facts/tools.md](cyber-deception/facts/tools.md): 事実: OSS（OpenCanary・T-Pot・Canarytokens・Beelzebub・Galah）と商用製品
 - [design/adoption-and-lab.md](cyber-deception/design/adoption-and-lab.md): 考察: 入れる順番・運用・注意すること・自分のラボで試す手順
 
+### dashboard-oss/ — 情報を俯瞰するダッシュボード
+
+- [comparison.md](dashboard-oss/comparison.md): Metabase・Superset・Grafana・Evidence・Observable Framework・Glance・Homepage・Backstage の比較と、個人のリポジトリに使うときの考え
+
 ### defense-in-depth/ — 多層防御
 
 守りを何層も重ね、1 つが破られても次で止める考え方と、ゼロトラストとの関係。
@@ -109,10 +113,6 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [facts/definition-and-layers.md](defense-in-depth/facts/definition-and-layers.md): 事実: 定義（NIST・OWASP）・由来（DoD）・層の分け方（Microsoft・CISA）・多様性・スイスチーズモデル
 - [facts/zero-trust.md](defense-in-depth/facts/zero-trust.md): 事実: ゼロトラストの定義と原則（NIST SP 800-207・NSA・CISA）と境界型の扱い
 - [design/applying.md](defense-in-depth/design/applying.md): 考察: ゼロトラストとの関係・よくある誤解・SPA と Azure での層の並べ方・新しい対策の位置
-
-### dashboard-oss/ — 情報を俯瞰するダッシュボード
-
-- [comparison.md](dashboard-oss/comparison.md): Metabase・Superset・Grafana・Evidence・Observable Framework・Glance・Homepage・Backstage の比較と、個人のリポジトリに使うときの考え
 
 ### figma/ — Figma（プラン・製品・AI・プロトタイプ）
 
