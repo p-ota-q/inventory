@@ -84,7 +84,7 @@ T-Pot のように外に出すハニーポットは、攻撃の傾向を集め�
 ### 用意する物
 
 - Docker と Docker Compose
-- 攻撃役のコンテナ（`nmap` や `ssh` の入った Linux）
+- 攻撃役のコンテナ（ここでは Alpine に `nmap` と `ssh` を入れる）
 
 ### 手順
 
@@ -103,7 +103,7 @@ T-Pot のように外に出すハニーポットは、攻撃の傾向を集め�
    ```
 
 3. 設定ファイルで、試したいサービス（SSH・HTTP・FTP など）を有効にする。
-   `docker-compose.yml` の `ports` も合わせる
+   `docker-compose.yml` は、`ports` を合わせ、`networks` を外部のネットワーク `deception-lab` に書き換える
 
 4. 起動して、ログを流しておく
 
@@ -112,24 +112,36 @@ T-Pot のように外に出すハニーポットは、攻撃の傾向を集め�
    docker compose logs -f latest
    ```
 
-5. 攻撃役のコンテナから、ポートスキャンとログインを試す
+5. 攻撃役のコンテナを立てる。
+   道具を入れてから外向きのネットワークを外し、`deception-lab` だけにつなぐ
 
    ```bash
+   docker run -d --name attacker alpine sleep infinity
+   docker exec attacker apk add nmap openssh-client
+   docker network disconnect bridge attacker
+   docker network connect deception-lab attacker
+   ```
+
+6. 攻撃役から、ポートスキャンとログインを試す
+
+   ```bash
+   docker exec -it attacker sh
    nmap -sV <OpenCanary のコンテナ名>
    ssh admin@<OpenCanary のコンテナ名>
    ```
 
-6. OpenCanary のログに、どこから・何を試したかが出ることを確かめる
+7. OpenCanary のログに、どこから・何を試したかが出ることを確かめる
 
-7. 片付ける
+8. 片付ける
 
    ```bash
+   docker rm -f attacker
    docker compose down
    docker network rm deception-lab
    ```
 
-付属の Compose はホストのネットワークを前提にしていることがある。
-内部のネットワークだけで閉じたいときは、Compose の `networks` を `deception-lab` に書き換える。
+付属の Compose は、ホストのネットワークを使う設定のことがある。
+そのままだと PC のネットワークに直接出るので、手順 3 で書き換えておく。
 
 ### ハニートークンを試す
 
