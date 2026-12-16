@@ -387,6 +387,8 @@ export default defineConfig({
   全リクエストが Easy Auth を通るので、リクエスト数を減らす効果が大きい
 - **利用者情報はページごとに 1 回だけ取得する**
 
+共有のプランで 1 つのアプリが資源を使いすぎ、ほかが遅くなる形は、Azure が Noisy Neighbor というアンチパターンにまとめている（[ARC-16](../cloud-antipatterns/facts/architecture.md#arc-16-noisy-neighbor)）。
+
 ## 運用の流れ
 
 - **新しいアプリを作る**: 基盤側の払い出しでアプリ登録・Easy Auth・`API_HOST` が入り、チームはテンプレートから作るだけ

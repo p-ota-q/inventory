@@ -21,6 +21,7 @@ Amazon Cognito のユーザープールで利用者を認証し、SPA を S3（C
 - 詳細: [BFF と ALB の Cognito 認証（設定・流れ・注意点）](bff-and-alb-auth.md)
 - 前提知識: [OAuth 2.0 と OpenID Connect の基礎](../web-security/oauth-oidc-basics.md)、[オリジン・サイト・クッキー・CORS・CSRF](../web-security/origin-cookie-cors-csrf.md)
 - 一般論: [SPA のトークンの置き場所](../web-security/spa-token-storage.md)、[SPA の認証構成パターン](../web-security/spa-auth-architecture.md)、[XSS](../web-security/xss.md)
+- クラウド全般: [クラウド開発のアンチパターン](../cloud-antipatterns/README.md)（秘密の置き場所・権限・公開の設定）
 
 ## 前提知識
 

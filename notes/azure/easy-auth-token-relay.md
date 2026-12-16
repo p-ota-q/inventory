@@ -19,6 +19,7 @@ SPA の Docker コンテナ（nginx）で `/api` を中継し、**トークン�
 
 - [SPA の認証構成パターン](../web-security/spa-auth-architecture.md)
 - [社内共通 UI ライブラリへの認証の組み込み](internal-spa-platform-auth.md)
+- [クラウド開発のアンチパターン](../cloud-antipatterns/README.md)（マネージド ID・Key Vault・NSG などで避けること）
 - lab での検証: [lab/AppService_AcceccToken](../../lab/AppService_AcceccToken/README.md)（比較ドキュメントでも 1 位は nginx のリバースプロキシ。ここではそれに `/.auth/me` の遮断を加えた）
 
 ## 流れ

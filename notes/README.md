@@ -20,6 +20,7 @@ notes/
 ├── ai-use-cases/       # 生成 AI の活用事例
 ├── aws/                # AWS での実装メモ
 ├── azure/              # Azure での実装メモ
+├── cloud-antipatterns/  # クラウド開発のアンチパターン（設計・コスト・IAM・運用・IaC・データ・ロックイン）
 ├── coding-ai/          # AI コーディングツール・モデル関連
 ├── cross-tool-knowledge/  # ツールをまたいだ情報の見つけやすさ（横断検索・MCP・連携・分析）
 ├── cyber-deception/    # サイバーデセプション（ハニーポット・ハニートークン・AI 向けのおとり）
@@ -65,6 +66,22 @@ notes/
 - [easy-auth-token-relay.md](azure/easy-auth-token-relay.md): App Service の Easy Auth と nginx でトークンを中継する。
   扱う内容: トークンの扱い方の案の比較・nginx の設定・同じイメージで複数環境・`/.auth/me` を Front Door で遮断
 - [internal-spa-platform-auth.md](azure/internal-spa-platform-auth.md): 社内共通 UI ライブラリへの認証の組み込み（Easy Auth ＋ APIM ＋ AKS・アプリ登録の設計・APIM ポリシー・Vue と Axios のライブラリ・移行手順）
+
+### cloud-antipatterns/ — クラウド開発のアンチパターン
+
+クラウドで作る・動かすときにやりがちで、あとで困るやり方を、AWS と Azure の公式ドキュメントから観点ごとに並べた。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [cloud-antipatterns/README.md](cloud-antipatterns/README.md)、出典は [references.md](cloud-antipatterns/references.md)。
+
+- [facts/architecture.md](cloud-antipatterns/facts/architecture.md): 事実: 設計・信頼性・性能（密結合・リトライの嵐・単一 AZ・Lambda・Azure の性能の 10 個）
+- [facts/cost.md](cloud-antipatterns/facts/cost.md): 事実: コスト（タグ・持ち主のいないリソース・大きさと料金モデル・削りすぎ）
+- [facts/security-iam.md](cloud-antipatterns/facts/security-iam.md): 事実: セキュリティと IAM（責任共有・特権・権限・秘密・ネットワーク・公開・ログ）
+- [facts/operations.md](cloud-antipatterns/facts/operations.md): 事実: 運用と監視（アラーム・監視の抜け・ログ・SLO・訓練・変更の管理）
+- [facts/iac-cicd.md](cloud-antipatterns/facts/iac-cicd.md): 事実: IaC と CI/CD（手での変更とドリフト・手でのデプロイ・段階的な公開・ガードレール）
+- [facts/data.md](cloud-antipatterns/facts/data.md): 事実: データ（1 つのストア・DB の共有・バックアップと復元・RTO と RPO・DR）
+- [facts/multicloud-lockin.md](cloud-antipatterns/facts/multicloud-lockin.md): 事実: マルチクラウドとロックイン（CAF・第三者の記事）
+- [design/causes-and-avoidance.md](cloud-antipatterns/design/causes-and-avoidance.md): 考察: 起きる理由の 7 つの型・避ける順番・資料どうしの違い
+- [design/review-checklist.md](cloud-antipatterns/design/review-checklist.md): 考察: 時期ごとのチェックリストと AWS・Azure の対応
 
 ### coding-ai/ — AI コーディングツール・モデル
 
