@@ -21,9 +21,6 @@ export interface RenderContext {
   now?: number;
 }
 
-/** メニューで一度に見せる項目の数（見出しの下の行があるときは、その分減らす） */
-const VISIBLE_ENTRIES = 5;
-
 const SOURCE_LABELS: Record<InputSource, string> = {
   ring: 'R1',
   temple_r: '右テンプル',
@@ -79,9 +76,16 @@ export function entryLabel(entry: MenuEntry, state: AppState): string {
       return `${truncate(entry.label, LINE_UNITS - 4)} >`;
     }
     case 'setting':
-      return entry.setting === 'auto'
-        ? `自動送り: ${state.auto.enabled ? 'オン' : 'オフ'}`
-        : `自動送りの速さ: ${seconds(state.auto.intervalMs)}`;
+      switch (entry.setting) {
+        case 'auto':
+          return `自動送り: ${state.auto.enabled ? 'オン' : 'オフ'}`;
+        case 'speed':
+          return `自動送りの速さ: ${seconds(state.auto.intervalMs)}`;
+        case 'spacing':
+          return `会話の空行: ${state.display.spacing ? 'あり' : 'なし'}`;
+        case 'dense':
+          return `1 画面の量: ${state.display.dense ? '多め（試し）' : 'ふつう'}`;
+      }
   }
 }
 
@@ -116,7 +120,8 @@ function renderMenu(state: AppState, context: RenderContext): string[] {
   const frame = currentFrame(state);
   const entries = entriesOf(state);
   const header = sourceHeader(frame.menu, state);
-  const visible = Math.max(2, VISIBLE_ENTRIES - header.length);
+  // 項目は、見出しと一番下の行を除いた分まで出す（1 画面の量の設定で変わる）
+  const visible = Math.max(2, MAX_LINES - 2 - header.length);
   // 項目が多いときは、カーソルが見える範囲だけを出す
   const start = Math.min(Math.max(0, frame.cursor - visible + 1), Math.max(0, entries.length - visible));
   const auto = state.auto.enabled ? '　自動' : '';

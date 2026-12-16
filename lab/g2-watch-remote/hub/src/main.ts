@@ -14,6 +14,7 @@ import { DICTATION_ERRORS, takeDictations } from './dictation';
 import { inputFromHubEvent, type ReceivedInput } from './input';
 import {
   DEFAULT_AUTO_ADVANCE,
+  DEFAULT_DISPLAY,
   initialState,
   reduce,
   tick,
@@ -22,11 +23,13 @@ import {
   withVoice,
   type Action,
   type AutoAdvance,
+  type DisplaySettings,
 } from './menu';
 import { NotificationsClient } from './notifications';
 import { PcApi } from './pc-api';
 import { describeInput, lineCount, pageCount, render } from './render';
 import { dataKeyOfPage, describeKey, requiredKeys, settlePage } from './sources';
+import { applyLayout } from './text';
 
 /** G2 に出すのは、画面いっぱいの文字のコンテナ 1 つ。入力もここで受ける */
 const MAIN = { id: 1, name: 'main' } as const;
@@ -87,6 +90,20 @@ function fromBridge(event: BridgeEvent): ReceivedInput {
 
 /** 自動送りの設定の保存先（Even アプリの保存領域） */
 const AUTO_ADVANCE_KEY = 'g2remote.autoAdvance';
+
+/** 表示の設定（会話の空行・1 画面の量）の保存先 */
+const DISPLAY_KEY = 'g2remote.display';
+
+/** 開き直したセッションを、Even Terminal が受け持つまで読み直す間隔（ミリ秒） */
+const REOPEN_RELOAD_MS = [3_000, 8_000, 15_000];
+
+/** 開き直したあとの案内 */
+const REOPEN_NOTICES = {
+  launched: '開き直しました（数秒で送れる）',
+  // 5 分以内にもう開き直している。大きな会話は、PC の窓で確認が出て止まっていることがある
+  recent: 'さっき開き直した（PC で確認待ちかも）',
+  managed: 'もう開いています',
+} as const;
 
 /** 自動送りを進めるかを確かめる間隔（ミリ秒） */
 const TICK_MS = 100;
@@ -157,9 +174,26 @@ async function loadAutoAdvance(bridge: EvenAppBridge): Promise<AutoAdvance> {
   return DEFAULT_AUTO_ADVANCE;
 }
 
+async function loadDisplay(bridge: EvenAppBridge): Promise<DisplaySettings> {
+  try {
+    const raw = await bridge.getLocalStorage(DISPLAY_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<DisplaySettings>;
+      return {
+        spacing: typeof saved.spacing === 'boolean' ? saved.spacing : DEFAULT_DISPLAY.spacing,
+        dense: typeof saved.dense === 'boolean' ? saved.dense : DEFAULT_DISPLAY.dense,
+      };
+    }
+  } catch {
+    // 読めなければ、決まりの値で始める
+  }
+  return DEFAULT_DISPLAY;
+}
+
 async function main(): Promise<void> {
   const bridge = await waitForEvenAppBridge();
-  let state = initialState(Date.now(), await loadAutoAdvance(bridge));
+  let state = { ...initialState(Date.now(), await loadAutoAdvance(bridge)), display: await loadDisplay(bridge) };
+  applyLayout(state.display.dense);
   let bridgeState: BridgeState = 'connecting';
   let token = await loadToken(bridge);
   const pcToken = await loadPcToken(bridge);
@@ -286,18 +320,29 @@ async function main(): Promise<void> {
         void load(sessionKey(action.sessionId));
         return;
       }
-      if (action.type === 'permission') {
+      if (action.type === 'reopen') {
+        const result = await api.post<{ ok: true; launched: boolean; reason?: 'recent' | 'managed' }>(`/claude/sessions/${id}/reopen`, {});
+        state = { ...state, notice: REOPEN_NOTICES[result.launched ? 'launched' : (result.reason ?? 'managed')] };
+        // Even Terminal がセッションを受け持つまで、少し時間がかかる。何回か読み直して「送れる」に変える
+        for (const ms of REOPEN_RELOAD_MS) {
+          setTimeout(() => {
+            void load(SESSIONS_KEY);
+            void load(sessionKey(action.sessionId));
+          }, ms);
+        }
+      } else if (action.type === 'permission') {
         await api.post(`/claude/sessions/${id}/permission`, { decision: action.decision, toolUseId: action.toolUseId });
         state = { ...state, notice: ACTION_NOTICES[action.decision] ?? '答えました' };
       } else if (action.type === 'question') {
         await api.post(`/claude/sessions/${id}/question`, { answer: action.answer, toolUseId: action.toolUseId });
         state = { ...state, notice: '答えました' };
-      } else {
+      } else if (action.type === 'interrupt') {
         await api.post(`/claude/sessions/${id}/interrupt`, {});
         state = { ...state, notice: '中断しました' };
       }
     } catch (error) {
-      state = { ...state, notice: `送れない: ${error instanceof Error ? error.message : String(error)}` };
+      const failed = action.type === 'reopen' ? '開き直せない' : '送れない';
+      state = { ...state, notice: `${failed}: ${error instanceof Error ? error.message : String(error)}` };
       // 指示が送れなかったら、確かめる画面に戻す（送り先を選び直せるように）
       if (action.type === 'prompt') state = withVoice(state, action.text, Date.now());
     }
@@ -315,6 +360,11 @@ async function main(): Promise<void> {
       pageCount: (page) => pageCount(page, before),
       lineCount: (page) => lineCount(page, before),
     });
+    if (result.state.display !== before.display) {
+      // 1 画面の量を先に変えてから、読む位置を合わせ直す
+      applyLayout(result.state.display.dense);
+      void bridge.setLocalStorage(DISPLAY_KEY, JSON.stringify(result.state.display));
+    }
     state = settlePage(result.state);
     if (state.auto !== before.auto) {
       void bridge.setLocalStorage(AUTO_ADVANCE_KEY, JSON.stringify(state.auto));
