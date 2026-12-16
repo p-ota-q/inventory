@@ -395,6 +395,8 @@ e2e:
   id_tokens:
     AWS_ID_TOKEN:
       aud: https://gitlab.example.com
+  variables:
+    AWS_REGION: ap-northeast-1   # SDK はリージョンが無いと動かない
   script:
     # AWS の SDK は、この 2 つの変数があればロールを引き受ける
     - export AWS_WEB_IDENTITY_TOKEN_FILE="$(mktemp)"
