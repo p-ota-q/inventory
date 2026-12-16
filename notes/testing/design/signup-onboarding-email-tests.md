@@ -3,7 +3,7 @@
 > **考察（推測を含む）**。
 > 会員登録・初期設定（オンボーディング）・パスワードの変更とリセットなど、**メールが絡む流れ**を、どの層でどう確かめるかの案。
 > 根拠の事実: [会員登録・初期設定・メールのテスト（事実）](../facts/signup-and-email-testing.md)、[認証・認可のある E2E](../facts/e2e-authentication.md)
-> 書いた日: 2026-12-10
+> 書いた日: 2026-12-10（ユーザーの作り方と使い捨てのユーザーは 2026-12-16 に追記）
 
 ## まとめ
 
@@ -11,8 +11,10 @@
   動かないと新しい利用者がゼロになる「入口」だから（[E2E の範囲](e2e-scope.md)の 5 つの条件の 1 つ目）
 - **ただし通すのは流れごとに 1 本だけ**
   - 入力の規則・分岐（スキップ・戻る・エラー）は、UI 部品と API のテストへ
-  - **ほかの E2E は、API で作った「登録済み・設定済み」のユーザーから始める**。
+  - **テストが増えたら、ほかの E2E は API で作った「登録済み・設定済み」のユーザーから始める**。
     全部のテストが会員登録の画面を通ると、遅く、壊れやすくなる
+  - 画面とテストが少ないうちは、画面から登録するフィクスチャ 1 本に全部を通してよい。
+    ユーザーの作り方を二重に持たない（[1 本のフィクスチャ](memory-token-e2e.md#5-1-本のフィクスチャ)）
 - **メールは 3 つに分けて確かめる**
 
   | 確かめること | 層 |
@@ -27,12 +29,15 @@
   - **認証基盤**（Cognito・Entra）が送る確認コードやリセットのコード → Compose では受けられない。
     PR では**管理 API で確認を省く**。
     main の後か夜間に、ステージングで**本物の受信箱から読む 1 本**を流す
-- **状態を変えるテスト**（パスワードの変更・メールアドレスの変更・退会）は、**テストごとに作って消す使い捨てのユーザー**で行う。
+- **ユーザーは使い捨てにする**: 実行のたびにランダムなパスワードで作って消す。
+  **状態を変えるテスト**（パスワードの変更・メールアドレスの変更・退会）は、必ずテストごとのユーザーで行う。
   共有のテストユーザーで行うと、ほかのテストが壊れる
 - **気をつけること**
   - Cognito の既定のメールは **AWS アカウント全体で 1 日 50 通**
   - SES の**サンドボックス**では、検証済みのアドレスにしか送れない
   - 存在しないアドレスへの送信は**バウンス率**を上げる
+  - 画面から登録するフィクスチャは、テストごとに確認コードのメールを送る。
+    上の 2 つにすぐかかるので、宛先を SES のシミュレーターにする（[宛先](memory-token-e2e.md#宛先)）
   - 自動で確認済みにする仕組みや、テスト用のエンドポイント・CAPTCHA のテスト用キーを、**本番に入れない**
 
 関連: [E2E の範囲](e2e-scope.md)、[認証のテスト設計](auth-test-design.md)、[CI の設計](ci-pipeline.md)
@@ -298,7 +303,7 @@ import { randomUUID } from 'node:crypto';
 import { waitForMailTextInS3, extractCode } from './support/s3-inbox';
 
 test('S-01 会員登録 → 確認コード → 初期設定 → ホーム', { tag: '@critical' }, async ({ page }) => {
-  const email = `e2e+signup-${randomUUID().slice(0, 8)}@${process.env.E2E_MAIL_DOMAIN}`;
+  const email = `e2e-signup-${randomUUID().slice(0, 8)}@${process.env.E2E_MAIL_DOMAIN}`;
   const since = new Date();
 
   await page.goto('/signup');
@@ -391,7 +396,7 @@ const POOL_ID = process.env.E2E_POOL_ID!;
 
 export const test = base.extend<{ freshUser: { email: string; password: string } }>({
   freshUser: async ({}, use, testInfo) => {
-    const email = `e2e+${process.env.RUN_ID ?? 'local'}-${testInfo.workerIndex}-${randomUUID().slice(0, 8)}@example.com`;
+    const email = `e2e-${process.env.RUN_ID ?? 'local'}-${testInfo.workerIndex}-${randomUUID().slice(0, 8)}@example.com`;
     const password = `Pw-${randomUUID()}`;
     await cognito.send(new AdminCreateUserCommand({
       UserPoolId: POOL_ID,
@@ -416,16 +421,20 @@ export const test = base.extend<{ freshUser: { email: string; password: string }
 - メールを送らないプール（PR 用）なら、宛先は `example.com` でよい。
   **メールを送る環境では、自分たちが受け取れるドメイン**にする（[8. 落とし穴](#8-落とし穴とセキュリティ)）
 - アプリの DB にもユーザーの行ができるなら、そちらも消す
+- **`AdminCreateUser` で作ると、確認後（post confirmation）のトリガーが動かない**。
+  トリガーでアプリの DB に会員を作っているなら、`SignUp` ＋ `AdminConfirmSignUp` で作る（[確認後のトリガー](memory-token-e2e.md#6-確認後のトリガー)）
 
 ---
 
 ## 7. 使い捨てのユーザーと後片付け
 
-- **名前に印**: `e2e+<実行 ID>-<ワーカー>-<乱数>@...` のように、**決まった前置き**を付ける
+- **名前に印**: `e2e-<実行 ID>-<ワーカー>-<乱数>@...` のように、**決まった前置き**を付ける。
+  SES のシミュレーターに送るなら `success+e2e-<実行 ID>-<乱数>@simulator.amazonses.com` にする
 - **テストの最後に消す**: フィクスチャの後片付けで `AdminDeleteUser`。
   アプリの DB の行も消す
 - **夜間に掃除する**: テストが途中で落ちると消えない。
-  `ListUsers` の前方一致（`email ^= "e2e+"`）で探し、古いものを消すジョブを毎晩動かす
+  `ListUsers` の前方一致（`email ^= "e2e-"`、シミュレーターなら `"success+e2e-"`）で探し、古いものを消すジョブを毎晩動かす。
+  テストの最後に消さず、夜にまとめて消すだけでもよい
 - **集計から外す**: ステージングでも、分析・お知らせの配信・ポイントの対象から外す印を付ける
 
 ---

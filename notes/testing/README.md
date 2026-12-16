@@ -22,6 +22,8 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   - E2E にするのは「**E2E でしか確かめられないつなぎ目**」かつ「**重要な流れ**（入口・目的・お金・戻せない・権限の境界）」だけ。
     1 つの流れにつき正常 1 ＋ 代表の失敗 0〜1。
     業務ルールの正しさは受け入れテスト、分岐の網羅は AI のユニットテストへ
+  - トークンをメモリだけに置く SPA は `storageState` が効かない。
+    使い捨てのユーザーを作り、各テストから「画面で登録 → 管理用 API で確認 → 画面でログイン」のフィクスチャ 1 本を通す
   - 会員登録・初期設定は入口なので E2E にするが、流れごとに 1 本だけ。
     メールは「送るか（統合）・中身（メーラーのテスト）・届いて使えるか（E2E 1 本）」に分け、受信箱はローカルが Mailpit、認証基盤のメールはステージングで読む
   - FE と BE のリポジトリが分かれているなら、PR の E2E は既存の動線だけ。
@@ -52,6 +54,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | AI が書いたテストの PR をレビューする | [AI が書いたテストのレビュー](design/reviewing-ai-tests.md) | [テストの品質を測る技法](facts/test-quality-techniques.md) |
 | ログインのある画面・API をテストする | [認証のテスト設計](design/auth-test-design.md) | [認証のある E2E](facts/e2e-authentication.md) |
 | 会員登録・メール・初期設定をテストする | [会員登録・初期設定・メールのテスト](design/signup-onboarding-email-tests.md) | [事実](facts/signup-and-email-testing.md) |
+| トークンをメモリに置く SPA を E2E にする | [トークンをメモリに置く SPA の E2E](design/memory-token-e2e.md) | [認証のテスト設計](design/auth-test-design.md) |
 | CI とテスト環境を組む | [CI の設計](design/ci-pipeline.md) | [テスト環境の選択肢](facts/test-environments.md) |
 | FE と BE のリポジトリが分かれている | [分かれたリポジトリの E2E](design/split-repos-e2e.md) | [事実](facts/split-repositories.md) |
 | 要件や Figma からシナリオを作る | [シナリオの作り方](design/scenario-workflow.md) | [シナリオの材料](facts/scenario-sources.md) |
@@ -124,6 +127,8 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   認証の 5 段階・構成ごとのやり方・MSAL の sessionStorage・役割 × API の表・テスト用アカウント・エージェントと資格情報・トレースから漏れる・ランナーを分ける
 - [signup-onboarding-email-tests.md](design/signup-onboarding-email-tests.md): 会員登録・初期設定・メールのテスト設計。
   E2E でやるか・メールの 3 つの確かめ方・受信箱の選び方・確認コードの通し方・初期設定の状態の作り方・パスワードの変更と退会・使い捨てのユーザー・落とし穴
+- [memory-token-e2e.md](design/memory-token-e2e.md): トークンをメモリに置く SPA の E2E（Cognito のメール＋パスワード・Playwright・GitLab CI）。
+  フィクスチャでのログイン・使い捨てのユーザー・宛先・確認後のトリガー・CI の権限・トレース・増えたときの順番・パスキー
 - [scenario-workflow.md](design/scenario-workflow.md): シナリオの作り方（Example Mapping の下書き・Figma の遷移から状態遷移・バリアントから状態・人の承認・対応表）
 - [reviewing-ai-tests.md](design/reviewing-ai-tests.md): AI が書いたテストのレビュー（見る順番・赤信号・質問のテンプレート・わざと壊す・チェックリスト）
 - [agent-instructions.md](design/agent-instructions.md): エージェントへの指示とガードレール。
