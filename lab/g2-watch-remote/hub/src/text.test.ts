@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { maxTop, pagesOf, truncate, wrapText } from './text';
+import { afterEach, describe, expect, it } from 'vitest';
+import { alignRight, applyLayout, displayPx, docPagesOf, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pageStep, pagesOf, truncate, wrapText } from './text';
 
 describe('wrapText', () => {
   it('全角は 2、半角は 1 で数えて、決まった幅で折り返す', () => {
@@ -46,5 +46,39 @@ describe('長い文の位置', () => {
     expect(maxTop(12)).toBe(7);
     expect(pagesOf(0)).toBe(1);
     expect(pagesOf(11)).toBe(3);
+  });
+});
+
+describe('長い文のページ送り', () => {
+  it('前の画面の最後の 1 行を重ねるので、4 行ずつ送る', () => {
+    expect(pageStep()).toBe(4);
+    expect(docPagesOf(5)).toBe(1);
+    expect(docPagesOf(6)).toBe(2);
+    expect(docPagesOf(9)).toBe(2);
+    expect(docPagesOf(10)).toBe(3);
+  });
+});
+
+describe('右寄せ', () => {
+  it('全角と半角の空白で、右の端をそろえる', () => {
+    expect(alignRight('あ', 6)).toBe('　　あ');
+    // 英数字は、字ごとの幅で数える（a・b は 11px。全角の空白は 20px、半角の空白は 5px）
+    expect(alignRight('ab', 5)).toBe('　  ab');
+    expect(displayPx('1111')).toBe(28);
+    // 空行・はみ出す行はそのまま
+    expect(alignRight('', 6)).toBe('');
+    expect(alignRight('あいうえ', 6)).toBe('あいうえ');
+  });
+});
+
+describe('1 画面の量', () => {
+  afterEach(() => applyLayout(false));
+
+  it('多めにすると 9 行・全角 24 字になり、折り返しの幅も変わる', () => {
+    applyLayout(true);
+    expect([MAX_LINES, LINE_UNITS, PAGE_BODY_LINES, pageStep()]).toEqual([9, 48, 7, 6]);
+    expect(wrapText('あ'.repeat(30))).toEqual(['あ'.repeat(24), 'あ'.repeat(6)]);
+    applyLayout(false);
+    expect([MAX_LINES, LINE_UNITS, PAGE_BODY_LINES]).toEqual([7, 40, 5]);
   });
 });

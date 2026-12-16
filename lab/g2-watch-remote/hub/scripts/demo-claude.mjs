@@ -6,10 +6,13 @@
 //   （本物と同じく、60 秒で「許可しない」になる。POST /demo/rearm で、承認待ちを作り直す。
 //   POST /demo/rearm?tool=edit なら、ファイルの書き換えの承認待ち。
 //   POST /api/prompt の指示は、会話の記録に書き足し、2 秒後に作り物の返事を書く）
+// - Even Terminal が知らない「読むだけ」のセッション（demo-notes）も 1 つ書く。
+//   POST /demo/adopt?sessionId=<番号> で、Even Terminal で開き直したことにする
+//   （PC 側の API を G2_REOPEN_LAUNCHER=dry-run で動かすと、窓は開かない）
 //
 // 使い方:
 //   node scripts/demo-claude.mjs <出力先のフォルダ>
-//   （別の窓で）CLAUDE_CONFIG_DIR=<出力先> G2_ET_URL=http://127.0.0.1:3499 G2_ET_TOKEN=demo npm run dev
+//   （別の窓で）CLAUDE_CONFIG_DIR=<出力先> G2_ET_URL=http://127.0.0.1:3499 G2_ET_TOKEN=demo G2_REOPEN_LAUNCHER=dry-run npm run dev
 
 import { createServer } from 'node:http';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -67,6 +70,26 @@ mkdirSync(dir, { recursive: true });
 writeFileSync(file, records.map((record) => JSON.stringify(record)).join('\n') + '\n');
 console.log(`作り物の会話: ${file}`);
 
+// ── 読むだけのセッション（Even Terminal が知らない。開き直すと指示を送れる） ──
+const NOTES_ID = '5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d';
+// 開き直すときに作業フォルダがいるので、出力先の中に作る
+const notesCwd = join(out, 'demo-notes');
+mkdirSync(notesCwd, { recursive: true });
+const note = (text) => ({ type: 'user', cwd: notesCwd, timestamp: at(), message: { role: 'user', content: text } });
+const notesRecords = [
+  { type: 'custom-title', customTitle: 'README の見直し' },
+  note('README の「動かし方」を読みやすくして'),
+  say('「動かし方」を読みました。\n\n手順が 1 つの段落に詰まっているので、番号付きの手順に分けます。'),
+  tool('Edit', { file_path: join(notesCwd, 'README.md'), old_string: '入れて開く', new_string: '1. 入れる\n2. 開く' }),
+  say('手順を 3 つに分けました。'),
+];
+const notesDir = join(out, 'projects', 'C--dev-demo-notes');
+const notesFile = join(notesDir, `${NOTES_ID}.jsonl`);
+mkdirSync(notesDir, { recursive: true });
+writeFileSync(notesFile, notesRecords.map((record) => JSON.stringify(record)).join('\n') + '\n');
+/** Even Terminal で開き直したことにしたセッション（POST /demo/adopt） */
+const adopted = new Set();
+
 // ── Even Terminal のふり ──
 const TIMEOUT_MS = 60_000;
 let messageId = 1;
@@ -111,12 +134,12 @@ function finish(decision) {
 }
 
 /** 指示を受け取ったふり（本物は Claude Code に渡す。ここでは会話の記録に書き、少しして返事を書く） */
-function receivePrompt(text) {
+function receivePrompt(text, target = { file, cwd }) {
   const now = () => new Date().toISOString();
-  appendFileSync(file, `${JSON.stringify({ type: 'user', cwd, timestamp: now(), message: { role: 'user', content: text } })}\n`);
+  appendFileSync(target.file, `${JSON.stringify({ type: 'user', cwd: target.cwd, timestamp: now(), message: { role: 'user', content: text } })}\n`);
   setTimeout(() => {
     const reply = { type: 'assistant', timestamp: now(), message: { content: [{ type: 'text', text: `（デモ）指示を受け取りました: ${text}` }] } };
-    appendFileSync(file, `${JSON.stringify(reply)}\n`);
+    appendFileSync(target.file, `${JSON.stringify(reply)}\n`);
   }, 2_000);
 }
 
@@ -142,6 +165,7 @@ createServer((req, res) => {
   if (req.headers.authorization !== `Bearer ${TOKEN}`) return json(res, 401, { error: 'auth' });
   const sessionId = url.searchParams.get('sessionId');
   if (url.pathname === '/api/status') {
+    if (adopted.has(sessionId)) return json(res, 200, { state: 'idle', sessionId });
     if (sessionId !== SESSION_ID) return json(res, 404, { error: 'Session not found' });
     return json(res, 200, { state: pending ? 'awaiting' : 'busy', sessionId });
   }
@@ -155,8 +179,13 @@ createServer((req, res) => {
     req.on('end', () => {
       console.log(`${url.pathname} ${body}`);
       if (url.pathname === '/demo/rearm') rearm(url.searchParams.get('tool') ?? 'bash');
+      if (url.pathname === '/demo/adopt') adopted.add(url.searchParams.get('sessionId'));
       if (url.pathname === '/api/prompt') {
         const { text, sessionId: target } = JSON.parse(body || '{}');
+        if (target === NOTES_ID && adopted.has(target)) {
+          receivePrompt(String(text), { file: notesFile, cwd: notesCwd });
+          return json(res, 202, { ok: true, sessionId: target, provider: 'claude' });
+        }
         if (target !== SESSION_ID) return json(res, 404, { error: `Claude session not found: ${target}` });
         receivePrompt(String(text));
         return json(res, 202, { ok: true, sessionId: target, provider: 'claude' });

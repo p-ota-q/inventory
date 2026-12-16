@@ -2,7 +2,7 @@ import { SESSIONS_KEY, type Loadable } from './data';
 import { isFromGlasses, type ReceivedInput } from './input';
 import type { BridgeNote, NotificationStatus } from './notifications';
 import { attentionItems, sourceItems, viewedSessionId, VOICE_SOURCE } from './sources';
-import { maxTop, PAGE_BODY_LINES } from './text';
+import { maxTop, pageStep } from './text';
 
 /**
  * G2 に出すメニューの動き（表示とは分けて、入力 → 次の状態だけを決める）。
@@ -30,7 +30,7 @@ import { maxTop, PAGE_BODY_LINES } from './text';
  * doc: PC から読んだ長い文（param に中身のキー。記事・コード・Claude の会話）
  */
 export type PageId = 'log' | 'bridge' | 'howto' | 'font' | 'long' | 'note' | 'nav' | 'doc';
-export type SettingId = 'auto' | 'speed';
+export type SettingId = 'auto' | 'speed' | 'spacing' | 'dense';
 
 export interface PageRef {
   id: PageId;
@@ -65,7 +65,9 @@ export type Action =
   | { type: 'question'; sessionId: string; answer: string; toolUseId?: string }
   | { type: 'interrupt'; sessionId: string }
   /** Watch で話した指示を送る */
-  | { type: 'prompt'; sessionId: string; text: string };
+  | { type: 'prompt'; sessionId: string; text: string }
+  /** いつものセッションを、PC で Even Terminal の下に開き直す（指示を送れるようにする） */
+  | { type: 'reopen'; sessionId: string };
 
 /** Watch で話した、Claude Code への指示（G2 で確かめてから送る） */
 export interface VoiceDraft {
@@ -122,6 +124,8 @@ export const ROOT_MENU: MenuNode = {
         items: [
           { kind: 'setting', setting: 'auto' },
           { kind: 'setting', setting: 'speed' },
+          { kind: 'setting', setting: 'spacing' },
+          { kind: 'setting', setting: 'dense' },
         ],
       },
     },
@@ -154,6 +158,16 @@ export interface AutoAdvance {
 }
 
 export const DEFAULT_AUTO_ADVANCE: AutoAdvance = { enabled: true, intervalMs: 1500 };
+
+/** 表示の設定 */
+export interface DisplaySettings {
+  /** 会話で、指示と返事の間・段落の間に空行を入れる（詰めたい人は切る） */
+  spacing: boolean;
+  /** 1 画面の量を「多め」にする（text.ts の LAYOUTS） */
+  dense: boolean;
+}
+
+export const DEFAULT_DISPLAY: DisplaySettings = { spacing: true, dense: false };
 
 /** 手でカーソルを動かしたあと、自動送りを止めておく時間 */
 export const MANUAL_PAUSE_MS = 4000;
@@ -192,6 +206,7 @@ export interface AppState {
   /** 一時的な案内（次の操作で消える） */
   notice: string | null;
   auto: AutoAdvance;
+  display: DisplaySettings;
   /** カーソルや画面が最後に変わった時刻。自動送りの間隔は、ここから数える */
   changedAt: number;
   /** 手でカーソルを動かした時刻。このあと [MANUAL_PAUSE_MS] の間は自動送りを止める */
@@ -232,6 +247,7 @@ export function initialState(now: number, auto: AutoAdvance = DEFAULT_AUTO_ADVAN
     log: [],
     notice: null,
     auto,
+    display: DEFAULT_DISPLAY,
     changedAt: now,
     manualAt: Number.NEGATIVE_INFINITY,
     lastAuto: null,
@@ -378,19 +394,21 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
   if (received.input === 'long_press') return changed(toggleAuto(base));
 
   if (state.page?.id === 'doc') {
-    // 長い文: 1 画面分ずつ進む。端で折り返さない。最後まで来ているときは、中身が増えたらついていく
+    // 長い文: 1 画面分ずつ進む（前の画面の最後の 1 行は、次の画面の一番上にも出す）。端で折り返さない。
+    // 最後まで来ているときは、中身が増えたらついていく
     const page = state.page;
     const lastTop = maxTop(env.lineCount?.(page) ?? 0);
     const top = Math.max(0, Math.min(lastTop, page.index));
+    const step = pageStep();
     const goTo = (next: number) => changed({ ...base, page: { ...page, index: next, follow: next >= lastTop, anchor: undefined } });
     switch (received.input) {
       case 'tap':
-        if (top < lastTop) return goTo(Math.min(lastTop, top + PAGE_BODY_LINES));
+        if (top < lastTop) return goTo(Math.min(lastTop, top + step));
         return changed({ ...base, page: null });
       case 'scroll_down':
-        return goTo(Math.min(lastTop, top + PAGE_BODY_LINES));
+        return goTo(Math.min(lastTop, top + step));
       case 'scroll_up':
-        return goTo(Math.max(0, top - PAGE_BODY_LINES));
+        return goTo(Math.max(0, top - step));
       case 'double_tap':
         return changed({ ...base, page: null });
     }
@@ -447,6 +465,8 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
           return changed({ ...at, stack: [...at.stack, { menu: entry.menu, cursor: 0 }] });
         case 'setting':
           if (entry.setting === 'auto') return changed(toggleAuto(at));
+          if (entry.setting === 'spacing') return changed({ ...at, display: { ...at.display, spacing: !at.display.spacing } });
+          if (entry.setting === 'dense') return changed({ ...at, display: { ...at.display, dense: !at.display.dense } });
           return changed({ ...at, auto: { ...at.auto, intervalMs: nextInterval(at.auto.intervalMs) } });
         case 'label':
           return none(at);
