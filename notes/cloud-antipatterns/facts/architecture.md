@@ -110,7 +110,7 @@ DB の共有は [DATA-2](data.md#data-2-サービスどうしで-db-を共有す
 
 ### ARC-8 1 つの関数の中で順に待つ
 
-- **内容**: 並べて進められる処理（S3 に書く、DynamoDB に書く）を、1 つの関数の中で順に待つ
+- **内容**: S3 に書いてから DynamoDB に書くような、前の結果に続く処理を、1 つの関数の中で順に待つ
 - **起きる理由**: 資料には書いていない（考察: [原因 6](../design/causes-and-avoidance.md#原因-6-前の環境の考え方を持ち込む)）
 - **まずい点**: 待ち時間が足し算になり、実行の費用も増える
 - **避け方**: 関数を 2 つに分け、1 つ目は S3 に書いたら返し、S3 のイベントで 2 つ目を動かす
@@ -131,7 +131,7 @@ DB の共有は [DATA-2](data.md#data-2-サービスどうしで-db-を共有す
 
 Azure Architecture Center は、性能のアンチパターンを 10 個まとめている。
 ベストプラクティスの索引は、これを**設計レビューとコードレビューのチェックリスト**に使うよう書いている。
-10 個のうち Monolithic Persistence は、データの話なので [DATA-1](data.md#data-1-1-つのストアに何でも入れる) に置いた。
+10 個のうち Retry Storm は [ARC-2](#arc-2-リトライの嵐) に、Monolithic Persistence はデータの話なので [DATA-1](data.md#data-1-1-つのストアに何でも入れる) に置いた。
 
 出典: [Performance antipatterns](https://learn.microsoft.com/azure/architecture/antipatterns/)・[ベストプラクティスの索引](https://learn.microsoft.com/azure/architecture/best-practices/index-best-practices)
 
