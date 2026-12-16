@@ -48,6 +48,7 @@
 - 道具を選ぶ: [E2E の実装方法とアーキテクチャごとの考え方](../../notes/testing/facts/e2e-tools-and-architectures.md)
 - ログインが要る画面: [認証・認可のある E2E](../../notes/testing/facts/e2e-authentication.md)
 - 会員登録やメール: [会員登録・初期設定・メールのテスト設計](../../notes/testing/design/signup-onboarding-email-tests.md)
+- トークンをメモリだけに置く SPA: [トークンをメモリに置く SPA の E2E](../../notes/testing/design/memory-token-e2e.md)（フィクスチャでのログイン・使い捨てのユーザー・CI の権限）
 - CI で回す: [CI とテスト環境の設計](../../notes/testing/design/ci-pipeline.md)
 - フロントとバックのリポジトリが別: [分かれたリポジトリの E2E](../../notes/testing/design/split-repos-e2e.md)
 

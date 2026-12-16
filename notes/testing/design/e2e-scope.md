@@ -39,7 +39,13 @@
 
 ![E2E にするかどうかの判断](../images/e2e-scope-matrix.svg)
 
-関連: [テスト設計](test-strategy.md)、[シナリオの作り方](scenario-workflow.md)、[コスト・学習・保守・認知負荷](cost-and-cognitive-load.md)、[会員登録・初期設定・メールのテスト](signup-onboarding-email-tests.md)
+関連:
+
+- [テスト設計](test-strategy.md)
+- [シナリオの作り方](scenario-workflow.md)
+- [コスト・学習・保守・認知負荷](cost-and-cognitive-load.md)
+- [会員登録・初期設定・メールのテスト](signup-onboarding-email-tests.md)
+- [トークンをメモリに置く SPA の E2E](memory-token-e2e.md)（画面が会員登録・ログイン・ホームだけのときの例）
 
 ---
 
@@ -473,6 +479,8 @@ npx playwright test --grep @smoke
 - **ついでに確かめる**: 同じテストの中で、アクセシビリティの自動検査を 1 回
 - **データ**: テストの前に API で作る。
   画面で作らない
+- **ログインする利用者**: 画面が少ないうちは、画面から登録してログインするフィクスチャ 1 本で作ってよい。
+  増えたら API で作る（[トークンをメモリに置く SPA の E2E](memory-token-e2e.md#10-増えたときの順番)）
 
 目安:
 

@@ -3,7 +3,7 @@
 > **事実（出典つき、推測を入れない）**。
 > 会員登録・初期設定・パスワードの変更やリセットなど、**メールが絡む流れ**をテストするための公式の勧め・道具・クラウドの仕様。
 > どう組み合わせるかの考察は [会員登録・初期設定・メールのテスト設計](../design/signup-onboarding-email-tests.md)。
-> 調べた日: 2026-12-10
+> 調べた日: 2026-12-10（3 節の送信の評価と、4 節の管理用 API とトリガーは 2026-12-16）
 
 ## まとめ
 
@@ -29,10 +29,13 @@
 - **Amazon SES**
   - **メールボックスシミュレーター**に送ったメールは、送信の上限やバウンス率に数えない（料金はかかる）
   - **サンドボックス**の間は、検証済みのアドレス・ドメインとシミュレーターにしか送れない（24 時間に 200 通、1 秒に 1 通）
+  - **バウンス率が 5% 以上でアカウントが見直しになり、10% 以上で送信を止められることがある**
 - **Amazon Cognito**
   - **既定のメール設定では、AWS アカウント全体で 1 日 50 通まで**
   - 確認コードは `AdminConfirmSignUp` で省ける。
     pre sign-up トリガーで自動で確認済みにもできる
+  - **確認後（post confirmation）のトリガーは、`AdminConfirmSignUp` でも動く。
+    `AdminCreateUser` で作ったユーザーでは動かない**
   - カスタムメッセージのトリガーには、**コードの値ではなくプレースホルダー**が渡る
   - カスタム送信者のトリガーには、**KMS で暗号化されたコード**が渡る
 - **Entra External ID**: メールとパスワードで登録するときも、**メールの使い捨てコード（OTP）**でアドレスを確かめる。
@@ -188,6 +191,19 @@ Mailtrap Email Sandbox
 - バウンスのアドレスは、SES の抑制リストには載らない
 - 出典: [SES: Sending test emails with the simulator](https://docs.aws.amazon.com/ses/latest/dg/send-an-email-from-console.html)
 
+### 送信の評価（バウンス率）
+
+| 指標 | 見直し | 送信を止めることがある |
+|---|---|---|
+| バウンス率 | 5% 以上 | 10% 以上 |
+| 苦情率 | 0.1% 以上 | 0.5% 以上 |
+
+- バウンス率に数えるのは、**検証していないドメインへのハードバウンス**。
+  決まった期間ではなく、ある程度の通数で計算する
+- 勧めはバウンス率 2% 未満
+- 評価と送信の停止は、アカウントの単位で書かれている
+- 出典: [SES: Enforcement FAQ](https://docs.aws.amazon.com/ses/latest/dg/faqs-enforcement.html)、[Monitoring your sender reputation](https://docs.aws.amazon.com/ses/latest/dg/monitor-sender-reputation.html)
+
 ---
 
 ## 4. Amazon Cognito
@@ -220,6 +236,31 @@ sequenceDiagram
 
 - 出典: [AdminConfirmSignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminConfirmSignUp.html)、[Pre sign-up Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-pre-sign-up.html)
 
+### 管理用 API とトリガー
+
+確認後（post confirmation）のトリガーが動くかどうか。
+
+| 作り方 | 確認後のトリガー |
+|---|---|
+| `SignUp` → `ConfirmSignUp` | 動く |
+| `SignUp` → `AdminConfirmSignUp` | 動く |
+| `AdminCreateUser`（＋ `AdminSetUserPassword`） | 動かない |
+
+- 確認後のトリガーのページは、このトリガーを呼ぶ操作として `ConfirmSignUp`・`AdminConfirmSignUp`・`ConfirmForgotPassword` を挙げている
+- 同じページ: このトリガーを呼ぶのは、利用者が自分でサインアップしたときだけで、管理者の資格情報で作ったアカウントでは呼ばない
+- `AdminCreateUser` から呼ばれるのは、pre sign-up（`PreSignUp_AdminCreateUser`）やカスタムメッセージなど。
+  `AdminSetUserPassword` は、トリガーの一覧に無い
+- 出典: [Post confirmation Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-post-confirmation.html)、[Lambda triggers](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-working-with-lambda-triggers.html)
+
+### 管理者が確認したときのメールアドレス
+
+- 管理者か pre sign-up トリガーで確認したアカウントには、検証済みのメールアドレスや電話番号が無いことがある（開発者ガイド）
+- `AdminUpdateUserAttributes` で `email_verified` を `true` にできる。
+  このとき確認のメッセージは送られない
+- メールアドレスを**エイリアス**にしたプールでは、検証済みでないとそのアドレスでサインインできない。
+  **ユーザー名**にしたプールでは、サインインの前の検証は要らない（比較の表）
+- 出典: [Signing up and confirming user accounts](https://docs.aws.amazon.com/cognito/latest/developerguide/signing-up-users-in-your-app.html)、[AdminUpdateUserAttributes](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminUpdateUserAttributes.html)、[User pool attributes](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-attributes.html)
+
 ### メッセージのトリガー（コードが見えるか）
 
 - **カスタムメッセージ**: 文面を変えられる。
@@ -235,6 +276,8 @@ sequenceDiagram
 
 - **既定（Cognito が送る）**: **AWS アカウントで 1 日 50 通まで**。
   本番の量には足りないとドキュメントにある
+- **送信の上限にかかったとき**: `SignUp` が `LimitExceededException` を返すことがある。
+  そのときもユーザーは作られ、未確認（UNCONFIRMED）になっている（[SignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignUp.html)）
 - **自分の SES を使う**: 上限は SES に従う。
   **SES のサンドボックスから出ないと、Cognito は利用者にメールを送れない**（サンドボックスでは検証済みのアドレスとシミュレーターだけ）
 
@@ -253,7 +296,9 @@ sequenceDiagram
 
 ### テストで作ったユーザーを探して消す
 
-- `ListUsers` の `Filter` は、完全一致の `=` と**前方一致の `^=`** が使える（例: `email ^= "e2e+"`）
+- `ListUsers` の `Filter` は、完全一致の `=` と**前方一致の `^=`** が使える（例: `email ^= "e2e-"`）
+- 1 回で返すのは 60 件まで（`Limit` の最大）。
+  続きは `PaginationToken` で読む
 - `AdminDeleteUser` でユーザーを消す
 - 出典: [ListUsers](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_ListUsers.html)、[AdminDeleteUser](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminDeleteUser.html)
 

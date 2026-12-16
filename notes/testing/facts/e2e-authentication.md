@@ -6,7 +6,7 @@ Cognito・Entra ID・Easy Auth・ALB
 > 公式ドキュメントにある方法と制約を出典つきで並べる。
 > コード例は公式の例を元に短くしたもの。
 > どの方法を選ぶかの考察は [design/auth-test-design.md](../design/auth-test-design.md) に分ける。
-> 調べた日: 2026-12-03（9 節は 2026-12-12）
+> 調べた日: 2026-12-03（9 節は 2026-12-12。1・2・8・9 節の一部と 10 節は 2026-12-16）
 
 ## まとめ
 
@@ -17,6 +17,8 @@ Cognito・Entra ID・Easy Auth・ALB
   4. 本物の IdP に、**テスト専用のテナント・ユーザープール・ユーザー**を用意する（1・2 と組み合わせる）
 - **Playwright の `storageState` は sessionStorage を含まない**。
   MSAL.js（Entra ID）の既定のキャッシュは sessionStorage なので、そのままでは使い回せない（自分で保存・復元する）
+- **保存されるのは、ブラウザに残るものだけ**: クッキー・localStorage と、任意で IndexedDB・OPFS・仮想の WebAuthn のクレデンシャル。
+  JavaScript の変数（メモリ）に置いたトークンは入らない
 - **Cognito**: `AdminSetUserPassword --permanent` で確認済みのテストユーザーを作れる。
   そのユーザーで、`ADMIN_USER_PASSWORD_AUTH`（または `USER_PASSWORD_AUTH`）でトークンを取れる。
   Amplify は既定でトークンを localStorage に置く
@@ -33,6 +35,11 @@ Cognito・Entra ID・Easy Auth・ALB
   HTML レポートにもトレースがコピーされる
 - **CI のランナーで動くジョブは、そのランナーの秘密と VM のロールを使える**。
   GitHub は環境（environment）の承認とデプロイできるブランチ、GitLab は保護されたランナーと保護された変数で、レビュー前のコードに渡すものを絞れる
+- **GitLab から AWS へ OIDC で入るとき、自前の GitLab では、信頼ポリシーの条件に使えるのは `sub` と `aud` だけ**。
+  AWS が GitLab の公開鍵を取りに来るので、GitLab はインターネットから見える必要がある（回避の方法あり）
+- **Cognito の料金は MAU で数える**: サインアップ・サインイン・トークンの更新があったユーザーを、その月に 1 人と数える
+- **パスキーのテスト**: Playwright v1.61 から、仮想の WebAuthn 認証器（`browserContext.credentials`）がある。
+  どのブラウザでも動く
 
 関連: [E2E の実装方法](e2e-tools-and-architectures.md)、既存のメモ（[Cognito を使う SPA](../../aws/cognito-spa-auth.md)、[BFF と ALB](../../aws/bff-and-alb-auth.md)、[Easy Auth と nginx](../../azure/easy-auth-token-relay.md)、[SPA の認証構成パターン](../../web-security/spa-auth-architecture.md)）
 
@@ -74,17 +81,22 @@ setup('ログイン', async ({ page }) => {
 ```
 
 - **保存されるもの**: クッキー、localStorage。
-  `indexedDB: true` で IndexedDB も（v1.51〜）
-- **保存されないもの**: **sessionStorage**（Playwright に永続化の API が無い。`page.evaluate` で取り出し、`addInitScript` で戻す例がドキュメントにある）
+  任意で次も入れられる
+  - `indexedDB: true` で IndexedDB（v1.51〜）
+  - `opfs: true` で OPFS（origin private file system、v1.63〜）
+  - `credentials: true` で仮想の WebAuthn のクレデンシャル（パスキー、v1.62〜）
+- **保存されないもの**: **sessionStorage**（Playwright に永続化の API が無い。`page.evaluate` で取り出し、`addInitScript` で戻す例がドキュメントにある）。
+  `storageState()` の説明に挙がるのは上のものだけで、JavaScript の変数（メモリ）の値は含まれない
 - **共有アカウントでよい場合**: サーバー側の状態を変えないテストで、全テストが同じアカウントで同時に動いても干渉しないとき
-- **状態を変えるテスト**: **並列のワーカーごとに別アカウント**を使う（`parallelIndex` でアカウントを選ぶフィクスチャの例がある）
+- **状態を変えるテスト**: **並列のワーカーごとに別アカウント**を使う（`parallelIndex` でアカウントを選ぶ、worker スコープのフィクスチャの例がある）。
+  ワーカーが失敗などで入れ替わると、新しいワーカーは同じ `parallelIndex` と新しい `workerIndex` を持つ（[Parallelism](https://playwright.dev/docs/test-parallel)）
 - **複数の役割**: 役割ごとに setup を書いて `admin.json`・`user.json` を作り、`test.use({ storageState: ... })` で切り替える。
   1 つのテストで 2 つの役割を使うなら、役割ごとに `browser.newContext()`
 - **期限切れ**: 保存した状態は自分で消すか、毎回消える `outputDir` に置く
 - **セキュリティ**: 状態のファイルにはなりすましに使えるクッキーやヘッダーが入る。
   `playwright/.auth` を `.gitignore` に入れ、リポジトリに入れない
 
-- 出典: [Playwright: Authentication](https://playwright.dev/docs/auth)、[リリースノート v1.51](https://playwright.dev/docs/release-notes)
+- 出典: [Playwright: Authentication](https://playwright.dev/docs/auth)、[BrowserContext.storageState](https://playwright.dev/docs/api/class-browsercontext#browser-context-storage-state)、[リリースノート](https://playwright.dev/docs/release-notes)
 
 ### Cypress
 
@@ -175,6 +187,23 @@ await page.goto('/');
 - 秘密鍵は Base32。
   CI のシークレットに置き、コードは入力の直前に生成する（30 秒で変わる）
 - 出典: [AssociateSoftwareToken](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AssociateSoftwareToken.html)、[Checkly: Bypass TOTP with Playwright](https://www.checklyhq.com/learn/playwright/bypass-totp/)
+
+### テストユーザーと料金
+
+- **MAU**: その月に、サインアップ・サインイン・サインアウト・トークンの更新・パスワードの変更・属性の更新などがあったユーザーを、1 人と数える
+- 数えない操作もある: `ListUsers`・`AdminResetUserPassword`・CSV の取り込み。
+  `AdminGetUser`・`AdminSetUserPassword` は数える
+- **無料枠**: Lite と Essentials は、直接サインインする利用者について、アカウントか組織あたり月 10,000 MAU。
+  Plus には無料枠が無い
+- 出典: [Amazon Cognito の料金](https://aws.amazon.com/cognito/pricing/)、[Quotas in Amazon Cognito](https://docs.aws.amazon.com/cognito/latest/developerguide/quotas.html)
+
+### IAM で操作とプールを絞る
+
+- `AdminConfirmSignUp`・`AdminDeleteUser`・`ListUsers` などの管理用の操作は、IAM のポリシーでリソースにユーザープールの ARN を指定できる。
+  形は `arn:aws:cognito-idp:<リージョン>:<アカウント>:userpool/<プールの ID>`
+- `SignUp` は、IAM のポリシーを評価しない（IAM の認証情報なしで呼べる）。
+  本文に `Password` が入る
+- 出典: [Actions, resources, and condition keys for Amazon Cognito User Pools](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazoncognitouserpools.html)、[SignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignUp.html)
 
 ### Cognito をローカルで代替する
 
@@ -326,6 +355,29 @@ await page.reload();
 - テストユーザーのパスワードや TOTP の秘密鍵は、CI のシークレットか Key Vault・Secrets Manager に置く
 - 出典: [GitHub: OIDC in Azure](https://docs.github.com/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure)、[GitHub: OIDC in AWS](https://docs.github.com/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
 
+### GitLab から AWS へ OIDC で入る
+
+- ジョブに `id_tokens` を書くと、そのジョブ用の ID トークン（JWT）が変数に入る。
+  `aud` を書く
+- `sub` の既定は `project_path:{group}/{project}:ref_type:{type}:ref:{branch_name}`。
+  ほかに `ref_protected`、環境を指定したジョブでは `environment`・`environment_protected`・`deployment_tier` などのクレームがある
+- GitLab 18.7 から、`sub` に `ref_protected` や、環境を指定したジョブでは `environment_protected`・`deployment_tier` を含められる。
+  `sub` の形はプロジェクトの設定 `ci_id_token_sub_claim_components` で変えられる
+- AWS の信頼ポリシーの例: `gitlab.com:sub` を `project_path:mygroup/myproject:ref_type:branch:ref:main` にする
+- **自前の GitLab（Self-Managed・Dedicated）では、AWS の条件に使えるのは `sub` と `aud` だけ**。
+  GitLab.com では `ref_protected`・`project_id` なども使える
+- IAM の OIDC プロバイダーの URL は `https://` で始まる、公開された URL。
+  GitLab のドキュメントは、`.well-known` と `jwks_uri` を引けるよう、GitLab が外から見える必要があるとしている。
+  見えない場合に、設定と公開鍵を S3 などに置く方法も書いている
+- **保護された環境**: 「Allowed to deploy」で、その環境へのジョブを動かせる役割・人・グループを絞れる
+
+出典:
+
+- [ID token authentication](https://docs.gitlab.com/ci/secrets/id_token_authentication/)
+- [Configure OpenID Connect in AWS](https://docs.gitlab.com/ci/cloud_services/aws/)
+- [Create an OIDC identity provider in IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html)
+- [Protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+
 ---
 
 ## 9. 資格情報が漏れる経路（トレース・CI のランナー）
@@ -364,8 +416,11 @@ await page.reload();
   ただし「Because there are multiple ways a secret value can be transformed, automatic redaction is not guaranteed.」。
   JSON などの構造化データでは伏せられないことがある（[Secure use reference](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)）
 - **GitLab**: masked の変数は、ジョブのログで `[MASKED]` に置き換わる。
-  ただし「Masking a CI/CD variable is not a guaranteed way to prevent malicious users from accessing variable values.」。
-  出典: [CI/CD variables](https://docs.gitlab.com/ci/variables/)
+  ただし「Masking a CI/CD variable is not a guaranteed way to prevent malicious users from accessing variable values.」
+  - マスクできる値: 1 行で空白が無く、8 文字以上
+  - 「Masked and hidden」にすると、保存した後は画面で値を見られない
+  - Protected の変数は、保護されたブランチ・タグのパイプラインだけで使える
+  - 出典: [CI/CD variables](https://docs.gitlab.com/ci/variables/)
 
 ### 成果物の保存期間と、見られる人
 
@@ -451,8 +506,40 @@ await page.reload();
 ### トークンの有効期間と失効
 
 - **Cognito**: アプリクライアントごとに設定できる。
-  リフレッシュトークンは既定 30 日（60 分〜10 年）、アクセストークンと ID トークンは既定 1 時間（最長 1 日）（[Refresh tokens](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-the-refresh-token.html)、[UserPoolClientType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_UserPoolClientType.html)）
+  リフレッシュトークンは既定 30 日（60 分〜10 年）、アクセストークンと ID トークンは既定 1 時間（最長 1 日）。
+  アクセストークンは 5 分まで短くできる（[Access token](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-the-access-token.html)）（[Refresh tokens](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-the-refresh-token.html)、[UserPoolClientType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_UserPoolClientType.html)）
 - **Cognito の失効**: `AdminUserGlobalSignOut` は、Cognito が発行した ID・アクセス・リフレッシュトークンを無効にする。
   ただし失効したトークンも、署名と期限だけを確かめる JWT のライブラリで検証すれば、期限まで有効のまま（[AdminUserGlobalSignOut](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminUserGlobalSignOut.html)、[Token revocation](https://docs.aws.amazon.com/cognito/latest/developerguide/token-revocation.html)）
 - **Entra ID**: トークンの有効期間のポリシーで変えられるのは、アクセス・ID・SAML のトークン（10 分〜1 日）。
   リフレッシュトークンとセッショントークンは、2021-01-30 から変えられない（[Configurable token lifetimes](https://learn.microsoft.com/en-us/entra/identity-platform/configurable-token-lifetimes)）
+
+---
+
+## 10. パスキー（WebAuthn）
+
+> この節は 2026-12-16 に調べた。
+
+### Playwright の仮想認証器
+
+- `browserContext.credentials`（`Credentials` クラス）は、ブラウザのコンテキストごとの仮想の WebAuthn 認証器（v1.61〜）。
+  リリースノートは「no real hardware key required, works in all browsers」と書いている
+- `install()`: ページが `navigator.credentials` に触れる前（WebAuthn を使うページを開く前）に呼ぶ
+- `create(rpId, options)`: クレデンシャルを作って入れる。
+  id・秘密鍵・公開鍵・userHandle を渡せば、既存のものを取り込める（`signCount` は v1.64〜）
+- `get()`: 認証器が持つクレデンシャルを返す。
+  ページが `navigator.credentials.create()` で登録したものも含む
+- `delete(id)`: クレデンシャルを消す
+- 取り出したクレデンシャルを、後のテストに `create()` で入れ直せる。
+  v1.62 から、`storageState({ credentials: true })` で状態にも入れられる
+- CDP のセッション（`newCDPSession`）は Chromium 系だけで使える
+- 出典: [Credentials](https://playwright.dev/docs/api/class-credentials)、[リリースノート](https://playwright.dev/docs/release-notes)、[BrowserContext](https://playwright.dev/docs/api/class-browsercontext)
+
+### Cognito のパスキー
+
+- 機能プランは Essentials 以上（Lite では使えない）
+- サインインは、選択式の認証（`USER_AUTH`）だけ。
+  アプリクライアントで `ALLOW_USER_AUTH` を許可する
+- 登録の `StartWebAuthnRegistration` は、`aws.cognito.signin.user.admin` のスコープを持つアクセストークンが要る
+- リライングパーティ ID（`RelyingPartyId`）は、多くはユーザープールのドメイン。
+  カスタムドメインでマネージドログインを使うなら、そのカスタムドメインにする
+- 出典: [Authentication flows](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-authentication-flow-methods.html)、[StartWebAuthnRegistration](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_StartWebAuthnRegistration.html)、[WebAuthnConfigurationType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_WebAuthnConfigurationType.html)
