@@ -24,3 +24,4 @@
 
 - [セキュリティテストの事実](../testing/facts/security-testing.md)（検査の種類・基準・AI の時代の事実）
 - [セキュリティテストの設計](../testing/design/security-testing.md)
+- [クラウド開発のアンチパターン](../cloud-antipatterns/facts/iac-cicd.md)（検査で見つけたい形: 手での変更・依存の放置・人の目だけのガードレール）

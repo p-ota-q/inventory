@@ -26,4 +26,5 @@
 - [SPA のトークンの置き場所](../web-security/spa-token-storage.md)（IP 制限に XSS 対策を重ねる）
 - [サイバーデセプション](../cyber-deception/README.md)（見つける層）
 - [AI の時代に注目されるセキュリティ対策](../ai-era-security/README.md)
+- [クラウド開発のアンチパターン](../cloud-antipatterns/facts/security-iam.md)（平らなネットワーク・外周だけの守りなど、クラウドで層を欠く形）
 - [ゼロトラストとシフトレフト](../../learning/azure/zt-shiftleft-lecture/README.md)（勉強会の座学資料）
