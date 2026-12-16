@@ -514,7 +514,8 @@ Android 15 で起動時に始められなくなったのは、dataSync・camera�
 
 - JDK 21、Android SDK（compileSdk 37）。
   `android/local.properties` に `sdk.dir` を書く（コミットしない）
-- Node.js 22.12 以降
+- Node.js 22.22.2 以降（jsdom 31 が求める）。
+  LTS の 26.15.0 で確かめた
 - Even アプリの開発者モード（hub.evenrealities.com に Even アプリと同じアカウントでログインし、Even アプリを再起動すると、Even Hub のタブに「Scan QR」が出る）
 
 ### 1. ビルドとテスト
