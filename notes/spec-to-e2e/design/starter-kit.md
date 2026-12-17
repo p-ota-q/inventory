@@ -101,6 +101,7 @@ scripts/
       "mcp__atlassian__createConfluenceContent",
       "mcp__atlassian__updateConfluenceContent",
       "mcp__atlassian__executeWrite",
+      "mcp__atlassian__executeDestructive",
       "Edit(/specs/e2e/*.feature)"
     ]
   }
@@ -219,6 +220,7 @@ maxTurns: 30
 
 - `discover`・`executeRead` は、Primary でないツール（版の一覧・ラベル・コメント）を使うためのもの。
   名前は `/mcp` で確かめる
+- 書く・消すのは `executeWrite`・`executeDestructive` なので、どちらも deny に入れた
 
 ---
 

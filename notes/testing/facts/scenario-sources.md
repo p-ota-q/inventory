@@ -58,7 +58,7 @@ ISTQB のシラバスなどで説明される代表的な技法。
   View・Collab の席と Starter は**月 20 回まで**
 - **回数の上限（2026-12-17 に確認）**: Full の席は 1 日 5,000 回（Professional）・7,500 回（Organization）・10,000 回（Enterprise）。
   Dev の席は 1 日 200 回（Professional・Organization）・600 回（Enterprise）。
-  1 分あたりの上限は公式ページに書かれていない。
+  1 分あたりの上限は、公式の FAQ に書かれていない。
   この文書の 12-03 版は「Full・Dev とも 1 日 200〜600 回」としていた（[詳しく](../../spec-to-e2e/facts/figma-confluence-access.md#回数の上限)）
 
 読み取りに使う主なツール:

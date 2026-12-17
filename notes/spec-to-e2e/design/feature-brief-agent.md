@@ -215,7 +215,7 @@ flowchart TB
 
 - 読む役の `tools` に、読むツールだけを並べる（第 1 の守り）
 - プロジェクトの設定の `permissions.deny` に、書くツールを並べる（第 2 の守り）。
-  例: `mcp__figma__use_figma`・`mcp__atlassian__updateConfluenceContent`・`mcp__atlassian__executeWrite`
+  例: `mcp__figma__use_figma`・`mcp__atlassian__updateConfluenceContent`・`mcp__atlassian__executeWrite`・`mcp__atlassian__executeDestructive`
 - Atlassian の管理者が、このアプリの「書く」を止める（いちばん強い）
 - ツールの名前は、`claude mcp add` で付けたサーバーの名前で変わる。
   プラグインで入れた Figma は `mcp__plugin_figma_figma__…` になる。

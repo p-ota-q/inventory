@@ -101,7 +101,9 @@
   Education は Professional と、Government は Enterprise と同じ
 - 数えるのは Figma のデータを読むツール。
   数えない例: `add_code_connect_map`・`create_new_file`・`generate_figma_design`・`whoami`
-- 1 分あたりの上限は、このページには書かれていない
+- 上の数字は、ヘルプセンターの FAQ で確かめた。
+  1 分あたりの上限は、FAQ には書かれていない
+- 開発者向けの Rate limits & access には、2026-12-16 の時点で古い表（Full・Dev とも 1 日 200〜600 回・1 分 10〜20 回）が残っていた
 - GitHub の README は「Dev・Full の席は 1 分あたりの上限が REST API の Tier 1 と同じ」「Starter と View・Collab は月 6 回まで」と書いている。
   公式ページ（月 20 回）と食い違う
 - 出典: [Rate limits & access](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/)、[Figma MCP server FAQs](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)、[mcp-server-guide の README](https://github.com/figma/mcp-server-guide)
@@ -196,7 +198,8 @@
 | `watchConfluenceContent` | 更新を購読する |
 
 - 上の 4 つは Primary で、エージェントから直接見える。
-  ほかは `discover` で探し、`executeRead`・`executeWrite` で動かす
+  ほかは `discover` で探し、`executeRead`・`executeWrite`・`executeDestructive` で動かす。
+  3 つの違いは、エージェントの側で求める確認の強さ
 - スコープは読む・書く・探すで分かれる（`read:confluence:agent-interface` など）
 - 一覧のツールは v2 だけで使える。
   v1 を使っているものも、2027-03-01 から v2 のツールに切り替わる

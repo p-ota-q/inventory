@@ -194,7 +194,8 @@ AI エージェント（Claude Code・Cursor・VS Code など）から Figma を
 - AI クレジットを使う操作（画像の生成・Make への指示など）は、MCP の回数には数えない
 - `use_figma` で、エージェントが Figma のファイルに直接書き込める。
   1 回の出力は 20 KB まで
-- 1 分あたりの上限は公式ページに書かれていない（12-11 版では 1 分 10〜20 回と書いていた）
+- 1 分あたりの上限は、公式の FAQ に書かれていない（12-11 版では 1 分 10〜20 回と書いていた）。
+  開発者向けの Rate limits & access には、2026-12-16 の時点で古い表が残っていた
 - フォーラムと GitHub の [README](https://github.com/figma/mcp-server-guide) には「View は月 6 回」という数字が残っている。
   公式ページは 20 回
 - 席を上げてから新しい上限になるまで、最大 1 時間かかることがある（コミュニティ: [フォーラム](https://forum.figma.com/report-a-problem-6/you-upgraded-from-view-full-seat-and-the-mcp-rate-limit-hasn-t-reset-54372)）
