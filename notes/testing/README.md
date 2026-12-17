@@ -58,6 +58,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | CI とテスト環境を組む | [CI の設計](design/ci-pipeline.md) | [テスト環境の選択肢](facts/test-environments.md) |
 | FE と BE のリポジトリが分かれている | [分かれたリポジトリの E2E](design/split-repos-e2e.md) | [事実](facts/split-repositories.md) |
 | 要件や Figma からシナリオを作る | [シナリオの作り方](design/scenario-workflow.md) | [シナリオの材料](facts/scenario-sources.md) |
+| Figma・Confluence から機能ごとのまとめとシナリオを作る仕組みを組む | [spec-to-e2e](../spec-to-e2e/README.md) | [ファイル一式](../spec-to-e2e/design/starter-kit.md) |
 | **アプリに LLM・エージェントの機能を入れる** | [AI 機能のテスト設計](design/llm-feature-testing.md) | [AI 機能の評価（evals）](facts/llm-evals.md) |
 | **脆弱性を直す・セキュリティの検査を CI に入れる** | [セキュリティテストの設計](design/security-testing.md) | [セキュリティテストの事実](facts/security-testing.md) |
 | **応答の遅さ・負荷・アクセシビリティを確かめる** | [性能とアクセシビリティのテスト設計](design/nonfunctional-tests.md) | [事実](facts/performance-and-accessibility.md) |
