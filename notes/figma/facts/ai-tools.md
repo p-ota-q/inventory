@@ -2,7 +2,7 @@
 
 > **事実のまとめ**。
 > Figma の AI の機能（Figma AI・agent・Make・code layers・Weave tools）と、その料金の仕組み（AI クレジット）、AI エージェントから使う MCP サーバーを並べる。
-> 調べた日: 2026-12-11。
+> 調べた日: 2026-12-11（MCP の回数の上限は 2026-12-17 に更新）。
 > AI の機能と消費量は月単位で変わる
 
 ## まとめ
@@ -181,12 +181,12 @@ AI エージェント（Claude Code・Cursor・VS Code など）から Figma を
 
 ### 回数の上限
 
-| プラン | View・Collab | Full・Dev |
-|---|---|---|
-| Starter | 月 20 回 | — |
-| Professional | 月 20 回 | 1 日 200 回・1 分 10 回 |
-| Organization | 月 20 回 | 1 日 200 回・1 分 15 回 |
-| Enterprise | 月 20 回 | 1 日 600 回・1 分 20 回 |
+| プラン | View・Collab | Dev | Full |
+|---|---|---|---|
+| Starter | 月 20 回 | — | — |
+| Professional | 月 20 回 | 1 日 200 回 | 1 日 5,000 回 |
+| Organization | 月 20 回 | 1 日 200 回 | 1 日 7,500 回 |
+| Enterprise | 月 20 回 | 1 日 600 回 | 1 日 10,000 回 |
 
 - 出典: [Rate limits & access](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/)、[Figma MCP server FAQs](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)
 - Education は Professional と同じ上限
@@ -194,8 +194,10 @@ AI エージェント（Claude Code・Cursor・VS Code など）から Figma を
 - AI クレジットを使う操作（画像の生成・Make への指示など）は、MCP の回数には数えない
 - `use_figma` で、エージェントが Figma のファイルに直接書き込める。
   1 回の出力は 20 KB まで
-- フォーラムには「View は月 6 回」という古い数字が残っている。
-  今の公式は 20 回
+- 1 分あたりの上限は、公式の FAQ に書かれていない（12-11 版では 1 分 10〜20 回と書いていた）。
+  開発者向けの Rate limits & access には、2026-12-16 の時点で古い表が残っていた
+- フォーラムと GitHub の [README](https://github.com/figma/mcp-server-guide) には「View は月 6 回」という数字が残っている。
+  公式ページは 20 回
 - 席を上げてから新しい上限になるまで、最大 1 時間かかることがある（コミュニティ: [フォーラム](https://forum.figma.com/report-a-problem-6/you-upgraded-from-view-full-seat-and-the-mcp-rate-limit-hasn-t-reset-54372)）
 
 ### 関連

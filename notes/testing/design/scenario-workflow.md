@@ -13,11 +13,16 @@
   - **遷移**（プロトタイプ）→ 状態遷移のシナリオ（E2E）
   - **状態**（コンポーネントのバリアント・変数のモード）→ 状態ごとの表示（UI 部品のテスト・見た目の回帰）
   - **注釈**（Dev Mode）→ ルール・例外・文言
-- **遷移は MCP だけで取れるか確かでない**ので、REST API か自作のプラグインで「遷移のグラフ」を JSON に書き出し、Claude Code に渡すと確実
+- **遷移は MCP の `get_interaction_context` で読める**（2026-12-17 に確認。公式ページには未掲載）。
+  CI のように MCP を使えない所では、REST API か自作のプラグインで「遷移のグラフ」を JSON に書き出して渡す
 - **シナリオは Markdown に ID を付けて `specs/` に置き**、人が承認したものだけをテストにする。
   テスト名に ID を入れて追える状態にする
 
-関連: [テスト設計](test-strategy.md)、[エージェントへの指示](agent-instructions.md)
+関連:
+
+- [テスト設計](test-strategy.md)
+- [エージェントへの指示](agent-instructions.md)
+- [機能ごとのまとめからシナリオを作る仕組み](../../spec-to-e2e/README.md)（Figma・Confluence を読むエージェントの作り方）
 
 ---
 
@@ -97,9 +102,10 @@ AI に、ストーリーを**ルール・例・質問**に分けさせる。
 
 ### 遷移のグラフを取り出す
 
-- **Figma MCP（`get_metadata`・`get_design_context`・`get_screenshot`）**
-  - 取れるもの: 画面の構造・見た目・コード
-  - 向き不向き: 遷移（プロトタイプ）が取れるかは確かでない
+- **Figma MCP（`get_metadata`・`get_design_context`・`get_interaction_context`）**
+  - 取れるもの: 画面の構造・見た目・コード・遷移
+  - 向き不向き: 遷移は `get_interaction_context` で読める（2026-12-17 追記、[事実](../../spec-to-e2e/facts/figma-confluence-access.md#プロトタイプの遷移)）。
+    人の OAuth なので、CI では使いにくい
 - **REST API（`GET /v1/files/:key`）**
   - 取れるもの: `flowStartingPoints`・`interactions`・`transitionNodeID`
   - 向き不向き: トークンがあれば CI でも動く

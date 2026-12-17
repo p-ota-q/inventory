@@ -31,6 +31,7 @@ notes/
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
 ├── prompt/             # AI に渡すプロンプトの下書き
 ├── security-scanning/  # 構成まで含めたセキュリティ検査（IaC・依存・鍵・CI の OSS）
+├── spec-to-e2e/        # デザイン・仕様から機能ごとのまとめと E2E シナリオを作る仕組み（Figma・Confluence・Claude Code）
 ├── testing/            # テストの考え方・E2E・CI（AI エージェント時代）
 ├── upstream-prototyping/  # AI 時代の上流工程とプロトタイプ（事例・得意先との会議・案）
 ├── web-security/       # Web セキュリティ・認証の基礎
@@ -176,6 +177,23 @@ Figma でプロトタイプを作ることを考えるための下調べ。
 - [facts/tools.md](security-scanning/facts/tools.md): 事実: 道具ごとのライセンス・版・見るものの表（Trivy・Checkov・KICS・Semgrep・OSV-Scanner・gitleaks・zizmor・Prowler など）
 - [facts/supply-chain-incidents.md](security-scanning/facts/supply-chain-incidents.md): 事実: 2026 年に検査の道具が乗っ取られた事件（Trivy・KICS）
 - [design/minimal-set.md](security-scanning/design/minimal-set.md): 考察: 一人で使う最小の組み合わせ・入れる順番・道具そのものを守る
+
+### spec-to-e2e/ — デザイン・仕様から機能ごとのまとめと E2E シナリオを作る
+
+Figma・FigJam・Confluence のデザイン・仕様・設計を AI エージェントで機能ごとにまとめ、コードに依存しない E2E のシナリオを作る仕組みの作り方。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [spec-to-e2e/README.md](spec-to-e2e/README.md)、出典は [references.md](spec-to-e2e/references.md)。
+
+- [design/approaches-and-roadmap.md](spec-to-e2e/design/approaches-and-roadmap.md): 考察: まとめ方の比較（置き場所・単位・形・組み方・回し方）とおすすめの進め方
+- [design/feature-brief-agent.md](spec-to-e2e/design/feature-brief-agent.md): 考察: 機能ごとのまとめを作る仕組み（台帳・出典・読む役と確かめる役・作り直し）
+- [design/scenario-agent.md](spec-to-e2e/design/scenario-agent.md): 考察: コードに依存しない E2E シナリオを作る仕組み（宣言的な Gherkin・ステップの辞書・検査と承認）
+- [design/starter-kit.md](spec-to-e2e/design/starter-kit.md): 考察: 最初に置くファイル一式（エージェント・スキル・フック・検査のスクリプト・CI）
+- [design/zozo-reuse.md](spec-to-e2e/design/zozo-reuse.md): 考察: ZOZO の UI 差分検知から流用できる点・できない点
+- [facts/figma-confluence-access.md](spec-to-e2e/facts/figma-confluence-access.md): 事実: Figma・FigJam・Confluence から読む手段（MCP・REST API・webhook・CQL）
+- [facts/claude-code-parts.md](spec-to-e2e/facts/claude-code-parts.md): 事実: Claude Code の部品（サブエージェント・スキル・MCP・ヘッドレス・CI）とエージェントの組み方
+- [facts/scenario-formats.md](spec-to-e2e/facts/scenario-formats.md): 事実: シナリオの書き方の形式（Gherkin・宣言的な書き方・Playwright の計画）
+- [facts/zozo-ui-diff-case.md](spec-to-e2e/facts/zozo-ui-diff-case.md): 事実: ZOZO の Figma を正解にした UI 差分検知
+- [references.md](spec-to-e2e/references.md): 参考文献
 
 ### testing/ — テスト（AI エージェント時代のテスト設計）
 

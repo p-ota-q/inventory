@@ -3,7 +3,7 @@
 > **事実のまとめ**。
 > シナリオを作るのに使える技法と、デザインや既存アプリから情報を取り出す手段を並べる。
 > 作り方の流れの考察は [design/scenario-workflow.md](../design/scenario-workflow.md) に分ける。
-> 調べた日: 2026-12-03
+> 調べた日: 2026-12-03（Figma MCP の回数の上限とツールは 2026-12-17 に更新）
 
 ## まとめ
 
@@ -56,7 +56,10 @@ ISTQB のシラバスなどで説明される代表的な技法。
 - **Claude Code への追加**: `claude mcp add --transport http figma https://mcp.figma.com/mcp` のあと、`/mcp` で認証
 - **使えるプラン**: Starter・Professional・Education・Organization・Government・Enterprise。
   View・Collab の席と Starter は**月 20 回まで**
-- **回数の上限（Full・Dev の席）**: Professional 1 日 200 回・1 分 10 回、Organization 1 日 200 回・1 分 15 回、Enterprise 1 日 600 回・1 分 20 回
+- **回数の上限（2026-12-17 に確認）**: Full の席は 1 日 5,000 回（Professional）・7,500 回（Organization）・10,000 回（Enterprise）。
+  Dev の席は 1 日 200 回（Professional・Organization）・600 回（Enterprise）。
+  1 分あたりの上限は、公式の FAQ に書かれていない。
+  この文書の 12-03 版は「Full・Dev とも 1 日 200〜600 回」としていた（[詳しく](../../spec-to-e2e/facts/figma-confluence-access.md#回数の上限)）
 
 読み取りに使う主なツール:
 
@@ -68,6 +71,8 @@ ISTQB のシラバスなどで説明される代表的な技法。
 - `get_code_connect_map`: Figma のコンポーネントとコードのコンポーネントの対応（Code Connect）
 - `get_comments`: コメントのスレッド（リモートのみ）
 - `search_design_system`: ライブラリのコンポーネント・変数・スタイルを探す（リモートのみ）
+- `get_figjam`: FigJam の図の XML とノードの画像
+- `get_interaction_context`: プロトタイプの遷移（2026-12-17 に追記。公式ページには未掲載で、サーバーのツールの一覧と Figma の公式リポジトリのスキルで確かめた）
 
 - 書き込み系（`use_figma`・`generate_figma_design` など）もある。
   多くはリモートのみ
