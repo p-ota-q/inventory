@@ -26,7 +26,7 @@ E2E のテストユーザー・確認メール・DB のデータを、どう作�
   | PR はローカルの代わり | なし | 本番との差が大きい |
   | 実行ごとの使い捨て環境 | タグで絞った権限 | 作る手間と時間 |
 
-- **おすすめ**: 小さいうちは「**`success+e2e-auto-` の宛先だけ自動確認**＋**自分で `DeleteUser`**＋**夜の Lambda**」。
+- **おすすめ**: 小さいうちは「**シミュレーターの `success+e2e-auto-` の宛先だけ自動確認**＋**自分で `DeleteUser`**＋**夜の Lambda**」。
   会員登録の E2E 1 本だけ、夜に受信箱で本物のコードを読む。
   増えたら PR をローカルの代わりに、さらに増えたら MR ごとの環境に
 - **DB は、トランザクションで戻せない**。
@@ -115,7 +115,10 @@ E2E のテストユーザー・確認メール・DB のデータを、どう作�
 ```
 
 - 上は Lambda の実行ロールのポリシー。
-  Scheduler の実行ロールには、この関数への `lambda:InvokeFunction` だけを許す
+  ほかに要るのは、ログを書く権限（`AWSLambdaBasicExecutionRole`）だけ
+- Scheduler の実行ロールには、この関数への `lambda:InvokeFunction` だけを許す
+- Scheduler は「少なくとも 1 回」届けるので、同じ晩に 2 回動くことがある。
+  もう消えたユーザーの `UserNotFoundException` は、失敗にせず飛ばす
 - DB の片付けも夜に行うなら、同じ時刻にアプリの片付けのタスクを動かす（[6 章](#6-db-の片付け)）
 
 #### 自分のトークンで消す
@@ -150,6 +153,12 @@ export async function deleteSelf(email: string, password: string): Promise<void>
   退会の処理がアプリの DB の行も消すなら一緒に片付き、退会のコードもテストを通る
 - `DeleteUser` は Cognito のユーザーだけを消す。
   アプリの DB の行は別に消す
+- `DeleteUser` は、E2E のために新しく開く口ではない。
+  Cognito の API でサインインしたトークン（Amplify の SRP も）は、もともとこのスコープを持つ（[事実](../facts/test-state-and-cleanup.md#自分を消すdeleteuser)）。
+  E2E のために足すのは、E2E のクライアントの `USER_PASSWORD_AUTH` だけ
+- 逆に言うと、アクセストークンが漏れると、その利用者を消せる。
+  `auth` の中身をログやエラーの文に出さない。
+  パスワードは CI 変数（隠す・保護する）か、テストの中で作った使い捨てのものにする（[CI 変数とログ](memory-token-e2e.md#ci-変数とログ)）
 
 ### B. CI 実行ごとの使い捨て環境
 
@@ -196,17 +205,23 @@ export async function deleteSelf(email: string, password: string): Promise<void>
 **仕組み**
 
 - **E2E 用のプールにだけ**、pre sign-up のトリガーを付ける
-- 宛先が `success+e2e-auto-` で始まるときだけ `autoConfirmUser` と `autoVerifyEmail` を `true` にする
+- 宛先が `success+e2e-auto-` で始まり、**シミュレーターのドメイン**で終わるときだけ、`autoConfirmUser` と `autoVerifyEmail` を `true` にする
+- 前置きだけで決めると、`success+e2e-auto-x@` に続けて**どのドメインでも**確認済み・検証済みになる。
+  ドメインも必ず確かめる
 - 会員登録の E2E（`e2e-signup-` など）は、自動確認から外し、本番と同じ流れのまま残す
-- AWS の例「登録済みのドメインの利用者を自動で確認する」と同じ形
+- AWS の例「登録済みのドメインの利用者を自動で確認する」（メールのドメインで決める）に、前置きの条件を足した形
 
 ```ts
 // infra/e2e-pre-sign-up.ts — E2E のプールにだけ付ける
 import type { PreSignUpTriggerHandler } from 'aws-lambda';
 
+const PREFIX = 'success+e2e-auto-';
+const DOMAIN = '@simulator.amazonses.com';
+
 export const handler: PreSignUpTriggerHandler = async (event) => {
-  const email = event.request.userAttributes.email ?? '';
-  if (event.triggerSource === 'PreSignUp_SignUp' && email.startsWith('success+e2e-auto-')) {
+  const email = (event.request.userAttributes.email ?? '').toLowerCase();
+  const isE2eAuto = email.startsWith(PREFIX) && email.endsWith(DOMAIN);
+  if (event.triggerSource === 'PreSignUp_SignUp' && isE2eAuto) {
     event.response.autoConfirmUser = true;
     event.response.autoVerifyEmail = true;
   }
@@ -382,7 +397,7 @@ export const handler: PreSignUpTriggerHandler = async (event) => {
 E2E が数十本まで・MR が 1 日に数本・共有のステージングが 1 つ。
 
 - **確認**: C。
-  `success+e2e-auto-` の宛先だけ自動で確認する
+  `success+e2e-auto-…@simulator.amazonses.com` の宛先だけ自動で確認する
 - **テストの後**: 自分のトークンで `DeleteUser`（アプリに退会があればそれ）
 - **取りこぼし**: A の夜の Lambda
 - **会員登録の 1 本**: 夜に、D か SES の受信で本物のコードを読む。

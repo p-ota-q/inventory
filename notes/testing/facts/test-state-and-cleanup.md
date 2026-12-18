@@ -305,7 +305,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 使えるプラン | Base 以上 |
+| 使えるプラン | Base 以上（料金のページの表でも、Cognito のユーザープールは Base から） |
 | サインインのフロー | `PASSWORD` と `PASSWORD_SRP`（SRP） |
 | 確認コード | コンテナのログに出る。SMTP を設定すればメールでも送れる |
 | トークンの発行元 | `http://localhost:4566/<プールの ID>` など |
@@ -420,5 +420,4 @@ Mailosaur の例（アドレスの形と Playwright での使い方は [既存�
 - pre sign-up で自動で確認したとき、Cognito が確認コードのメッセージを送るか
 - pre sign-up で自動で確認したとき、確認後（post confirmation）のトリガーが動くか
 - cognito-local が SRP に対応しているか（README に書かれていない）
-- LocalStack の Cognito が、プランの表のどこに載っているか（料金と契約のページは長く、Cognito の行を読み切れなかった。Cognito のページの「Base プランから」による）
 - EventBridge Scheduler の 100 万回あたりの料金は、料金のページの例（米国西部）から読んだもので、表の値ではない
