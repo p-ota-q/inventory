@@ -436,6 +436,7 @@ export const test = base.extend<{ freshUser: { email: string; password: string }
   `ListUsers` の前方一致（`email ^= "e2e-"`、シミュレーターなら `"success+e2e-"`）で探し、古いものを消すジョブを毎晩動かす。
   テストの最後に消さず、夜にまとめて消すだけでもよい
 - **集計から外す**: ステージングでも、分析・お知らせの配信・ポイントの対象から外す印を付ける
+- CI の runner に管理用 API を持たせずに作る・消す方法と、DB の片付けは [E2E の状態づくりと後片付け](test-state-and-cleanup.md)
 
 ---
 

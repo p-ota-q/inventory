@@ -24,6 +24,9 @@ AI エージェントにコードとテストを書かせる時代の、テス�
     業務ルールの正しさは受け入れテスト、分岐の網羅は AI のユニットテストへ
   - トークンをメモリだけに置く SPA は `storageState` が効かない。
     使い捨てのユーザーを作り、各テストから「画面で登録 → 管理用 API で確認 → 画面でログイン」のフィクスチャ 1 本を通す
+  - CI の runner に Cognito の管理用 API を持たせないなら、片付けは「自分のトークンで `DeleteUser`」と「AWS の中の夜のジョブ」で回る。
+    確認は、テスト用のプールだけの自動確認・受信箱・テスト用の口・ローカルの代わりから、本番との近さと引き換えに選ぶ。
+    DB はトランザクションで戻せないので、持ち主（使い捨てのユーザー・テナント）で区切り、テストの前と夜に消す
   - 会員登録・初期設定は入口なので E2E にするが、流れごとに 1 本だけ。
     メールは「送るか（統合）・中身（メーラーのテスト）・届いて使えるか（E2E 1 本）」に分け、受信箱はローカルが Mailpit、認証基盤のメールはステージングで読む
   - FE と BE のリポジトリが分かれているなら、PR の E2E は既存の動線だけ。
@@ -55,6 +58,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | ログインのある画面・API をテストする | [認証のテスト設計](design/auth-test-design.md) | [認証のある E2E](facts/e2e-authentication.md) |
 | 会員登録・メール・初期設定をテストする | [会員登録・初期設定・メールのテスト](design/signup-onboarding-email-tests.md) | [事実](facts/signup-and-email-testing.md) |
 | トークンをメモリに置く SPA を E2E にする | [トークンをメモリに置く SPA の E2E](design/memory-token-e2e.md) | [認証のテスト設計](design/auth-test-design.md) |
+| テストユーザー・メール・DB のデータを作って消す | [E2E の状態づくりと後片付け](design/test-state-and-cleanup.md) | [事実](facts/test-state-and-cleanup.md) |
 | CI とテスト環境を組む | [CI の設計](design/ci-pipeline.md) | [テスト環境の選択肢](facts/test-environments.md) |
 | FE と BE のリポジトリが分かれている | [分かれたリポジトリの E2E](design/split-repos-e2e.md) | [事実](facts/split-repositories.md) |
 | 要件や Figma からシナリオを作る | [シナリオの作り方](design/scenario-workflow.md) | [シナリオの材料](facts/scenario-sources.md) |
@@ -98,6 +102,10 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 - [signup-and-email-testing.md](facts/signup-and-email-testing.md): 会員登録・初期設定・メールのテスト。
   Cypress と Playwright の勧め、メールの確かめ方 3 つ、Rails のメーラーのテスト、Mailpit・LocalStack・受信箱のサービス・SES の受信
   SES のシミュレーターとサンドボックス、Cognito の確認コード・トリガー・メールの上限・パスワードのリセット、Entra External ID、CAPTCHA のテスト用キー、テスト用のアドレス
+- [test-state-and-cleanup.md](facts/test-state-and-cleanup.md): E2E の状態づくりと後片付け。
+  予約済みのドメインに送ったとき（Null MX・SES のバウンス率と抑制リスト）、IAM を評価しない Cognito の操作と `DeleteUser`、タグで絞る IAM、Cognito の上限
+  EventBridge Scheduler・GitLab のスケジュールと動的な環境、cognito-local・LocalStack、Mailosaur の API キーと料金
+  Cypress・Rails・DatabaseCleaner・PostgreSQL の片付け
 - [scenario-sources.md](facts/scenario-sources.md): シナリオの材料（テスト設計の技法・Example Mapping・Figma MCP・REST API・Plugin API・Playwright の planner・仕様駆動開発）
 - [costs-and-human-factors.md](facts/costs-and-human-factors.md): テストのコストと人の側面。
   GitHub Actions・Azure Pipelines・CodeBuild・Firebase Test Lab・Playwright Workspaces の料金、保守と flaky のコスト、トークン
@@ -130,6 +138,8 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   E2E でやるか・メールの 3 つの確かめ方・受信箱の選び方・確認コードの通し方・初期設定の状態の作り方・パスワードの変更と退会・使い捨てのユーザー・落とし穴
 - [memory-token-e2e.md](design/memory-token-e2e.md): トークンをメモリに置く SPA の E2E（Cognito のメール＋パスワード・Playwright・GitLab CI）。
   フィクスチャでのログイン・使い捨てのユーザー・宛先・確認後のトリガー・CI の権限・トレース・増えたときの順番・パスキー
+- [test-state-and-cleanup.md](design/test-state-and-cleanup.md): E2E の状態づくりと後片付け。
+  runner に管理用 API を持たせない 6 つの案（夜の片付け・使い捨て環境・自動確認・受信箱・テスト用の口・ローカルの代わり）の比較と規模ごとのおすすめ・宛先・DB の片付け
 - [scenario-workflow.md](design/scenario-workflow.md): シナリオの作り方（Example Mapping の下書き・Figma の遷移から状態遷移・バリアントから状態・人の承認・対応表）
 - [reviewing-ai-tests.md](design/reviewing-ai-tests.md): AI が書いたテストのレビュー（見る順番・赤信号・質問のテンプレート・わざと壊す・チェックリスト）
 - [agent-instructions.md](design/agent-instructions.md): エージェントへの指示とガードレール。

@@ -206,6 +206,7 @@ Figma・FigJam・Confluence のデザイン・仕様・設計を AI エージェ
 - [design/auth-test-design.md](testing/design/auth-test-design.md): 考察: 認証・認可のテスト設計（Cognito・Entra ID・Easy Auth・ALB・BFF）
 - [design/signup-onboarding-email-tests.md](testing/design/signup-onboarding-email-tests.md): 考察: 会員登録・初期設定・メールのテスト設計（受信箱の選び方・確認コードの通し方・使い捨てのユーザー）
 - [design/memory-token-e2e.md](testing/design/memory-token-e2e.md): 考察: トークンをメモリに置く SPA の E2E（フィクスチャでのログイン・使い捨てのユーザー・CI の権限）
+- [design/test-state-and-cleanup.md](testing/design/test-state-and-cleanup.md): 考察: E2E の状態づくりと後片付け（runner に管理用 API を持たせない案の比較・DB の片付け）
 - [design/scenario-workflow.md](testing/design/scenario-workflow.md): 考察: シナリオの作り方（Example Mapping・Figma の遷移と状態から）
 - [design/reviewing-ai-tests.md](testing/design/reviewing-ai-tests.md): 考察: AI が書いたテストのレビュー
 - [design/agent-instructions.md](testing/design/agent-instructions.md): 考察: エージェントへの指示とガードレール（Claude Code の例）
@@ -220,6 +221,7 @@ Figma・FigJam・Confluence のデザイン・仕様・設計を AI エージェ
 - [facts/test-environments.md](testing/facts/test-environments.md): 事実: テスト環境の選択肢
 - [facts/test-quality-techniques.md](testing/facts/test-quality-techniques.md): 事実: テストの品質を測る技法
 - [facts/signup-and-email-testing.md](testing/facts/signup-and-email-testing.md): 事実: 会員登録・初期設定・メールのテスト（Mailpit・SES・Cognito・CAPTCHA のテスト用キー）
+- [facts/test-state-and-cleanup.md](testing/facts/test-state-and-cleanup.md): 事実: E2E の状態づくりと後片付け（予約済みのドメイン・管理用 API を使わない操作・夜のジョブ・DB の片付け）
 - [facts/scenario-sources.md](testing/facts/scenario-sources.md): 事実: シナリオの材料（技法・Figma・AI のツール）
 - [facts/costs-and-human-factors.md](testing/facts/costs-and-human-factors.md): 事実: テストのコストと人の側面（CI の料金・保守・flaky・認知負荷・学習）
 - [facts/split-repositories.md](testing/facts/split-repositories.md): 事実: リポジトリが分かれているときに使える仕組み（契約テスト・モック・フラグ・互換性・CI の連携）
