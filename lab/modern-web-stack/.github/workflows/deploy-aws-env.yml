@@ -1,0 +1,52 @@
+# 1 つの環境（staging / production）へ出す。deploy-aws.yml から呼ぶ（動かしていない見本）。
+# 環境ごとの値は、GitHub の Environment の変数（vars）に置く。秘密の値はここに無い（Secrets Manager にある）。
+name: deploy-aws-env
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      api-image:
+        type: string
+        required: true
+      bff-image:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ vars.PUBLIC_ORIGIN }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist
+          path: web/dist
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-1
+      - name: マイグレーション → API → BFF → SPA
+        env:
+          API_IMAGE: ${{ inputs.api-image }}
+          BFF_IMAGE: ${{ inputs.bff-image }}
+          ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
+          PRIVATE_SUBNETS: ${{ vars.PRIVATE_SUBNETS }}
+          MIGRATE_SECURITY_GROUP: ${{ vars.MIGRATE_SECURITY_GROUP }}
+          WEB_BUCKET: ${{ vars.WEB_BUCKET }}
+          CF_DISTRIBUTION_ID: ${{ vars.CF_DISTRIBUTION_ID }}
+        run: infra/aws/deploy.sh
