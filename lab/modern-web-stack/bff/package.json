@@ -1,0 +1,27 @@
+{
+  "name": "@taskboard/bff",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./api": "./src/routes/api.ts"
+  },
+  "scripts": {
+    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --target=node24 --outfile=dist/server.mjs --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "@hono/zod-validator": "^0.9.1",
+    "@taskboard/shared": "workspace:*",
+    "hono": "^5.0.3",
+    "iovalkey": "^0.4.0",
+    "openapi-fetch": "^0.17.0",
+    "openid-client": "^6.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "vitest": "^5.1.2"
+  }
+}

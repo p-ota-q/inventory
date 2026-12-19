@@ -1,0 +1,123 @@
+# Azure へのデプロイの見本（動かしていない）。説明は docs/design/cicd.md と docs/design/azure.md
+#
+# - 長く使える鍵は置かない。GitHub の OIDC で、Entra ID のアプリ（フェデレーション資格情報）としてログインする
+# - イメージは 1 回だけ作り、同じダイジェストをステージング → 本番へ進める
+# - 本番は GitHub の Environment の「承認者」で止める
+# - 順番: DB のマイグレーション（Container Apps のジョブ）→ API → BFF → SPA
+name: deploy-azure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+
+env:
+  PNPM_VERSION: '12.30.1'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: build
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      api: ${{ steps.out.outputs.api }}
+      bff: ${{ steps.out.outputs.bff }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: ACR にログイン
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
+        run: az acr login --name "$ACR_NAME"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - id: api
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          push: true
+          tags: ${{ vars.ACR_NAME }}.azurecr.io/taskboard-api:${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+      - id: bff
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: bff/Dockerfile
+          push: true
+          tags: ${{ vars.ACR_NAME }}.azurecr.io/taskboard-bff:${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+      - id: out
+        env:
+          REGISTRY: ${{ vars.ACR_NAME }}.azurecr.io
+          API_DIGEST: ${{ steps.api.outputs.digest }}
+          BFF_DIGEST: ${{ steps.bff.outputs.digest }}
+        run: |
+          echo "api=$REGISTRY/taskboard-api@$API_DIGEST" >> "$GITHUB_OUTPUT"
+          echo "bff=$REGISTRY/taskboard-bff@$BFF_DIGEST" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          # 出すものを作るジョブでは、ほかのジョブと共有するキャッシュを使わない（キャッシュの汚染を避ける）
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @taskboard/web build && find web/dist -name '*.map' -delete
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 30
+
+  deploy:
+    needs: build
+    strategy:
+      max-parallel: 1 # staging が終わってから production
+      matrix:
+        environment: [staging, production]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ matrix.environment }}
+      url: ${{ vars.PUBLIC_ORIGIN }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist
+          path: web/dist
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: マイグレーション → API → BFF → SPA
+        env:
+          API_IMAGE: ${{ needs.build.outputs.api }}
+          BFF_IMAGE: ${{ needs.build.outputs.bff }}
+          RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+          STORAGE_ACCOUNT: ${{ vars.STORAGE_ACCOUNT }}
+          FRONT_DOOR_PROFILE: ${{ vars.FRONT_DOOR_PROFILE }}
+          FRONT_DOOR_ENDPOINT: ${{ vars.FRONT_DOOR_ENDPOINT }}
+        run: infra/azure/deploy.sh
