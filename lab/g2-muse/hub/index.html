@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>G2 Muse</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 16px;
+        background: #0b0f0d;
+        color: #d6f5e3;
+      }
+      h1 {
+        font-size: 1.2rem;
+      }
+      h2 {
+        font-size: 1rem;
+        margin-top: 1.5em;
+      }
+      input {
+        font-size: 1rem;
+        font-family: ui-monospace, monospace;
+        padding: 6px 8px;
+        width: 16em;
+      }
+      button {
+        font-size: 1rem;
+        padding: 6px 14px;
+        margin: 4px 8px 0 0;
+      }
+      #log {
+        padding-left: 1.2em;
+        font-family: ui-monospace, monospace;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>G2 Muse</h1>
+    <p>G2 で話しかけると、Meta の Muse が文字で答えます。操作は G2 で行います。</p>
+    <ul>
+      <li>タップ: 話し始める／話し終わる</li>
+      <li>ダブルタップ: 取りやめる（待っているときは閉じる）</li>
+      <li>長押し: 新しい話題</li>
+      <li>上下のスワイプ: 答えのページ送り</li>
+    </ul>
+    <p>声は、自分の中継サーバーを通って Meta の Model API に送られます。答えは AI が作ったもので、間違うことがあります。</p>
+    <p id="status">中継サーバー: まだつないでいない</p>
+
+    <h2>合言葉</h2>
+    <p>中継サーバーで作った合言葉を、1 回だけ貼り付けます。Meta のキーではありません。</p>
+    <p>
+      <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    </p>
+    <p>
+      <button id="save-token" type="button">保存</button>
+      <button id="clear-token" type="button">消す</button>
+    </p>
+
+    <h2>記録</h2>
+    <ol id="log"></ol>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

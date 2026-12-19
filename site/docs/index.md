@@ -103,7 +103,7 @@
 ### 作ったもの・書いたものを見る
 
 - 記事: [ISUCON2026 に「パートナーズ」で参加しました](../../articles/isucon2026-partners.md)・[AI 時代の ISUCON2026](../../articles/isucon2026-ai.md)
-- 検証: [G2 Watch リモコン](../../lab/g2-watch-remote/README.md)（[作った経過](../../lab/g2-watch-remote/docs/devlog.md)）・[Pixel Pal](../../lab/typescript/vscode-grogu/README.md)（VS Code にドット絵のペット）・[Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（Figma のプラグイン）・[flow-proto](../../lab/typescript/flow-proto/README.md)（流れの文字から 1 ファイルで動くプロトタイプ）
+- 検証: [G2 Watch リモコン](../../lab/g2-watch-remote/README.md)（[作った経過](../../lab/g2-watch-remote/docs/devlog.md)）・[G2 Muse](../../lab/g2-muse/README.md)（G2 で話しかけて Meta の Muse が答える。キーはサーバーに置く）・[Pixel Pal](../../lab/typescript/vscode-grogu/README.md)（VS Code にドット絵のペット）・[Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（Figma のプラグイン）・[flow-proto](../../lab/typescript/flow-proto/README.md)（流れの文字から 1 ファイルで動くプロトタイプ）
 - アプリ: [アプリの一覧](../../apps/README.md)
 - 勉強会資料: [ゼロトラストとシフトレフト](../../learning/azure/zt-shiftleft-lecture/README.md)
 

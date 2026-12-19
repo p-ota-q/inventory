@@ -1,0 +1,27 @@
+{
+  "name": "g2-muse-hub",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "G2 で話しかけて Meta の Muse に答えさせる Even Hub のプラグイン。キーは持たず、中継サーバーにつなぐ",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5174 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "sim": "node node_modules/@evenrealities/evenhub-simulator/bin/index.js http://localhost:5174 --automation-port 9899",
+    "qr": "evenhub qr",
+    "check-app": "node scripts/check-app-json.mjs",
+    "pack": "npm run check-app && npm run build && evenhub pack app.json dist -o g2-muse.ehpk"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "^0.0.16"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "^0.3.1",
+    "@evenrealities/evenhub-simulator": "^0.9.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
