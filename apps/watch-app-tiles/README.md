@@ -102,7 +102,7 @@ R8 で小さくした版（約 3 MB）で、リポジトリの中の鍵（`app/d
 
 ```bash
 # 時計に出た IP アドレスと、ペア設定のポート
-adb pair 192.168.1.23:37199
+adb pair 192.0.2.10:37199
 ```
 
 `Successfully paired to ...` と出れば、ペア設定は済んでいます。
@@ -119,10 +119,10 @@ adb pair 192.168.1.23:37199
 
 ```bash
 # 接続のポート（ペア設定のポートとは別）
-adb connect 192.168.1.23:41833
+adb connect 192.0.2.10:41833
 adb devices
 
-adb -s 192.168.1.23:41833 install -r \
+adb -s 192.0.2.10:41833 install -r \
   app/build/outputs/apk/release/app-release.apk
 ```
 
