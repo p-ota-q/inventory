@@ -41,6 +41,16 @@
             </intent-filter>
         </activity>
 
+        <!-- アプリが消されたら、タイルを描き直す（消したアプリのアイコンを残さない） -->
+        <receiver
+            android:name=".tile.PackageRemovedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
         <!--
             タイルは 3 枚。同じタイルは 1 枚しか足せないので、枚数の分だけサービスを分ける。
             枚数を変えるときは、TilePlan.TILE_COUNT と AppsTileService.allServices も合わせる。
