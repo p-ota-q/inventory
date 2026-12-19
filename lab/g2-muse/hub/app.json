@@ -1,0 +1,21 @@
+{
+  "package_id": "io.github.otato.g2muse",
+  "edition": "202601",
+  "name": "G2 Muse",
+  "version": "0.1.0",
+  "min_app_version": "2.2.10",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "g2-microphone",
+      "desc": "Records your question from the G2 microphone only while you are speaking (tap to start, tap to stop)."
+    },
+    {
+      "name": "network",
+      "desc": "Sends your spoken question to the app's relay server, which asks Meta's Muse model and returns the answer as text.",
+      "whitelist": ["https://muse-relay.example.com"]
+    }
+  ],
+  "supported_languages": ["en", "ja"]
+}

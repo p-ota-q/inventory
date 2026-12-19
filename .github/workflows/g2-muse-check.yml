@@ -1,0 +1,52 @@
+name: g2-muse check
+
+# lab/g2-muse（G2 から Meta の Muse を呼ぶ。プラグインと中継サーバー）の型・単体テスト・ビルドを確かめる。
+# 中継サーバーのテストは Meta の代わりをその場で立てるので、キーもネットワークも使わない。
+# アクションはコミットの SHA で固定する（タグの付け替えで中身が変わらないように）。版はコメントに書く。
+# npm ci は --ignore-scripts で動かし、依存のインストール時のスクリプトを走らせない。
+
+on:
+  pull_request:
+    paths:
+      - "lab/g2-muse/**"
+      - ".github/workflows/g2-muse-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lab/g2-muse/**"
+      - ".github/workflows/g2-muse-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g2-muse-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [server, hub]
+    defaults:
+      run:
+        working-directory: lab/g2-muse/${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab/g2-muse/${{ matrix.part }}/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: 型を調べる
+        run: npm run typecheck
+      - name: 単体テスト
+        run: npm test
+      - name: ビルド
+        run: npm run build
