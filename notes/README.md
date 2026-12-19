@@ -28,6 +28,7 @@ notes/
 ├── defense-in-depth/   # 多層防御（定義・層の分け方・ゼロトラストとの関係）
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
+├── languages-and-frameworks/  # 言語とフレームワークの動向（Rattle・人気・Go と Rust・処理速度・現場と国・脱仮想 DOM）
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
 ├── prompt/             # AI に渡すプロンプトの下書き
 ├── security-scanning/  # 構成まで含めたセキュリティ検査（IaC・依存・鍵・CI の OSS）
@@ -152,6 +153,22 @@ Figma でプロトタイプを作ることを考えるための下調べ。
 - [facts/app-personalization.md](gemini-customization/facts/app-personalization.md): 事実: アプリのカスタマイズ機能（Gemini への指示・メモリー・スキル・Gems の廃止・Live・末尾の提案）
 - [facts/models-and-prompting.md](gemini-customization/facts/models-and-prompting.md): 事実: アプリで選べるモデル・利用上限・公式の書き方の指針（Gemini 3・4）
 - [design/layering.md](gemini-customization/design/layering.md): 考察: どの層で何を直すか（困りごとと層の対応・指示とスキルの分け方・調整の回し方）
+
+### languages-and-frameworks/ — 言語とフレームワークの動向
+
+2026 年 12 月の時点の、言語とフレームワークの流行り・処理速度・現場や国ごとの違い。
+新しく公開された Rattle、Go と Rust、フロントエンドの「脱仮想 DOM」を中心にした。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [languages-and-frameworks/README.md](languages-and-frameworks/README.md)、出典は [references.md](languages-and-frameworks/references.md)。
+
+- [facts/rattle.md](languages-and-frameworks/facts/rattle.md): 事実: Rattle（Anthropic の検証つき言語）の中身・検証の流れ・既知の穴
+- [facts/popularity.md](languages-and-frameworks/facts/popularity.md): 事実: 人気の指標（TIOBE・Stack Overflow・Octoverse・State of JS・paiza）
+- [facts/language-updates.md](languages-and-frameworks/facts/language-updates.md): 事実: 言語ごとの 2026 年の動き（Go・Rust・TypeScript 7・Python・Java）
+- [facts/performance.md](languages-and-frameworks/facts/performance.md): 事実: 処理速度（Benchmarks Game の比較と条件）
+- [facts/domains.md](languages-and-frameworks/facts/domains.md): 事実: 現場ごとの言語と職種ごとの年収
+- [facts/regions.md](languages-and-frameworks/facts/regions.md): 事実: 国ごとの開発者の数・中国と日本・年収
+- [facts/frontend.md](languages-and-frameworks/facts/frontend.md): 事実: React・Vue Vapor・Svelte・Solid・Angular とシグナル
+- [design/outlook.md](languages-and-frameworks/design/outlook.md): 考察: Go と Rust・現場ごとの選び方・脱仮想 DOM の行方・Rattle の意味
 
 ### passkeys/ — パスキーとパスワード（ログイン方式の違い）
 
