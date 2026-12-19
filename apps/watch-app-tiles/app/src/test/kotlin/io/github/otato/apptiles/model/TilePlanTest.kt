@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 class TilePlanTest {
 
     @Test
-    fun 行は上を多めにして2行までに分ける() {
+    fun 六個までは上を多めにして2行に分ける() {
         assertEquals(emptyList(), TilePlan.rows(0))
         assertEquals(listOf(1), TilePlan.rows(1))
         assertEquals(listOf(3), TilePlan.rows(3))
@@ -17,12 +17,22 @@ class TilePlanTest {
     }
 
     @Test
-    fun 選べる数のどれでも1行は3個まで() {
+    fun 七個は2と3と2の3行に分ける() {
+        assertEquals(listOf(2, 3, 2), TilePlan.rows(7))
+    }
+
+    @Test
+    fun 三行に入らない数は分けられない() {
+        assertFailsWith<IllegalArgumentException> { TilePlan.rows(TilePlan.MAX_PER_ROW * TilePlan.MAX_ROWS + 1) }
+    }
+
+    @Test
+    fun 選べる数のどれでも1行は3個まで3行まで() {
         TilePlan.APPS_PER_TILE_CHOICES.forEach { perTile ->
             (1..perTile).forEach { count ->
                 val rows = TilePlan.rows(count)
                 assertEquals(count, rows.sum())
-                assert(rows.size <= 2 && rows.all { it <= TilePlan.MAX_PER_ROW }) { "$count 個: $rows" }
+                assert(rows.size <= TilePlan.MAX_ROWS && rows.all { it <= TilePlan.MAX_PER_ROW }) { "$count 個: $rows" }
             }
         }
     }
@@ -68,6 +78,8 @@ class TilePlanTest {
         assertEquals(TilePlan.DEFAULT_APPS_PER_TILE, TilePlan.normalizeAppsPerTile(0))
         assertEquals(TilePlan.DEFAULT_APPS_PER_TILE, TilePlan.normalizeAppsPerTile(9))
         assertEquals(6, TilePlan.normalizeAppsPerTile(6))
+        assertEquals(7, TilePlan.normalizeAppsPerTile(7))
+        assertEquals(21, TilePlan.capacity(7))
         assertEquals(TilePlan.TILE_COUNT * TilePlan.DEFAULT_APPS_PER_TILE, TilePlan.capacity(100))
     }
 
@@ -75,6 +87,7 @@ class TilePlanTest {
     fun 並べる数は順に切り替わり最後の次は最初に戻る() {
         assertEquals(5, TilePlan.nextAppsPerTile(4))
         assertEquals(6, TilePlan.nextAppsPerTile(5))
-        assertEquals(4, TilePlan.nextAppsPerTile(6))
+        assertEquals(7, TilePlan.nextAppsPerTile(6))
+        assertEquals(4, TilePlan.nextAppsPerTile(7))
     }
 }

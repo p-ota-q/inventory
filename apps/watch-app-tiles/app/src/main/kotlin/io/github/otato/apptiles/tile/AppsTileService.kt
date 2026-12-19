@@ -15,6 +15,7 @@ import io.github.otato.apptiles.R
 import io.github.otato.apptiles.data.AppIconBitmaps
 import io.github.otato.apptiles.data.InstalledApps
 import io.github.otato.apptiles.data.LauncherApp
+import io.github.otato.apptiles.data.TileSettings
 import io.github.otato.apptiles.data.TileSettingsRepository
 import io.github.otato.apptiles.model.PinnedApp
 import io.github.otato.apptiles.model.TilePlan
@@ -33,10 +34,15 @@ import kotlinx.coroutines.withContext
 abstract class AppsTileService(private val tileIndex: Int) : Material3TileService() {
 
     override suspend fun MaterialScope.tileResponse(requestParams: TileRequest): Tile {
-        val iconSizeDp = AppsTileDimensions.iconSizeDp(deviceConfiguration.screenWidthDp)
-        val iconSizePx = (iconSizeDp * deviceConfiguration.screenDensity).roundToInt()
         // PackageManager とファイルの読み込みは、メインスレッドの外で。レイアウトはメインスレッドで組む（ProtoLayoutScope の決まり）
-        val icons = withContext(Dispatchers.IO) { loadIcons(iconSizePx) }
+        val settings = withContext(Dispatchers.IO) { TileSettingsRepository(this@AppsTileService).settings.first() }
+        val iconSizeDp = AppsTileDimensions.iconSizeDp(
+            screenWidthDp = deviceConfiguration.screenWidthDp,
+            screenHeightDp = deviceConfiguration.screenHeightDp,
+            rowCount = TilePlan.rows(settings.appsPerTile).size,
+        )
+        val iconSizePx = (iconSizeDp * deviceConfiguration.screenDensity).roundToInt()
+        val icons = withContext(Dispatchers.IO) { loadIcons(settings, iconSizePx) }
 
         val layout = if (icons.isEmpty()) {
             emptyTileLayout(
@@ -69,8 +75,7 @@ abstract class AppsTileService(private val tileIndex: Int) : Material3TileServic
         return tile(timeline = Timeline.fromLayoutElement(layout))
     }
 
-    private suspend fun loadIcons(iconSizePx: Int): List<LoadedIcon> {
-        val settings = TileSettingsRepository(this).settings.first()
+    private fun loadIcons(settings: TileSettings, iconSizePx: Int): List<LoadedIcon> {
         val installedApps = InstalledApps(this)
         val launcherApps = installedApps.launcherApps().associateBy(LauncherApp::app)
         // アンインストールされたアプリは飛ばし、後ろのアプリを詰める（設定の画面の並びと同じ）
