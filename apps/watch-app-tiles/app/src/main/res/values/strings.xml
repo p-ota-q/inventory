@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">アプリタイル</string>
+
+    <!-- タイル（タイルの追加の画面に出る名前と説明） -->
+    <string name="tile_label_1">よく使うアプリ 1</string>
+    <string name="tile_label_2">よく使うアプリ 2</string>
+    <string name="tile_label_3">よく使うアプリ 3</string>
+    <string name="tile_description">選んだアプリを並べ、タップで開きます</string>
+
+    <!-- タイルの中 -->
+    <string name="tile_empty_first">並べるアプリを選んでください</string>
+    <string name="tile_empty_rest">タイル %1$d の続きが、ここに並びます</string>
+    <string name="tile_choose">選ぶ</string>
+    <string name="tile_settings">設定</string>
+
+    <!-- 設定の画面: はじめ -->
+    <string name="home_intro">並べるアプリを選んでください。</string>
+    <string name="home_tile_header">タイル %1$d</string>
+    <string name="home_overflow_header">タイルに入らないアプリ</string>
+    <string name="home_overflow_note">「1 枚に並べる数」を増やすか、ほかのアプリを外すと並びます。</string>
+    <string name="home_settings_header">設定</string>
+    <string name="home_apps_per_tile">1 枚に並べる数</string>
+    <string name="home_apps_per_tile_value">%1$d 個（タップで変更）</string>
+    <string name="home_how_to_header">タイルの足し方</string>
+    <string name="home_how_to">文字盤を横にスワイプしてタイルを出し、タイルを長押しします。「＋」から「よく使うアプリ 1」を選びます。2 枚目からも同じです。</string>
+    <string name="home_choose">アプリを選ぶ</string>
+
+    <!-- 設定の画面: アプリを選ぶ -->
+    <string name="picker_title">アプリを選ぶ</string>
+    <string name="picker_count">%1$d / %2$d 個</string>
+    <string name="picker_full">これ以上は並べられません</string>
+    <string name="picker_done">完了</string>
+    <string name="loading">読み込み中</string>
+
+    <!-- 設定の画面: 1 つのアプリ -->
+    <string name="edit_position">タイル %1$d の %2$d 番目</string>
+    <string name="edit_position_overflow">タイルに入らない %1$d 番目</string>
+    <string name="edit_move_earlier">前へ</string>
+    <string name="edit_move_later">後ろへ</string>
+    <string name="edit_remove">外す</string>
+</resources>
