@@ -29,6 +29,8 @@ AI エージェントにコードとテストを書かせる時代の、テス�
     DB はトランザクションで戻せないので、持ち主（使い捨てのユーザー・テナント）で区切り、テストの前と夜に消す
   - 会員登録・初期設定は入口なので E2E にするが、流れごとに 1 本だけ。
     メールは「送るか（統合）・中身（メーラーのテスト）・届いて使えるか（E2E 1 本）」に分け、受信箱はローカルが Mailpit、認証基盤のメールはステージングで読む
+  - Cognito のメールを予約済みのドメインのまま読むなら、カスタム送信者で送り先を VPC の Mailpit に切り替える。
+    Runner は AWS の権限なしで、Mailpit の API から登録用の URL を取り出す
   - FE と BE のリポジトリが分かれているなら、PR の E2E は既存の動線だけ。
     新機能は契約とモックで進め、両方がそろってから統合環境で E2E
   - テストは開発チームが持ち、期待値は PO とリファインメントで決める。
@@ -57,6 +59,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | AI が書いたテストの PR をレビューする | [AI が書いたテストのレビュー](design/reviewing-ai-tests.md) | [テストの品質を測る技法](facts/test-quality-techniques.md) |
 | ログインのある画面・API をテストする | [認証のテスト設計](design/auth-test-design.md) | [認証のある E2E](facts/e2e-authentication.md) |
 | 会員登録・メール・初期設定をテストする | [会員登録・初期設定・メールのテスト](design/signup-onboarding-email-tests.md) | [事実](facts/signup-and-email-testing.md) |
+| Cognito のメールのリンクを E2E で読む | [Cognito のメールのリンク](design/cognito-email-link-e2e.md) | [事実](facts/signup-and-email-testing.md#カスタムメッセージとカスタム送信者) |
 | トークンをメモリに置く SPA を E2E にする | [トークンをメモリに置く SPA の E2E](design/memory-token-e2e.md) | [認証のテスト設計](design/auth-test-design.md) |
 | テストユーザー・メール・DB のデータを作って消す | [E2E の状態づくりと後片付け](design/test-state-and-cleanup.md) | [事実](facts/test-state-and-cleanup.md) |
 | CI とテスト環境を組む | [CI の設計](design/ci-pipeline.md) | [テスト環境の選択肢](facts/test-environments.md) |
@@ -136,6 +139,8 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   認証の 5 段階・構成ごとのやり方・MSAL の sessionStorage・役割 × API の表・テスト用アカウント・エージェントと資格情報・トレースから漏れる・ランナーを分ける
 - [signup-onboarding-email-tests.md](design/signup-onboarding-email-tests.md): 会員登録・初期設定・メールのテスト設計。
   E2E でやるか・メールの 3 つの確かめ方・受信箱の選び方・確認コードの通し方・初期設定の状態の作り方・パスワードの変更と退会・使い捨てのユーザー・落とし穴
+- [cognito-email-link-e2e.md](design/cognito-email-link-e2e.md): Cognito のメールのリンクを E2E で読む。
+  登録のメールを読む 16 の案（カスタム送信者と VPC の Mailpit・SES の受信と読み取り API・受信箱のサービス・ローカルの代わり・メールを通さない）の比較・URL の取り出し方・パスキーにしたとき・段階
 - [memory-token-e2e.md](design/memory-token-e2e.md): トークンをメモリに置く SPA の E2E（Cognito のメール＋パスワード・Playwright・GitLab CI）。
   フィクスチャでのログイン・使い捨てのユーザー・宛先・確認後のトリガー・CI の権限・トレース・増えたときの順番・パスキー
 - [test-state-and-cleanup.md](design/test-state-and-cleanup.md): E2E の状態づくりと後片付け。
