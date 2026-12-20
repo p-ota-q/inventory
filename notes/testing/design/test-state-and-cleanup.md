@@ -277,7 +277,8 @@ export const handler: PreSignUpTriggerHandler = async (event) => {
   テストごとに使うと、全体が遅くなる
 - **料金**: 月 20〜50 ドル（年払い）に、SES の送信料が足される
 - 外部のサービスを使えない会社なら、SES の受信 → S3 で同じことができる（[受信箱の選び方](signup-onboarding-email-tests.md#3-テスト用の受信箱の選び方)）。
-  そのときは runner に S3 の読み取りが要る（Cognito ではない）
+  そのときは runner に S3 の読み取りが要る（Cognito ではない）。
+  S3 を読むのをテスト専用の API に任せれば、runner の権限は要らない（[SES 受信 → S3 → 読み取り API](cognito-email-link-e2e.md#b1-ses-受信--s3--読み取り-api)）
 - 全部のテストではなく、**会員登録・パスワードのリセットの 1〜3 本**に使う
 
 ### E. アプリのテスト用の口
@@ -492,6 +493,7 @@ MR ごとに環境を IaC で作る仕組みがある・並列の MR がステ�
 - 「メールを送らない作り方」は、`AdminCreateUser` の `SUPPRESS` など、送らないことが書かれている方法だけ。
   C の自動確認は、送らないと書かれていないので「送る」側に数える
 - 選び方の詳しい話は [宛先](memory-token-e2e.md#宛先)
+- 予約済みのドメインのまま中身を読む案は [Cognito のメールのリンクを E2E で読む](cognito-email-link-e2e.md)
 
 ---
 

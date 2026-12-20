@@ -2,8 +2,9 @@
 
 > **事実（出典つき、推測を入れない）**。
 > 会員登録・初期設定・パスワードの変更やリセットなど、**メールが絡む流れ**をテストするための公式の勧め・道具・クラウドの仕様。
-> どう組み合わせるかの考察は [会員登録・初期設定・メールのテスト設計](../design/signup-onboarding-email-tests.md)。
-> 調べた日: 2026-12-10（3 節の送信の評価と、4 節の管理用 API とトリガーは 2026-12-16）
+> どう組み合わせるかの考察は [会員登録・初期設定・メールのテスト設計](../design/signup-onboarding-email-tests.md) と [Cognito のメールのリンクを E2E で読む](../design/cognito-email-link-e2e.md)。
+> 調べた日: 2026-12-10（3 節の送信の評価と、4 節の管理用 API とトリガーは 2026-12-16。
+> Mailpit の設定・ほかのローカルの SMTP・SES の受信のアクション・Cognito のメッセージのトリガーの詳細・パスワードなしは 2026-12-20）
 
 ## まとめ
 
@@ -20,11 +21,11 @@
   | 種類 | 例 |
   |---|---|
   | アプリの中で捕まえる | Rails の `delivery_method = :test` |
-  | ローカルの SMTP サーバー | **Mailpit**（MailHog は保守が止まっている） |
+  | ローカルの SMTP サーバー | **Mailpit**・smtp4dev・Inbucket（MailHog は保守が止まった） |
   | 疑似 AWS | LocalStack の `/_aws/ses` |
   | 受信箱のサービス | Mailosaur・MailSlurp・testmail.app |
   | 送信を横取りするサービス | Mailtrap Email Sandbox |
-  | 自分のドメインで受ける | SES の受信 → S3（東京リージョンも対応） |
+  | 自分のドメインで受ける | SES の受信 → S3 か SNS（東京リージョンも対応） |
 
 - **Amazon SES**
   - **メールボックスシミュレーター**に送ったメールは、送信の上限やバウンス率に数えない（料金はかかる）
@@ -36,8 +37,12 @@
     pre sign-up トリガーで自動で確認済みにもできる
   - **確認後（post confirmation）のトリガーは、`AdminConfirmSignUp` でも動く。
     `AdminCreateUser` で作ったユーザーでは動かない**
-  - カスタムメッセージのトリガーには、**コードの値ではなくプレースホルダー**が渡る
-  - カスタム送信者のトリガーには、**KMS で暗号化されたコード**が渡る
+  - カスタムメッセージのトリガーには、**コードの値ではなくプレースホルダー**が渡る。
+    返せるのは件名と本文だけで、宛先を返す項目は無い
+  - カスタム送信者のトリガーには、**KMS で暗号化されたコード**が渡る。
+    プールの**すべてのメール**がこの関数に回り、関数が自分で届ける
+  - 確認のメールは、コード（`CONFIRM_WITH_CODE`）かリンク（`CONFIRM_WITH_LINK`）を選べる
+  - メールの OTP でサインインするプールでは、**パスワードなしで登録できる**（Essentials 以上）
 - **Entra External ID**: メールとパスワードで登録するときも、**メールの使い捨てコード（OTP）**でアドレスを確かめる。
   パスワードのリセット（SSPR）もメールの OTP か SMS で確かめる
 - **CAPTCHA**: reCAPTCHA v2 と Cloudflare Turnstile には、**必ず通る・必ず落ちるテスト用のキー**がある。
@@ -111,6 +116,75 @@ Rails の Action Mailer
   送信の失敗をアプリがどう扱うかを試せる
 - **ほか**: リンクの確認、メールソフトごとの HTML・CSS の対応の確認、SpamAssassin・Rspamd による迷惑メールの度合いの確認
 
+### Mailpit の設定と API
+
+- **待ち受け**: SMTP は `1025`、Web の画面と API は `8025`。
+  既定では SMTP に暗号化も認証も無い
+- **設定の渡し方**: 起動のフラグか、`MP_` で始まる環境変数
+- **画面と API の Basic 認証**: `MP_UI_AUTH_FILE`（または `MP_UI_AUTH`）。
+  画面と API は同じ HTTP サーバーなので、**認証を付けると API も守られる**
+- **Host ヘッダーの許可リスト**: `MP_ALLOWED_HOSTS`（v1.31.1〜）。
+  DNS リバインディングを防ぐ。
+  ループバック以外で待ち受けて、これと Basic 認証のどちらも無いと、起動時に警告を出す。
+  信頼できないネットワークから届くなら、どちらか（または両方）を付けるよう勧めている
+- **SMTP の認証**: `MP_SMTP_AUTH_FILE`（または `MP_SMTP_AUTH`）。
+  既定では TLS（STARTTLS か SSL/TLS）の上でだけ受け付ける。
+  テスト用に、平文で認証する `MP_SMTP_AUTH_ALLOW_INSECURE`、何でも通す `MP_SMTP_AUTH_ACCEPT_ANY` がある
+- **受け取る宛先を絞る**: `MP_SMTP_ALLOWED_RECIPIENTS` に正規表現を書く（例: `@example.com$`）。
+  合わない宛先は断る（`MP_SMTP_IGNORE_REJECTED_RECIPIENTS` で、断らずに捨てる）
+- **保存**: 既定では最新の 500 通だけを残す（`MP_MAX_MESSAGES`）。
+  `MP_MAX_AGE`（例: `1d`）で古いものを消せる。
+  DB は既定で一時ファイルで、終わると消える（`MP_DATABASE` で残せる）
+- **REST API**（OpenAPI 3.1 の定義を `/api/v1/openapi.json` で出す）
+  - `GET /api/v1/search?query=…`: 検索
+  - `GET /api/v1/message/{id}`: 1 通の要約（本文のテキストと HTML を含む）
+  - `GET /api/v1/message/{id}/raw`: 生のメール
+  - `GET /api/v1/message/{id}/link-check`: 本文のリンクを確かめる
+  - `DELETE /api/v1/search?query=…`: 条件に合うメールを消す
+  - `POST /api/v1/send`: HTTP でメールを入れる（専用の認証を別に付けられる、v1.26.0〜）
+  - `GET /view/{id}.txt`・`.html`: `{id}` を `latest` にすると最新の 1 通
+- **Webhook**: `MP_WEBHOOK_URL` に、受け取ったメールの要約を JSON で POST する。
+  既定で 1 秒に 1 回までで、超えた分は捨てられ、失敗しても再送しない
+- **リンクの確認**: 1 通につき 100 個までのリンクに HEAD を送る。
+  既定では**内部のネットワーク（プライベートの IP）へのリクエストを止める**（SSRF を防ぐため）。
+  `MP_ALLOW_INTERNAL_HTTP_REQUESTS=true` で外せる
+- **SMTP の中継（release）**: 受けたメールを別の SMTP サーバーへ送り直せる。
+  送ってよい宛先の許可リストを付けられる
+- **版**: 最新は v1.35.1（2026-12-13）。
+  v1.34.1 と v1.35.1 に、セキュリティの修正が入っている（CHANGELOG の Security の節）
+- 出典
+  - [Mailpit: Runtime options](https://mailpit.axllent.org/docs/configuration/runtime-options/)
+  - [Mailpit: Web UI & API server](https://mailpit.axllent.org/docs/configuration/http/)
+  - [Mailpit: SMTP server](https://mailpit.axllent.org/docs/configuration/smtp/)
+  - [Mailpit: API (v1)](https://mailpit.axllent.org/docs/api-v1/)
+  - [Mailpit: Webhook](https://mailpit.axllent.org/docs/integration/webhook/)
+  - [Mailpit: Link check](https://mailpit.axllent.org/docs/usage/link-check/)
+  - [Mailpit のリリース](https://github.com/axllent/mailpit/releases)
+  - 文書のサイトはこの日に開けなかったので、同じ内容の[サイトのソース](https://github.com/axllent/mailpit-website)で確かめた
+
+### ほかのローカルの SMTP
+
+Mailpit の代わりになる、メールを受けて HTTP で読める道具。
+
+| 道具 | 読む API | 最新の版 |
+|---|---|---|
+| smtp4dev | REST（OpenAPI） | CI の版のみ確認 |
+| Inbucket | REST | v3.2.0（2026-10） |
+| MailCatcher | REST 風の URL | v0.10.0 |
+| GreenMail | Java の API | 2.1.18 |
+
+- **smtp4dev**: .NET 製。
+  Web の画面・IMAP・POP3 もある（BSD-3-Clause）
+- **Inbucket**: Go 製。
+  SMTP は `2500`、Web は `9000`。
+  README は「設計の上で、わざと安全にしていない」（認証が無い）と書いている（MIT）
+- **MailCatcher**: Ruby 製。
+  SMTP は `1025`、Web は `1080`。
+  `/messages/:id.plain` などで本文を読める（MIT）
+- **GreenMail**: Java のテストに埋め込むか、コンテナで動かす。
+  SMTP・IMAP・POP3（Apache-2.0）
+- 出典: [smtp4dev](https://github.com/rnwood/smtp4dev)、[Inbucket](https://github.com/inbucket/inbucket)、[MailCatcher](https://github.com/sj26/mailcatcher)、[GreenMail](https://github.com/greenmail-mail-test/greenmail)（各リポジトリの README とリリース）
+
 - **MailHog**: Mailpit の README は、MailHog を「保守されておらず、数年間、活発な開発もセキュリティの更新もない」としている。
   MailHog の最後のリリースは v1.0.1（2020-08-11）
 - 出典: [Mailpit](https://mailpit.axllent.org/)、[Mailpit: Integration testing](https://mailpit.axllent.org/docs/integration/)、[Mailpit: Search filters](https://mailpit.axllent.org/docs/usage/search-filters/)、[Mailpit: Chaos](https://mailpit.axllent.org/docs/integration/chaos/)、[Mailpit の README](https://github.com/axllent/mailpit)、[MailHog のリリース](https://github.com/mailhog/MailHog/releases)
@@ -152,6 +226,19 @@ Mailtrap Email Sandbox
   置かれるのは**加工しない生のメール**（多くは MIME 形式）
 - 受信の SMTP のエンドポイントは、東京（`inbound-smtp.ap-northeast-1.amazonaws.com`）を含む 22 のリージョンにある（2026-12-10 時点の一覧）
 - 受信の SMTP は IMAP のサーバーではない（メールソフトで読む用途ではない）
+- 受信ルールは、宛先のドメインかアドレスで絞る。
+  何も書かないと、検証済みのすべてのドメインに当てはまる
+- 受けたメールへのアクションは、S3 のほかにもある
+
+| アクション | 本文が渡るか | 大きさの上限 |
+|---|---|---|
+| S3 に置く | 置く（生のメール） | 40 MB |
+| SNS に送る | 通知に全文が入る | 150 KB |
+| Lambda を呼ぶ | 入らない | — |
+
+- SNS のアクション以外の SNS の通知には、メールの中身は入らない。
+  上限を超えたメールはバウンスになる
+- 出典: [SES API: S3Action](https://docs.aws.amazon.com/ses/latest/APIReference/API_S3Action.html)、[SES API: SNSAction](https://docs.aws.amazon.com/ses/latest/APIReference/API_SNSAction.html)、[SES API: LambdaAction](https://docs.aws.amazon.com/ses/latest/APIReference/API_LambdaAction.html)、[SES API: ReceiptRule](https://docs.aws.amazon.com/ses/latest/APIReference/API_ReceiptRule.html)
 - 出典: [SES: Deliver to S3 bucket action](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-action-s3.html)、[SES endpoints and quotas](https://docs.aws.amazon.com/general/latest/gr/ses.html)、[Regions and Amazon SES](https://docs.aws.amazon.com/ses/latest/dg/regions.html)
 
 ### MIME を読む（Node.js）
@@ -271,6 +358,98 @@ sequenceDiagram
   設定は CLI か SDK で行う（コンソールには無い）
 
 - 出典: [Custom message Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-message.html)、[Custom sender Lambda triggers](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sender-triggers.html)
+
+### カスタムメッセージとカスタム送信者
+
+2 つとも Lambda のトリガーだが、役割が違う。
+
+| | カスタムメッセージ | カスタム送信者 |
+|---|---|---|
+| 変えられるもの | 件名・本文 | 届け方すべて |
+| 送るのは | Cognito | 自分の関数 |
+| コード | プレースホルダー | KMS で暗号化した値 |
+| 宛先を変える | できない | 関数が決める |
+
+**カスタムメッセージ（`CustomMessage`）**
+
+- API の説明: プールの**すべての SMS とメール**が関数に回り、関数は件名と本文を返す。
+  それを**プールが利用者に届ける**
+- 受け取る値: `codeParameter`（`{####}`）・`linkParameter`・`userAttributes`・`clientMetadata`。
+  `usernameParameter` は `AdminCreateUser` のときだけ
+- 返す値: `emailSubject`・`emailMessage`・`smsMessage` だけ。
+  宛先や送り先のサーバーを返す項目は無い
+- `triggerSource` は `CustomMessage_` に続けて次の 7 つ
+  - `SignUp`・`ResendCode`・`ForgotPassword`・`AdminCreateUser`
+  - `UpdateUserAttribute`・`VerifyUserAttribute`・`Authentication`
+
+**カスタム送信者（`CustomEmailSender`）**
+
+- API の説明: プールの**すべてのメールの通知**を関数に回し、関数が**自分の仕組みで届ける**
+- 設定: ユーザープールの `LambdaConfig` に、`CustomEmailSender`（`LambdaArn` と `LambdaVersion`）と `KMSKeyID` を書く。
+  `LambdaVersion` は `V1_0` にしなければならない
+- `KMSKeyID` の鍵で、Cognito が**コードと一時パスワードを暗号化**して関数に渡す
+- 受け取る値: `type`・`code`（暗号化された値か null）・`userAttributes`・`clientMetadata`
+- `triggerSource` は `CustomEmailSender_` に続けて次の 8 つ
+  - `SignUp`・`ResendCode`・`ForgotPassword`・`AdminCreateUser`
+  - `UpdateUserAttribute`・`VerifyUserAttribute`
+  - `Authentication`: メールの MFA とメールの OTP
+  - `AccountTakeOverNotification`: 乗っ取りの通知
+- SMS には別のトリガー（`CustomSMSSender`）がある
+
+**`clientMetadata`**
+
+- `SignUp`・`ConfirmSignUp` などの `ClientMetadata` は、その操作が呼ぶトリガーに `clientMetadata` として渡る
+- Cognito は、この値を**保存も検証も暗号化もしない**。
+  秘密を入れないよう API の説明に書かれている
+
+- 出典
+  - [Cognito API: LambdaConfigType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_LambdaConfigType.html)
+  - [CustomEmailLambdaVersionConfigType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_CustomEmailLambdaVersionConfigType.html)
+  - [SignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignUp.html)
+  - [Custom message Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-message.html)
+  - [Custom email sender Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-email-sender.html)
+- `triggerSource` と受け取る値は、開発者ガイドのページを指している型の定義（[DefinitelyTyped の aws-lambda](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/aws-lambda/trigger/cognito-user-pool-trigger)）で確かめた
+
+### 確認のメール（コードとリンク）
+
+- `VerificationMessageTemplate` の `DefaultEmailOption` で、`CONFIRM_WITH_CODE` か `CONFIRM_WITH_LINK` を選ぶ
+- コードなら本文に `{####}`、リンクなら `{##Click here##}` の形（「Click here」は好きな文字）を入れる
+- 文面のテンプレート（`EmailMessage`・`EmailMessageByLink` など）を設定できるのは、`EmailSendingAccount` が `DEVELOPER`（自分の SES で送る）のときだけ
+- 出典: [VerificationMessageTemplateType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_VerificationMessageTemplateType.html)、[EmailConfigurationType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_EmailConfigurationType.html)
+
+### パスワードなしとメールの OTP
+
+- 最初の要素（`AllowedFirstAuthFactors`）に選べるのは `PASSWORD`・`EMAIL_OTP`・`SMS_OTP`・`WEB_AUTHN`
+- **メールの OTP**（サインインと MFA）を使うには、プールが **Essentials 以上**の機能プランであること
+- **メールの MFA** には、プールが**自分の SES** でメールを送る設定も要る
+- **パスワードなしの登録**: メールか SMS の OTP でサインインできるプールなら、`SignUp` の `Password` を省ける
+- **登録の後すぐサインイン**: `SignUp` の応答の `Session` を `ConfirmSignUp` に渡す。
+  `ConfirmSignUp` の応答の `Session` を `InitiateAuth`（`USER_AUTH`）に渡すと、確認に使ったワンタイムのコードで、そのままサインインできる
+- **パスワードのリセット**: `ForgotPassword` は、検証済みのメールか電話番号にコードを送る。
+  送り先は `AccountRecoverySetting`（`verified_email`・`verified_phone_number`・`admin_only`）で決まる。
+  どちらも検証済みでないとエラーになる
+- パスキーの登録とサインインの条件は [認証・認可のある E2E](e2e-authentication.md#cognito-のパスキー)
+- 出典: [SignInPolicyType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignInPolicyType.html)、[EmailMfaConfigType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_EmailMfaConfigType.html)、[SignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignUp.html)、[ConfirmSignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_ConfirmSignUp.html)、[SMS and email message MFA](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-sms-email-message.html)、[ForgotPassword](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_ForgotPassword.html)
+
+### この日に確かめられなかったこと
+
+2026-12-20 は、AWS の文書のサイトをこの環境から開けなかった。
+上の Cognito と SES の API の説明は、AWS の SDK（botocore）に入っている API リファレンスと同じ文で確かめた。
+次のことは確かめられていない。
+
+- カスタム送信者を付けたとき、`CONFIRM_WITH_LINK` のリンクがどう扱われるか
+- カスタム送信者の関数に要る権限（KMS の鍵のポリシー・`kms:Decrypt`）の正確な書き方
+- パスワードなしのサインインのメールの OTP に、自分の SES が要るか（メールの MFA に要ることは、上の「パスワードなしとメールの OTP」で確かめた）
+- VPC に置いた Lambda から、KMS と SES へ VPC エンドポイントだけで出られるか
+- Mailtrap Email Sandbox の、メールを読む API
+
+同じ日のレビューで、開発者ガイドの次の点は確かめた。
+
+- メールの MFA には、Plus か Essentials の機能プランと、自分の SES で送る設定の両方が要る（[SMS and email message MFA](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-sms-email-message.html)）
+- VPC につないだ Lambda は、既定ではインターネットへ出られない。
+  出るには、プライベートサブネットから NAT ゲートウェイへの経路が要る（[Lambda: Enable internet access for VPC-connected functions](https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html)）
+- カスタム送信者のページは、8 つの `triggerSource` を挙げ、KMS の鍵の ID と ARN を環境変数で渡す例を示す。
+  鍵のポリシーと `CONFIRM_WITH_LINK` には触れていない（[Custom email sender Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-email-sender.html)）
 
 ### メールの送り方と上限
 
