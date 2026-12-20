@@ -124,8 +124,18 @@ export function dataKeyOfPage(page: PageRef): string | null {
   return id === null ? baseKey(page.param) : sessionKey(id);
 }
 
-/** いまの画面に要るデータのキー */
+/** いまの画面に要るデータのキー（画面を分けているときは、小さい窓の分も） */
 export function requiredKeys(state: AppState): string[] {
+  const keys = paneKeys(state);
+  if (state.other) {
+    for (const key of paneKeys({ ...state, stack: state.other.stack, page: state.other.page })) {
+      if (!keys.includes(key)) keys.push(key);
+    }
+  }
+  return keys;
+}
+
+function paneKeys(state: AppState): string[] {
   const keys: string[] = [];
   const source = state.stack[state.stack.length - 1].menu.source;
   const fromMenu = source ? dataKeyOfSource(source) : null;
@@ -362,10 +372,15 @@ const VOICE_TEXT_PAGE = 'voice:text';
 
 /** いま見ている Claude Code のセッション（開いているページ、上の階層の順に探す） */
 export function viewedSessionId(state: AppState): string | null {
-  const fromPage = state.page?.param ? claudeSessionId(state.page.param) : null;
+  // 画面を分けているときは、大きい窓 → 小さい窓の順に探す（コードを読みながら、小さい窓の会話に指示を送れるように）
+  return paneSessionId(state.stack, state.page) ?? (state.other ? paneSessionId(state.other.stack, state.other.page) : null);
+}
+
+function paneSessionId(stack: AppState['stack'], page: AppState['page']): string | null {
+  const fromPage = page?.param ? claudeSessionId(page.param) : null;
   if (fromPage !== null) return fromPage;
-  for (let i = state.stack.length - 1; i >= 0; i -= 1) {
-    const source = state.stack[i].menu.source;
+  for (let i = stack.length - 1; i >= 0; i -= 1) {
+    const source = stack[i].menu.source;
     const id = source ? claudeSessionId(source) : null;
     if (id !== null) return id;
   }

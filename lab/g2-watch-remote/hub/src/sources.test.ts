@@ -21,9 +21,9 @@ import {
   type SessionList,
 } from './data';
 import type { RemoteInput } from './input';
-import { currentFrame, entriesOf, initialState, reduce, tick, VOICE_SEND_GUARD_MS, withData, withVoice, type AppState } from './menu';
+import { currentFrame, entriesOf, initialState, reduce, tick, VOICE_SEND_GUARD_MS, withData, withSplit, withVoice, type AppState } from './menu';
 import { PcApi, PcApiError } from './pc-api';
-import { lineCount, MAX_LINES, pageCount, render } from './render';
+import { lineCount, MAX_LINES, pageCount, render, renderSub } from './render';
 import { requiredKeys, settlePage } from './sources';
 import { alignRight, displayPx, LINE_UNITS } from './text';
 
@@ -556,6 +556,19 @@ describe('Claude Code', () => {
       expect(shown.slice(0, 6)).toEqual(lines(plain).slice(0, 6));
       const next = press(plain, 'tap').state;
       expect(lines(next)[1]).toBe(lines(plain)[6]);
+    });
+
+    it('画面を分けると、小さい窓の会話は一番新しい行を出し、そのセッションも読み続ける', () => {
+      const latest = choose(openSession({ entries: entries(30), live: live() }), '最新を読む');
+      // 会話を開いた窓を小さい窓に回し、大きい窓は一番上のメニューにする
+      const split = press(withSplit(latest, true), 'long_press').state;
+      expect(split.page).toBeNull();
+      const sub = renderSub(split, { bridge: 'connected' }).split('\n');
+      expect(sub).toHaveLength(3);
+      expect(sub[2]).toBe('返事 29');
+      expect(requiredKeys(split)).toContain(sessionKey(ID));
+      // 大きい窓でセッションを見ていなくても、話した指示は小さい窓のセッションに送る
+      expect(withVoice(split, 'テストを足して', T0).voice?.sessionId).toBe(ID);
     });
 
     it('最後の画面で知らせがあるときは、1 行上へずらして一番新しい行を残す', () => {

@@ -26,6 +26,12 @@ export type LayoutName = keyof typeof LAYOUTS;
 export const LAYOUT_NAMES: readonly LayoutName[] = ['normal', 'dense', 'max'];
 
 /**
+ * 画面を 2 つに分けたときの、小さい窓の行数（見出し 1 行 ＋ 中身 2 行）。
+ * 大きい窓は、1 画面の量の行数からこの分を引いた行数になる（最大なら 7 行）
+ */
+export const SUB_LINES = 3;
+
+/**
  * 1 回に送れる文の大きさ（UTF-8 のバイト数）。画面を作るときも、書き換えるときも 999 バイトまで。
  * 超えると、画面が書き換わらない（公式シミュレーターで確かめた、2026-12-20）。
  * 全角は 3 バイトなので、10 行・全角 27 字（810 バイト）なら収まるが、絵文字（4 バイト）が多いと超える
@@ -49,11 +55,11 @@ export let PAGE_BODY_LINES: number = MAX_LINES - 1;
  * 1 画面の量を切り替える。どこからでも同じ量で組めるよう、モジュールの値を書き換える
  * （ES モジュールの export は、読む側にも書き換えた値が見える）
  */
-export function applyLayout(name: LayoutName): void {
+export function applyLayout(name: LayoutName, split = false): void {
   const layout = LAYOUTS[name];
-  MAX_LINES = layout.maxLines;
+  MAX_LINES = split ? layout.maxLines - SUB_LINES : layout.maxLines;
   LINE_UNITS = layout.lineUnits;
-  PAGE_BODY_LINES = layout.maxLines - 1;
+  PAGE_BODY_LINES = MAX_LINES - 1;
 }
 
 /** いまの 1 画面の量（作り置きの文を、量が変わったら作り直すのに使う） */

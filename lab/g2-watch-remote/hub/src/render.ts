@@ -3,7 +3,7 @@ import type { InputSource, ReceivedInput, RemoteInput } from './input';
 import { currentFrame, entriesOf, type AppState, type MenuEntry, type PageRef } from './menu';
 import type { BridgeNote, NotificationAppId } from './notifications';
 import { claudeAttention, docOf, docPageTitle, remainingText, sourceHeader, sourceTitle } from './sources';
-import { clock, displayPx, type LayoutName, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pagesOf, truncate, wrapText } from './text';
+import { clock, displayPx, type LayoutName, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pagesOf, SUB_LINES, truncate, wrapText } from './text';
 
 export { LINE_UNITS, MAX_LINES, truncate, wrapText } from './text';
 
@@ -103,12 +103,46 @@ export function entryLabel(entry: MenuEntry, state: AppState): string {
           return `会話の空行: ${state.display.spacing ? 'あり' : 'なし'}`;
         case 'amount':
           return `1 画面の量: ${AMOUNT_LABELS[state.display.amount]}`;
+        case 'split':
+          return `画面を分ける: ${state.display.split ? 'あり' : 'なし'}`;
       }
   }
 }
 
 export function render(state: AppState, context: RenderContext): string {
   return (state.page ? renderPage(state, state.page, context) : renderMenu(state, context)).join('\n');
+}
+
+/**
+ * 画面を 2 つに分けたときの、小さい窓（[SUB_LINES] 行）。見るだけで、操作は大きい窓でする（長押しで入れ替える）。
+ * - 長い文: 「最新を読む」なら一番新しい行、そうでなければ読んでいた位置から
+ * - ページ: 見出しと、読んでいたページの初めの行
+ * - メニュー: 見出しと、カーソルのある項目から
+ */
+export function renderSub(state: AppState, context: RenderContext): string {
+  const other = state.other;
+  if (!other) return '';
+  const view: AppState = { ...state, stack: other.stack, page: other.page, notice: null };
+  const body = SUB_LINES - 1;
+  const page = view.page;
+  if (page?.id === 'doc') {
+    const doc = docOf(page, view);
+    const last = Math.max(0, doc.lines.length - body);
+    const top = page.follow ? last : Math.max(0, Math.min(last, page.index));
+    const title = doc.ready ? doc.title : `${doc.title || '読む'}（読み込み中）`;
+    // 中身の行は、大きい窓と同じ幅で折り返し済み
+    return [truncate(title, LINE_UNITS), ...doc.lines.slice(top, top + body)].join('\n');
+  }
+  if (page) {
+    const content = pageContent(page, view, context);
+    const start = Math.max(0, page.index) * PAGE_BODY_LINES;
+    return [content.title, ...content.body.slice(start, start + body)].map((line) => truncate(line, LINE_UNITS)).join('\n');
+  }
+  const frame = currentFrame(view);
+  const entries = entriesOf(view);
+  const start = Math.min(frame.cursor, Math.max(0, entries.length - body));
+  const items = entries.slice(start, start + body).map((entry, offset) => `${start + offset === frame.cursor ? '>' : ' '} ${entryLabel(entry, view)}`);
+  return [sourceTitle(frame.menu, view), ...items].map((line) => truncate(line, LINE_UNITS)).join('\n');
 }
 
 /**
@@ -221,6 +255,7 @@ function pageContent(page: PageRef, state: AppState, context: RenderContext): Pa
           'R1: ダブルタップ=戻る',
           'R1: スワイプ=上下',
           'R1: 長押し=自動送り',
+          '画面を分けたとき: 長押し=入れ替え',
         ],
       };
     case 'font':

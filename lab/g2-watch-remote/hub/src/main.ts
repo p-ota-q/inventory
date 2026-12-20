@@ -23,6 +23,7 @@ import {
   tick,
   withData,
   withNotes,
+  withSplit,
   withVoice,
   type Action,
   type AutoAdvance,
@@ -31,12 +32,67 @@ import {
 } from './menu';
 import { NotificationsClient } from './notifications';
 import { PcApi } from './pc-api';
-import { describeInput, lineCount, pageCount, render } from './render';
+import { describeInput, lineCount, pageCount, render, renderSub } from './render';
 import { dataKeyOfPage, describeKey, requiredKeys, settlePage } from './sources';
-import { applyLayout, fitBytes } from './text';
+import { applyLayout, fitBytes, MAX_LINES } from './text';
 
 /** G2 に出すのは、画面いっぱいの文字のコンテナ 1 つ。入力もここで受ける */
 const MAIN = { id: 1, name: 'main' } as const;
+/** 画面を分けたときの、小さい窓（見るだけ。入力は受けない） */
+const SUB = { id: 2, name: 'sub' } as const;
+
+/** 1 行の高さ（px）。公式シミュレーターで測った（2026-12-20） */
+const LINE_PX = 27;
+/** 画面を分けたときの枠の余白。2 つの枠の余白を足しても、10 行（270px）が 288px に収まるように小さくする */
+const SPLIT_PADDING = 4;
+/** 小さい窓の字の明るさ（0〜4。4 がいつもの明るさ）。見るだけの窓だと分かるように、少し暗くする */
+const SUB_BRIGHTNESS = 3;
+
+/**
+ * G2 の画面の枠。分けないときは画面いっぱいの 1 つ、分けるときは上に大きい窓、下に小さい窓。
+ * 大きい窓の行数は、applyLayout で決めた [MAX_LINES]（分けているときは、小さい窓の分を引いてある）
+ */
+function containersFor(split: boolean, main: string, sub: string): TextContainerProperty[] {
+  const base = { xPosition: 0, width: 576, borderWidth: 0, borderColor: 0 };
+  if (!split) {
+    return [
+      new TextContainerProperty({
+        ...base,
+        yPosition: 0,
+        height: 288,
+        paddingLength: 8,
+        containerID: MAIN.id,
+        containerName: MAIN.name,
+        content: main,
+        isEventCapture: 1,
+      }),
+    ];
+  }
+  const mainHeight = MAX_LINES * LINE_PX + SPLIT_PADDING * 2;
+  return [
+    new TextContainerProperty({
+      ...base,
+      yPosition: 0,
+      height: mainHeight,
+      paddingLength: SPLIT_PADDING,
+      containerID: MAIN.id,
+      containerName: MAIN.name,
+      content: main,
+      isEventCapture: 1,
+    }),
+    new TextContainerProperty({
+      ...base,
+      yPosition: mainHeight,
+      height: 288 - mainHeight,
+      paddingLength: SPLIT_PADDING,
+      containerID: SUB.id,
+      containerName: SUB.name,
+      content: sub,
+      isEventCapture: 0,
+      textColor: SUB_BRIGHTNESS,
+    }),
+  ];
+}
 
 const phoneStatus = document.getElementById('status');
 const phoneLog = document.getElementById('log');
@@ -191,7 +247,8 @@ async function loadDisplay(bridge: EvenAppBridge): Promise<DisplaySettings> {
 async function main(): Promise<void> {
   const bridge = await waitForEvenAppBridge();
   let state = { ...initialState(Date.now(), await loadAutoAdvance(bridge)), display: await loadDisplay(bridge) };
-  applyLayout(state.display.amount);
+  if (state.display.split) state = withSplit(state, true);
+  applyLayout(state.display.amount, state.display.split);
   let bridgeState: BridgeState = 'connecting';
   let token = await loadToken(bridge);
   const pcToken = await loadPcToken(bridge);
@@ -206,28 +263,20 @@ async function main(): Promise<void> {
       });
   if (!import.meta.env.DEV && pcStatus) pcStatus.textContent = 'PC: ブリッジを通して読む（まだ読んでいない）';
 
-  const mainText = (): TextContainerProperty =>
-    new TextContainerProperty({
-      xPosition: 0,
-      yPosition: 0,
-      width: 576,
-      height: 288,
-      borderWidth: 0,
-      borderColor: 0,
-      paddingLength: 8,
-      containerID: MAIN.id,
-      containerName: MAIN.name,
-      content: fitBytes(render(state, { bridge: bridgeState })),
-      isEventCapture: 1,
-    });
+  const firstContainers = (): TextContainerProperty[] =>
+    containersFor(
+      state.display.split,
+      fitBytes(render(state, { bridge: bridgeState })),
+      state.display.split ? fitBytes(renderSub(state, { bridge: bridgeState })) : '',
+    );
 
   const created = await bridge.createStartUpPageContainer(
-    new CreateStartUpPageContainer({ containerTotalNum: 1, textObject: [mainText()] }),
+    new CreateStartUpPageContainer({ containerTotalNum: state.display.split ? 2 : 1, textObject: firstContainers() }),
   );
   if (created !== StartUpPageCreateResult.success) {
     // 最初の画面は 1 回しか作れない。開発中にページを読み込み直したときは、作り直しで置き換える
     const rebuilt = await bridge.rebuildPageContainer(
-      new RebuildPageContainer({ containerTotalNum: 1, textObject: [mainText()] }),
+      new RebuildPageContainer({ containerTotalNum: state.display.split ? 2 : 1, textObject: firstContainers() }),
     );
     if (!rebuilt) {
       logOnPhone(`G2 の画面を作れませんでした（${created}）`);
@@ -240,6 +289,9 @@ async function main(): Promise<void> {
   let drawing = false;
   let dirty = false;
   let drawn = '';
+  let drawnSub = '';
+  /** いまの G2 の枠が、分けた形か（設定が変わったら、枠を作り直す） */
+  let builtSplit = state.display.split;
   let noticeShown: { text: string; at: number } | null = null;
 
   /** 案内が出てから [NOTICE_MS] たったら消す（同じ案内が出し直されたら、そこから数え直す） */
@@ -272,6 +324,15 @@ async function main(): Promise<void> {
     }
   }
 
+  /** 小さい窓の文。作れなかったら、その理由を出す（大きい窓の操作は止めない） */
+  function safeRenderSub(now: number): string {
+    try {
+      return renderSub(state, { bridge: bridgeState, now });
+    } catch (error) {
+      return `表示できない: ${errorText(error)}`;
+    }
+  }
+
   async function draw(): Promise<void> {
     if (drawing) {
       dirty = true;
@@ -283,13 +344,34 @@ async function main(): Promise<void> {
         dirty = false;
         const now = Date.now();
         expireNotice(now);
-        // G2 は 999 バイトを超える文を受け取らない（画面が書き換わらなくなる）
+        // G2 は 999 バイトを超える文を受け取らない（画面が書き換わらなくなる）。枠ごとに数える
         const content = fitBytes(safeRender(now));
-        if (content === drawn) continue;
-        await bridge.textContainerUpgrade(
-          new TextContainerUpgrade({ containerID: MAIN.id, containerName: MAIN.name, content }),
-        );
-        drawn = content;
+        const split = state.display.split;
+        const sub = split ? fitBytes(safeRenderSub(now)) : '';
+        if (split !== builtSplit) {
+          // 分ける・やめるときは、枠を作り直す
+          const rebuilt = await bridge.rebuildPageContainer(
+            new RebuildPageContainer({ containerTotalNum: split ? 2 : 1, textObject: containersFor(split, content, sub) }),
+          );
+          if (!rebuilt) {
+            logOnPhone('G2 の画面を分け直せませんでした');
+            continue;
+          }
+          builtSplit = split;
+          drawn = content;
+          drawnSub = sub;
+          continue;
+        }
+        if (content !== drawn) {
+          await bridge.textContainerUpgrade(
+            new TextContainerUpgrade({ containerID: MAIN.id, containerName: MAIN.name, content }),
+          );
+          drawn = content;
+        }
+        if (split && sub !== drawnSub) {
+          await bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: SUB.id, containerName: SUB.name, content: sub }));
+          drawnSub = sub;
+        }
       } while (dirty);
     } finally {
       drawing = false;
@@ -404,7 +486,7 @@ async function main(): Promise<void> {
     }
     if (result.state.display !== before.display) {
       // 1 画面の量を先に変えてから、読む位置を合わせ直す
-      applyLayout(result.state.display.amount);
+      applyLayout(result.state.display.amount, result.state.display.split);
       void bridge.setLocalStorage(DISPLAY_KEY, JSON.stringify(result.state.display));
     }
     state = settlePage(result.state);

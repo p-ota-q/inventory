@@ -30,7 +30,7 @@ import { LAYOUT_NAMES, type LayoutName, maxTop, pageStep } from './text';
  * doc: PC から読んだ長い文（param に中身のキー。記事・コード・Claude の会話）
  */
 export type PageId = 'log' | 'bridge' | 'howto' | 'font' | 'edge' | 'long' | 'note' | 'nav' | 'doc';
-export type SettingId = 'auto' | 'speed' | 'spacing' | 'amount';
+export type SettingId = 'auto' | 'speed' | 'spacing' | 'amount' | 'split';
 
 export interface PageRef {
   id: PageId;
@@ -126,6 +126,7 @@ export const ROOT_MENU: MenuNode = {
           { kind: 'setting', setting: 'speed' },
           { kind: 'setting', setting: 'spacing' },
           { kind: 'setting', setting: 'amount' },
+          { kind: 'setting', setting: 'split' },
         ],
       },
     },
@@ -166,10 +167,12 @@ export interface DisplaySettings {
   spacing: boolean;
   /** 1 画面の量（text.ts の LAYOUTS） */
   amount: LayoutName;
+  /** 画面を 2 つに分ける（大きい窓で操作し、小さい窓で見る。長押しで入れ替える） */
+  split: boolean;
 }
 
 /** 決まりは「最大」（一度に読める量を増やしたい、本人の希望、2026-12-20） */
-export const DEFAULT_DISPLAY: DisplaySettings = { spacing: true, amount: 'max' };
+export const DEFAULT_DISPLAY: DisplaySettings = { spacing: true, amount: 'max', split: false };
 
 /**
  * スマホに覚えた表示の設定を読む。0.1.2 までは「1 画面の量」を「多め」かどうか（dense）で覚えていた。
@@ -182,7 +185,11 @@ export function displayFromSaved(saved: unknown): DisplaySettings {
     : value.dense === true
       ? 'dense'
       : DEFAULT_DISPLAY.amount;
-  return { spacing: typeof value.spacing === 'boolean' ? value.spacing : DEFAULT_DISPLAY.spacing, amount };
+  return {
+    spacing: typeof value.spacing === 'boolean' ? value.spacing : DEFAULT_DISPLAY.spacing,
+    amount,
+    split: typeof (value as { split?: unknown }).split === 'boolean' ? (value as { split: boolean }).split : DEFAULT_DISPLAY.split,
+  };
 }
 
 /** 1 画面の量を次へ回す（ふつう → 多め → 最大 → ふつう） */
@@ -239,6 +246,17 @@ export interface AppState {
   data: Record<string, Loadable>;
   /** Watch で話した指示（送るか、やめるまで持つ） */
   voice: VoiceDraft | null;
+  /**
+   * 画面を 2 つに分けているときの、小さい窓の位置（メニューと開いているページ）。
+   * 操作するのは、いつも大きい窓（stack と page）。長押しで、2 つの窓の位置を入れ替える
+   */
+  other: PaneView | null;
+}
+
+/** 窓ごとに覚えている位置 */
+export interface PaneView {
+  stack: MenuFrame[];
+  page: PageRef | null;
 }
 
 /** exit: アプリを閉じる、action: PC に頼む（[ReduceResult.action]） */
@@ -275,6 +293,30 @@ export function initialState(now: number, auto: AutoAdvance = DEFAULT_AUTO_ADVAN
     notes: { status: 'loading', messages: [], navigation: null },
     data: {},
     voice: null,
+    other: null,
+  };
+}
+
+/**
+ * 画面を 2 つに分ける・やめる。分けたときの小さい窓は、一番上のメニューから始める。
+ * 分けている間に設定を読み直しても、小さい窓の位置は残す
+ */
+export function withSplit(state: AppState, split: boolean): AppState {
+  if (!split) return { ...state, display: { ...state.display, split }, other: null };
+  return { ...state, display: { ...state.display, split }, other: state.other ?? { stack: [{ ...state.stack[0], cursor: 0 }], page: null } };
+}
+
+/** 大きい窓と小さい窓の位置を入れ替える */
+export function swapPanes(state: AppState, now: number): AppState {
+  if (!state.other) return state;
+  return {
+    ...state,
+    stack: state.other.stack,
+    page: state.other.page,
+    other: { stack: state.stack, page: state.page },
+    changedAt: now,
+    manualAt: now,
+    lastAuto: null,
   };
 }
 
@@ -373,6 +415,7 @@ export function recover(state: AppState, error: unknown): AppState {
     stack: [{ ...state.stack[0], cursor: 0 }],
     page: null,
     voice: null,
+    other: state.other ? { stack: [{ ...state.stack[0], cursor: 0 }], page: null } : null,
     data: {},
     notice: `エラーのため最初に戻った: ${errorText(error)}`,
   };
@@ -453,7 +496,8 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
   // 画面が変わった（自動送りは、ここから間隔を数え直す）
   const changed = (next: AppState) => none({ ...next, changedAt: now, lastAuto: null });
 
-  if (received.input === 'long_press') return changed(toggleAuto(base));
+  // 長押し: 画面を分けているときは窓の入れ替え、分けていないときは自動送りのオン・オフ
+  if (received.input === 'long_press') return changed(base.other ? swapPanes(base, now) : toggleAuto(base));
 
   if (state.page?.id === 'doc') {
     // 長い文: 1 画面分ずつ進む（前の画面の最後の 1 行は、次の画面の一番上にも出す）。端で折り返さない。
@@ -529,6 +573,7 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
           if (entry.setting === 'auto') return changed(toggleAuto(at));
           if (entry.setting === 'spacing') return changed({ ...at, display: { ...at.display, spacing: !at.display.spacing } });
           if (entry.setting === 'amount') return changed({ ...at, display: { ...at.display, amount: nextAmount(at.display.amount) } });
+          if (entry.setting === 'split') return changed(withSplit(at, !at.display.split));
           return changed({ ...at, auto: { ...at.auto, intervalMs: nextInterval(at.auto.intervalMs) } });
         case 'label':
           return none(at);
