@@ -26,7 +26,7 @@ notes/
 ├── cyber-deception/    # サイバーデセプション（ハニーポット・ハニートークン・AI 向けのおとり）
 ├── dashboard-oss/      # 情報を俯瞰するダッシュボードの OSS（BI・監視・コードで書くレポート）
 ├── defense-in-depth/   # 多層防御（定義・層の分け方・ゼロトラストとの関係）
-├── eeg-wearable/       # 脳波でキー入力する自作デバイス（方式・機材と費用・段階・安全）
+├── eeg-wearable/       # 脳波で操作する自作デバイス（研究者役の討論・方式・機材と費用・安全）
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── languages-and-frameworks/  # 言語とフレームワークの動向（Rattle・人気・Go と Rust・処理速度・現場と国・脱仮想 DOM）
@@ -134,9 +134,10 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [facts/zero-trust.md](defense-in-depth/facts/zero-trust.md): 事実: ゼロトラストの定義と原則（NIST SP 800-207・NSA・CISA）と境界型の扱い
 - [design/applying.md](defense-in-depth/design/applying.md): 考察: ゼロトラストとの関係・よくある誤解・SPA と Azure での層の並べ方・新しい対策の位置
 
-### eeg-wearable/ — 脳波でキー入力する自作デバイス
+### eeg-wearable/ — 脳波で操作する自作デバイス
 
-ニット帽に乾式電極を入れ、脳波（SSVEP の文字盤）と噛みしめでキー入力をし、G2 やモニターを操作する自作デバイスの調べ物。
+ニット帽に電極を入れ、脳波などで G2 やモニターを直感的に操作する自作デバイスの調べ物。
+文字入力をやめ「候補から選ぶ」形にする方向を、研究者役の討論で決めている。
 事実（`facts/`）と考察（`design/`）を分けている。
 入口は [eeg-wearable/README.md](eeg-wearable/README.md)、出典は [references.md](eeg-wearable/references.md)。
 
@@ -144,6 +145,8 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [facts/import-and-radio-law.md](eeg-wearable/facts/import-and-radio-law.md): 事実: 輸入・電波法・医療機器（関税と消費税・技適の特例制度・薬機法）
 - [facts/signals-and-accuracy.md](eeg-wearable/facts/signals-and-accuracy.md): 事実: 信号の種類と精度（SSVEP の乾式電極・運動想像の向き不向き）
 - [facts/spellers.md](eeg-wearable/facts/spellers.md): 事実: 脳波で文字を打つ方式と速さ（SSVEP・c-VEP・P300・スキャン・予測変換・点滅の注意）
+- [debate/README.md](eeg-wearable/debate/README.md): 討論: 研究者役 5 人の討論（役・今の結論・決着していない点）
+- [debate/round-01.md](eeg-wearable/debate/round-01.md): 討論: ラウンド 1（文字入力をやめるか・脳波の役目・試作の段階）
 - [design/build-options.md](eeg-wearable/design/build-options.md): 考察: 作り方の選択肢と費用（方式・機材・電極の置き方・本人専用の学習）
 - [design/roadmap.md](eeg-wearable/design/roadmap.md): 考察: キー入力までの道のり（7 つの段階・較正・予測変換・G2 での確かめ方）
 - [design/safety.md](eeg-wearable/design/safety.md): 考察: 安全面（電源と絶縁・点滅・電池・電極と肌・帽子）
