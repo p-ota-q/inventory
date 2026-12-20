@@ -300,6 +300,10 @@ G2 の字の大きさは、SDK から変えられない（字は 1 種類で、�
 |---|---|
 | ![画面の端](docs/images/glasses-max-edge.png) | ![使い方](docs/images/glasses-max-howto.png) |
 
+公開のドキュメントサイトのページを、最大で読んだところ（PC 側の API から読んだ本物の中身）。
+
+![ドキュメントを最大で読む](docs/images/glasses-max-doc.png)
+
 ### 画面を分ける
 
 設定の「画面を分ける」を「あり」にすると、上に大きい窓、下に小さい窓（3 行）が出る（2026-12-20）。
@@ -308,6 +312,10 @@ G2 の字の大きさは、SDK から変えられない（字は 1 種類で、�
 | 分けたところ | 大きい窓で使い方を開く | 長押しで入れ替えたあと |
 |---|---|---|
 | ![分けたところ](docs/images/glasses-split-on.png) | ![使い方を開く](docs/images/glasses-split-before.png) | ![入れ替えたあと](docs/images/glasses-split-swapped.png) |
+
+大きい窓でドキュメントサイトのページを読み、小さい窓に Zenn のトレンドを出したところ（PC 側の API から読んだ本物の中身）。
+
+![上でドキュメント、下でニュース](docs/images/glasses-split-doc-news.png)
 
 - **操作するのは大きい窓**: 小さい窓は見るだけで、字を少し暗くしてある。
   長押しで、2 つの窓の位置を入れ替える（どちらも、見ていた場所を覚えている）
