@@ -151,7 +151,7 @@ Rails の Action Mailer
 - **SMTP の中継（release）**: 受けたメールを別の SMTP サーバーへ送り直せる。
   送ってよい宛先の許可リストを付けられる
 - **版**: 最新は v1.35.1（2026-12-13）。
-  v1.34.0 と v1.35.1 に、セキュリティの修正が入っている
+  v1.34.1 と v1.35.1 に、セキュリティの修正が入っている（CHANGELOG の Security の節）
 - 出典
   - [Mailpit: Runtime options](https://mailpit.axllent.org/docs/configuration/runtime-options/)
   - [Mailpit: Web UI & API server](https://mailpit.axllent.org/docs/configuration/http/)
@@ -421,13 +421,15 @@ sequenceDiagram
 
 - 最初の要素（`AllowedFirstAuthFactors`）に選べるのは `PASSWORD`・`EMAIL_OTP`・`SMS_OTP`・`WEB_AUTHN`
 - **メールの OTP**（サインインと MFA）を使うには、プールが **Essentials 以上**の機能プランであること
+- **メールの MFA** には、プールが**自分の SES** でメールを送る設定も要る
 - **パスワードなしの登録**: メールか SMS の OTP でサインインできるプールなら、`SignUp` の `Password` を省ける
-- **登録の後すぐサインイン**: `SignUp` の応答の `Session` を `ConfirmSignUp` に渡すと、確認に使ったワンタイムのコードで、そのまま `USER_AUTH` でサインインできる
+- **登録の後すぐサインイン**: `SignUp` の応答の `Session` を `ConfirmSignUp` に渡す。
+  `ConfirmSignUp` の応答の `Session` を `InitiateAuth`（`USER_AUTH`）に渡すと、確認に使ったワンタイムのコードで、そのままサインインできる
 - **パスワードのリセット**: `ForgotPassword` は、検証済みのメールか電話番号にコードを送る。
   送り先は `AccountRecoverySetting`（`verified_email`・`verified_phone_number`・`admin_only`）で決まる。
   どちらも検証済みでないとエラーになる
 - パスキーの登録とサインインの条件は [認証・認可のある E2E](e2e-authentication.md#cognito-のパスキー)
-- 出典: [SignInPolicyType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignInPolicyType.html)、[EmailMfaConfigType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_EmailMfaConfigType.html)、[SignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignUp.html)、[ConfirmSignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_ConfirmSignUp.html)、[ForgotPassword](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_ForgotPassword.html)
+- 出典: [SignInPolicyType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignInPolicyType.html)、[EmailMfaConfigType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_EmailMfaConfigType.html)、[SignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignUp.html)、[ConfirmSignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_ConfirmSignUp.html)、[SMS and email message MFA](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-sms-email-message.html)、[ForgotPassword](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_ForgotPassword.html)
 
 ### この日に確かめられなかったこと
 
@@ -437,9 +439,17 @@ sequenceDiagram
 
 - カスタム送信者を付けたとき、`CONFIRM_WITH_LINK` のリンクがどう扱われるか
 - カスタム送信者の関数に要る権限（KMS の鍵のポリシー・`kms:Decrypt`）の正確な書き方
-- メールの OTP を使うのに、自分の SES（`DEVELOPER`）が要るか
-- VPC に置いた Lambda から、インターネットや AWS のサービスへ出る条件（NAT・VPC エンドポイント）
+- パスワードなしのサインインのメールの OTP に、自分の SES が要るか（メールの MFA に要ることは、上の「パスワードなしとメールの OTP」で確かめた）
+- VPC に置いた Lambda から、KMS と SES へ VPC エンドポイントだけで出られるか
 - Mailtrap Email Sandbox の、メールを読む API
+
+同じ日のレビューで、開発者ガイドの次の点は確かめた。
+
+- メールの MFA には、Plus か Essentials の機能プランと、自分の SES で送る設定の両方が要る（[SMS and email message MFA](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-sms-email-message.html)）
+- VPC につないだ Lambda は、既定ではインターネットへ出られない。
+  出るには、プライベートサブネットから NAT ゲートウェイへの経路が要る（[Lambda: Enable internet access for VPC-connected functions](https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html)）
+- カスタム送信者のページは、8 つの `triggerSource` を挙げ、KMS の鍵の ID と ARN を環境変数で渡す例を示す。
+  鍵のポリシーと `CONFIRM_WITH_LINK` には触れていない（[Custom email sender Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-email-sender.html)）
 
 ### メールの送り方と上限
 
