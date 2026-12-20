@@ -244,6 +244,7 @@ function pageContent(page: PageRef, state: AppState, context: RenderContext): Pa
           '選びたい所で決定する',
           '戻るはメニューの「← 戻る」',
           '読む画面: 決定で次・戻るでメニュー',
+          '何ページ目かは 送った直後だけ上に出る',
           '自動送りは 設定 で変える',
           'Watch: ピンチ=決定',
           'Watch: 手首の回転=戻る',
@@ -293,28 +294,50 @@ export function lineCount(page: PageRef, state: AppState): number {
   return page.id === 'doc' ? docOf(page, state).lines.length : 0;
 }
 
+/** 読む画面の見出し（何ページ目か）を、開いた・送ったあと一番上の行に出しておく時間 */
+export const POSITION_MS = 3_000;
+
 function renderPage(state: AppState, page: PageRef, context: RenderContext): string[] {
+  const now = context.now ?? Date.now();
+  const urgent = urgentLine(state, now);
+  if (page.id === 'doc') return renderDoc(state, page, urgent, now - state.changedAt < POSITION_MS);
   const content = pageContent(page, state, context);
-  const urgent = urgentLine(state, context.now ?? Date.now());
-  if (page.id === 'doc') {
-    // 長い文: index は画面の一番上の行。はみ出した値は端に寄せる
-    const doc = docOf(page, state);
-    const lastTop = maxTop(doc.lines.length);
-    const top = Math.max(0, Math.min(lastTop, page.index));
-    const title = truncate(docPageTitle(doc, top), LINE_UNITS);
-    if (!urgent) return [title, ...doc.lines.slice(top, top + PAGE_BODY_LINES)];
-    // 知らせで 1 行減る。途中の画面は最後の 1 行を隠す（次の画面の一番上に出るので、読み落とさない）。
-    // 最後の画面は 1 行上へずらし、一番新しい行を残す
-    const shown = PAGE_BODY_LINES - 1;
-    const from = top >= lastTop ? Math.max(0, doc.lines.length - shown) : top;
-    return withUrgent([title, ...doc.lines.slice(from, from + shown)], urgent);
-  }
   const count = pagesOf(content.body.length);
   const index = ((page.index % count) + count) % count;
   const body = content.body.slice(index * PAGE_BODY_LINES, (index + 1) * PAGE_BODY_LINES);
   const title = count > 1 ? `${content.title}（${index + 1}/${count}）` : content.title;
   const lines = [truncate(title, LINE_UNITS), ...body];
   return urgent ? withUrgent(lines, urgent) : lines;
+}
+
+/**
+ * 長い文: 画面の行をすべて中身に使い、見出しの行は置かない（本人の判断、2026-12-20）。
+ * - 見出し（何ページ目か）は、開いた直後・送った直後の [POSITION_MS] だけ、一番上の行に重ねる。
+ *   送ったあとの一番上の行は、前の画面の最後の行と同じなので、隠しても読み落とさない
+ * - 短くて見出しと一緒に収まるときは、見出しを出したままにする（読み込み中もここ）
+ * - 知らせ（承認待ちなど）は一番下の行に重ねる
+ */
+function renderDoc(state: AppState, page: PageRef, urgent: string | null, recent: boolean): string[] {
+  // index は画面の一番上の行。はみ出した値は端に寄せる
+  const doc = docOf(page, state);
+  const lastTop = maxTop(doc.lines.length);
+  const top = Math.max(0, Math.min(lastTop, page.index));
+  const title = truncate(docPageTitle(doc, top), LINE_UNITS);
+  if (doc.lines.length <= MAX_LINES - 1 - (urgent ? 1 : 0)) {
+    const lines = [title, ...doc.lines];
+    return urgent ? withUrgent(lines, urgent) : lines;
+  }
+  let body: string[];
+  if (!urgent) body = doc.lines.slice(top, top + MAX_LINES);
+  else {
+    // 知らせで 1 行減る。途中の画面は最後の 1 行を隠す（次の画面の一番上に出るので、読み落とさない）。
+    // 最後の画面は 1 行上へずらし、一番新しい行を残す
+    const shown = MAX_LINES - 1;
+    const from = top >= lastTop ? Math.max(0, doc.lines.length - shown) : top;
+    body = doc.lines.slice(from, from + shown);
+  }
+  if (recent) body = [title, ...body.slice(1)];
+  return urgent ? withUrgent(body, urgent) : body;
 }
 
 /** 知らせ（承認待ちなど）を一番下の行に出す。中身がその行まであれば、最後の 1 行と入れ替える */

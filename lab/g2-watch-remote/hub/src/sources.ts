@@ -40,7 +40,7 @@ import {
 } from './data';
 import { PROMPT_MAX_CHARS } from './dictation';
 import type { AppState, MenuItem, MenuNode, PageRef, VoiceDraft } from './menu';
-import { alignRight, dateTime, docPagesOf, layoutKey, LINE_UNITS, maxTop, PAGE_BODY_LINES, pageStep, truncate, wrapText } from './text';
+import { alignRight, dateTime, docPagesOf, layoutKey, LINE_UNITS, MAX_LINES, maxTop, pageStep, truncate, wrapText } from './text';
 
 /**
  * PC から読んだデータから、メニューの項目と、読む画面（ページ）の中身を作る。
@@ -929,10 +929,11 @@ export function docOf(page: PageRef, state: AppState): Doc {
 }
 
 /**
- * 長い文の見出し。コードは画面に出ている行番号、それ以外は何ページ目か（おおよそ）を付ける
+ * 長い文の見出し。コードは画面に出ている行番号、それ以外は何ページ目か（おおよそ）を付ける。
+ * 画面には、開いた直後・送った直後だけ一番上の行に重ねて出す（render.ts の renderDoc）
  */
 export function docPageTitle(doc: Doc, top: number): string {
-  const numbers = doc.lineNumbers?.slice(top, top + PAGE_BODY_LINES);
+  const numbers = doc.lineNumbers?.slice(top, top + MAX_LINES);
   if (numbers && numbers.length > 0) return `${doc.title} ${numbers[0]}-${numbers[numbers.length - 1]}行`;
   const count = docPagesOf(doc.lines.length);
   if (count <= 1) return doc.title;

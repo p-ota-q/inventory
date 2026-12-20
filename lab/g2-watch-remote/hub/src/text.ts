@@ -47,7 +47,8 @@ export let LINE_UNITS: number = LAYOUTS.normal.lineUnits;
 /**
  * ページの中身の行数（見出しを除く）。
  * 読む画面の一番下には、操作の案内を置かない（一度に読める量を 1 行増やす、本人の判断、2026-12-20）。
- * 承認待ちなどの知らせは、あるときだけ一番下の行に重ねて出す（render.ts の renderPage）
+ * 承認待ちなどの知らせは、あるときだけ一番下の行に重ねて出す（render.ts の renderPage）。
+ * 長い文（doc）は見出しも置かないので、この値ではなく [MAX_LINES] 行を使う
  */
 export let PAGE_BODY_LINES: number = MAX_LINES - 1;
 
@@ -67,9 +68,12 @@ export function layoutKey(): string {
   return `${MAX_LINES}x${LINE_UNITS}`;
 }
 
-/** 長い文を 1 回で送る行数。前の画面の最後の 1 行を、次の画面の一番上にも出す（送りすぎていないと分かるように） */
+/**
+ * 長い文を 1 回で送る行数。前の画面の最後の 1 行を、次の画面の一番上にも出す（送りすぎていないと分かるように）。
+ * 長い文は見出しの行を置かず、画面の行をすべて中身に使う（本人の判断、2026-12-20）
+ */
 export function pageStep(): number {
-  return Math.max(1, PAGE_BODY_LINES - 1);
+  return Math.max(1, MAX_LINES - 1);
 }
 
 /** 表示の幅（半角 1、全角 2） */
@@ -165,13 +169,13 @@ export function dateTime(time: number): string {
 
 /** 長い文で、画面の一番上に出せる最後の行（最後の画面は、末尾の行までちょうど出す） */
 export function maxTop(lineCount: number): number {
-  return Math.max(0, lineCount - PAGE_BODY_LINES);
+  return Math.max(0, lineCount - MAX_LINES);
 }
 
 /** 長い文の画面の数（[pageStep] ずつ送るとき） */
 export function docPagesOf(lineCount: number): number {
-  if (lineCount <= PAGE_BODY_LINES) return 1;
-  return 1 + Math.ceil((lineCount - PAGE_BODY_LINES) / pageStep());
+  if (lineCount <= MAX_LINES) return 1;
+  return 1 + Math.ceil((lineCount - MAX_LINES) / pageStep());
 }
 
 /** 全角 1 字の幅（px）。1 行の幅の数え方（半角 1、全角 2）の 1 は 10px にあたる */
