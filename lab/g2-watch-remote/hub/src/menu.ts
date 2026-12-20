@@ -269,10 +269,36 @@ const NOTES_STATUS_LABELS: Record<NotificationStatus, string> = {
   offline: 'ブリッジにつながらない',
 };
 
+/** エラーの文（Error 以外が投げられても文にする） */
+export function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * メニューに並ぶ項目。データから作る項目は、作る途中でエラーになっても止めずに 1 行で出す。
+ * 前は、データの形が思っていたのと違うと、どの操作でもエラーになり、G2 が止まって見えた（2026-12-20）
+ */
 function itemsOf(menu: MenuNode, state: AppState): MenuItem[] {
-  if (menu.attention) return [...attentionItems(state), ...menu.items];
+  if (menu.attention) {
+    // 一番上の画面は、近道が作れなくても、いつもの項目は出す（戻れる場所をなくさない）
+    let attention: MenuItem[] = [];
+    try {
+      attention = attentionItems(state);
+    } catch {
+      attention = [];
+    }
+    return [...attention, ...menu.items];
+  }
   if (!menu.source) return menu.items;
-  if (menu.source !== 'notifications') return sourceItems(menu.source, state);
+  try {
+    return dataItemsOf(menu.source, state);
+  } catch (error) {
+    return [{ kind: 'label', label: `表示できない: ${errorText(error)}` }];
+  }
+}
+
+function dataItemsOf(source: string, state: AppState): MenuItem[] {
+  if (source !== 'notifications') return sourceItems(source, state);
   const { messages, status } = state.notes;
   if (messages.length === 0) return [{ kind: 'label', label: NOTES_STATUS_LABELS[status] }];
   return messages.map((note) => ({
@@ -314,6 +340,21 @@ function clampCursor(state: AppState): AppState {
   const length = entriesOf(state).length;
   const { cursor } = currentFrame(state);
   return cursor < length ? state : withCursor(state, Math.max(0, length - 1));
+}
+
+/**
+ * 思わぬエラーのあと、一番上の画面に戻す。読んだデータも捨てて読み直す。
+ * 同じ画面・同じデータで何度もエラーになり、操作できなくなるのを防ぐ（2026-12-20）
+ */
+export function recover(state: AppState, error: unknown): AppState {
+  return {
+    ...state,
+    stack: [{ ...state.stack[0], cursor: 0 }],
+    page: null,
+    voice: null,
+    data: {},
+    notice: `エラーのため最初に戻った: ${errorText(error)}`,
+  };
 }
 
 /**
