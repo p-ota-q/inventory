@@ -101,11 +101,11 @@
 - [解決策の一覧](../../notes/cross-tool-knowledge/design/solutions.md) → [始め方](../../notes/cross-tool-knowledge/design/getting-started.md)
 - 全体を一目で見る道具を選ぶ: [情報を俯瞰するダッシュボードの OSS](../../notes/dashboard-oss/comparison.md)（作った例: [リポジトリの様子](../../lab/python/repo-dashboard/README.md)）
 
-### 脳波で操作するデバイスを作りたい
+### 脳波でキー入力するデバイスを作りたい
 
-1. 選ぶ: [作り方の選択肢と費用](../../notes/eeg-wearable/design/build-options.md)（市販のヘッドバンドから始めるか・OpenBCI をニット帽に縫い込むか）
+1. 選ぶ: [作り方の選択肢と費用](../../notes/eeg-wearable/design/build-options.md)（SSVEP の文字盤・OpenBCI の Cyton・電極の置き方）と [文字を打つ方式と速さ](../../notes/eeg-wearable/facts/spellers.md)
 2. 買う前に: [機材の仕様と価格](../../notes/eeg-wearable/facts/hardware-and-prices.md)・[輸入・電波法・医療機器](../../notes/eeg-wearable/facts/import-and-radio-law.md)
-3. 作る: [安全面](../../notes/eeg-wearable/design/safety.md) → [最初の小さな目標](../../notes/eeg-wearable/design/first-goal.md)（まばたき・噛みしめ・目を閉じるで G2 を動かす）
+3. 作る: [安全面](../../notes/eeg-wearable/design/safety.md) → [キー入力までの道のり](../../notes/eeg-wearable/design/roadmap.md)（較正・予測変換・G2 での確かめ方）
 
 ### 作ったもの・書いたものを見る
 

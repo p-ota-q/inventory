@@ -44,5 +44,6 @@
 関連:
 
 - [機材の仕様と価格](hardware-and-prices.md)
+- [脳波で文字を打つ方式と速さ](spellers.md)
 - [作り方の選択肢](../design/build-options.md)
 - [出典](../references.md)
