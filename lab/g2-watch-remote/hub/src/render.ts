@@ -209,6 +209,7 @@ function pageContent(page: PageRef, state: AppState, context: RenderContext): Pa
           'カーソルは自動で動く',
           '選びたい所で決定する',
           '戻るはメニューの「← 戻る」',
+          '読む画面: 決定で次・戻るでメニュー',
           '自動送りは 設定 で変える',
           'Watch: ピンチ=決定',
           'Watch: 手首の回転=戻る',
@@ -265,17 +266,25 @@ function renderPage(state: AppState, page: PageRef, context: RenderContext): str
     const doc = docOf(page, state);
     const lastTop = maxTop(doc.lines.length);
     const top = Math.max(0, Math.min(lastTop, page.index));
-    const lines = [truncate(docPageTitle(doc, top), LINE_UNITS), ...doc.lines.slice(top, top + PAGE_BODY_LINES)];
-    while (lines.length < MAX_LINES - 1) lines.push('');
-    lines.push(urgent ?? (top < lastTop ? '決定で次へ　戻るでメニュー' : '決定・戻るでメニュー'));
-    return lines;
+    const title = truncate(docPageTitle(doc, top), LINE_UNITS);
+    if (!urgent) return [title, ...doc.lines.slice(top, top + PAGE_BODY_LINES)];
+    // 知らせで 1 行減る。途中の画面は最後の 1 行を隠す（次の画面の一番上に出るので、読み落とさない）。
+    // 最後の画面は 1 行上へずらし、一番新しい行を残す
+    const shown = PAGE_BODY_LINES - 1;
+    const from = top >= lastTop ? Math.max(0, doc.lines.length - shown) : top;
+    return withUrgent([title, ...doc.lines.slice(from, from + shown)], urgent);
   }
   const count = pagesOf(content.body.length);
   const index = ((page.index % count) + count) % count;
   const body = content.body.slice(index * PAGE_BODY_LINES, (index + 1) * PAGE_BODY_LINES);
   const title = count > 1 ? `${content.title}（${index + 1}/${count}）` : content.title;
   const lines = [truncate(title, LINE_UNITS), ...body];
-  while (lines.length < MAX_LINES - 1) lines.push('');
-  lines.push(urgent ?? (index + 1 < count ? '決定で次へ　戻るでメニュー' : '決定・戻るでメニュー'));
-  return lines;
+  return urgent ? withUrgent(lines, urgent) : lines;
+}
+
+/** 知らせ（承認待ちなど）を一番下の行に出す。中身がその行まであれば、最後の 1 行と入れ替える */
+function withUrgent(lines: string[], urgent: string): string[] {
+  const kept = lines.slice(0, MAX_LINES - 1);
+  while (kept.length < MAX_LINES - 1) kept.push('');
+  return [...kept, urgent];
 }

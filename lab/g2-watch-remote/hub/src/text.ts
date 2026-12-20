@@ -32,14 +32,18 @@ export const LAYOUT_NAMES: readonly LayoutName[] = ['normal', 'dense', 'max'];
  */
 export const MAX_CONTENT_BYTES = 999;
 
-/** 1 画面の行数の上限（見出し 1 行 ＋ 中身 ＋ 下の案内 1 行） */
+/** 1 画面の行数の上限（見出し 1 行 ＋ 中身。メニューは一番下に最後の操作も出す） */
 export let MAX_LINES: number = LAYOUTS.normal.maxLines;
 
 /** 1 行の幅（半角 1、全角 2 で数える）。ふつうは全角 20 字 */
 export let LINE_UNITS: number = LAYOUTS.normal.lineUnits;
 
-/** ページの中身の行数（見出しと下の案内を除く） */
-export let PAGE_BODY_LINES: number = MAX_LINES - 2;
+/**
+ * ページの中身の行数（見出しを除く）。
+ * 読む画面の一番下には、操作の案内を置かない（一度に読める量を 1 行増やす、本人の判断、2026-12-20）。
+ * 承認待ちなどの知らせは、あるときだけ一番下の行に重ねて出す（render.ts の renderPage）
+ */
+export let PAGE_BODY_LINES: number = MAX_LINES - 1;
 
 /**
  * 1 画面の量を切り替える。どこからでも同じ量で組めるよう、モジュールの値を書き換える
@@ -49,7 +53,7 @@ export function applyLayout(name: LayoutName): void {
   const layout = LAYOUTS[name];
   MAX_LINES = layout.maxLines;
   LINE_UNITS = layout.lineUnits;
-  PAGE_BODY_LINES = layout.maxLines - 2;
+  PAGE_BODY_LINES = layout.maxLines - 1;
 }
 
 /** いまの 1 画面の量（作り置きの文を、量が変わったら作り直すのに使う） */
