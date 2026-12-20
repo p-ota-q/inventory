@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- タイルを選ぶ画面に出す見本（丸い画面の真ん中に、押す丸とマイク） -->
+<!-- タイルを選ぶ画面に出す見本（丸い画面に、押す丸を 2 つ。左はマイク、右はキーボード） -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="192dp"
     android:height="192dp"
@@ -8,10 +8,28 @@
     <path
         android:fillColor="#FF000000"
         android:pathData="M96,0a96,96 0 1,0 0.01,0z" />
+    <!-- 左の丸と、マイク -->
     <path
         android:fillColor="#FF2B4A6F"
-        android:pathData="M96,48a48,48 0 1,0 0.01,0z" />
+        android:pathData="M58,60a36,36 0 1,0 0.01,0z" />
+    <group
+        android:pivotX="96"
+        android:pivotY="96"
+        android:scaleX="0.7"
+        android:scaleY="0.7"
+        android:translateX="-38">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M96,104a9,9 0 0,0 9,-9V77a9,9 0 0,0 -18,0v18a9,9 0 0,0 9,9z M111,95a15,15 0 0,1 -30,0H75a21,21 0 0,0 18,20.76V125h6v-9.24A21,21 0 0,0 117,95z" />
+    </group>
+    <!-- 右の丸と、キーボード -->
+    <path
+        android:fillColor="#FF2B4A6F"
+        android:pathData="M134,60a36,36 0 1,0 0.01,0z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M96,104a9,9 0 0,0 9,-9V77a9,9 0 0,0 -18,0v18a9,9 0 0,0 9,9z M111,95a15,15 0 0,1 -30,0H75a21,21 0 0,0 18,20.76V125h6v-9.24A21,21 0 0,0 117,95z" />
+        android:pathData="M116,85h36v22h-36z" />
+    <path
+        android:fillColor="#FF2B4A6F"
+        android:pathData="M118,88h4v4h-4z M125,88h4v4h-4z M132,88h4v4h-4z M139,88h4v4h-4z M146,88h4v4h-4z M118,94h4v4h-4z M125,94h4v4h-4z M132,94h4v4h-4z M139,94h4v4h-4z M146,94h4v4h-4z M124,100h20v4h-20z" />
 </vector>
