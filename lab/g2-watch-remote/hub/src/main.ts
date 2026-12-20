@@ -8,7 +8,7 @@ import {
   TextContainerUpgrade,
   waitForEvenAppBridge,
 } from '@evenrealities/even_hub_sdk';
-import { BridgeClient, type BridgeEvent, type BridgeState } from './bridge-client';
+import { BRIDGE_BASE_URL, BridgeClient, type BridgeEvent, type BridgeState } from './bridge-client';
 import { CLAUDE_WATCH_MS, loadKey, SESSIONS_KEY, sessionKey, shouldLoad } from './data';
 import { DICTATION_ERRORS, takeDictations } from './dictation';
 import { inputFromHubEvent, type ReceivedInput } from './input';
@@ -200,9 +200,16 @@ async function main(): Promise<void> {
   let bridgeState: BridgeState = 'connecting';
   let token = await loadToken(bridge);
   const pcToken = await loadPcToken(bridge);
-  // PC の行き先は、PC の開発サーバーから読み込んだときだけある（Even Hub に登録した版にはない）
-  const api = new PcApi({ getToken: () => pcToken, baseUrl: import.meta.env.DEV ? '/api' : null });
-  if (!api.configured && pcStatus) pcStatus.textContent = 'PC: 未設定（この版では、Claude Code・ニュース・GitHub は使えない）';
+  // PC の開発サーバーから読み込んだときは、同じオリジンの /api を読む。
+  // Even Hub に登録した版は、スマホのブリッジを通して読む（PC の行き先と合言葉は、ブリッジが持つ）
+  const api = import.meta.env.DEV
+    ? new PcApi({ getToken: () => pcToken, baseUrl: '/api' })
+    : new PcApi({
+        getToken: () => token,
+        baseUrl: `${BRIDGE_BASE_URL}/pc`,
+        unauthorizedMessage: 'ブリッジの合言葉が違う（スマホの画面で入れ直す）',
+      });
+  if (!import.meta.env.DEV && pcStatus) pcStatus.textContent = 'PC: ブリッジを通して読む（まだ読んでいない）';
 
   const mainText = (): TextContainerProperty =>
     new TextContainerProperty({

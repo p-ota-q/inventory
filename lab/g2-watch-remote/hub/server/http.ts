@@ -123,7 +123,7 @@ async function readJsonBody(req: IncomingMessage): Promise<unknown> {
   }
 }
 
-function send(res: ServerResponse, status: number, body: unknown): void {
+export function send(res: ServerResponse, status: number, body: unknown): void {
   const text = JSON.stringify(body);
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -135,6 +135,11 @@ export interface MiddlewareOptions {
   router: Router;
   /** 合言葉（PC の外からのつなぎに要る） */
   token: () => string;
+  /**
+   * PC の中（127.0.0.1）からのつなぎは、合言葉なしで通すか（決まりは通す。シミュレーターが読むため）。
+   * 単独で動かすサーバー（pc-server.ts）は通さない。ブラウザーで開いたほかのページに読まれないように
+   */
+  trustLoopback?: boolean;
   log?: (message: string) => void;
 }
 
@@ -148,7 +153,7 @@ export function apiMiddleware(options: MiddlewareOptions) {
     }
     void (async () => {
       try {
-        const loopback = isLoopback(req.socket.remoteAddress);
+        const loopback = (options.trustLoopback ?? true) && isLoopback(req.socket.remoteAddress);
         if (!loopback && !tokenMatches(options.token(), requestToken(req, url.searchParams))) {
           throw new ApiError(401, 'token');
         }

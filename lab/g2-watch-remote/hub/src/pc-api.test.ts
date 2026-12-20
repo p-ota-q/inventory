@@ -24,6 +24,16 @@ describe('PC の行き先がないとき・PC ではない相手が答えたと�
     expect(called).toBe(0);
   });
 
+  it('ブリッジを通すときは、合言葉が違うときの文を変えられる', async () => {
+    const api = new PcApi({
+      getToken: () => 'bridge',
+      baseUrl: 'http://localhost:8787/pc',
+      unauthorizedMessage: 'ブリッジの合言葉が違う',
+      fetchFn: async () => Response.json({ error: 'token' }, { status: 401 }),
+    });
+    await expect(api.get('/health')).rejects.toEqual(new PcApiError(401, 'ブリッジの合言葉が違う'));
+  });
+
   it('決まりの行き先は /api（PC の開発サーバーから読み込んだとき）', async () => {
     const urls: string[] = [];
     const api = new PcApi({
