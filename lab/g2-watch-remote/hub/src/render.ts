@@ -3,7 +3,7 @@ import type { InputSource, ReceivedInput, RemoteInput } from './input';
 import { currentFrame, entriesOf, type AppState, type MenuEntry, type PageRef } from './menu';
 import type { BridgeNote, NotificationAppId } from './notifications';
 import { claudeAttention, docOf, docPageTitle, remainingText, sourceHeader, sourceTitle } from './sources';
-import { clock, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pagesOf, truncate, wrapText } from './text';
+import { clock, displayPx, type LayoutName, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pagesOf, truncate, wrapText } from './text';
 
 export { LINE_UNITS, MAX_LINES, truncate, wrapText } from './text';
 
@@ -37,6 +37,24 @@ const INPUT_LABELS: Record<RemoteInput, string> = {
   scroll_down: '下',
   long_press: '長押し',
 };
+
+/** 設定の「1 画面の量」の呼び名 */
+const AMOUNT_LABELS: Record<LayoutName, string> = { normal: 'ふつう', dense: '多め', max: '最大' };
+
+/**
+ * 「画面の端」: いまの 1 画面の量で、行と幅をいっぱいまで使う。
+ * 実機で、どの行も折り返さず、右の「｜」と一番下の案内まで見えれば、その量は画面に収まっている
+ */
+function edgePage(): PageContent {
+  const rulers = '１２３４５６７８９０';
+  const body = Array.from({ length: PAGE_BODY_LINES }, (_, i) => {
+    const head = `${i + 2}行目`;
+    const room = LINE_UNITS * 10 - displayPx(head) - 20;
+    const fill = Array.from({ length: Math.max(0, Math.floor(room / 20)) }, (_, k) => rulers[k % 10]).join('');
+    return `${head}${fill}｜`;
+  });
+  return { title: `画面の端（${MAX_LINES} 行・全角 ${LINE_UNITS / 2} 字）`, body };
+}
 
 const BRIDGE_LABELS: Record<BridgeState, string> = {
   connecting: '接続中',
@@ -83,8 +101,8 @@ export function entryLabel(entry: MenuEntry, state: AppState): string {
           return `自動送りの速さ: ${seconds(state.auto.intervalMs)}`;
         case 'spacing':
           return `会話の空行: ${state.display.spacing ? 'あり' : 'なし'}`;
-        case 'dense':
-          return `1 画面の量: ${state.display.dense ? '多め（試し）' : 'ふつう'}`;
+        case 'amount':
+          return `1 画面の量: ${AMOUNT_LABELS[state.display.amount]}`;
       }
   }
 }
@@ -209,6 +227,8 @@ function pageContent(page: PageRef, state: AppState, context: RenderContext): Pa
         title: '文字の種類',
         body: ['ASCII: OK 0123 <>[]', 'かな: あいうえお アイウエオ', '漢字: 日本語 表示 眼鏡', '記号: ← → ▶ ・ ○ ×'],
       };
+    case 'edge':
+      return edgePage();
     case 'long':
       return {
         title: '長い文',
