@@ -26,6 +26,7 @@ notes/
 ├── cyber-deception/    # サイバーデセプション（ハニーポット・ハニートークン・AI 向けのおとり）
 ├── dashboard-oss/      # 情報を俯瞰するダッシュボードの OSS（BI・監視・コードで書くレポート）
 ├── defense-in-depth/   # 多層防御（定義・層の分け方・ゼロトラストとの関係）
+├── eeg-wearable/       # 脳波で操作する自作デバイス（作り方・費用・最初の目標・安全）
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── languages-and-frameworks/  # 言語とフレームワークの動向（Rattle・人気・Go と Rust・処理速度・現場と国・脱仮想 DOM）
@@ -132,6 +133,19 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [facts/definition-and-layers.md](defense-in-depth/facts/definition-and-layers.md): 事実: 定義（NIST・OWASP）・由来（DoD）・層の分け方（Microsoft・CISA）・多様性・スイスチーズモデル
 - [facts/zero-trust.md](defense-in-depth/facts/zero-trust.md): 事実: ゼロトラストの定義と原則（NIST SP 800-207・NSA・CISA）と境界型の扱い
 - [design/applying.md](defense-in-depth/design/applying.md): 考察: ゼロトラストとの関係・よくある誤解・SPA と Azure での層の並べ方・新しい対策の位置
+
+### eeg-wearable/ — 脳波で操作する自作デバイス
+
+ニット帽に乾式電極を入れ、脳波・まばたき・噛みしめで G2 やモニターを操作する自作デバイスの調べ物。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [eeg-wearable/README.md](eeg-wearable/README.md)、出典は [references.md](eeg-wearable/references.md)。
+
+- [facts/hardware-and-prices.md](eeg-wearable/facts/hardware-and-prices.md): 事実: 機材の仕様と価格（Muse・OpenBCI・PiEEG・BioAmp・G2 と Even Hub の SDK）
+- [facts/import-and-radio-law.md](eeg-wearable/facts/import-and-radio-law.md): 事実: 輸入・電波法・医療機器（関税と消費税・技適の特例制度・薬機法）
+- [facts/signals-and-accuracy.md](eeg-wearable/facts/signals-and-accuracy.md): 事実: 信号の種類と精度（SSVEP の乾式電極・運動想像の向き不向き）
+- [design/build-options.md](eeg-wearable/design/build-options.md): 考察: 作り方の選択肢と費用（4 つの案・本人専用の学習）
+- [design/first-goal.md](eeg-wearable/design/first-goal.md): 考察: 最初の小さな目標（3 つの操作・手順・ソフト）
+- [design/safety.md](eeg-wearable/design/safety.md): 考察: 安全面（電源と絶縁・電池・電極と肌・帽子）
 
 ### figma/ — Figma（プラン・製品・AI・プロトタイプ）
 

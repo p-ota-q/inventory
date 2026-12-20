@@ -101,6 +101,12 @@
 - [解決策の一覧](../../notes/cross-tool-knowledge/design/solutions.md) → [始め方](../../notes/cross-tool-knowledge/design/getting-started.md)
 - 全体を一目で見る道具を選ぶ: [情報を俯瞰するダッシュボードの OSS](../../notes/dashboard-oss/comparison.md)（作った例: [リポジトリの様子](../../lab/python/repo-dashboard/README.md)）
 
+### 脳波で操作するデバイスを作りたい
+
+1. 選ぶ: [作り方の選択肢と費用](../../notes/eeg-wearable/design/build-options.md)（市販のヘッドバンドから始めるか・OpenBCI をニット帽に縫い込むか）
+2. 買う前に: [機材の仕様と価格](../../notes/eeg-wearable/facts/hardware-and-prices.md)・[輸入・電波法・医療機器](../../notes/eeg-wearable/facts/import-and-radio-law.md)
+3. 作る: [安全面](../../notes/eeg-wearable/design/safety.md) → [最初の小さな目標](../../notes/eeg-wearable/design/first-goal.md)（まばたき・噛みしめ・目を閉じるで G2 を動かす）
+
 ### 作ったもの・書いたものを見る
 
 - 記事: [ISUCON2026 に「パートナーズ」で参加しました](../../articles/isucon2026-partners.md)・[AI 時代の ISUCON2026](../../articles/isucon2026-ai.md)
