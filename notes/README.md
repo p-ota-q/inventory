@@ -148,6 +148,7 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [debate/README.md](eeg-wearable/debate/README.md): 討論: 研究者役の討論（役・今の結論・決着していない点）
 - [debate/round-01.md](eeg-wearable/debate/round-01.md): 討論: ラウンド 1（文字入力をやめるか・脳波の役目・試作の段階）
 - [debate/round-02.md](eeg-wearable/debate/round-02.md): 討論: ラウンド 2（目的を先に決める・手首の筋電・声・作って学ぶ）
+- [debate/round-03.md](eeg-wearable/debate/round-03.md): 討論: ラウンド 3（記録・評価・部品表・承認・日本語の声）
 - [design/build-options.md](eeg-wearable/design/build-options.md): 考察: 作り方の選択肢と費用（方式・機材・電極の置き方・本人専用の学習）
 - [design/roadmap.md](eeg-wearable/design/roadmap.md): 考察: キー入力までの道のり（7 つの段階・較正・予測変換・G2 での確かめ方）
 - [design/safety.md](eeg-wearable/design/safety.md): 考察: 安全面（電源と絶縁・点滅・電池・電極と肌・帽子）
