@@ -29,6 +29,7 @@ notes/
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── languages-and-frameworks/  # 言語とフレームワークの動向（Rattle・人気・Go と Rust・処理速度・現場と国・脱仮想 DOM）
+├── open-knowledge-format/  # Open Knowledge Format（OKF）の仕様・経緯・評価と、このナレッジ集に取り入れるか
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
 ├── prompt/             # AI に渡すプロンプトの下書き
 ├── security-scanning/  # 構成まで含めたセキュリティ検査（IaC・依存・鍵・CI の OSS）
@@ -169,6 +170,17 @@ Figma でプロトタイプを作ることを考えるための下調べ。
 - [facts/regions.md](languages-and-frameworks/facts/regions.md): 事実: 国ごとの開発者の数・中国と日本・年収
 - [facts/frontend.md](languages-and-frameworks/facts/frontend.md): 事実: React・Vue Vapor・Svelte・Solid・Angular とシグナル
 - [design/outlook.md](languages-and-frameworks/design/outlook.md): 考察: Go と Rust・現場ごとの選び方・脱仮想 DOM の行方・Rattle の意味
+
+### open-knowledge-format/ — Open Knowledge Format（OKF）
+
+Google Cloud 発の、AI エージェントと人の両方が読むための知識の書き方（Markdown ＋ YAML の frontmatter）。
+仕様・経緯・評価と、この `notes/` に取り入れるべきかを考えた。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [open-knowledge-format/README.md](open-knowledge-format/README.md)、出典は [references.md](open-knowledge-format/references.md)。
+
+- [facts/spec.md](open-knowledge-format/facts/spec.md): 事実: 仕様 v0.3（バンドルの形・frontmatter・出どころと信頼と鮮度・リンク・版）
+- [facts/ecosystem.md](open-knowledge-format/facts/ecosystem.md): 事実: 経緯・LLM Wiki・公式と第三者の道具・外からの評価・ほかの仕組みとの関係
+- [design/adoption.md](open-knowledge-format/design/adoption.md): 考察: ナレッジ集に取り入れるか（メリットとデメリット・軽い frontmatter の案・試し方）
 
 ### passkeys/ — パスキーとパスワード（ログイン方式の違い）
 
