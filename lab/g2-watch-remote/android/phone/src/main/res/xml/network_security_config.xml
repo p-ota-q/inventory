@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    PC へは http で取り次ぐ。通り道は Tailscale の中だけ（WireGuard で暗号化される）。
+    行き先は Tailscale のアドレス（100.64.0.0/10 か *.ts.net）だけに限っている（PcLink）。
+    行き先が人によって違い、IP では行き先ごとの設定が書けないので、http をまとめて許す。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -1,9 +1,9 @@
-import { execFileSync } from 'node:child_process';
 import type { AddressInfo } from 'node:net';
 import type { Plugin } from 'vite';
 import { createRouter, createServices } from './api.ts';
 import { apiMiddleware } from './http.ts';
 import { loadOrCreatePcToken } from './pc-token.ts';
+import { tailscaleIp } from './tailscale.ts';
 
 /**
  * Vite の開発サーバー（と `vite preview`）に、PC 側の API（/api/...）を足す。
@@ -11,14 +11,6 @@ import { loadOrCreatePcToken } from './pc-token.ts';
  * G2 のアプリは開発サーバーから読み込まれるので、同じサーバーに API を置けば、
  * スマホのアプリを入れ直さずに、ニュース・GitHub・Claude Code の読み取りを足せる。
  */
-
-function tailscaleIp(): string | null {
-  try {
-    return execFileSync('tailscale', ['ip', '-4'], { timeout: 3_000, windowsHide: true }).toString().trim().split('\n')[0] || null;
-  } catch {
-    return null;
-  }
-}
 
 export function g2Api(): Plugin {
   // 合言葉とサービスは、サーバーを立てるときに作る（テストや build では作らない）

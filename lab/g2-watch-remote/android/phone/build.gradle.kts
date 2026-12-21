@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.otato.g2remote"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     // スマホと Watch で同じ鍵を使う（android/debug.keystore。誰がビルドしても同じ署名になる）
