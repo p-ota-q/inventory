@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { alignRight, applyLayout, byteLength, displayPx, docPagesOf, fitBytes, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pageStep, pagesOf, truncate, wrapText } from './text';
+import { alignRight, applyLayout, byteLength, displayPx, docPagesOf, fitBytes, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pageStep, pagesOf, truncate, withRightMark, wrapText } from './text';
 
 describe('wrapText', () => {
   it('画面での幅で数えて、決まった幅で折り返す（1 は 10px、全角は 20px、英数字は字ごとの幅）', () => {
@@ -73,6 +73,20 @@ describe('右寄せ', () => {
     // 空行・はみ出す行はそのまま
     expect(alignRight('', 6)).toBe('');
     expect(alignRight('あいうえ', 6)).toBe('あいうえ');
+  });
+});
+
+describe('右下の印', () => {
+  it('行の右端に印を置く。長い行は、印の前に全角 1 字分をあけて終わりを隠す', () => {
+    const short = withRightMark('あ', '（1/2）');
+    expect(short.startsWith('あ')).toBe(true);
+    expect(short.endsWith('（1/2）')).toBe(true);
+    expect(Math.abs(displayPx(short) - LINE_UNITS * 10)).toBeLessThanOrEqual(3);
+    const long = withRightMark('い'.repeat(20), '（1/2）');
+    expect(long.startsWith('い'.repeat(14))).toBe(true);
+    expect(long).not.toContain('い'.repeat(18));
+    expect(long.endsWith('（1/2）')).toBe(true);
+    expect(displayPx(long)).toBeLessThanOrEqual(LINE_UNITS * 10 + 3);
   });
 });
 

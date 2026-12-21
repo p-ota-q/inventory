@@ -11,15 +11,13 @@ import {
   displayFromSaved,
   entriesOf,
   initialState,
-  recover,
   reduce,
   tick,
   withNotes,
-  withSplit,
   type AppState,
 } from './menu';
 import type { BridgeNote } from './notifications';
-import { MAX_LINES, pageCount, render, renderSub } from './render';
+import { MAX_LINES, pageCount, render } from './render';
 import { applyLayout, byteLength, displayPx, MAX_CONTENT_BYTES } from './text';
 
 const T0 = 1_000_000;
@@ -257,10 +255,10 @@ describe('表示', () => {
   it('会話の空行と 1 画面の量は、決定で切り替わる', () => {
     const settings = open(SETTINGS_MENU);
     const spacing = run(['scroll_down', 'scroll_down', 'scroll_down', 'tap'], 'watch', settings);
-    expect(spacing.display).toEqual({ spacing: false, amount: 'max', split: false });
+    expect(spacing.display).toEqual({ spacing: false, amount: 'max' });
     // 最大 → ふつう → 多め → 最大 と回る
     const normal = run(['scroll_down', 'tap'], 'watch', spacing);
-    expect(normal.display).toEqual({ spacing: false, amount: 'normal', split: false });
+    expect(normal.display).toEqual({ spacing: false, amount: 'normal' });
     const dense = run(['tap'], 'watch', normal);
     expect(dense.display.amount).toBe('dense');
     expect(render(dense, { bridge: 'offline' }).split('\n').slice(4, 6)).toEqual(['  会話の空行: なし', '> 1 画面の量: 多め']);
@@ -340,64 +338,11 @@ describe('表示', () => {
   });
 });
 
-describe('画面を 2 つに分ける', () => {
-  it('設定で分けると、小さい窓は一番上のメニューから始まる。やめると消える', () => {
-    const settings = open(SETTINGS_MENU);
-    const split = run(['scroll_down', 'scroll_down', 'scroll_down', 'scroll_down', 'scroll_down', 'tap'], 'watch', settings);
-    expect(split.display.split).toBe(true);
-    expect(split.other).toEqual({ stack: [{ menu: ROOT_MENU, cursor: 0 }], page: null });
-    expect(render(split, { bridge: 'offline' }).split('\n')).toContain('> 画面を分ける: あり');
-    const off = run(['tap'], 'watch', split);
-    expect(off.display.split).toBe(false);
-    expect(off.other).toBeNull();
-  });
-
-  it('長押しで、大きい窓と小さい窓の位置を入れ替える。分けていないときは自動送りのオン・オフ', () => {
-    const reading = withSplit(open(CHECK_MENU), true);
-    const swapped = run(['long_press'], 'ring', reading);
-    expect(swapped.stack).toEqual(reading.other?.stack);
-    expect(swapped.other?.stack).toEqual(reading.stack);
-    expect(swapped.auto.enabled).toBe(reading.auto.enabled);
-    expect(run(['long_press'], 'ring', swapped).stack).toEqual(reading.stack);
-    expect(run(['long_press'], 'ring', open(CHECK_MENU)).auto.enabled).toBe(!initialState(T0).auto.enabled);
-  });
-
-  it('分けると、大きい窓は 7 行（最大）、小さい窓は 3 行で、幅と大きさも収める', () => {
-    applyLayout('max', true);
-    try {
-      const state = withSplit(run(Array(LOG_SIZE).fill('scroll_down')), true);
-      const screens = [state, open(CHECK_MENU, state), { ...state, page: { id: 'howto' as const, index: 0 } }, { ...state, page: { id: 'edge' as const, index: 0 } }];
-      for (const screen of screens) {
-        for (const view of [screen, run(['long_press'], 'ring', screen)]) {
-          const main = render(view, { bridge: 'connecting' });
-          const sub = renderSub(view, { bridge: 'connecting' });
-          expect(main.split('\n').length).toBeLessThanOrEqual(7);
-          expect(sub.split('\n').length).toBeLessThanOrEqual(3);
-          for (const line of [...main.split('\n'), ...sub.split('\n')]) expect(displayPx(line), line).toBeLessThanOrEqual(560);
-          expect(byteLength(main)).toBeLessThanOrEqual(MAX_CONTENT_BYTES);
-          expect(byteLength(sub)).toBeLessThanOrEqual(MAX_CONTENT_BYTES);
-        }
-      }
-      // 小さい窓のメニューは、見出しとカーソルのある項目から出す
-      const swapped = run(['long_press'], 'ring', withSplit(open(CHECK_MENU), true));
-      expect(renderSub(swapped, { bridge: 'connecting' }).split('\n')).toEqual(['確認用', '> ← 戻る', '  入力ログ']);
-    } finally {
-      applyLayout('normal');
-    }
-  });
-
-  it('エラーで最初に戻るときは、小さい窓も一番上に戻す', () => {
-    const state = withSplit({ ...open(CHECK_MENU), other: { stack: open(CHECK_MENU).stack, page: null } }, true);
-    const recovered = recover(state, new Error('x'));
-    expect(recovered.other).toEqual({ stack: [{ menu: ROOT_MENU, cursor: 0 }], page: null });
-  });
-});
-
 describe('表示の設定を読む', () => {
   it('前の版で「多め」を選んでいた人は多めのまま、ほかは最大にする', () => {
-    expect(displayFromSaved({ spacing: false, dense: true })).toEqual({ spacing: false, amount: 'dense', split: false });
-    expect(displayFromSaved({ spacing: true, dense: false })).toEqual({ spacing: true, amount: 'max', split: false });
-    expect(displayFromSaved({ spacing: true, amount: 'normal', split: true })).toEqual({ spacing: true, amount: 'normal', split: true });
+    expect(displayFromSaved({ spacing: false, dense: true })).toEqual({ spacing: false, amount: 'dense' });
+    expect(displayFromSaved({ spacing: true, dense: false })).toEqual({ spacing: true, amount: 'max' });
+    expect(displayFromSaved({ spacing: true, amount: 'normal' })).toEqual({ spacing: true, amount: 'normal' });
     expect(displayFromSaved({ amount: 'huge' })).toEqual(DEFAULT_DISPLAY);
     expect(displayFromSaved(null)).toEqual(DEFAULT_DISPLAY);
   });

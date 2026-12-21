@@ -21,9 +21,9 @@ import {
   type SessionList,
 } from './data';
 import type { RemoteInput } from './input';
-import { currentFrame, entriesOf, initialState, reduce, tick, VOICE_SEND_GUARD_MS, withData, withSplit, withVoice, type AppState } from './menu';
+import { currentFrame, entriesOf, initialState, reduce, tick, VOICE_SEND_GUARD_MS, withData, withVoice, type AppState } from './menu';
 import { PcApi, PcApiError } from './pc-api';
-import { lineCount, MAX_LINES, pageCount, POSITION_MS, render, renderSub } from './render';
+import { lineCount, MAX_LINES, pageCount, POSITION_MS, render } from './render';
 import { requiredKeys, settlePage } from './sources';
 import { alignRight, displayPx, LINE_UNITS } from './text';
 
@@ -52,6 +52,8 @@ function put(state: AppState, key: string, value: unknown): AppState {
 const lines = (state: AppState, now = T0) => render(state, { bridge: 'connected', now }).split('\n');
 /** 操作から少したったあとの画面（読む画面は、一番上に重ねた何ページ目かが消え、中身だけになる） */
 const later = (state: AppState) => lines(state, T0 + POSITION_MS);
+/** 読む画面の一番下の行（開いた・送った直後は、右端に何ページ目かが出る） */
+const corner = (state: AppState) => lines(state)[MAX_LINES - 1];
 
 /** いまのメニューで、ラベルに指定の文字を含む項目まで手で動かして決定する */
 function choose(state: AppState, label: string): AppState {
@@ -82,9 +84,10 @@ describe('ニュース', () => {
 
     const body = Array.from({ length: 12 }, (_, i) => `段落 ${i + 1}`).join('\n');
     state = put(state, articleKey('https://zenn.dev/a'), { title: '記事 A', site: 'zenn.dev', url: 'https://zenn.dev/a', text: body });
-    // 開いた直後は、一番上の行に何ページ目かを重ねる。少したつと中身だけになる
-    expect(lines(state).slice(0, 2)).toEqual(['zenn.dev（1/2）', '段落 1']);
-    expect(later(state).slice(0, 2)).toEqual(['■ 記事 A', '段落 1']);
+    // 開いた直後は、一番下の行の右端に何ページ目かを出す。少したつと消える
+    expect(lines(state).slice(0, 2)).toEqual(['■ 記事 A', '段落 1']);
+    expect(corner(state)).toMatch(/（1\/2）$/);
+    expect(later(state)[MAX_LINES - 1]).not.toMatch(/（1\/2）$/);
   });
 
   it('読めないときは、理由を出す', () => {
@@ -95,7 +98,7 @@ describe('ニュース', () => {
 });
 
 describe('GitHub', () => {
-  it('リポジトリ → フォルダ → ファイル。コードは行番号を見出しに出す', () => {
+  it('リポジトリ → フォルダ → ファイル。コードは行番号を右下に出す', () => {
     let state = choose(choose(initialState(T0), 'GitHub'), '自分のリポジトリ');
     state = put(state, reposKey('mine'), {
       repos: [{ fullName: 'me/app', description: '', private: false, pushedAt: null }],
@@ -116,12 +119,13 @@ describe('GitHub', () => {
     state = choose(state, 'main.ts');
     const code = Array.from({ length: 8 }, (_, i) => `\tline${i + 1}();`).join('\n');
     state = put(state, fileKey('me/app', 'main.ts'), { repo: 'me/app', path: 'main.ts', text: `${code}\n`, size: 100 });
-    expect(lines(state).slice(0, 2)).toEqual(['main.ts 1-7行', '  line2();']);
-    expect(later(state).slice(0, 2)).toEqual(['  line1();', '  line2();']);
+    expect(lines(state).slice(0, 2)).toEqual(['  line1();', '  line2();']);
+    expect(corner(state)).toMatch(/^ {2}line7\(\);[ 　]+（1-7行）$/);
+    expect(later(state)[MAX_LINES - 1]).toBe('  line7();');
     // 最後の画面は、末尾の行までちょうど出す。その先には行かない（長い文は折り返さない）
     state = press(state, 'scroll_down').state;
-    expect(lines(state)[0]).toBe('main.ts 2-8行');
-    expect(later(state)[0]).toBe('  line2();');
+    expect(lines(state)[0]).toBe('  line2();');
+    expect(corner(state)).toMatch(/（2-8行）$/);
     expect(press(state, 'scroll_down').state.page?.index).toBe(1);
   });
 });
@@ -250,7 +254,7 @@ describe('GitHub のブランチ・PR', () => {
     expect(later(diff).slice(0, 5)).toEqual(['#3 login.ts', '■ src/login.ts（変更 +2 -1）', '@@ -1,2 +1,3 @@', '-a', '+b']);
 
     const body = choose(state, '説明を読む');
-    expect(lines(body)[0]).toBe('#3 の説明（1/2）');
+    expect(corner(body)).toMatch(/（1\/2）$/);
     expect(later(body).slice(0, 5)).toEqual(['■ #3 ログインを直す', '開いている　作った人: me', 'claude/fix → main', '1 ファイル +2 -1', 'CI: 成功 1 / 失敗 1 / 実行中 1']);
 
     // そのときのコミットで読む
@@ -543,12 +547,12 @@ describe('Claude Code', () => {
     it('ページを送ると、前の画面の最後の行が、次の画面の一番上に出る', () => {
       let state = choose(openSession({ entries: entries(30), live: live() }), '最初から読む');
       const before = later(state);
-      expect(lines(state)[0]).toMatch(/（1\/\d+）$/);
+      expect(corner(state)).toMatch(/（1\/\d+）$/);
       state = press(state, 'tap').state;
       expect(later(state)[0]).toBe(before[6]);
-      // 送った直後は、その重ねた行の上に何ページ目かを出す（その行は前の画面で読んでいる）
-      expect(lines(state)[0]).toMatch(/（2\/\d+）$/);
-      expect(lines(state).slice(1)).toEqual(later(state).slice(1));
+      // 送った直後は、一番下の行の右端に何ページ目かを出す（ほかの行には重ねない）
+      expect(corner(state)).toMatch(/（2\/\d+）$/);
+      expect(lines(state).slice(0, 6)).toEqual(later(state).slice(0, 6));
     });
 
     it('見出しの行も操作の案内も置かず、7 行（ふつう）すべてに中身を出す。何ページ目かは開いた・送った直後だけ出る', () => {
@@ -557,7 +561,7 @@ describe('Claude Code', () => {
       expect(shown).toHaveLength(7);
       expect(shown.some((line) => line.includes('戻るでメニュー'))).toBe(false);
       expect(shown.some((line) => /（\d+\/\d+）$/.test(line))).toBe(false);
-      expect(lines(state, T0 + POSITION_MS - 1)[0]).toMatch(/（1\/\d+）$/);
+      expect(lines(state, T0 + POSITION_MS - 1)[6]).toMatch(/（1\/\d+）$/);
     });
 
     it('知らせがあるときは一番下の行に出す。途中の画面で隠れた行は、次の画面の一番上に出る', () => {
@@ -569,22 +573,9 @@ describe('Claude Code', () => {
       expect(shown.slice(0, 6)).toEqual(later(plain).slice(0, 6));
       const next = press(plain, 'tap').state;
       expect(later(next)[0]).toBe(later(plain)[6]);
-      // 開いた直後なら、何ページ目か（一番上）と知らせ（一番下）を両方出す
-      expect(lines(noticed)[0]).toMatch(/（1\/\d+）$/);
+      // 知らせがあるときは、開いた直後でも何ページ目かを出さない（一番下の行は知らせに使う）
       expect(lines(noticed)[6]).toBe('知らせ');
-    });
-
-    it('画面を分けると、小さい窓の会話は一番新しい行を出し、そのセッションも読み続ける', () => {
-      const latest = choose(openSession({ entries: entries(30), live: live() }), '最新を読む');
-      // 会話を開いた窓を小さい窓に回し、大きい窓は一番上のメニューにする
-      const split = press(withSplit(latest, true), 'long_press').state;
-      expect(split.page).toBeNull();
-      const sub = renderSub(split, { bridge: 'connected' }).split('\n');
-      expect(sub).toHaveLength(3);
-      expect(sub[2]).toBe('返事 29');
-      expect(requiredKeys(split)).toContain(sessionKey(ID));
-      // 大きい窓でセッションを見ていなくても、話した指示は小さい窓のセッションに送る
-      expect(withVoice(split, 'テストを足して', T0).voice?.sessionId).toBe(ID);
+      expect(lines(noticed).some((line) => /（\d+\/\d+）$/.test(line))).toBe(false);
     });
 
     it('最後の画面で知らせがあるときは、1 行上へずらして一番新しい行を残す', () => {
@@ -598,18 +589,18 @@ describe('Claude Code', () => {
 
     it('ページ番号の 1 は一番上だけ。最新から戻って、区切りの途中にいるときは 2 以上にする', () => {
       let state = choose(openSession({ entries: entries(30), live: live() }), '最新を読む');
-      const count = Number(/\/(\d+)）$/.exec(lines(state)[0])?.[1]);
-      expect(lines(state)[0]).toMatch(new RegExp(`（${count}/${count}）$`));
+      const count = Number(/\/(\d+)）$/.exec(corner(state))?.[1]);
+      expect(corner(state)).toMatch(new RegExp(`（${count}/${count}）$`));
       // 最後のページは、区切り（6 行ずつ）の途中から始まる
       expect((state.page?.index ?? 0) % 6).not.toBe(0);
       while ((state.page?.index ?? 0) > 6) {
         state = press(state, 'scroll_up').state;
-        expect(lines(state)[0]).not.toMatch(/（1\/\d+）$/);
-        expect(lines(state)[0]).not.toMatch(new RegExp(`（${count}/${count}）$`));
+        expect(corner(state)).not.toMatch(/（1\/\d+）$/);
+        expect(corner(state)).not.toMatch(new RegExp(`（${count}/${count}）$`));
       }
       state = press(state, 'scroll_up').state;
       expect(state.page?.index).toBe(0);
-      expect(lines(state)[0]).toMatch(/（1\/\d+）$/);
+      expect(corner(state)).toMatch(/（1\/\d+）$/);
     });
   });
 

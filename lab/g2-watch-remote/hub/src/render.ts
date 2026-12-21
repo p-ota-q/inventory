@@ -2,8 +2,8 @@ import type { BridgeState } from './bridge-client';
 import type { InputSource, ReceivedInput, RemoteInput } from './input';
 import { currentFrame, entriesOf, type AppState, type MenuEntry, type PageRef } from './menu';
 import type { BridgeNote, NotificationAppId } from './notifications';
-import { claudeAttention, docOf, docPageTitle, remainingText, sourceHeader, sourceTitle } from './sources';
-import { clock, displayPx, type LayoutName, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pagesOf, SUB_LINES, truncate, wrapText } from './text';
+import { claudeAttention, docOf, docPageTitle, docPosition, remainingText, sourceHeader, sourceTitle } from './sources';
+import { clock, displayPx, type LayoutName, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pagesOf, truncate, withRightMark, wrapText } from './text';
 
 export { LINE_UNITS, MAX_LINES, truncate, wrapText } from './text';
 
@@ -103,46 +103,12 @@ export function entryLabel(entry: MenuEntry, state: AppState): string {
           return `会話の空行: ${state.display.spacing ? 'あり' : 'なし'}`;
         case 'amount':
           return `1 画面の量: ${AMOUNT_LABELS[state.display.amount]}`;
-        case 'split':
-          return `画面を分ける: ${state.display.split ? 'あり' : 'なし'}`;
       }
   }
 }
 
 export function render(state: AppState, context: RenderContext): string {
   return (state.page ? renderPage(state, state.page, context) : renderMenu(state, context)).join('\n');
-}
-
-/**
- * 画面を 2 つに分けたときの、小さい窓（[SUB_LINES] 行）。見るだけで、操作は大きい窓でする（長押しで入れ替える）。
- * - 長い文: 「最新を読む」なら一番新しい行、そうでなければ読んでいた位置から
- * - ページ: 見出しと、読んでいたページの初めの行
- * - メニュー: 見出しと、カーソルのある項目から
- */
-export function renderSub(state: AppState, context: RenderContext): string {
-  const other = state.other;
-  if (!other) return '';
-  const view: AppState = { ...state, stack: other.stack, page: other.page, notice: null };
-  const body = SUB_LINES - 1;
-  const page = view.page;
-  if (page?.id === 'doc') {
-    const doc = docOf(page, view);
-    const last = Math.max(0, doc.lines.length - body);
-    const top = page.follow ? last : Math.max(0, Math.min(last, page.index));
-    const title = doc.ready ? doc.title : `${doc.title || '読む'}（読み込み中）`;
-    // 中身の行は、大きい窓と同じ幅で折り返し済み
-    return [truncate(title, LINE_UNITS), ...doc.lines.slice(top, top + body)].join('\n');
-  }
-  if (page) {
-    const content = pageContent(page, view, context);
-    const start = Math.max(0, page.index) * PAGE_BODY_LINES;
-    return [content.title, ...content.body.slice(start, start + body)].map((line) => truncate(line, LINE_UNITS)).join('\n');
-  }
-  const frame = currentFrame(view);
-  const entries = entriesOf(view);
-  const start = Math.min(frame.cursor, Math.max(0, entries.length - body));
-  const items = entries.slice(start, start + body).map((entry, offset) => `${start + offset === frame.cursor ? '>' : ' '} ${entryLabel(entry, view)}`);
-  return [sourceTitle(frame.menu, view), ...items].map((line) => truncate(line, LINE_UNITS)).join('\n');
 }
 
 /**
@@ -244,7 +210,7 @@ function pageContent(page: PageRef, state: AppState, context: RenderContext): Pa
           '選びたい所で決定する',
           '戻るはメニューの「← 戻る」',
           '読む画面: 決定で次・戻るでメニュー',
-          '何ページ目かは 送った直後だけ上に出る',
+          '何ページ目かは 送った直後だけ右下に出る',
           '自動送りは 設定 で変える',
           'Watch: ピンチ=決定',
           'Watch: 手首の回転=戻る',
@@ -256,7 +222,6 @@ function pageContent(page: PageRef, state: AppState, context: RenderContext): Pa
           'R1: ダブルタップ=戻る',
           'R1: スワイプ=上下',
           'R1: 長押し=自動送り',
-          '画面を分けたとき: 長押し=入れ替え',
         ],
       };
     case 'font':
@@ -294,7 +259,7 @@ export function lineCount(page: PageRef, state: AppState): number {
   return page.id === 'doc' ? docOf(page, state).lines.length : 0;
 }
 
-/** 読む画面の見出し（何ページ目か）を、開いた・送ったあと一番上の行に出しておく時間 */
+/** 読む画面の何ページ目かを、開いた・送ったあと右下に出しておく時間 */
 export const POSITION_MS = 3_000;
 
 function renderPage(state: AppState, page: PageRef, context: RenderContext): string[] {
@@ -312,10 +277,11 @@ function renderPage(state: AppState, page: PageRef, context: RenderContext): str
 
 /**
  * 長い文: 画面の行をすべて中身に使い、見出しの行は置かない（本人の判断、2026-12-20）。
- * - 見出し（何ページ目か）は、開いた直後・送った直後の [POSITION_MS] だけ、一番上の行に重ねる。
- *   送ったあとの一番上の行は、前の画面の最後の行と同じなので、隠しても読み落とさない
+ * - 何ページ目かは、開いた直後・送った直後の [POSITION_MS] だけ、一番下の行の右端に出す。
+ *   一番上の行に重ねると、読み始める 1 行目が隠れて読みにくかった（本人、実機、2026-12-21）。
+ *   右端で隠れる一番下の行は、次の画面の一番上にも出る
  * - 短くて見出しと一緒に収まるときは、見出しを出したままにする（読み込み中もここ）
- * - 知らせ（承認待ちなど）は一番下の行に重ねる
+ * - 知らせ（承認待ちなど）は一番下の行に重ねる。そのときは何ページ目かを出さない
  */
 function renderDoc(state: AppState, page: PageRef, urgent: string | null, recent: boolean): string[] {
   // index は画面の一番上の行。はみ出した値は端に寄せる
@@ -336,8 +302,10 @@ function renderDoc(state: AppState, page: PageRef, urgent: string | null, recent
     const from = top >= lastTop ? Math.max(0, doc.lines.length - shown) : top;
     body = doc.lines.slice(from, from + shown);
   }
-  if (recent) body = [title, ...body.slice(1)];
-  return urgent ? withUrgent(body, urgent) : body;
+  if (urgent) return withUrgent(body, urgent);
+  const mark = recent ? docPosition(doc, top) : null;
+  if (!mark) return body;
+  return [...body.slice(0, -1), withRightMark(body[body.length - 1] ?? '', mark)];
 }
 
 /** 知らせ（承認待ちなど）を一番下の行に出す。中身がその行まであれば、最後の 1 行と入れ替える */
