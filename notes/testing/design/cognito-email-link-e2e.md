@@ -1,12 +1,13 @@
 # Cognito のメールのリンクを E2E で読む
 
 Cognito と Lambda が送る会員登録のメールを、Playwright の E2E でどう受け取り、登録用の URL をどう取り出すかの選択肢を比べる。
+電話番号に届く SMS の認証コードの受け取り方も、[10 章](#10-sms-の認証コード)で比べる。
 宛先を `example.com` などの予約済みのドメインにしたまま、Runner に S3 を読む権限を付けないことを前提にする。
 
 > **考察（推測を含む）**。
 > 根拠の事実: [会員登録・初期設定・メールのテスト（事実）](../facts/signup-and-email-testing.md)、[E2E の状態づくりと後片付け（事実）](../facts/test-state-and-cleanup.md)、[認証・認可のある E2E](../facts/e2e-authentication.md)
 > 前提の構成: [トークンをメモリに置く SPA の E2E](memory-token-e2e.md)（Cognito・Playwright・GitLab CI。Runner は AWS の EC2）
-> 書いた日: 2026-12-20
+> 書いた日: 2026-12-20（10 章の SMS は 2026-12-21）
 
 ## まとめ
 
@@ -22,6 +23,8 @@ Cognito と Lambda が送る会員登録のメールを、Playwright の E2E で
   パスキー自体は Playwright の仮想認証器で試す
 - **選択肢は 4 群・16 案**: 送り先を自分で決める（A）・Cognito に送らせて受ける（B）・ローカルの代わり（C）・メールを通さない（D）。
   比べた表は [5 章](#5-比べる)
+- **SMS も同じ形で受ける**: E2E の環境だけ、`CustomSMSSender` が SMS の本文を Mailpit へ `sms+番号@example.com` 宛てのメールとして送る。
+  テストのヘルパーはメールと共通で、番号は米国の架空の枠（555-01XX）を使う（[10 章](#10-sms-の認証コード)）
 - **段階**: まず受信箱を読む部品をテストから隠す → カスタム送信者と Mailpit → 夜だけ本物の配送を 1 本 → パスキー。
   どの段階でも、テストは「受信箱からリンクを受け取る」関数しか知らない
 
@@ -1009,10 +1012,558 @@ flowchart TB
 - カスタム送信者を本番で使うか（1 の時点で決める）
 - 本物の配送を、自分のドメインで受けるか外部のサービスにするか（2 の時点で決める）
 - パスワードを残すか、パスワードなしにするか（3 の時点で決める）
+- SMS を本番で使うか（使うと決めるまで、SMS は E2E のプールの `CustomSMSSender` だけで試す）
 
 ---
 
-## 10. 試して確かめること
+## 10. SMS の認証コード
+
+電話番号で登録・確認・サインインするなら、Cognito は SMS でコードを送る。
+SMS もメールと同じく、**送る前に横取りする**のが軸になる。
+2026-12-21 に公式の文書と API の定義で調べた。
+出典は各節の終わりと [出典の一覧](#出典の一覧) にまとめた。
+
+### SMS で増える前提
+
+- **SMS を送る場面**: 電話番号での登録の確認・属性の確認・パスワードの再設定・管理者の招待・SMS の MFA・SMS の OTP でのサインイン
+- **宛先は電話番号**: `example.com` に当たる「予約済みで、誰にも届かない」番号が要る
+- **変わらない前提**: Runner に IAM を付けない。
+  環境は暫定で、パスキーにするかを検討している
+
+### Cognito が SMS を送る仕組み
+
+事実（出典つき）。
+
+- **経路は 2 つ**: SNS 経由（`Publish` が End User Messaging SMS へ渡す）と、End User Messaging SMS を直接呼ぶ（`SendTextMessage`）。
+  プールが使うのは一度に 1 つで、新しいプールには直接の経路を勧めている
+- **SNS の SMS は置き換わった**: 2024-11 に、SNS の SMS は AWS End User Messaging SMS に置き換わった
+- **Cognito がロールを借りる**: プールの設定にあるロールを Cognito が引き受けて送る。
+  権限は `sns:Publish` か `sms-voice:SendTextMessage`
+- **外部 ID**: SMS の MFA を送るなら、ロールの信頼ポリシーに `sts:ExternalId` の条件が要る
+- **料金**: SMS は 1 通ごとに課金される。
+  プールに SMS の設定を足すと、Cognito が内部の番号へ試しの SMS を送り、それも課金される
+- **文面の上限**: SMS の確認のメッセージは 140 字まで
+- **AWS は SMS を勧めていない**: 番号の持ち主は変わるので、SMS での認証は安全の面でのベストプラクティスではない、と書いている。
+  代わりに TOTP の MFA を勧める
+
+出典:
+
+- [SMS message settings for Amazon Cognito user pools](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-sms-settings.html)
+- [SmsConfigurationType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SmsConfigurationType.html)
+- [EumsSmsConfigurationType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_EumsSmsConfigurationType.html)
+- [Quotas in Amazon Cognito](https://docs.aws.amazon.com/cognito/latest/developerguide/quotas.html)
+
+### サンドボックスの制約
+
+事実（出典つき）。
+
+- **リージョンごとに入る**: SMS を初めて設定したリージョンで、アカウントは SMS のサンドボックスに入る
+- **宛先は確認済みだけ**: 確認済みの番号は 10 件まで。
+  確認には、その番号の端末で受けたコードを入れる
+- **月 1 ドル**: SMS の月の支出の上限は 1.00 USD
+- **24 時間は消せない**: 足した宛先は、24 時間たつまで消せない
+- **国ごとの決まりも効く**: サンドボックスでも、宛先の国の決まりはそのまま効く。
+  たとえば米国の番号へ送るには、先に米国の番号（10DLC・フリーダイヤルなど）を取って登録する
+- **抜けるには申請**: リージョンごとに、サポートへ本番のアクセスを申請する
+- **状態はプールに出る**: プールの `SmsConfigurationFailure` に `SNSSandbox` と出ることがある
+- **日本宛て**: End User Messaging SMS の国別の表では、日本はショートコードと送信者 ID が「Yes」、ロングコードが「No」
+
+CI で使い捨ての番号を毎回作り、サンドボックスで確認する、という使い方はできない。
+確認のたびに、本物の端末でコードを受ける必要があるため。
+
+出典:
+
+- [SMS/MMS and Voice sandbox](https://docs.aws.amazon.com/sms-voice/latest/userguide/sandbox.html)
+- [Add a destination phone number while in the sandbox](https://docs.aws.amazon.com/sms-voice/latest/userguide/verify-destination-phone-number.html)
+- [Using the Amazon SNS SMS sandbox](https://docs.aws.amazon.com/sns/latest/dg/sns-sms-sandbox.html)
+- [Supported countries and regions for SMS](https://docs.aws.amazon.com/sms-voice/latest/userguide/phone-numbers-sms-by-country.html)
+- [UserPoolType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_UserPoolType.html)
+
+### CustomSMSSender
+
+事実（出典つき）。
+メールの[カスタム送信者](#カスタム送信者)と対になるトリガー。
+
+- **すべての SMS が関数に回る**: Cognito は SMS を送らず、関数が自分の選んだ方法で届ける。
+  Cognito は関数の返り値に何も期待しない
+- **設定**: `LambdaConfig` の `CustomSMSSender`。
+  `LambdaVersion` は `V1_0` しか無い
+- **鍵はメールと共有**: `LambdaConfig` の `KMSKeyID` は 1 つの欄だけで、メールと SMS の両方の送信者がこの鍵を使う。
+  文書の例も、1 つの鍵で両方の送信者を付けている
+- **コンソールでは付けられない**: CLI か SDK の `UpdateUserPool` で付ける。
+  `UpdateUserPool` は、渡さなかった設定を既定値に戻す
+- **関数が受ける値**: `type`（`customSMSSenderRequestV1`）・暗号化した `code`・`clientMetadata`・`userAttributes`（`phone_number` を含む）
+- **復号**: KMS の対称鍵と AWS Encryption SDK。
+  関数の実行ロールに `kms:Decrypt`、プールを作る・変える人に `kms:CreateGrant` が要る
+- **AWS のテスト用の例がある**: SMS を SNS のトピックへ回し、メールで受けるサンプルを AWS が出している。
+  本番には使わないように、と書いてある
+
+`triggerSource` は 7 種類。
+
+| `triggerSource` の後半 | 場面 |
+|---|---|
+| `_SignUp` | 登録 |
+| `_ResendCode` | 登録のコードの再送 |
+| `_ForgotPassword` | パスワードの再設定 |
+| `_VerifyUserAttribute` | 属性の確認 |
+| `_UpdateUserAttribute` | 属性の変更 |
+| `_Authentication` | SMS の OTP・MFA |
+| `_AdminCreateUser` | 管理者の招待 |
+
+メールの 8 種類との違いは、乗っ取りの通知（`_AccountTakeOverNotification`）が無いこと。
+
+出典:
+
+- [Custom SMS sender Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sms-sender.html)
+- [Custom sender Lambda triggers](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sender-triggers.html)
+- [LambdaConfigType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_LambdaConfigType.html)
+- [CustomSMSLambdaVersionConfigType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_CustomSMSLambdaVersionConfigType.html)
+- [aws-samples の SMS をメールに回す例](https://github.com/aws-samples/amazon-cognito-user-pool-development-and-testing-with-sms-redirected-to-email)
+
+### 予約された電話番号
+
+事実（出典つき）。
+
+| 国 | 架空用の枠 | 決めた所 |
+|---|---|---|
+| 米国・カナダ | 555-0100〜0199 | NANPA |
+| 英国 | 07700 900000〜900999 ほか | Ofcom |
+| 日本 | 見つからない | ― |
+
+- **米国・カナダ**: 各市外局番の 555-0100〜0199 は、映画や広告で使う架空の番号として取ってある。
+  555 のほかの番号は架空用ではない（555-1212 は実際の番号案内）
+- **英国**: Ofcom が、テレビやラジオのドラマ向けに番号の枠を取っている。
+  携帯は 07700 900000〜900999、ロンドンは 020 7946 0000〜0999 など
+- **日本**: 総務省のサイトで、架空用やテスト用の枠の案内は見つからなかった。
+  総務省は番号の指定状況を公表している（2026-12-01 時点）が、まだ指定されていない番号は、この先指定されうる
+- **テスト用と書かれてはいない**: 米国と英国の枠は、ドラマや広告の架空の番号として取ってあるもの。
+  ソフトウェアのテストのための枠とは書かれていない
+
+NANPA は、555-0100〜0199 を「架空の、つながらない番号として、娯楽・広告のために取っておく」と書いている。
+555-1212 は全国の番号案内として使われている、とも書いている。
+NANPA と Ofcom のページは、2026-12-21 に開いて確かめた（NANPA は `nanpa.com` に移っている）。
+
+出典:
+
+- [NANPA: 555 Line Numbers](https://nanpa.com/numbering/555-line-numbers)
+- [Wikipedia: 555 (telephone number)](https://en.wikipedia.org/wiki/555_(telephone_number))（補足）
+- [Ofcom: Telephone numbers for use in TV and radio drama programmes](https://www.ofcom.org.uk/phones-and-broadband/phone-numbers/numbers-for-drama)
+- [総務省: 電気通信番号指定状況](https://www.soumu.go.jp/main_sosiki/joho_tsusin/top/tel_number/number_shitei.html)
+
+### シミュレーターの番号
+
+事実（出典つき）。
+
+- **キャリアに出ない**: シミュレーターの番号どうしの送信は、End User Messaging SMS の中にとどまる。
+  成功・失敗の本物らしいイベントが出る
+- **発信元は米国だけ**: 発信元のシミュレーター番号は、今は米国だけ。
+  番号の種類を `SIMULATOR` にして取り、送る種類は `TRANSACTIONAL` にする
+- **同じ国にだけ送れる**: 米国の発信元は、米国の宛先のシミュレーター番号にだけ送れる
+- **宛先の番号は国ごとに 1〜3 個**: 成功・失敗（米国は結果がランダムな番号も）の決まった番号がある
+- **日本の宛先は無い**: 一覧に日本は無い（台湾・香港・シンガポールなどはある）
+- **宛先の確認には使えない**: サンドボックスで宛先を確認する番号にはできない
+- **無料ではない**: シミュレーターの番号から送っても、普通の SMS の料金がかかる。
+  シミュレーターの番号を借りるのも月 1 USD（料金のページ、2026-12-21 に確かめた）
+
+テストでの見方（推測を含む）。
+
+- **できること**: 送る側の設定（ロール・外部 ID・発信元）が壊れていないかを、キャリアに出さずに確かめる
+- **できないこと**: コードを読むこと。
+  シミュレーターは受信箱ではなく、分かるのは送れたかどうかのイベント
+- **並列にも向かない**: 宛先が国ごとに数個しかないので、ユーザーごとに番号を分けられない
+- **イベントを読むには権限が要る**: イベントの行き先（CloudWatch Logs など）を Runner が読むなら、IAM か読み取りの API が要る
+
+出典:
+
+- [Simulator phone numbers in AWS End User Messaging SMS](https://docs.aws.amazon.com/sms-voice/latest/userguide/test-phone-numbers.html)
+- [RequestPhoneNumber の NumberType](https://docs.aws.amazon.com/pinpoint/latest/apireference_smsvoicev2/API_RequestPhoneNumber.html)
+- [SMS message settings for Amazon Cognito user pools](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-sms-settings.html)
+- [AWS End User Messaging の料金](https://aws.amazon.com/end-user-messaging/pricing/)
+
+### 世の中のやり方
+
+SMS のコードを E2E で通す方法を、広く並べる。
+Cognito でそのまま使えないものも、考え方の比較のために入れた。
+
+#### S1. 送信者 → Mailpit
+
+- **何か**: SMS を送る部分を差し替え、E2E の環境だけ、本文をメールとして Mailpit に送る。
+  メールの A1 に相乗りする
+- **Cognito で**: CustomSMSSender で作れる。
+  AWS のサンプルも同じ考え方（送り先は SNS のトピック経由のメール）
+- **Runner の IAM**: 要らない
+
+#### S2. 送信者 → 表 ＋ 読み取り API
+
+- **何か**: 差し替えた送信者が、電話番号とコードを DynamoDB などに書く。
+  テスト専用の読み取り API で引く
+- **Cognito で**: メールの A4 と同じ形で作れる
+- **Runner の IAM**: 要らない（API キーだけ）
+
+#### S3. 送信者 → SNS トピック → メール
+
+- **何か**: AWS のサンプルの形。
+  全部の SMS が、トピックを購読した 1 つのアドレスに集まる
+- **向くこと**: 人が文面を目で見る確認
+- **向かないこと**: 並列の E2E。
+  宛先が 1 つに集まるので、本文の中の番号で見分けることになる
+
+#### S4. 固定番号と固定コード
+
+認証のサービスが、テスト用の番号とコードを持っている形。
+
+- **Firebase Authentication**: コンソールで架空の番号とコードを 10 個まで決める。
+  SMS は送らず、決めたコードで通る。
+  できた ID トークンは本物と同じ署名なので、番号とコードは秘密にして入れ替える
+- **Clerk**: テストモードでは、`+1 (XXX) 555-0100`〜`0199` がテスト用の番号。
+  SMS は送らず、コードはどれも `424242`
+- **Supabase Auth**: 「番号=コード」の組を決める。
+  有効な期限を付け、電話の MFA には効かない（本物の SMS を送る）
+- **Cognito**: 同じ機能は文書で見つからなかった。
+  コードは Cognito が作るので、テストの側で決められない
+
+#### S5. エミュレーター
+
+- **Firebase の Auth のエミュレーター**: SMS を送らず、コードをエミュレーターを動かした端末に出す。
+  エミュレーター専用の REST API でもコードを取れる
+- **Cognito で**: 手元の代わり（C1 の LocalStack・C2 の cognito-local）が SMS をどう扱うかは、確かめていない
+
+#### S6. 受信用の実番号サービス
+
+- **Mailosaur**: 番号を受信箱に結び付け、届いた SMS をメールと同じ API で読める。
+  すぐ使えるのは英国・米国・カナダの番号で、ほかの国は相談（規制の手続きが要ることがある）。
+  SMS を含むプランは年払いで月 87.50 USD、標準の番号は 15 個まで（料金のページ、2026-12-21）
+- **Twilio**: 番号を買い、受けた SMS を API で読む。
+  テスト用の資格情報で試せるのは、番号の購入と送信などだけで、受信は試せない。
+  米国の番号は月 1.15 USD、受信は 1 通 0.0083 USD（米国の料金のページ、2026-11 時点の額）
+- **送る側の料金も要る**: Cognito から本物の番号へ送るので、AWS の SMS の料金が 1 通ごとにかかる。
+  米国の番号へ送るなら、米国の発信元（10DLC は月 1 USD と登録の月額、フリーダイヤルは月 2 USD）も借りる
+- **日本の番号**: Twilio の日本向けの指針では、国内のロングコードは Twilio が扱っていない。
+  日本の番号で受けられるかは、サービスごとに確かめる
+- **Cognito で**: そのまま使える（本物の配送を通る）。
+  ただし、サンドボックスを抜けるか、その番号を確認済みにする必要がある
+
+#### S7. 本物の端末
+
+- **何か**: SIM を入れた端末を用意し、届いた SMS を読む
+- **評価**: おすすめしない。
+  端末の管理・並列にできない・持ち主の都合で止まる、とメールの B5 より壊れやすい
+
+#### S8. 確認を飛ばす
+
+- **pre sign-up で自動確認**: 応答の `autoVerifyPhone` を `true` にすると、電話番号を確認済みにできる。
+  Runner の権限は要らない（メールの D2 と同じ）
+- **管理用 API**: `AdminUpdateUserAttributes` で `phone_number_verified` を `true` にする。
+  Runner に IAM が要る（メールの D1 と同じ）
+- **確かめないこと**: コードを受けて入れる画面の流れ
+
+#### S9. SMS をやめる
+
+- **何か**: SMS の MFA や OTP をやめ、TOTP やパスキーにする
+- **評価**: AWS 自身が SMS を勧めていないので、設計の候補になる。
+  パスキーにするなら、SMS のテストそのものが要らなくなるかもしれない
+
+出典:
+
+- [Firebase: Test with fictional phone numbers](https://firebase.google.com/docs/auth/web/phone-auth#test-with-fictional-phone-numbers)
+- [Firebase: Connect your app to the Authentication Emulator](https://firebase.google.com/docs/emulator-suite/connect_auth)
+- [Clerk: Test emails and phones](https://clerk.com/docs/guides/development/testing/test-emails-and-phones)
+- [Supabase: Test auth flows](https://supabase.com/docs/guides/auth/testing-auth-flows)
+- [Mailosaur: SMS testing](https://mailosaur.com/docs/sms-testing)
+- [Mailosaur: Test phone numbers](https://mailosaur.com/docs/sms-testing/phone-numbers)
+- [Twilio: Test credentials](https://www.twilio.com/docs/iam/test-credentials)
+- [Twilio: Japan SMS guidelines](https://www.twilio.com/en-us/guidelines/jp/sms)
+- [Mailosaur の料金](https://mailosaur.com/pricing)、[Twilio の米国の SMS の料金](https://www.twilio.com/en-us/sms/pricing/us)、[AWS End User Messaging の料金](https://aws.amazon.com/end-user-messaging/pricing/)
+- [Pre sign-up Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-pre-sign-up.html)
+
+### SMS の案を比べる
+
+記号: ◎ とても良い、○ 良い、△ 気になる、× 合わない。
+「費用」は月にかかるお金の目安、「並列」はワーカーごとに番号を分けて同時に走らせやすいか。
+「日本」は、日本の番号の形のままテストできるか。
+
+| 案 | Runner IAM | 本物らしさ | 作る量 | 費用 | 並列 | 日本 |
+|---|---|---|---|---|---|---|
+| S1 Mailpit | 不要 | ○ | 中 | 小 | ◎ | ◎ |
+| S2 表と API | 不要 | △ | 中 | 小 | ◎ | ◎ |
+| S3 トピック | 不要 | ○ | 小 | 小 | △ | ◎ |
+| S4 固定コード | 不要 | × | ― | ― | △ | ― |
+| S5 エミュレーター | 不要 | × | ― | ― | ○ | ― |
+| S6 実番号 | 不要 | ◎ | 小 | 大 | △ | △ |
+| S7 本物の端末 | 不要 | ◎ | 大 | 中 | × | ○ |
+| S8 確認を飛ばす | 一部要る | × | 小 | 小 | ◎ | ◎ |
+| S9 SMS をやめる | 不要 | ― | 中 | 小 | ◎ | ― |
+
+- S4・S5 は、Cognito には同じ機能が無い（「作る量」と「費用」は付けていない）。
+  並列は他のサービスでの見え方で、Firebase の固定番号は 10 個まで、Clerk は 555-0100〜0199 ならいくつでも
+- S1 の作る量が「中」なのは、メールの A1 の Mailpit と VPC を使い回せるから。
+  メールのカスタム送信者を入れないなら「大」になる
+- S1〜S3 は「日本」が ◎ だが、番号はどこにも届かないだけで、予約済みの番号ではない（[予約された電話番号](#予約された電話番号)）
+- **費用の小**: SMS を送らないので、SMS の料金はかからない。
+  S1 の Mailpit はメールの A1 と共有するので、SMS のために増える費用はほぼ Lambda だけ
+- **費用の大（S6）**: 受信用のサービスの月額に、Cognito から本物の番号へ送る AWS の SMS の料金が足される。
+  目安は Mailosaur の SMS を含むプランで年払いの月 87.50 USD、Twilio なら米国の番号が月 1.15 USD と受信 1 通 0.0083 USD（[S6](#s6-受信用の実番号サービス)）。
+  米国の番号へ送るための発信元の月額も要る
+- **費用の中（S7）**: 端末と回線の月額に、AWS の SMS の料金が足される
+- **AWS の SMS の 1 通の料金**: 国ごとに違い、料金のページの表で引く。
+  この日は国別の額を読めなかったので、ここには書いていない
+- **並列の △・×**: S3 は全部の SMS が 1 つのアドレスに集まる。
+  S6 は番号の数がプランで決まり（Mailosaur の標準は 15 個まで）、番号を足すと月額が増える。
+  S7 は端末の数しか並べられない
+- **S9 の行**: SMS のテストが要らなくなる代わりに、TOTP やパスキーの E2E を作る。
+  TOTP は登録の時の秘密の値からテストの中でコードを計算でき、パスキーは Playwright の仮想認証器で試せる（[8 章](#8-パスキーにしたら)）
+
+### Mailpit と組み合わせる
+
+本命の案。
+CustomSMSSender が、E2E の環境だけ SMS の本文を Mailpit へメールとして送る。
+
+```mermaid
+sequenceDiagram
+  participant P as Playwright（Runner）
+  participant C as Cognito
+  participant L as SMS 送信者の Lambda
+  participant M as Mailpit（VPC）
+  P->>C: 画面で電話番号を登録
+  C->>L: CustomSMSSender_SignUp
+  L->>L: KMS で復号
+  L->>M: sms+番号@example.com へ SMTP
+  P->>M: 宛先で検索（Basic 認証）
+  M-->>P: 本文（コード）
+  P->>C: 画面でコードを入れる
+```
+
+#### 宛先の決め方
+
+- **宛先**: `sms+<E.164 から + を除いた番号>@example.com`。
+  例: `+12015550123` なら `sms+12015550123@example.com`
+- **件名**: `triggerSource` をそのまま入れる。
+  再送や MFA を見分けやすい
+- **本文**: SMS の文面をそのまま `text/plain` で入れる
+- **Mailpit の設定**: 7 章の `MP_SMTP_ALLOWED_RECIPIENTS`（`@example\.com$`）のままで受けられる
+
+#### テストに使う番号
+
+- **米国の架空の枠を使う**: `+1 201 555 0100`〜`0199` のように、555-01XX を使う。
+  Clerk や Firebase の例とも同じ形
+- **日本の番号にしたいとき**: 予約済みの枠が見つからないので、未指定の番号を固定値にするのは避ける。
+  アプリの入力の検査が日本の番号しか通さないなら、テストの環境だけ枠を広げるかを決める
+- **守りの役**: Mailpit へ送る限り、番号はどこにも届かない。
+  架空の枠にするのは、設定を誤って本物の送信に回ったときの保険
+
+#### 送信者の Lambda
+
+メールの送信者（7 章）と同じ形にする。
+下は形を示す下書きで、試していない。
+
+```ts
+// infra/custom-sms-sender/handler.ts（下書き）
+import {
+  buildClient, CommitmentPolicy, KmsKeyringNode,
+} from '@aws-crypto/client-node';
+import type { CustomSMSSenderTriggerHandler } from 'aws-lambda';
+import { sendWithEum, sendWithSmtp } from './transports';
+import { renderSms } from './templates';
+
+const { decrypt } = buildClient(
+  CommitmentPolicy.REQUIRE_ENCRYPT_ALLOW_DECRYPT,
+);
+const keyring = new KmsKeyringNode({ keyIds: [process.env.KEY_ARN!] });
+
+const TRANSPORT = process.env.SMS_TRANSPORT ?? 'eum'; // eum | smtp
+const STAGE = process.env.STAGE!;                     // prod | stg | e2e
+// テストで使ってよい番号（米国の架空の枠 555-01XX）
+const TEST_NUMBER = /^\+1\d{3}55501\d{2}$/;
+
+// 本番で SMTP に切り替わっていたら、起動の時点で止める
+if (STAGE === 'prod' && TRANSPORT !== 'eum') {
+  throw new Error('本番は End User Messaging でしか送らない');
+}
+
+export const handler: CustomSMSSenderTriggerHandler = async (event) => {
+  const phone = event.request.userAttributes.phone_number;
+  const code = event.request.code
+    ? (await decrypt(keyring, Buffer.from(event.request.code, 'base64')))
+        .plaintext.toString()
+    : null;
+  const text = renderSms(event.triggerSource, { code, user: event.userName });
+
+  if (TRANSPORT === 'smtp') {
+    // 架空の枠の番号でなければ、Mailpit にも送らない
+    if (!TEST_NUMBER.test(phone)) {
+      throw new Error('テストの番号ではない');
+    }
+    await sendWithSmtp(process.env.SMTP_HOST!, {
+      to: `sms+${phone.slice(1)}@example.com`,
+      subject: event.triggerSource,
+      text,
+    });
+  } else {
+    await sendWithEum({ to: phone, text });
+  }
+};
+```
+
+- **鍵は 1 つ**: `KMSKeyID` はメールと共有なので、鍵とその権限はメールの送信者と同じものを使う
+- **本番の送信も自分で持つ**: 本番の `sendWithEum` は `SendTextMessage` を呼ぶ。
+  関数のロールに `sms-voice:SendTextMessage` を付け、発信元・国ごとの規制も自分で扱う
+- **ログに番号とコードを出さない**: AWS の例と同じく、出すなら伏せる
+
+#### Playwright のヘルパー
+
+6 章の `Inbox` をそのまま使い、SMS 用の薄い関数を足す。
+
+```ts
+// tests/e2e/support/sms.ts
+import type { Inbox } from './inbox';
+
+// E.164 の番号を、Mailpit で受ける宛先に変える
+export function smsAddress(phone: string): string {
+  if (!/^\+\d{8,15}$/.test(phone)) {
+    throw new Error(`E.164 ではない: ${phone}`);
+  }
+  return `sms+${phone.slice(1)}@example.com`;
+}
+
+// 並列のワーカーごとに、架空の枠の中で番号を分ける
+export function fictionalPhone(workerIndex: number): string {
+  const tail = String(workerIndex % 100).padStart(2, '0');
+  return `+120155501${tail}`;
+}
+
+// 届いた SMS から、6 桁のコードを取り出す
+export async function waitForSmsCode(
+  inbox: Inbox,
+  phone: string,
+  opts: { subject?: string; timeoutMs?: number } = {},
+): Promise<string> {
+  const mail = await inbox.waitForMail(smsAddress(phone), opts);
+  const m = mail.text.match(/\b(\d{6})\b/);
+  if (!m) throw new Error(`SMS にコードが無い: ${phone}`);
+  return m[1];
+}
+```
+
+```ts
+// tests/e2e/signup-phone.spec.ts（抜粋）
+test('SMS のコードで電話番号を確かめる', async ({ page }, testInfo) => {
+  const phone = fictionalPhone(testInfo.workerIndex);
+  await inbox.clear(smsAddress(phone)); // 前の実行の SMS を消す
+  await page.goto('/signup');
+  // …電話番号を入れて送る…
+
+  const code = await waitForSmsCode(inbox, phone, {
+    subject: 'CustomSMSSender_SignUp',
+  });
+  await page.getByLabel('確認コード').fill(code);
+  await expect(page.getByText('電話番号を確認しました')).toBeVisible();
+});
+```
+
+- **番号は 100 個しかない**: 架空の枠は市外局番ごとに 100 個。
+  ワーカーごとに分け、テストの前に受信箱を消す
+- **同じ番号を何度も使う**: 電話番号をサインインの別名にして pre sign-up で自動確認すると、同じ番号の別名は新しいユーザーへ移る（pre sign-up の文書）。
+  別名にするなら、テストの後にユーザーを消す
+- **コードの形**: 6 桁は例。
+  文面のテンプレートに合わせる
+
+#### この組み合わせの長所と短所
+
+**長所**
+
+- メールと同じ Mailpit・VPC・合言葉で済み、部品が増えない
+- テストは `Inbox` だけを知る。
+  メールでも SMS でも、待つ・消す・探すが同じ
+- Runner は AWS の権限を持たない
+- 本番の SMS の設定（サンドボックス・発信元）を待たずに、画面の流れを試せる
+
+**短所**
+
+- **SMS らしさは確かめない**: 文字数（140 字）・文字コード・届くまでの時間・国ごとの規制
+- **Cognito の SMS の設定を通らない**: ロール・外部 ID・発信元の誤りは見つからない
+- **本番も自分で送る**: CustomSMSSender を本番でも使うなら、SMS の送信を全部持つ
+
+### 前提を踏まえた評価
+
+推測を含む。
+
+- **暫定の環境**: SMS を使うかが決まる前に、Cognito の SMS の設定（ロール・発信元・サンドボックスを抜ける申請）に手間をかけない。
+  CustomSMSSender と Mailpit なら、E2E のプールだけに付けて試せる
+- **パスキーにしたら**: SMS の MFA と OTP は要らなくなるかもしれない。
+  残るのは、電話番号を属性として確かめるときと、復旧に SMS を使うとき
+- **だから小さく持つ**: SMS のための部品は増やさず、メールの部品（送信者・Mailpit・`Inbox`）に乗せる
+- **Runner の IAM**: S1〜S3・S6 は要らない。
+  S8 の管理用 API と、シミュレーターのイベントを Runner が直接読む場合は要る
+- **費用**: 暫定のうちは、SMS の料金がかからない案（S1・S2・S8）で足りる。
+  S6 は月額の固定費が増えるので、SMS を本番で使うと決めてから入れる
+- **並列**: ワーカーごとに番号を分けられるのは S1・S2・S8。
+  S3 と S6 は、本文や番号の数で見分ける手間が増え、S7 は並べられない
+- **本物の配送**: SMS を本番で使うと決めたら、夜に 1 本だけ確かめる。
+  送る側の設定はシミュレーターで、届くところまでは受信用の実番号サービス（S6）で
+
+```mermaid
+flowchart TB
+  Q{"SMS を<br/>本番で使うか"}
+  Q -->|"未定"| A["PR は S8 で飛ばす<br/>E2E のプールは S1"]
+  Q -->|"使う"| B["S1 に加えて<br/>夜だけ S6 か<br/>シミュレーター"]
+  Q -->|"使わない"| C["SMS のテストは<br/>作らない"]
+```
+
+### SMS で試して確かめること
+
+文書で確かめられなかったこと。
+E2E のプールで 1 回試してから決める。
+
+- Cognito の `phone_number` が、架空の枠の番号（`+1 XXX 555 01XX`・`+44 7700 900XXX`）を受け付けるか
+- CustomSMSSender だけを付け、SMS の設定（ロール）を付けないプールで、SMS の確認・MFA・OTP が動くか。
+  文書は「すべての SMS が関数に回る」とだけ書いている
+- SMS の MFA や OTP を有効にするとき、SMS の設定を求められるか
+- シミュレーターの番号を、Cognito の発信元（`EumsSms` の `OriginationIdentity`）にして送れるか
+- シミュレーターへの送信のイベントに本文が入るか（料金は普通の SMS と同じくかかる）
+- Mailpit の検索で、`+` を含む宛先（`to:"sms+…"`）が引けるか
+- アプリの電話番号の検査（`libphonenumber` など）が、架空の枠の番号を通すか
+- Cognito は短い間に同じ宛先へ送るのを止めることがある。
+  再送のテストで、どの間隔なら止められないか
+- 日本の番号で受けられる受信用の実番号サービスがあるか（Mailosaur の英米加以外の番号は相談）
+
+### 出典の一覧
+
+この章で引いた一次情報。
+API の定義は、GitHub の AWS SDK のモデルでも確かめた。
+
+- Cognito
+  - [SMS message settings for Amazon Cognito user pools](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-sms-settings.html)
+  - [Custom SMS sender Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sms-sender.html)
+  - [Custom sender Lambda triggers](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sender-triggers.html)
+  - [SMS and email message MFA](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-sms-email-message.html)
+  - [Pre sign-up Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-pre-sign-up.html)
+  - [Quotas in Amazon Cognito](https://docs.aws.amazon.com/cognito/latest/developerguide/quotas.html)
+  - [LambdaConfigType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_LambdaConfigType.html)、[SmsConfigurationType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SmsConfigurationType.html)、[EumsSmsConfigurationType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_EumsSmsConfigurationType.html)
+  - [aws-samples: SMS をメールに回すテスト環境](https://github.com/aws-samples/amazon-cognito-user-pool-development-and-testing-with-sms-redirected-to-email)
+  - [AWS SDK for JavaScript v3 の Cognito のモデル](https://github.com/aws/aws-sdk-js-v3/blob/main/codegen/sdk-codegen/aws-models/cognito-identity-provider.json)、[DefinitelyTyped の型](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/aws-lambda/trigger/cognito-user-pool-trigger)
+- SMS の送信
+  - [SMS/MMS and Voice sandbox](https://docs.aws.amazon.com/sms-voice/latest/userguide/sandbox.html)
+  - [Add a destination phone number while in the sandbox](https://docs.aws.amazon.com/sms-voice/latest/userguide/verify-destination-phone-number.html)
+  - [Simulator phone numbers](https://docs.aws.amazon.com/sms-voice/latest/userguide/test-phone-numbers.html)
+  - [Supported countries and regions for SMS](https://docs.aws.amazon.com/sms-voice/latest/userguide/phone-numbers-sms-by-country.html)
+  - [Using the Amazon SNS SMS sandbox](https://docs.aws.amazon.com/sns/latest/dg/sns-sms-sandbox.html)
+  - [AWS End User Messaging の料金](https://aws.amazon.com/end-user-messaging/pricing/)
+- 予約された番号
+  - [NANPA: 555 Line Numbers](https://nanpa.com/numbering/555-line-numbers)（補足に [Wikipedia: 555 (telephone number)](https://en.wikipedia.org/wiki/555_(telephone_number))）
+  - [Ofcom: Telephone numbers for use in TV and radio drama programmes](https://www.ofcom.org.uk/phones-and-broadband/phone-numbers/numbers-for-drama)
+  - [総務省: 電気通信番号指定状況](https://www.soumu.go.jp/main_sosiki/joho_tsusin/top/tel_number/number_shitei.html)
+- ほかのサービス
+  - [Firebase: Test with fictional phone numbers](https://firebase.google.com/docs/auth/web/phone-auth#test-with-fictional-phone-numbers)
+  - [Firebase: Connect your app to the Authentication Emulator](https://firebase.google.com/docs/emulator-suite/connect_auth)
+  - [Clerk: Test emails and phones](https://clerk.com/docs/guides/development/testing/test-emails-and-phones)
+  - [Supabase: Test auth flows](https://supabase.com/docs/guides/auth/testing-auth-flows)
+  - [Mailosaur: SMS testing](https://mailosaur.com/docs/sms-testing)、[Mailosaur: Test phone numbers](https://mailosaur.com/docs/sms-testing/phone-numbers)
+  - [Twilio: Test credentials](https://www.twilio.com/docs/iam/test-credentials)、[Twilio: Japan SMS guidelines](https://www.twilio.com/en-us/guidelines/jp/sms)
+  - [Mailosaur の料金](https://mailosaur.com/pricing)、[Twilio の米国の SMS の料金](https://www.twilio.com/en-us/sms/pricing/us)
+
+---
+
+## 11. 試して確かめること
 
 公式の文書で確かめられなかったことは、E2E のプールで 1 回試してから決める。
 
@@ -1026,7 +1577,7 @@ flowchart TB
 
 ---
 
-## 11. AI エージェントに任せるとき
+## 12. AI エージェントに任せるとき
 
 - 受信箱の部品（`Inbox`）と、送信者の Lambda の切り替えは、人がレビューする。
   本番で SMTP に切り替わる・宛先の確かめを外す、という変更は危ない

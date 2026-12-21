@@ -48,7 +48,7 @@
 - 道具を選ぶ: [E2E の実装方法とアーキテクチャごとの考え方](../../notes/testing/facts/e2e-tools-and-architectures.md)
 - ログインが要る画面: [認証・認可のある E2E](../../notes/testing/facts/e2e-authentication.md)
 - 会員登録やメール: [会員登録・初期設定・メールのテスト設計](../../notes/testing/design/signup-onboarding-email-tests.md)
-- Cognito のメールのリンクを E2E で読む: [Cognito のメールのリンクを E2E で読む](../../notes/testing/design/cognito-email-link-e2e.md)（予約済みのドメインのまま・Runner に権限なし・パスキーにしたとき）
+- Cognito のメールのリンクを E2E で読む: [Cognito のメールのリンクを E2E で読む](../../notes/testing/design/cognito-email-link-e2e.md)（予約済みのドメインのまま・Runner に権限なし・パスキーにしたとき・SMS の認証コード）
 - トークンをメモリだけに置く SPA: [トークンをメモリに置く SPA の E2E](../../notes/testing/design/memory-token-e2e.md)（フィクスチャでのログイン・使い捨てのユーザー・CI の権限）
 - テストユーザーやデータの作り方と消し方: [E2E の状態づくりと後片付け](../../notes/testing/design/test-state-and-cleanup.md)（CI に管理用 API を持たせない案・DB の片付け）
 - CI で回す: [CI とテスト環境の設計](../../notes/testing/design/ci-pipeline.md)
