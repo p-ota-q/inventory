@@ -2,7 +2,7 @@
 
 > **事実のまとめ**。
 > どんな現場（分野・職種）で、どの言語やフレームワークが使われているかを、調査と公式の発表から並べる。
-> 調べた日: 2026-12-19
+> 調べた日: 2026-12-19（2026-12-21 に見直した）
 
 ## まとめ
 
@@ -16,6 +16,8 @@
   Linux カーネル・Android で使われ、Android ではメモリ安全の脆弱性が減った
 - **モバイル**: Android は 2019 年から Kotlin が第一。
   中国の HarmonyOS では ArkTS と倉頡（Cangjie）
+- **業務システム**: Java と C# は Stack Overflow で使う人が 27% 台で並ぶ。
+  業務システムだけの割合を示す調査は見つからなかった
 - **年収**（Stack Overflow、全世界の中央値）: バックエンド・組み込み・DevOps・モバイルが約 8.5 万ドルで並び、フロントエンドは 7.0 万ドル
 
 ---
@@ -65,7 +67,7 @@ Go の開発者調査 2025（5,379 人）の結果。
 - ML のモデル・道具・エージェントに関わる人は 11%
 
 Microsoft は TypeScript のコンパイラーを Go に移した（TypeScript 7）。
-Next.js 16.5 は、Route Handler を Go で書けるようにした。
+Next.js 16.5 は、Route Handler を Go で書けるようにした（実験的）。
 
 ## 5. OS と基盤（Rust）
 
@@ -78,24 +80,35 @@ Next.js 16.5 は、Route Handler を Go で書けるようにした。
 
 - **Android**: 2019 年から「Kotlin-first」。
   Jetpack Compose・サンプル・ドキュメントは Kotlin 向けに作られ、Android Studio の新しいプロジェクトも Kotlin が既定
-- **iOS**: Swift（Stack Overflow で 5.9%）。
+- **iOS**: Swift（Stack Overflow で 5.9%、TIOBE で 16 位）。
   公式の資料は今回は調べていない
+- **日本の求人**: paiza の「穴場の言語」の 1 位と 2 位は Kotlin と Swift（企業の需要に対して使える人が少ない）
 - **クロスプラットフォーム**: Dart（Flutter）は Stack Overflow で 4.9%、TIOBE で 18 位
 - **HarmonyOS**: ArkTS と倉頡を混ぜて使える
 
-## 7. データと AI
+## 7. 業務システム（Java・C#）
+
+業務システムだけの言語の割合を示す調査は見つからなかった。
+近い数字を並べる。
+
+- **Java**: Stack Overflow で使う人は 27.6%、Spring Boot は 12.8%。
+  Oracle の LTS は 25（2025-09）で、2026 年の 26・27 は短期の版
+- **C#**: Stack Overflow で 27.1%、ASP.NET Core は 19.9%。
+  .NET 11（2026-11）は 2 年のサポートの STS
+
+## 8. データと AI
 
 - Python は TIOBE で 1 位（22.49%）、Stack Overflow で「これから使いたい」の 1 位（33.4%）
 - GitHub では、AI が関わったマージ済みのプルリクエストの割合が、TypeScript 44.1%、Python 41.1%、Rust 40.4%
 - Go の開発者のうち、ML のモデルや AI のエージェントに関わる人は 11%
 
-## 8. 組み込み・ゲーム
+## 9. 組み込み・ゲーム
 
 - **C と C++**: TIOBE で C は 2 位（前年比 +2.03）、C++ は 4 位
 - **Go**: 組み込みや IoT に使う人が 2% から 8% に増えた（Go の開発者調査）
 - **ゲームのスクリプト**: Stack Overflow 2026 で Lua 9.4%、GDScript（Godot のスクリプト言語）4.0%
 
-## 9. 職種ごとの年収
+## 10. 職種ごとの年収
 
 ![Stack Overflow 2026 の職種ごとの年収の中央値の棒グラフ](../images/so-2026-pay-role.svg)
 
