@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { alignRight, applyLayout, byteLength, displayPx, docPagesOf, fitBytes, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pageStep, pagesOf, truncate, wrapText } from './text';
+import { alignRight, applyLayout, byteLength, displayPx, docPagesOf, fitBytes, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pageStep, pagesOf, truncate, withRightMark, wrapText } from './text';
 
 describe('wrapText', () => {
   it('画面での幅で数えて、決まった幅で折り返す（1 は 10px、全角は 20px、英数字は字ごとの幅）', () => {
@@ -45,8 +45,9 @@ describe('truncate', () => {
 
 describe('長い文の位置', () => {
   it('最後の画面は、末尾の行までちょうど出す', () => {
+    // 長い文は見出しの行を置かないので、7 行すべてを中身に使う
     expect(maxTop(3)).toBe(0);
-    expect(maxTop(12)).toBe(6);
+    expect(maxTop(12)).toBe(5);
     expect(pagesOf(0)).toBe(1);
     expect(pagesOf(12)).toBe(2);
     expect(pagesOf(13)).toBe(3);
@@ -54,12 +55,12 @@ describe('長い文の位置', () => {
 });
 
 describe('長い文のページ送り', () => {
-  it('前の画面の最後の 1 行を重ねるので、5 行ずつ送る', () => {
-    expect(pageStep()).toBe(5);
-    expect(docPagesOf(6)).toBe(1);
-    expect(docPagesOf(7)).toBe(2);
-    expect(docPagesOf(11)).toBe(2);
-    expect(docPagesOf(12)).toBe(3);
+  it('前の画面の最後の 1 行を重ねるので、6 行ずつ送る', () => {
+    expect(pageStep()).toBe(6);
+    expect(docPagesOf(7)).toBe(1);
+    expect(docPagesOf(8)).toBe(2);
+    expect(docPagesOf(13)).toBe(2);
+    expect(docPagesOf(14)).toBe(3);
   });
 });
 
@@ -75,12 +76,26 @@ describe('右寄せ', () => {
   });
 });
 
+describe('右下の印', () => {
+  it('行の右端に印を置く。長い行は、印の前に全角 1 字分をあけて終わりを隠す', () => {
+    const short = withRightMark('あ', '（1/2）');
+    expect(short.startsWith('あ')).toBe(true);
+    expect(short.endsWith('（1/2）')).toBe(true);
+    expect(Math.abs(displayPx(short) - LINE_UNITS * 10)).toBeLessThanOrEqual(3);
+    const long = withRightMark('い'.repeat(20), '（1/2）');
+    expect(long.startsWith('い'.repeat(14))).toBe(true);
+    expect(long).not.toContain('い'.repeat(18));
+    expect(long.endsWith('（1/2）')).toBe(true);
+    expect(displayPx(long)).toBeLessThanOrEqual(LINE_UNITS * 10 + 3);
+  });
+});
+
 describe('1 画面の量', () => {
   afterEach(() => applyLayout('normal'));
 
   it('多めにすると 9 行・全角 24 字になり、折り返しの幅も変わる', () => {
     applyLayout('dense');
-    expect([MAX_LINES, LINE_UNITS, PAGE_BODY_LINES, pageStep()]).toEqual([9, 48, 8, 7]);
+    expect([MAX_LINES, LINE_UNITS, PAGE_BODY_LINES, pageStep()]).toEqual([9, 48, 8, 8]);
     expect(wrapText('あ'.repeat(30))).toEqual(['あ'.repeat(24), 'あ'.repeat(6)]);
     applyLayout('normal');
     expect([MAX_LINES, LINE_UNITS, PAGE_BODY_LINES]).toEqual([7, 40, 6]);
@@ -88,7 +103,7 @@ describe('1 画面の量', () => {
 
   it('最大にすると 10 行・全角 27 字になる', () => {
     applyLayout('max');
-    expect([MAX_LINES, LINE_UNITS, PAGE_BODY_LINES, pageStep()]).toEqual([10, 54, 9, 8]);
+    expect([MAX_LINES, LINE_UNITS, PAGE_BODY_LINES, pageStep()]).toEqual([10, 54, 9, 9]);
     expect(wrapText('あ'.repeat(30))).toEqual(['あ'.repeat(27), 'あ'.repeat(3)]);
     // 英数字は字ごとの幅で数えるので、幅の広い字ばかりでも 540px を超えない
     for (const line of wrapText('M'.repeat(100))) expect(displayPx(line)).toBeLessThanOrEqual(540);

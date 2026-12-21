@@ -40,7 +40,7 @@ import {
 } from './data';
 import { PROMPT_MAX_CHARS } from './dictation';
 import type { AppState, MenuItem, MenuNode, PageRef, VoiceDraft } from './menu';
-import { alignRight, dateTime, docPagesOf, layoutKey, LINE_UNITS, maxTop, PAGE_BODY_LINES, pageStep, truncate, wrapText } from './text';
+import { alignRight, dateTime, docPagesOf, layoutKey, LINE_UNITS, MAX_LINES, maxTop, pageStep, truncate, wrapText } from './text';
 
 /**
  * PC から読んだデータから、メニューの項目と、読む画面（ページ）の中身を作る。
@@ -914,14 +914,27 @@ export function docOf(page: PageRef, state: AppState): Doc {
 }
 
 /**
- * 長い文の見出し。コードは画面に出ている行番号、それ以外は何ページ目か（おおよそ）を付ける
+ * 長い文の見出し。コードは画面に出ている行番号、それ以外は何ページ目か（おおよそ）を付ける。
+ * 画面に出すのは、短くて見出しと一緒に収まる文と、読み込み中だけ（render.ts の renderDoc）
  */
 export function docPageTitle(doc: Doc, top: number): string {
-  const numbers = doc.lineNumbers?.slice(top, top + PAGE_BODY_LINES);
+  const numbers = doc.lineNumbers?.slice(top, top + MAX_LINES);
   if (numbers && numbers.length > 0) return `${doc.title} ${numbers[0]}-${numbers[numbers.length - 1]}行`;
   const count = docPagesOf(doc.lines.length);
   if (count <= 1) return doc.title;
   return `${doc.title}（${docPageNumber(top, maxTop(doc.lines.length), count)}/${count}）`;
+}
+
+/**
+ * 右下に出す、何ページ目かの印（例:（2/17））。コードは画面に出ている行番号（例:（12-21行））。
+ * 1 画面に収まる文は null
+ */
+export function docPosition(doc: Doc, top: number): string | null {
+  const numbers = doc.lineNumbers?.slice(top, top + MAX_LINES);
+  if (numbers && numbers.length > 0) return `（${numbers[0]}-${numbers[numbers.length - 1]}行）`;
+  const count = docPagesOf(doc.lines.length);
+  if (count <= 1) return null;
+  return `（${docPageNumber(top, maxTop(doc.lines.length), count)}/${count}）`;
 }
 
 /**
