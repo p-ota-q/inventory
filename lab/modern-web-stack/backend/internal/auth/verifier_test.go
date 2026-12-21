@@ -119,3 +119,10 @@ func TestStringsAt(t *testing.T) {
 		t.Errorf("got %v", got)
 	}
 }
+
+func TestNewVerifierRequiresAudienceOrClientID(t *testing.T) {
+	_, err := NewVerifier(context.Background(), Config{Issuer: testIssuer, JWKSURL: "http://127.0.0.1:1/certs"})
+	if err == nil {
+		t.Fatal("aud も client も確かめない設定を受け付けた")
+	}
+}

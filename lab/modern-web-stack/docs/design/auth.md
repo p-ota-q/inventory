@@ -206,6 +206,8 @@ API と BFF は、IdP の違いを設定で吸収する。
 
 - Cognito のアクセストークンには、ふつう `aud` が無い。
   代わりに `client_id` とスコープで、どのアプリ向けかを確かめる
+- `OIDC_AUDIENCE` と `OIDC_CLIENT_IDS` が両方とも空だと、API は起動しない。
+  設定の漏れで、ほかのアプリ向けのトークンまで通るのを防ぐ
 - Entra ID のスコープは `scp` に入る。
   API は `scope` と `scp` の両方を読む
 

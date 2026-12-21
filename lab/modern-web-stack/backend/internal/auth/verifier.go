@@ -36,6 +36,11 @@ type Verifier struct {
 }
 
 func NewVerifier(ctx context.Context, cfg Config) (*Verifier, error) {
+	// aud も azp / client_id も確かめないと、同じ IdP がほかのアプリに出したトークンも通ってしまう。
+	// 設定の漏れで黙って緩くならないよう、どちらも空なら起動しない
+	if cfg.Audience == "" && len(cfg.ClientIDs) == 0 {
+		return nil, errors.New("OIDC_AUDIENCE か OIDC_CLIENT_IDS の、少なくとも 1 つが要ります")
+	}
 	// 公開鍵は取ってきて覚えておき、知らない kid のトークンが来たら取り直す（鍵のローテーションに追いつく）
 	kf, err := keyfunc.NewDefaultCtx(ctx, []string{cfg.JWKSURL})
 	if err != nil {
