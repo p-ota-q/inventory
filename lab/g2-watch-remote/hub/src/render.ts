@@ -3,7 +3,7 @@ import type { InputSource, ReceivedInput, RemoteInput } from './input';
 import { currentFrame, entriesOf, type AppState, type MenuEntry, type PageRef } from './menu';
 import type { BridgeNote, NotificationAppId } from './notifications';
 import { claudeAttention, docOf, docPageTitle, remainingText, sourceHeader, sourceTitle } from './sources';
-import { clock, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pagesOf, truncate, wrapText } from './text';
+import { clock, displayPx, type LayoutName, LINE_UNITS, MAX_LINES, maxTop, PAGE_BODY_LINES, pagesOf, truncate, wrapText } from './text';
 
 export { LINE_UNITS, MAX_LINES, truncate, wrapText } from './text';
 
@@ -37,6 +37,24 @@ const INPUT_LABELS: Record<RemoteInput, string> = {
   scroll_down: '下',
   long_press: '長押し',
 };
+
+/** 設定の「1 画面の量」の呼び名 */
+const AMOUNT_LABELS: Record<LayoutName, string> = { normal: 'ふつう', dense: '多め', max: '最大' };
+
+/**
+ * 「画面の端」: いまの 1 画面の量で、行と幅をいっぱいまで使う。
+ * 実機で、どの行も折り返さず、右の「｜」と一番下の案内まで見えれば、その量は画面に収まっている
+ */
+function edgePage(): PageContent {
+  const rulers = '１２３４５６７８９０';
+  const body = Array.from({ length: PAGE_BODY_LINES }, (_, i) => {
+    const head = `${i + 2}行目`;
+    const room = LINE_UNITS * 10 - displayPx(head) - 20;
+    const fill = Array.from({ length: Math.max(0, Math.floor(room / 20)) }, (_, k) => rulers[k % 10]).join('');
+    return `${head}${fill}｜`;
+  });
+  return { title: `画面の端（${MAX_LINES} 行・全角 ${LINE_UNITS / 2} 字）`, body };
+}
 
 const BRIDGE_LABELS: Record<BridgeState, string> = {
   connecting: '接続中',
@@ -83,8 +101,8 @@ export function entryLabel(entry: MenuEntry, state: AppState): string {
           return `自動送りの速さ: ${seconds(state.auto.intervalMs)}`;
         case 'spacing':
           return `会話の空行: ${state.display.spacing ? 'あり' : 'なし'}`;
-        case 'dense':
-          return `1 画面の量: ${state.display.dense ? '多め（試し）' : 'ふつう'}`;
+        case 'amount':
+          return `1 画面の量: ${AMOUNT_LABELS[state.display.amount]}`;
       }
   }
 }
@@ -191,6 +209,7 @@ function pageContent(page: PageRef, state: AppState, context: RenderContext): Pa
           'カーソルは自動で動く',
           '選びたい所で決定する',
           '戻るはメニューの「← 戻る」',
+          '読む画面: 決定で次・戻るでメニュー',
           '自動送りは 設定 で変える',
           'Watch: ピンチ=決定',
           'Watch: 手首の回転=戻る',
@@ -209,6 +228,8 @@ function pageContent(page: PageRef, state: AppState, context: RenderContext): Pa
         title: '文字の種類',
         body: ['ASCII: OK 0123 <>[]', 'かな: あいうえお アイウエオ', '漢字: 日本語 表示 眼鏡', '記号: ← → ▶ ・ ○ ×'],
       };
+    case 'edge':
+      return edgePage();
     case 'long':
       return {
         title: '長い文',
@@ -245,17 +266,25 @@ function renderPage(state: AppState, page: PageRef, context: RenderContext): str
     const doc = docOf(page, state);
     const lastTop = maxTop(doc.lines.length);
     const top = Math.max(0, Math.min(lastTop, page.index));
-    const lines = [truncate(docPageTitle(doc, top), LINE_UNITS), ...doc.lines.slice(top, top + PAGE_BODY_LINES)];
-    while (lines.length < MAX_LINES - 1) lines.push('');
-    lines.push(urgent ?? (top < lastTop ? '決定で次へ　戻るでメニュー' : '決定・戻るでメニュー'));
-    return lines;
+    const title = truncate(docPageTitle(doc, top), LINE_UNITS);
+    if (!urgent) return [title, ...doc.lines.slice(top, top + PAGE_BODY_LINES)];
+    // 知らせで 1 行減る。途中の画面は最後の 1 行を隠す（次の画面の一番上に出るので、読み落とさない）。
+    // 最後の画面は 1 行上へずらし、一番新しい行を残す
+    const shown = PAGE_BODY_LINES - 1;
+    const from = top >= lastTop ? Math.max(0, doc.lines.length - shown) : top;
+    return withUrgent([title, ...doc.lines.slice(from, from + shown)], urgent);
   }
   const count = pagesOf(content.body.length);
   const index = ((page.index % count) + count) % count;
   const body = content.body.slice(index * PAGE_BODY_LINES, (index + 1) * PAGE_BODY_LINES);
   const title = count > 1 ? `${content.title}（${index + 1}/${count}）` : content.title;
   const lines = [truncate(title, LINE_UNITS), ...body];
-  while (lines.length < MAX_LINES - 1) lines.push('');
-  lines.push(urgent ?? (index + 1 < count ? '決定で次へ　戻るでメニュー' : '決定・戻るでメニュー'));
-  return lines;
+  return urgent ? withUrgent(lines, urgent) : lines;
+}
+
+/** 知らせ（承認待ちなど）を一番下の行に出す。中身がその行まであれば、最後の 1 行と入れ替える */
+function withUrgent(lines: string[], urgent: string): string[] {
+  const kept = lines.slice(0, MAX_LINES - 1);
+  while (kept.length < MAX_LINES - 1) kept.push('');
+  return [...kept, urgent];
 }

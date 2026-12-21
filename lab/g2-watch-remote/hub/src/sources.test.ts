@@ -112,11 +112,11 @@ describe('GitHub', () => {
     state = choose(state, 'main.ts');
     const code = Array.from({ length: 7 }, (_, i) => `\tline${i + 1}();`).join('\n');
     state = put(state, fileKey('me/app', 'main.ts'), { repo: 'me/app', path: 'main.ts', text: `${code}\n`, size: 100 });
-    expect(lines(state).slice(0, 3)).toEqual(['main.ts 1-5行', '  line1();', '  line2();']);
+    expect(lines(state).slice(0, 3)).toEqual(['main.ts 1-6行', '  line1();', '  line2();']);
     // 最後の画面は、末尾の行までちょうど出す。その先には行かない（長い文は折り返さない）
     state = press(state, 'scroll_down').state;
-    expect(lines(state).slice(0, 2)).toEqual(['main.ts 3-7行', '  line3();']);
-    expect(press(state, 'scroll_down').state.page?.index).toBe(2);
+    expect(lines(state).slice(0, 2)).toEqual(['main.ts 2-7行', '  line2();']);
+    expect(press(state, 'scroll_down').state.page?.index).toBe(1);
   });
 });
 
@@ -471,20 +471,20 @@ describe('Claude Code', () => {
   it('「最新を読む」は最後のページを出し、会話が増えるとついていく。さかのぼると止まる', () => {
     let state = openSession({ entries: entries(30), live: live() });
     state = choose(state, '最新を読む');
-    const last = lineCount(state.page!, state) - 5;
+    const last = lineCount(state.page!, state) - 6;
     expect(state.page?.index).toBe(last);
-    expect(lines(state)[5]).toBe('返事 29');
+    expect(lines(state)[6]).toBe('返事 29');
 
     state = put(state, sessionKey(ID), { entries: entries(40), live: live() });
-    const grown = lineCount(state.page!, state) - 5;
+    const grown = lineCount(state.page!, state) - 6;
     expect(grown).toBeGreaterThan(last);
     expect(state.page?.index).toBe(grown);
 
     state = press(state, 'scroll_up').state;
     expect(state.page?.follow).toBe(false);
     state = put(state, sessionKey(ID), { entries: entries(50), live: live() });
-    // 前の画面の最後の 1 行を重ねるので、4 行ずつ戻る
-    expect(state.page?.index).toBe(grown - 4);
+    // 前の画面の最後の 1 行を重ねるので、5 行ずつ戻る
+    expect(state.page?.index).toBe(grown - 5);
   });
 
   it('「指示から選ぶ」は新しい順に並び、選ぶとその指示のページから読む', () => {
@@ -536,17 +536,44 @@ describe('Claude Code', () => {
       const before = lines(state);
       expect(before[0]).toMatch(/（1\/\d+）$/);
       state = press(state, 'tap').state;
-      expect(lines(state)[1]).toBe(before[5]);
+      expect(lines(state)[1]).toBe(before[6]);
       expect(lines(state)[0]).toMatch(/（2\/\d+）$/);
+    });
+
+    it('一番下に操作の案内は出さず、中身を見出しのすぐ下から 6 行（ふつう）出す', () => {
+      const state = choose(openSession({ entries: entries(30), live: live() }), '最初から読む');
+      const shown = lines(state);
+      expect(shown).toHaveLength(7);
+      expect(shown.some((line) => line.includes('戻るでメニュー'))).toBe(false);
+    });
+
+    it('知らせがあるときは一番下の行に出す。途中の画面で隠れた行は、次の画面の一番上に出る', () => {
+      const plain = choose(openSession({ entries: entries(30), live: live() }), '最初から読む');
+      const noticed = { ...plain, notice: '知らせ' };
+      const shown = lines(noticed);
+      expect(shown).toHaveLength(7);
+      expect(shown[6]).toBe('知らせ');
+      expect(shown.slice(0, 6)).toEqual(lines(plain).slice(0, 6));
+      const next = press(plain, 'tap').state;
+      expect(lines(next)[1]).toBe(lines(plain)[6]);
+    });
+
+    it('最後の画面で知らせがあるときは、1 行上へずらして一番新しい行を残す', () => {
+      const latest = choose(openSession({ entries: entries(30), live: live() }), '最新を読む');
+      expect(lines(latest)[6]).toBe('返事 29');
+      const shown = lines({ ...latest, notice: '知らせ' });
+      expect(shown[5]).toBe('返事 29');
+      expect(shown[6]).toBe('知らせ');
+      expect(shown.slice(1, 5)).toEqual(lines(latest).slice(2, 6));
     });
 
     it('ページ番号の 1 は一番上だけ。最新から戻って、区切りの途中にいるときは 2 以上にする', () => {
       let state = choose(openSession({ entries: entries(30), live: live() }), '最新を読む');
       const count = Number(/\/(\d+)）$/.exec(lines(state)[0])?.[1]);
       expect(lines(state)[0]).toMatch(new RegExp(`（${count}/${count}）$`));
-      // 最後のページは、区切り（4 行ずつ）の途中から始まる
-      expect((state.page?.index ?? 0) % 4).not.toBe(0);
-      while ((state.page?.index ?? 0) > 4) {
+      // 最後のページは、区切り（5 行ずつ）の途中から始まる
+      expect((state.page?.index ?? 0) % 5).not.toBe(0);
+      while ((state.page?.index ?? 0) > 5) {
         state = press(state, 'scroll_up').state;
         expect(lines(state)[0]).not.toMatch(/（1\/\d+）$/);
         expect(lines(state)[0]).not.toMatch(new RegExp(`（${count}/${count}）$`));

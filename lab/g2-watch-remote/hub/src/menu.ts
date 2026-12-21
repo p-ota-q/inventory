@@ -2,7 +2,7 @@ import { SESSIONS_KEY, type Loadable } from './data';
 import { isFromGlasses, type ReceivedInput } from './input';
 import type { BridgeNote, NotificationStatus } from './notifications';
 import { attentionItems, sourceItems, viewedSessionId, VOICE_SOURCE } from './sources';
-import { maxTop, pageStep } from './text';
+import { LAYOUT_NAMES, type LayoutName, maxTop, pageStep } from './text';
 
 /**
  * G2 に出すメニューの動き（表示とは分けて、入力 → 次の状態だけを決める）。
@@ -29,8 +29,8 @@ import { maxTop, pageStep } from './text';
  * note: 通知 1 件（param に通知の key）、nav: 道案内、
  * doc: PC から読んだ長い文（param に中身のキー。記事・コード・Claude の会話）
  */
-export type PageId = 'log' | 'bridge' | 'howto' | 'font' | 'long' | 'note' | 'nav' | 'doc';
-export type SettingId = 'auto' | 'speed' | 'spacing' | 'dense';
+export type PageId = 'log' | 'bridge' | 'howto' | 'font' | 'edge' | 'long' | 'note' | 'nav' | 'doc';
+export type SettingId = 'auto' | 'speed' | 'spacing' | 'amount';
 
 export interface PageRef {
   id: PageId;
@@ -125,7 +125,7 @@ export const ROOT_MENU: MenuNode = {
           { kind: 'setting', setting: 'auto' },
           { kind: 'setting', setting: 'speed' },
           { kind: 'setting', setting: 'spacing' },
-          { kind: 'setting', setting: 'dense' },
+          { kind: 'setting', setting: 'amount' },
         ],
       },
     },
@@ -143,6 +143,7 @@ export const ROOT_MENU: MenuNode = {
           { kind: 'page', label: 'ブリッジの状態', page: 'bridge' },
           { kind: 'page', label: '文字の種類', page: 'font' },
           { kind: 'page', label: '長い文（ページ送り）', page: 'long' },
+          { kind: 'page', label: '画面の端', page: 'edge' },
         ],
       },
     },
@@ -163,11 +164,31 @@ export const DEFAULT_AUTO_ADVANCE: AutoAdvance = { enabled: true, intervalMs: 15
 export interface DisplaySettings {
   /** 会話で、指示と返事の間・段落の間に空行を入れる（詰めたい人は切る） */
   spacing: boolean;
-  /** 1 画面の量を「多め」にする（text.ts の LAYOUTS） */
-  dense: boolean;
+  /** 1 画面の量（text.ts の LAYOUTS） */
+  amount: LayoutName;
 }
 
-export const DEFAULT_DISPLAY: DisplaySettings = { spacing: true, dense: false };
+/** 決まりは「最大」（一度に読める量を増やしたい、本人の希望、2026-12-20） */
+export const DEFAULT_DISPLAY: DisplaySettings = { spacing: true, amount: 'max' };
+
+/**
+ * スマホに覚えた表示の設定を読む。0.1.2 までは「1 画面の量」を「多め」かどうか（dense）で覚えていた。
+ * 多めを選んでいた人は多めのまま、そうでなければ決まり（最大）にする
+ */
+export function displayFromSaved(saved: unknown): DisplaySettings {
+  const value = (typeof saved === 'object' && saved !== null ? saved : {}) as { spacing?: unknown; amount?: unknown; dense?: unknown };
+  const amount = LAYOUT_NAMES.includes(value.amount as LayoutName)
+    ? (value.amount as LayoutName)
+    : value.dense === true
+      ? 'dense'
+      : DEFAULT_DISPLAY.amount;
+  return { spacing: typeof value.spacing === 'boolean' ? value.spacing : DEFAULT_DISPLAY.spacing, amount };
+}
+
+/** 1 画面の量を次へ回す（ふつう → 多め → 最大 → ふつう） */
+export function nextAmount(amount: LayoutName): LayoutName {
+  return LAYOUT_NAMES[(LAYOUT_NAMES.indexOf(amount) + 1) % LAYOUT_NAMES.length];
+}
 
 /** 手でカーソルを動かしたあと、自動送りを止めておく時間 */
 export const MANUAL_PAUSE_MS = 4000;
@@ -507,7 +528,7 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
         case 'setting':
           if (entry.setting === 'auto') return changed(toggleAuto(at));
           if (entry.setting === 'spacing') return changed({ ...at, display: { ...at.display, spacing: !at.display.spacing } });
-          if (entry.setting === 'dense') return changed({ ...at, display: { ...at.display, dense: !at.display.dense } });
+          if (entry.setting === 'amount') return changed({ ...at, display: { ...at.display, amount: nextAmount(at.display.amount) } });
           return changed({ ...at, auto: { ...at.auto, intervalMs: nextInterval(at.auto.intervalMs) } });
         case 'label':
           return none(at);

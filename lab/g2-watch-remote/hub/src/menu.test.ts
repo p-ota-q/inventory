@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { InputSource, RemoteInput } from './input';
 import {
   AUTO_INTERVALS_MS,
+  DEFAULT_DISPLAY,
   LOG_SIZE,
   MANUAL_PAUSE_MS,
   ROOT_MENU,
   SELECT_GRACE_MS,
   currentFrame,
+  displayFromSaved,
   entriesOf,
   initialState,
   reduce,
@@ -16,7 +18,7 @@ import {
 } from './menu';
 import type { BridgeNote } from './notifications';
 import { MAX_LINES, pageCount, render } from './render';
-import { applyLayout } from './text';
+import { applyLayout, byteLength, displayPx, MAX_CONTENT_BYTES } from './text';
 
 const T0 = 1_000_000;
 
@@ -247,20 +249,24 @@ describe('表示', () => {
   it('設定には、いまの値が出る', () => {
     const lines = render(open(SETTINGS_MENU), { bridge: 'offline' }).split('\n');
     expect(lines[0]).toBe('設定　ブリッジ なし　自動');
-    expect(lines.slice(1, 6)).toEqual(['> ← 戻る', '  自動送り: オン', '  自動送りの速さ: 1.5 秒', '  会話の空行: あり', '  1 画面の量: ふつう']);
+    expect(lines.slice(1, 6)).toEqual(['> ← 戻る', '  自動送り: オン', '  自動送りの速さ: 1.5 秒', '  会話の空行: あり', '  1 画面の量: 最大']);
   });
 
   it('会話の空行と 1 画面の量は、決定で切り替わる', () => {
     const settings = open(SETTINGS_MENU);
     const spacing = run(['scroll_down', 'scroll_down', 'scroll_down', 'tap'], 'watch', settings);
-    expect(spacing.display).toEqual({ spacing: false, dense: false });
-    const dense = run(['scroll_down', 'tap'], 'watch', spacing);
-    expect(dense.display).toEqual({ spacing: false, dense: true });
-    expect(render(dense, { bridge: 'offline' }).split('\n').slice(4, 6)).toEqual(['  会話の空行: なし', '> 1 画面の量: 多め（試し）']);
+    expect(spacing.display).toEqual({ spacing: false, amount: 'max' });
+    // 最大 → ふつう → 多め → 最大 と回る
+    const normal = run(['scroll_down', 'tap'], 'watch', spacing);
+    expect(normal.display).toEqual({ spacing: false, amount: 'normal' });
+    const dense = run(['tap'], 'watch', normal);
+    expect(dense.display.amount).toBe('dense');
+    expect(render(dense, { bridge: 'offline' }).split('\n').slice(4, 6)).toEqual(['  会話の空行: なし', '> 1 画面の量: 多め']);
+    expect(run(['tap'], 'watch', dense).display.amount).toBe('max');
   });
 
   it('1 画面の量が多めでも、9 行に収める', () => {
-    applyLayout(true);
+    applyLayout('dense');
     try {
       const base = run(Array(LOG_SIZE).fill('scroll_down'));
       for (const screen of [base, open(CHECK_MENU, base), open(SETTINGS_MENU, base), { ...base, page: { id: 'howto' as const, index: 0 } }]) {
@@ -270,7 +276,7 @@ describe('表示', () => {
       // メニューの項目は 7 つまで出る
       expect(render(base, { bridge: 'connecting' }).split('\n').filter((line) => /^[ >] /.test(line))).toHaveLength(7);
     } finally {
-      applyLayout(false);
+      applyLayout('normal');
     }
   });
 
@@ -286,5 +292,58 @@ describe('表示', () => {
     for (const screen of screens) {
       expect(render(screen, { bridge: 'connecting' }).split('\n').length).toBeLessThanOrEqual(MAX_LINES);
     }
+  });
+
+  it('最大でも、どの画面も 10 行・幅 560px・999 バイトに収める', () => {
+    applyLayout('max');
+    try {
+      const long = 'とても長いメッセージ。'.repeat(20) + ' const value = getMaximumWidthOfTheWindow(MMMMMMMM);';
+      const notes = Array.from({ length: 8 }, (_, i) => note(`k${i}`, `送り主${i}`, long));
+      const base = withMessages(run(Array(LOG_SIZE).fill('scroll_down')), notes, note('n', '200 m', long));
+      const screens: AppState[] = [base, open(CHECK_MENU, base), open(SETTINGS_MENU, base), open(NOTES_MENU, base)];
+      for (const id of ['log', 'bridge', 'howto', 'font', 'edge', 'long', 'nav'] as const) {
+        for (let index = 0; index < 4; index++) screens.push({ ...base, page: { id, index } });
+      }
+      for (let index = 0; index < 8; index++) screens.push({ ...base, page: { id: 'note', index, param: 'k0' } });
+      for (const screen of screens) {
+        const content = render(screen, { bridge: 'connecting' });
+        const lines = content.split('\n');
+        expect(lines.length).toBeLessThanOrEqual(10);
+        for (const line of lines) expect(displayPx(line), line).toBeLessThanOrEqual(560);
+        expect(byteLength(content)).toBeLessThanOrEqual(MAX_CONTENT_BYTES);
+      }
+      // メニューの項目は 8 つまで出る
+      expect(render(base, { bridge: 'connecting' }).split('\n').filter((line) => /^[ >] /.test(line))).toHaveLength(8);
+    } finally {
+      applyLayout('normal');
+    }
+  });
+
+  it('画面の端は、いまの量の行と幅をいっぱいまで使う', () => {
+    applyLayout('max');
+    try {
+      const lines = render({ ...initialState(T0), page: { id: 'edge', index: 0 } }, { bridge: 'connected' }).split('\n');
+      expect(lines[0]).toBe('画面の端（10 行・全角 27 字）');
+      expect(lines).toHaveLength(10);
+      expect(lines[1].startsWith('2行目')).toBe(true);
+      expect(lines[8].startsWith('9行目')).toBe(true);
+      for (const line of lines.slice(1, 9)) {
+        expect(line.endsWith('｜')).toBe(true);
+        expect(displayPx(line)).toBeGreaterThan(520);
+        expect(displayPx(line)).toBeLessThanOrEqual(540);
+      }
+    } finally {
+      applyLayout('normal');
+    }
+  });
+});
+
+describe('表示の設定を読む', () => {
+  it('前の版で「多め」を選んでいた人は多めのまま、ほかは最大にする', () => {
+    expect(displayFromSaved({ spacing: false, dense: true })).toEqual({ spacing: false, amount: 'dense' });
+    expect(displayFromSaved({ spacing: true, dense: false })).toEqual({ spacing: true, amount: 'max' });
+    expect(displayFromSaved({ spacing: true, amount: 'normal' })).toEqual({ spacing: true, amount: 'normal' });
+    expect(displayFromSaved({ amount: 'huge' })).toEqual(DEFAULT_DISPLAY);
+    expect(displayFromSaved(null)).toEqual(DEFAULT_DISPLAY);
   });
 });

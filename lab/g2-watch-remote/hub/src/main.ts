@@ -15,6 +15,7 @@ import { inputFromHubEvent, type ReceivedInput } from './input';
 import {
   DEFAULT_AUTO_ADVANCE,
   DEFAULT_DISPLAY,
+  displayFromSaved,
   errorText,
   initialState,
   recover,
@@ -32,7 +33,7 @@ import { NotificationsClient } from './notifications';
 import { PcApi } from './pc-api';
 import { describeInput, lineCount, pageCount, render } from './render';
 import { dataKeyOfPage, describeKey, requiredKeys, settlePage } from './sources';
-import { applyLayout } from './text';
+import { applyLayout, fitBytes } from './text';
 
 /** G2 に出すのは、画面いっぱいの文字のコンテナ 1 つ。入力もここで受ける */
 const MAIN = { id: 1, name: 'main' } as const;
@@ -180,13 +181,7 @@ async function loadAutoAdvance(bridge: EvenAppBridge): Promise<AutoAdvance> {
 async function loadDisplay(bridge: EvenAppBridge): Promise<DisplaySettings> {
   try {
     const raw = await bridge.getLocalStorage(DISPLAY_KEY);
-    if (raw) {
-      const saved = JSON.parse(raw) as Partial<DisplaySettings>;
-      return {
-        spacing: typeof saved.spacing === 'boolean' ? saved.spacing : DEFAULT_DISPLAY.spacing,
-        dense: typeof saved.dense === 'boolean' ? saved.dense : DEFAULT_DISPLAY.dense,
-      };
-    }
+    if (raw) return displayFromSaved(JSON.parse(raw));
   } catch {
     // 読めなければ、決まりの値で始める
   }
@@ -196,7 +191,7 @@ async function loadDisplay(bridge: EvenAppBridge): Promise<DisplaySettings> {
 async function main(): Promise<void> {
   const bridge = await waitForEvenAppBridge();
   let state = { ...initialState(Date.now(), await loadAutoAdvance(bridge)), display: await loadDisplay(bridge) };
-  applyLayout(state.display.dense);
+  applyLayout(state.display.amount);
   let bridgeState: BridgeState = 'connecting';
   let token = await loadToken(bridge);
   const pcToken = await loadPcToken(bridge);
@@ -222,7 +217,7 @@ async function main(): Promise<void> {
       paddingLength: 8,
       containerID: MAIN.id,
       containerName: MAIN.name,
-      content: render(state, { bridge: bridgeState }),
+      content: fitBytes(render(state, { bridge: bridgeState })),
       isEventCapture: 1,
     });
 
@@ -288,7 +283,8 @@ async function main(): Promise<void> {
         dirty = false;
         const now = Date.now();
         expireNotice(now);
-        const content = safeRender(now);
+        // G2 は 999 バイトを超える文を受け取らない（画面が書き換わらなくなる）
+        const content = fitBytes(safeRender(now));
         if (content === drawn) continue;
         await bridge.textContainerUpgrade(
           new TextContainerUpgrade({ containerID: MAIN.id, containerName: MAIN.name, content }),
@@ -408,7 +404,7 @@ async function main(): Promise<void> {
     }
     if (result.state.display !== before.display) {
       // 1 画面の量を先に変えてから、読む位置を合わせ直す
-      applyLayout(result.state.display.dense);
+      applyLayout(result.state.display.amount);
       void bridge.setLocalStorage(DISPLAY_KEY, JSON.stringify(result.state.display));
     }
     state = settlePage(result.state);
