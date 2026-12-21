@@ -2,7 +2,7 @@
 
 > **事実のまとめ**。
 > React・Vue・Svelte・Solid・Angular の 2026 年の状況と、「脱仮想 DOM」の流れを、公式の発表と調査から並べる。
-> 調べた日: 2026-12-19
+> 調べた日: 2026-12-19（2026-12-21 に見直した）
 
 ## まとめ
 
@@ -83,7 +83,7 @@ Solid の公式ドキュメントは、仮想 DOM が無いことを次のよう
 ### Next.js
 
 - **16**（2025-10-21）が今のメジャー版。
-  **16.5**（2026-12-02）で Turbopack のビルドが速くなり、Go の Route Handler に対応した
+  **16.5**（2026-12-02）で Turbopack のビルドが速くなり、Go の Route Handler に実験的に対応した
 - 2027 年の初めの Next.js 17 で webpack への対応をやめ、Turbopack だけにする（2026-12-16 の発表）
 - Next.js 16 の LTS は 2028 年の終わりまで延びた
 - State of JS 2025 では、使う人は増えているが満足度は下がっている。
@@ -191,6 +191,7 @@ flowchart TB
 ### State of JS 2025
 
 - React が最も使われている（83.6%、InfoQ の記事）
+- 回答者は JavaScript を使う人だけなので、Stack Overflow（React 41.5%）とは母集団が違う
 - 使う順位は、Alpine.js と HTMX が入れ替わったほかは前年と同じ
 - 関心が増えたのは Solid と Preact だけ。
   Qwik は満足度の順位を下げ続けている
@@ -207,6 +208,7 @@ flowchart TB
 - Angular の公式ブログ（読めなかった）
 - 日本で Vue.js と React のどちらが多いかの数字
 - Solid 2.0 を正式版とみなしてよいか（GitHub の表示が分かれている）
+- 2026-12-21 の見直しでは、Vue と Solid の GitHub のリリースのページの新しい版を読めず、rc.20・3.5.48・2.0.5 を確かめ直せなかった
 
 出典は [参考文献](../references.md#7-フロントエンド) にまとめた。
 考察は [これからの見通し](../design/outlook.md#4-脱仮想-dom-の行方) に書いた。
