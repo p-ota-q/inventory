@@ -1062,7 +1062,8 @@ SMS もメールと同じく、**送る前に横取りする**のが軸になる
   確認には、その番号の端末で受けたコードを入れる
 - **月 1 ドル**: SMS の月の支出の上限は 1.00 USD
 - **24 時間は消せない**: 足した宛先は、24 時間たつまで消せない
-- **米国宛ては発信元が要る**: サンドボックスでも、米国の番号へ送るには発信元の番号（ショートコード・10DLC・フリーダイヤル）が要る
+- **国ごとの決まりも効く**: サンドボックスでも、宛先の国の決まりはそのまま効く。
+  たとえば米国の番号へ送るには、先に米国の番号（10DLC・フリーダイヤルなど）を取って登録する
 - **抜けるには申請**: リージョンごとに、サポートへ本番のアクセスを申請する
 - **状態はプールに出る**: プールの `SmsConfigurationFailure` に `SNSSandbox` と出ることがある
 - **日本宛て**: End User Messaging SMS の国別の表では、日本はショートコードと送信者 ID が「Yes」、ロングコードが「No」
@@ -1087,7 +1088,8 @@ CI で使い捨ての番号を毎回作り、サンドボックスで確認す�
   Cognito は関数の返り値に何も期待しない
 - **設定**: `LambdaConfig` の `CustomSMSSender`。
   `LambdaVersion` は `V1_0` しか無い
-- **鍵はメールと共有**: `LambdaConfig` の `KMSKeyID` は 1 つだけで、メールと SMS の両方の送信者のコードをこの鍵で暗号化する
+- **鍵はメールと共有**: `LambdaConfig` の `KMSKeyID` は 1 つの欄だけで、メールと SMS の両方の送信者がこの鍵を使う。
+  文書の例も、1 つの鍵で両方の送信者を付けている
 - **コンソールでは付けられない**: CLI か SDK の `UpdateUserPool` で付ける。
   `UpdateUserPool` は、渡さなかった設定を既定値に戻す
 - **関数が受ける値**: `type`（`customSMSSenderRequestV1`）・暗号化した `code`・`clientMetadata`・`userAttributes`（`phone_number` を含む）
@@ -1137,14 +1139,14 @@ CI で使い捨ての番号を毎回作り、サンドボックスで確認す�
 - **テスト用と書かれてはいない**: 米国と英国の枠は、ドラマや広告の架空の番号として取ってあるもの。
   ソフトウェアのテストのための枠とは書かれていない
 
-NANPA のページはこの日に開けなかった（接続が 502）。
-Ofcom のページは自動の取得を断られた。
-どちらも、検索の結果に出たページの抜粋と、それを引いた解説で確かめた。
+NANPA は、555-0100〜0199 を「架空の、つながらない番号として、娯楽・広告のために取っておく」と書いている。
+555-1212 は全国の番号案内として使われている、とも書いている。
+NANPA と Ofcom のページは、2026-12-21 に開いて確かめた（NANPA は `nanpa.com` に移っている）。
 
 出典:
 
-- [NANPA: 555 NXX Line Numbers](https://www.nationalnanpa.com/number_resource_info/555_numbers.html)
-- [Wikipedia: 555 (telephone number)](https://en.wikipedia.org/wiki/555_(telephone_number)
+- [NANPA: 555 Line Numbers](https://nanpa.com/numbering/555-line-numbers)
+- [Wikipedia: 555 (telephone number)](https://en.wikipedia.org/wiki/555_(telephone_number))（補足）
 - [Ofcom: Telephone numbers for use in TV and radio drama programmes](https://www.ofcom.org.uk/phones-and-broadband/phone-numbers/numbers-for-drama)
 - [総務省: 電気通信番号指定状況](https://www.soumu.go.jp/main_sosiki/joho_tsusin/top/tel_number/number_shitei.html)
 
@@ -1160,6 +1162,8 @@ Ofcom のページは自動の取得を断られた。
 - **宛先の番号は国ごとに 1〜3 個**: 成功・失敗（米国は結果がランダムな番号も）の決まった番号がある
 - **日本の宛先は無い**: 一覧に日本は無い（台湾・香港・シンガポールなどはある）
 - **宛先の確認には使えない**: サンドボックスで宛先を確認する番号にはできない
+- **無料ではない**: シミュレーターの番号から送っても、普通の SMS の料金がかかる。
+  シミュレーターの番号を借りるのも月 1 USD（料金のページ、2026-12-21 に確かめた）
 
 テストでの見方（推測を含む）。
 
@@ -1174,6 +1178,7 @@ Ofcom のページは自動の取得を断られた。
 - [Simulator phone numbers in AWS End User Messaging SMS](https://docs.aws.amazon.com/sms-voice/latest/userguide/test-phone-numbers.html)
 - [RequestPhoneNumber の NumberType](https://docs.aws.amazon.com/pinpoint/latest/apireference_smsvoicev2/API_RequestPhoneNumber.html)
 - [SMS message settings for Amazon Cognito user pools](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-sms-settings.html)
+- [AWS End User Messaging の料金](https://aws.amazon.com/end-user-messaging/pricing/)
 
 ### 世の中のやり方
 
@@ -1226,9 +1231,13 @@ Cognito でそのまま使えないものも、考え方の比較のために入
 #### S6. 受信用の実番号サービス
 
 - **Mailosaur**: 番号を受信箱に結び付け、届いた SMS をメールと同じ API で読める。
-  すぐ使えるのは英国・米国・カナダの番号で、ほかの国は相談（規制の手続きが要ることがある）
+  すぐ使えるのは英国・米国・カナダの番号で、ほかの国は相談（規制の手続きが要ることがある）。
+  SMS を含むプランは年払いで月 87.50 USD、標準の番号は 15 個まで（料金のページ、2026-12-21）
 - **Twilio**: 番号を買い、受けた SMS を API で読む。
-  テスト用の資格情報で試せるのは、番号の購入と送信などだけで、受信は試せない
+  テスト用の資格情報で試せるのは、番号の購入と送信などだけで、受信は試せない。
+  米国の番号は月 1.15 USD、受信は 1 通 0.0083 USD（米国の料金のページ、2026-11 時点の額）
+- **送る側の料金も要る**: Cognito から本物の番号へ送るので、AWS の SMS の料金が 1 通ごとにかかる。
+  米国の番号へ送るなら、米国の発信元（10DLC は月 1 USD と登録の月額、フリーダイヤルは月 2 USD）も借りる
 - **日本の番号**: Twilio の日本向けの指針では、国内のロングコードは Twilio が扱っていない。
   日本の番号で受けられるかは、サービスごとに確かめる
 - **Cognito で**: そのまま使える（本物の配送を通る）。
@@ -1264,28 +1273,45 @@ Cognito でそのまま使えないものも、考え方の比較のために入
 - [Mailosaur: Test phone numbers](https://mailosaur.com/docs/sms-testing/phone-numbers)
 - [Twilio: Test credentials](https://www.twilio.com/docs/iam/test-credentials)
 - [Twilio: Japan SMS guidelines](https://www.twilio.com/en-us/guidelines/jp/sms)
+- [Mailosaur の料金](https://mailosaur.com/pricing)、[Twilio の米国の SMS の料金](https://www.twilio.com/en-us/sms/pricing/us)、[AWS End User Messaging の料金](https://aws.amazon.com/end-user-messaging/pricing/)
 - [Pre sign-up Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-pre-sign-up.html)
 
 ### SMS の案を比べる
 
 記号: ◎ とても良い、○ 良い、△ 気になる、× 合わない。
+「費用」は月にかかるお金の目安、「並列」はワーカーごとに番号を分けて同時に走らせやすいか。
 「日本」は、日本の番号の形のままテストできるか。
 
-| 案 | Runner IAM | 本物らしさ | 作る量 | 日本 |
-|---|---|---|---|---|
-| S1 Mailpit | 不要 | ○ | 中 | ◎ |
-| S2 表と API | 不要 | △ | 中 | ◎ |
-| S3 トピック | 不要 | ○ | 小 | ◎ |
-| S4 固定コード | 不要 | × | ― | ― |
-| S5 エミュレーター | 不要 | × | ― | ― |
-| S6 実番号 | 不要 | ◎ | 小 | △ |
-| S7 本物の端末 | 不要 | ◎ | 大 | ○ |
-| S8 確認を飛ばす | 一部要る | × | 小 | ◎ |
+| 案 | Runner IAM | 本物らしさ | 作る量 | 費用 | 並列 | 日本 |
+|---|---|---|---|---|---|---|
+| S1 Mailpit | 不要 | ○ | 中 | 小 | ◎ | ◎ |
+| S2 表と API | 不要 | △ | 中 | 小 | ◎ | ◎ |
+| S3 トピック | 不要 | ○ | 小 | 小 | △ | ◎ |
+| S4 固定コード | 不要 | × | ― | ― | △ | ― |
+| S5 エミュレーター | 不要 | × | ― | ― | ○ | ― |
+| S6 実番号 | 不要 | ◎ | 小 | 大 | △ | △ |
+| S7 本物の端末 | 不要 | ◎ | 大 | 中 | × | ○ |
+| S8 確認を飛ばす | 一部要る | × | 小 | 小 | ◎ | ◎ |
+| S9 SMS をやめる | 不要 | ― | 中 | 小 | ◎ | ― |
 
-- S4・S5 は、Cognito には同じ機能が無い（「作る量」は付けていない）
+- S4・S5 は、Cognito には同じ機能が無い（「作る量」と「費用」は付けていない）。
+  並列は他のサービスでの見え方で、Firebase の固定番号は 10 個まで、Clerk は 555-0100〜0199 ならいくつでも
 - S1 の作る量が「中」なのは、メールの A1 の Mailpit と VPC を使い回せるから。
   メールのカスタム送信者を入れないなら「大」になる
-- S1〜S3 は「日本」が ◎ だが、番号はどこにも届かないだけで、予約済みの番号ではない（次の節）
+- S1〜S3 は「日本」が ◎ だが、番号はどこにも届かないだけで、予約済みの番号ではない（[予約された電話番号](#予約された電話番号)）
+- **費用の小**: SMS を送らないので、SMS の料金はかからない。
+  S1 の Mailpit はメールの A1 と共有するので、SMS のために増える費用はほぼ Lambda だけ
+- **費用の大（S6）**: 受信用のサービスの月額に、Cognito から本物の番号へ送る AWS の SMS の料金が足される。
+  目安は Mailosaur の SMS を含むプランで年払いの月 87.50 USD、Twilio なら米国の番号が月 1.15 USD と受信 1 通 0.0083 USD（[S6](#s6-受信用の実番号サービス)）。
+  米国の番号へ送るための発信元の月額も要る
+- **費用の中（S7）**: 端末と回線の月額に、AWS の SMS の料金が足される
+- **AWS の SMS の 1 通の料金**: 国ごとに違い、料金のページの表で引く。
+  この日は国別の額を読めなかったので、ここには書いていない
+- **並列の △・×**: S3 は全部の SMS が 1 つのアドレスに集まる。
+  S6 は番号の数がプランで決まり（Mailosaur の標準は 15 個まで）、番号を足すと月額が増える。
+  S7 は端末の数しか並べられない
+- **S9 の行**: SMS のテストが要らなくなる代わりに、TOTP やパスキーの E2E を作る。
+  TOTP は登録の時の秘密の値からテストの中でコードを計算でき、パスキーは Playwright の仮想認証器で試せる（[8 章](#8-パスキーにしたら)）
 
 ### Mailpit と組み合わせる
 
@@ -1468,6 +1494,10 @@ test('SMS のコードで電話番号を確かめる', async ({ page }, testInfo
 - **だから小さく持つ**: SMS のための部品は増やさず、メールの部品（送信者・Mailpit・`Inbox`）に乗せる
 - **Runner の IAM**: S1〜S3・S6 は要らない。
   S8 の管理用 API と、シミュレーターのイベントを Runner が直接読む場合は要る
+- **費用**: 暫定のうちは、SMS の料金がかからない案（S1・S2・S8）で足りる。
+  S6 は月額の固定費が増えるので、SMS を本番で使うと決めてから入れる
+- **並列**: ワーカーごとに番号を分けられるのは S1・S2・S8。
+  S3 と S6 は、本文や番号の数で見分ける手間が増え、S7 は並べられない
 - **本物の配送**: SMS を本番で使うと決めたら、夜に 1 本だけ確かめる。
   送る側の設定はシミュレーターで、届くところまでは受信用の実番号サービス（S6）で
 
@@ -1489,7 +1519,7 @@ E2E のプールで 1 回試してから決める。
   文書は「すべての SMS が関数に回る」とだけ書いている
 - SMS の MFA や OTP を有効にするとき、SMS の設定を求められるか
 - シミュレーターの番号を、Cognito の発信元（`EumsSms` の `OriginationIdentity`）にして送れるか
-- シミュレーターへの送信に料金がかかるか、イベントに本文が入るか
+- シミュレーターへの送信のイベントに本文が入るか（料金は普通の SMS と同じくかかる）
 - Mailpit の検索で、`+` を含む宛先（`to:"sms+…"`）が引けるか
 - アプリの電話番号の検査（`libphonenumber` など）が、架空の枠の番号を通すか
 - Cognito は短い間に同じ宛先へ送るのを止めることがある。
@@ -1517,9 +1547,10 @@ API の定義は、GitHub の AWS SDK のモデルでも確かめた。
   - [Simulator phone numbers](https://docs.aws.amazon.com/sms-voice/latest/userguide/test-phone-numbers.html)
   - [Supported countries and regions for SMS](https://docs.aws.amazon.com/sms-voice/latest/userguide/phone-numbers-sms-by-country.html)
   - [Using the Amazon SNS SMS sandbox](https://docs.aws.amazon.com/sns/latest/dg/sns-sms-sandbox.html)
+  - [AWS End User Messaging の料金](https://aws.amazon.com/end-user-messaging/pricing/)
 - 予約された番号
-  - [NANPA: 555 NXX Line Numbers](https://www.nationalnanpa.com/number_resource_info/555_numbers.html)（この日は開けず、[Wikipedia: 555 (telephone number)](https://en.wikipedia.org/wiki/555_(telephone_number)) で確かめた）
-  - [Ofcom: Telephone numbers for use in TV and radio drama programmes](https://www.ofcom.org.uk/phones-and-broadband/phone-numbers/numbers-for-drama)（自動の取得を断られ、検索の抜粋で確かめた）
+  - [NANPA: 555 Line Numbers](https://nanpa.com/numbering/555-line-numbers)（補足に [Wikipedia: 555 (telephone number)](https://en.wikipedia.org/wiki/555_(telephone_number))）
+  - [Ofcom: Telephone numbers for use in TV and radio drama programmes](https://www.ofcom.org.uk/phones-and-broadband/phone-numbers/numbers-for-drama)
   - [総務省: 電気通信番号指定状況](https://www.soumu.go.jp/main_sosiki/joho_tsusin/top/tel_number/number_shitei.html)
 - ほかのサービス
   - [Firebase: Test with fictional phone numbers](https://firebase.google.com/docs/auth/web/phone-auth#test-with-fictional-phone-numbers)
@@ -1528,6 +1559,7 @@ API の定義は、GitHub の AWS SDK のモデルでも確かめた。
   - [Supabase: Test auth flows](https://supabase.com/docs/guides/auth/testing-auth-flows)
   - [Mailosaur: SMS testing](https://mailosaur.com/docs/sms-testing)、[Mailosaur: Test phone numbers](https://mailosaur.com/docs/sms-testing/phone-numbers)
   - [Twilio: Test credentials](https://www.twilio.com/docs/iam/test-credentials)、[Twilio: Japan SMS guidelines](https://www.twilio.com/en-us/guidelines/jp/sms)
+  - [Mailosaur の料金](https://mailosaur.com/pricing)、[Twilio の米国の SMS の料金](https://www.twilio.com/en-us/sms/pricing/us)
 
 ---
 
