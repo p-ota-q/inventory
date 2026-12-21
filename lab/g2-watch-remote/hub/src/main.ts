@@ -15,7 +15,9 @@ import { inputFromHubEvent, type ReceivedInput } from './input';
 import {
   DEFAULT_AUTO_ADVANCE,
   DEFAULT_DISPLAY,
+  errorText,
   initialState,
+  recover,
   reduce,
   tick,
   withData,
@@ -24,6 +26,7 @@ import {
   type Action,
   type AutoAdvance,
   type DisplaySettings,
+  type ReduceResult,
 } from './menu';
 import { NotificationsClient } from './notifications';
 import { PcApi } from './pc-api';
@@ -197,7 +200,9 @@ async function main(): Promise<void> {
   let bridgeState: BridgeState = 'connecting';
   let token = await loadToken(bridge);
   const pcToken = await loadPcToken(bridge);
-  const api = new PcApi({ getToken: () => pcToken });
+  // PC の行き先は、PC の開発サーバーから読み込んだときだけある（Even Hub に登録した版にはない）
+  const api = new PcApi({ getToken: () => pcToken, baseUrl: import.meta.env.DEV ? '/api' : null });
+  if (!api.configured && pcStatus) pcStatus.textContent = 'PC: 未設定（この版では、Claude Code・ニュース・GitHub は使えない）';
 
   const mainText = (): TextContainerProperty =>
     new TextContainerProperty({
@@ -245,6 +250,26 @@ async function main(): Promise<void> {
     else if (now - noticeShown.at >= NOTICE_MS) state = { ...state, notice: null };
   }
 
+  /** 思わぬエラーのあと、一番上の画面に戻す（G2 にも、スマホにも出す） */
+  function fail(where: string, error: unknown): void {
+    state = recover(state, error);
+    logOnPhone(`${where}でエラー: ${errorText(error)}（最初の画面に戻した）`);
+  }
+
+  /** G2 に出す文。作れなかったら、一番上の画面に戻して作り直す */
+  function safeRender(now: number): string {
+    try {
+      return render(state, { bridge: bridgeState, now });
+    } catch (error) {
+      fail('表示', error);
+    }
+    try {
+      return render(state, { bridge: bridgeState, now });
+    } catch (error) {
+      return `表示できない: ${errorText(error)}\nR1 のダブルタップで閉じられます`;
+    }
+  }
+
   async function draw(): Promise<void> {
     if (drawing) {
       dirty = true;
@@ -256,7 +281,7 @@ async function main(): Promise<void> {
         dirty = false;
         const now = Date.now();
         expireNotice(now);
-        const content = render(state, { bridge: bridgeState, now });
+        const content = safeRender(now);
         if (content === drawn) continue;
         await bridge.textContainerUpgrade(
           new TextContainerUpgrade({ containerID: MAIN.id, containerName: MAIN.name, content }),
@@ -270,6 +295,8 @@ async function main(): Promise<void> {
 
   // ── PC 側の API（ニュース・GitHub・Claude Code） ──────────────
   const inFlight = new Set<string>();
+  /** 最後にスマホへ出した、PC から読めなかった理由（同じ理由を何度も出さない） */
+  let lastPcError: string | null = null;
 
   async function load(key: string): Promise<void> {
     if (inFlight.has(key)) return;
@@ -280,11 +307,13 @@ async function main(): Promise<void> {
       const value = await loadKey(api, key, previous?.value);
       state = settlePage(withData(state, key, { status: 'ok', at: Date.now(), value }));
       if (pcStatus) pcStatus.textContent = 'PC: つながっている';
+      lastPcError = null;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorText(error);
       state = withData(state, key, { status: 'error', at: Date.now(), message, value: previous?.value });
       if (pcStatus) pcStatus.textContent = `PC: ${message}`;
-      logOnPhone(`PC から読めない（${key}）: ${message}`);
+      if (message !== lastPcError) logOnPhone(`PC から読めない（${key}）: ${message}`);
+      lastPcError = message;
     } finally {
       inFlight.delete(key);
     }
@@ -298,6 +327,8 @@ async function main(): Promise<void> {
     for (const key of keys) {
       if (shouldLoad(key, state.data[key], now)) void load(key);
     }
+    // PC の行き先がなければ、承認待ちは見張らない（読めないと分かっているので）
+    if (!api.configured) return;
     const sessions = state.data[SESSIONS_KEY];
     if (!keys.includes(SESSIONS_KEY) && (!sessions || (sessions.status !== 'loading' && now - sessions.at >= CLAUDE_WATCH_MS))) {
       void load(SESSIONS_KEY);
@@ -355,11 +386,19 @@ async function main(): Promise<void> {
   async function handle(received: ReceivedInput): Promise<void> {
     logOnPhone(describeInput(received));
     const before = state;
-    const result = reduce(state, received, {
-      now: Date.now(),
-      pageCount: (page) => pageCount(page, before),
-      lineCount: (page) => lineCount(page, before),
-    });
+    let result: ReduceResult;
+    try {
+      result = reduce(state, received, {
+        now: Date.now(),
+        pageCount: (page) => pageCount(page, before),
+        lineCount: (page) => lineCount(page, before),
+      });
+    } catch (error) {
+      // 操作のたびに同じエラーになって止まらないよう、一番上の画面に戻す
+      fail('操作', error);
+      await draw();
+      return;
+    }
     if (result.state.display !== before.display) {
       // 1 画面の量を先に変えてから、読む位置を合わせ直す
       applyLayout(result.state.display.dense);
