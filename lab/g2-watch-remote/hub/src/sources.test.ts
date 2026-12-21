@@ -25,6 +25,7 @@ import { currentFrame, entriesOf, initialState, reduce, tick, VOICE_SEND_GUARD_M
 import { PcApi, PcApiError } from './pc-api';
 import { lineCount, MAX_LINES, pageCount, render } from './render';
 import { requiredKeys, settlePage } from './sources';
+import { alignRight, displayPx, LINE_UNITS } from './text';
 
 const T0 = 1_000_000;
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -482,7 +483,8 @@ describe('Claude Code', () => {
     state = press(state, 'scroll_up').state;
     expect(state.page?.follow).toBe(false);
     state = put(state, sessionKey(ID), { entries: entries(50), live: live() });
-    expect(state.page?.index).toBe(grown - 5);
+    // 前の画面の最後の 1 行を重ねるので、4 行ずつ戻る
+    expect(state.page?.index).toBe(grown - 4);
   });
 
   it('「指示から選ぶ」は新しい順に並び、選ぶとその指示のページから読む', () => {
@@ -492,8 +494,113 @@ describe('Claude Code', () => {
     expect(labels.slice(1, 3)).toEqual(['指示 27', '指示 24']);
     state = choose(state, '指示 3');
     expect(state.page?.anchor).toBeUndefined();
-    // 選んだ指示が、画面の一番上から出る
-    expect(lines(state).slice(1, 3)).toEqual(['【指示】', '指示 3']);
+    // 選んだ指示が、画面の一番上から出る（右に寄せてある）
+    expect(lines(state).slice(1, 3).map((line) => line.trim())).toEqual(['【指示】', '指示 3']);
+  });
+
+  describe('会話の見た目', () => {
+    const talk: Entry[] = [
+      { kind: 'user', text: 'README の誤字を直して', at: null },
+      { kind: 'assistant', text: '直しました。\n\n\n2 か所ありました。', at: null },
+      { kind: 'tool', text: 'Edit README.md', at: null },
+      { kind: 'user', text: '次へ', at: null },
+    ];
+
+    it('指示は右に寄せ、指示と返事の間・段落の間に 1 行空ける', () => {
+      const state = choose(openSession({ entries: talk, live: live({ state: 'idle' }) }), '最初から読む');
+      expect(lines(state).slice(1, 6)).toEqual([alignRight('【指示】'), alignRight('README の誤字を直して'), '', '直しました。', '']);
+      // 右の端がそろう（半角の空白 1 つ分の誤差まで）
+      expect(Math.abs(displayPx(lines(state)[2]) - LINE_UNITS * 10)).toBeLessThanOrEqual(3);
+      expect(lines(press(state, 'tap').state).slice(1, 6)).toEqual(['', '2 か所ありました。', '・Edit README.md', '', alignRight('【指示】')]);
+    });
+
+    it('設定で空行をなくすと、詰めて出す（右寄せは残す）', () => {
+      let state = openSession({ entries: talk, live: live({ state: 'idle' }) });
+      state = choose({ ...state, display: { ...state.display, spacing: false } }, '最初から読む');
+      expect(lines(state).slice(1, 6)).toEqual([
+        alignRight('【指示】'),
+        alignRight('README の誤字を直して'),
+        '直しました。',
+        '2 か所ありました。',
+        '・Edit README.md',
+      ]);
+    });
+
+    it('長い指示は、左を全角 4 字あけて折り返す', () => {
+      const state = choose(openSession({ entries: [{ kind: 'user', text: 'あ'.repeat(20), at: null }], live: live({ state: 'idle' }) }), '最初から読む');
+      expect(lines(state).slice(2, 4)).toEqual([`　　　　${'あ'.repeat(16)}`, `${'　'.repeat(16)}${'あ'.repeat(4)}`]);
+    });
+
+    it('ページを送ると、前の画面の最後の行が、次の画面の一番上に出る', () => {
+      let state = choose(openSession({ entries: entries(30), live: live() }), '最初から読む');
+      const before = lines(state);
+      expect(before[0]).toMatch(/（1\/\d+）$/);
+      state = press(state, 'tap').state;
+      expect(lines(state)[1]).toBe(before[5]);
+      expect(lines(state)[0]).toMatch(/（2\/\d+）$/);
+    });
+
+    it('ページ番号の 1 は一番上だけ。最新から戻って、区切りの途中にいるときは 2 以上にする', () => {
+      let state = choose(openSession({ entries: entries(30), live: live() }), '最新を読む');
+      const count = Number(/\/(\d+)）$/.exec(lines(state)[0])?.[1]);
+      expect(lines(state)[0]).toMatch(new RegExp(`（${count}/${count}）$`));
+      // 最後のページは、区切り（4 行ずつ）の途中から始まる
+      expect((state.page?.index ?? 0) % 4).not.toBe(0);
+      while ((state.page?.index ?? 0) > 4) {
+        state = press(state, 'scroll_up').state;
+        expect(lines(state)[0]).not.toMatch(/（1\/\d+）$/);
+        expect(lines(state)[0]).not.toMatch(new RegExp(`（${count}/${count}）$`));
+      }
+      state = press(state, 'scroll_up').state;
+      expect(state.page?.index).toBe(0);
+      expect(lines(state)[0]).toMatch(/（1\/\d+）$/);
+    });
+  });
+
+  describe('いつものセッションを Even Terminal で開き直す', () => {
+    const readOnly = () => live({ managed: false, state: 'idle' });
+
+    it('読むだけのセッションには「Even Terminal で開き直す」があり、確かめてから PC に頼む', () => {
+      let state = openSession({ entries: entries(3), live: readOnly() });
+      state = choose(state, 'Even Terminal で開き直す');
+      expect(lines(state)[1]).toBe('PC の新しい窓で Even Terminal の下に');
+      const result = press(run(['scroll_down'], state), 'tap');
+      expect(result.action).toEqual({ type: 'reopen', sessionId: ID });
+    });
+
+    it('Even Terminal で動いているセッション・Even Terminal がないときは出さない', () => {
+      const has = (state: AppState) => entriesOf(state).some((entry) => 'label' in entry && entry.label.includes('開き直す'));
+      expect(has(openSession({ entries: entries(3), live: live({ state: 'idle' }) }))).toBe(false);
+      expect(has(openSession({ entries: entries(3), live: live({ connected: false, managed: false, state: 'idle' }) }))).toBe(false);
+    });
+
+    it('話した指示の画面でも、見ていたセッションが読むだけなら開き直せる。開き直すと「送る」に変わる', () => {
+      let state = openSession({ entries: entries(3), live: readOnly() });
+      state = put(state, SESSIONS_KEY, list(readOnly()));
+      state = withVoice(state, '続けて', T0);
+      const labels = () => entriesOf(state).map((entry) => ('label' in entry ? entry.label : entry.kind));
+      expect(labels()).toEqual(['← 戻る', '開き直す: inv', '送り先を選ぶ', '全文を読む']);
+      const result = press(state, 'tap', T0 + VOICE_SEND_GUARD_MS);
+      expect(result.action).toEqual({ type: 'reopen', sessionId: ID });
+      // 画面はそのまま（開き直したら、ここで送る）
+      expect(currentFrame(result.state).menu.source).toBe('voice');
+      state = put(result.state, SESSIONS_KEY, list(live({ state: 'idle' })));
+      expect(labels()).toEqual(['← 戻る', '送る: inv', 'ほかのセッションに送る', '全文を読む']);
+    });
+
+    it('見ていたセッションが読むだけなら、送れるセッションがほかに 1 つあっても、そちらへは回さない', () => {
+      const OTHER = '33333333-3333-4333-8333-333333333333';
+      let state = openSession({ entries: entries(3), live: readOnly() });
+      const both: SessionList = {
+        evenTerminal: 'connected',
+        sessions: [
+          { id: ID, project: 'inv', title: 'テストを足す', updatedAt: T0, sizeBytes: 1, live: readOnly() },
+          { id: OTHER, project: 'other', title: '別の作業', updatedAt: T0, sizeBytes: 1, live: live({ state: 'idle' }) },
+        ],
+      };
+      state = withVoice(put(state, SESSIONS_KEY, both), '続けて', T0);
+      expect(entriesOf(state).map((entry) => ('label' in entry ? entry.label : entry.kind))).toEqual(['← 戻る', '開き直す: inv', '送り先を選ぶ', '全文を読む']);
+    });
   });
 
   it('作業中なら「中断する」があり、確かめてから PC に頼む', () => {

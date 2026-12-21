@@ -16,6 +16,7 @@ import {
 } from './menu';
 import type { BridgeNote } from './notifications';
 import { MAX_LINES, pageCount, render } from './render';
+import { applyLayout } from './text';
 
 const T0 = 1_000_000;
 
@@ -246,7 +247,31 @@ describe('表示', () => {
   it('設定には、いまの値が出る', () => {
     const lines = render(open(SETTINGS_MENU), { bridge: 'offline' }).split('\n');
     expect(lines[0]).toBe('設定　ブリッジ なし　自動');
-    expect(lines.slice(1, 4)).toEqual(['> ← 戻る', '  自動送り: オン', '  自動送りの速さ: 1.5 秒']);
+    expect(lines.slice(1, 6)).toEqual(['> ← 戻る', '  自動送り: オン', '  自動送りの速さ: 1.5 秒', '  会話の空行: あり', '  1 画面の量: ふつう']);
+  });
+
+  it('会話の空行と 1 画面の量は、決定で切り替わる', () => {
+    const settings = open(SETTINGS_MENU);
+    const spacing = run(['scroll_down', 'scroll_down', 'scroll_down', 'tap'], 'watch', settings);
+    expect(spacing.display).toEqual({ spacing: false, dense: false });
+    const dense = run(['scroll_down', 'tap'], 'watch', spacing);
+    expect(dense.display).toEqual({ spacing: false, dense: true });
+    expect(render(dense, { bridge: 'offline' }).split('\n').slice(4, 6)).toEqual(['  会話の空行: なし', '> 1 画面の量: 多め（試し）']);
+  });
+
+  it('1 画面の量が多めでも、9 行に収める', () => {
+    applyLayout(true);
+    try {
+      const base = run(Array(LOG_SIZE).fill('scroll_down'));
+      for (const screen of [base, open(CHECK_MENU, base), open(SETTINGS_MENU, base), { ...base, page: { id: 'howto' as const, index: 0 } }]) {
+        const lines = render(screen, { bridge: 'connecting' }).split('\n');
+        expect(lines.length).toBeLessThanOrEqual(9);
+      }
+      // メニューの項目は 7 つまで出る
+      expect(render(base, { bridge: 'connecting' }).split('\n').filter((line) => /^[ >] /.test(line))).toHaveLength(7);
+    } finally {
+      applyLayout(false);
+    }
   });
 
   it('どの画面も 7 行に収める（はみ出すとスワイプが毎回届かなくなる）', () => {
