@@ -141,6 +141,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   E2E でやるか・メールの 3 つの確かめ方・受信箱の選び方・確認コードの通し方・初期設定の状態の作り方・パスワードの変更と退会・使い捨てのユーザー・落とし穴
 - [cognito-email-link-e2e.md](design/cognito-email-link-e2e.md): Cognito のメールのリンクを E2E で読む。
   登録のメールを読む 16 の案（カスタム送信者と VPC の Mailpit・SES の受信と読み取り API・受信箱のサービス・ローカルの代わり・メールを通さない）の比較・URL の取り出し方・パスキーにしたとき・段階
+  SMS の認証コード（CustomSMSSender で Mailpit へ回す案・予約された電話番号・シミュレーターの番号・ほかのサービスのテスト用の番号）
 - [memory-token-e2e.md](design/memory-token-e2e.md): トークンをメモリに置く SPA の E2E（Cognito のメール＋パスワード・Playwright・GitLab CI）。
   フィクスチャでのログイン・使い捨てのユーザー・宛先・確認後のトリガー・CI の権限・トレース・増えたときの順番・パスキー
 - [test-state-and-cleanup.md](design/test-state-and-cleanup.md): E2E の状態づくりと後片付け。
