@@ -152,6 +152,7 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [debate/round-04.md](eeg-wearable/debate/round-04.md): 討論: ラウンド 4（在宅を前提に、声・待ち窓への移動・体の負担を見直す）
 - [debate/round-05.md](eeg-wearable/debate/round-05.md): 討論: ラウンド 5（元の動機に立ち返る・自作を毎日使う形に・G2 の画面）
 - [debate/round-06.md](eeg-wearable/debate/round-06.md): 討論: ラウンド 6（訂正を受けて目的を組み直す・眼電位の目配せと誤りの気づき）
+- [debate/round-07.md](eeg-wearable/debate/round-07.md): 討論: ラウンド 7（自作でしかできない操作は残るか・G2 の頭の動きと眼電位・時機）
 - [design/build-options.md](eeg-wearable/design/build-options.md): 考察: 作り方の選択肢と費用（方式・機材・電極の置き方・本人専用の学習）
 - [design/roadmap.md](eeg-wearable/design/roadmap.md): 考察: キー入力までの道のり（7 つの段階・較正・予測変換・G2 での確かめ方）
 - [design/safety.md](eeg-wearable/design/safety.md): 考察: 安全面（電源と絶縁・点滅・電池・電極と肌・帽子）
