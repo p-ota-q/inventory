@@ -20,6 +20,7 @@
 | 安全と最速が要る基盤 | Rust | [処理速度](../notes/languages-and-frameworks/facts/performance.md) |
 | データや AI | Python（速い所は Rust・C++） | [現場ごとの言語](../notes/languages-and-frameworks/facts/domains.md) |
 | 業務システム | Java か C# | [現場ごとの言語](../notes/languages-and-frameworks/facts/domains.md) |
+| Android のアプリ | Kotlin | [見通し](../notes/languages-and-frameworks/design/outlook.md) |
 
 ## 数字と動きを確かめる
 
