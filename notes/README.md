@@ -95,7 +95,6 @@ notes/
 - [models-openai-gpt.md](coding-ai/models-openai-gpt.md): OpenAI GPT モデル比較（GPT-6 世代の Astra / Sol / Terra / Luna）
 - [models-google-gemini.md](coding-ai/models-google-gemini.md): Google Gemini モデル比較（Gemini 4 世代と 3.8 Flash）
 - [ai-coding-tools-comparison.md](coding-ai/ai-coding-tools-comparison.md): AI コーディングツール比較（Copilot / Grok Build（旧 Cursor） / Claude Code / Antigravity）
-- [claude-code-meeting-questions.md](coding-ai/claude-code-meeting-questions.md): Claude Code 導入検討 — AWS営業打ち合わせ質問集
 - [github-copilot-harness.md](coding-ai/github-copilot-harness.md): VS Code の Copilot ハーネス調査（Local と Copilot の違い・組み込み GitHub MCP・セキュリティ）
 
 ### cross-tool-knowledge/ — ツールをまたいだ情報の見つけやすさ
