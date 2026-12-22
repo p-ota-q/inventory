@@ -1,5 +1,9 @@
 # 事実: Figma と Confluence から読む手段
 
+> - **結論**: Figma と Confluence は公式の MCP で読め、CI では REST API やサービスアカウントを使う。
+> - **読むとき**: エージェントから Figma や Confluence を読む手段と、回数の上限を確かめるとき。
+> - **判断ガイド**: [デザインと上流工程](../../../guides/design.md)
+
 > **事実のまとめ**。
 > 機能ごとのまとめを作るエージェントが、デザイン・仕様・設計を読むときに使える公式の手段を並べる。
 > [シナリオの材料](../../testing/facts/scenario-sources.md)と[横断検索と AI](../../cross-tool-knowledge/facts/search-and-ai.md)に書いたことは繰り返さず、確かめ直した点と足りなかった点だけを書く。

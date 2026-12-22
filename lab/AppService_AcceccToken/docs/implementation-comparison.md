@@ -1,5 +1,9 @@
 # アクセストークン取り扱い方法の比較検討
 
+> - **結論**: 9 方式の比較で、本番は nginx のリバースプロキシ、開発の初期は Ref か SessionStorage を勧める。
+> - **読むとき**: Easy Auth ＋ API Management で、トークンの扱い方を候補から選ぶとき。
+> - **判断ガイド**: [認証・ログイン](../../../guides/auth.md)
+
 ## 概要
 
 Azure AppService の Easy Auth (`/.auth/me`) から取得したアクセストークンを、API Management で保護されたバックエンドAPIを呼び出す際にどのように扱うかを比較検討します。

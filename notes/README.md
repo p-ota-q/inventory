@@ -7,6 +7,8 @@
 > ブラウザやスマホで読むなら、検索と目次のある [ドキュメントサイト](https://p-ota-q.github.io/inventory/docs/) が便利です（push すると自動で更新されます）。
 <!-- /github-only -->
 
+どの文書を読めばよいか迷ったら、[判断ガイド](../guides/README.md) から探せる。
+
 ## 書き方
 
 スマホでも読みやすく書くための目安は、[notes の書き方](writing-guide.md) にまとめている。

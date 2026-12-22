@@ -1,5 +1,9 @@
 # 認証・認可のある E2E テスト
 
+> - **結論**: 方法は状態の使い回し・トークンの取得・偽の IdP・テスト用のテナントの 4 つ。
+> - **読むとき**: Cognito・Entra ID・Easy Auth・ALB の E2E で、公式の方法と制約を確かめるとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 Cognito・Entra ID・Easy Auth・ALB
 
 > **事実のまとめ**。

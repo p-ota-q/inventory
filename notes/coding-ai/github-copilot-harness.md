@@ -1,5 +1,9 @@
 # VS Code の Copilot ハーネス調査
 
+> - **結論**: 既定は Local から Copilot のハーネスへ移りつつあり、Local は 2027 年 2 月に削除の予定。
+> - **読むとき**: VS Code の Copilot の動きが変わったときや、GitHub MCP の既定の接続を見直すとき。
+> - **判断ガイド**: [AI ツール](../../guides/ai.md)
+
 対象は GitHub Copilot の Local ハーネスと Copilot ハーネス。
 
 調査日: 2026-10-20 ／ 対象: VS Code 1.142（2026-10-14 リリース）時点

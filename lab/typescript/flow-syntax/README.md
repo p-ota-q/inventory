@@ -1,5 +1,9 @@
 # flow-syntax（流れの書き方の共通部品）
 
+> - **結論**: 流れの文字を読み書きする関数を、2 つの道具のために 1 か所にまとめた部品。
+> - **読むとき**: Flow Sketch や flow-proto の、書き方を読む部分を直すとき。
+> - **判断ガイド**: [デザインと上流工程](../../../guides/design.md)
+
 画面の流れの文字を読み書きする関数を 1 か所に置いたもの。
 [Flow Sketch](../figma-flow-sketch/README.md)（Figma のプラグイン）と [flow-proto](../flow-proto/README.md)（1 ファイルのプロトタイプ）の両方が、これを使う。
 

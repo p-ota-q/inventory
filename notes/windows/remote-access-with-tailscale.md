@@ -1,5 +1,9 @@
 # 据え置き PC にスマホ・ノート PC からリモート接続する
 
+> - **結論**: 端末どうしは Tailscale、画面は RDP、Claude のセッションは Remote Control でつなぐ。
+> - **読むとき**: 据え置きの Windows PC を、スマホやノート PC から外でも使いたいとき。
+> - **判断ガイド**: [PC・デバイス](../../guides/devices.md)
+
 Tailscale + RDP + Remote Control
 
 ## 概要

@@ -5,6 +5,7 @@
   "repo": "p-ota-q/inventory",
   "branch": "main",
   "sections": [
+    { "path": "guides", "title": "判断ガイド" },
     { "path": "notes", "title": "技術メモ" },
     { "path": "articles", "title": "記事" },
     { "path": "lab", "title": "技術検証" },

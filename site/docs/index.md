@@ -8,6 +8,13 @@
 技術メモ・記事・検証の記録を、やりたいことや分野から探すためのページです。
 言葉で探すときは、画面の上の検索（スマホでは右上の虫眼鏡）を使ってください。
 
+## 状況から選ぶ
+
+「こういうときは、この案・この文書」を、分野ごとに 1 枚の表にまとめています。
+どれを読めばよいか迷ったら、[判断ガイド](../../guides/README.md)から始めてください。
+
+[認証](../../guides/auth.md)・[セキュリティ](../../guides/security.md)・[クラウド](../../guides/cloud.md)・[テスト](../../guides/testing.md)・[デザイン](../../guides/design.md)・[AI ツール](../../guides/ai.md)・[情報の共有](../../guides/knowledge.md)・[言語](../../guides/languages.md)・[PC・デバイス](../../guides/devices.md)・[アプリと記事](../../guides/works.md)
+
 ## やりたいことから探す
 
 ### SPA にログインを付けたい

@@ -1,5 +1,9 @@
 # G2 Watch リモコン（技術検証）
 
+> - **結論**: Watch・スマホの中継・G2 のアプリをつなぎ、Watch の操作で G2 の自作アプリを動かせた。
+> - **読むとき**: Pixel Watch から Even Realities G2 を操作する仕組みを、動かす・直すとき。
+> - **判断ガイド**: [PC・デバイス](../../guides/devices.md)
+
 Even Realities G2 の自作 Hub アプリを、Pixel Watch から操作するための最小構成。
 R1 リングと同じ 5 種類の操作（タップ・ダブルタップ・上下スワイプ・長押し）を、Watch から送る。
 

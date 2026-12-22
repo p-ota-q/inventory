@@ -1,5 +1,9 @@
 # recipe-book（Android）
 
+> - **結論**: サーバーも AI の API も使わず、レシピの中身は版ごとに丸ごと端末に持つ。
+> - **読むとき**: レシピ帳の Android 版を動かすときや、構成と決めたことを確かめるとき。
+> - **判断ガイド**: [アプリと記事](../../../guides/works.md)
+
 育てるレシピ帳（仮称 recipe-book）の Android 版です。
 Kotlin + Jetpack Compose + SQLite（SQLDelight）で、サーバーを持たず、端末の中だけで動きます。
 構成と開発環境は training-log と同じです。

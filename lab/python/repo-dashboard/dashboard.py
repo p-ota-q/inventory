@@ -146,11 +146,18 @@ def git(*args: str) -> str:
     ).stdout
 
 
+# 冒頭の案内（「> - **結論**: …」と、その続きの「>   …」）と空行のほかに、変わった行があるコミットだけに当たる。
+# 案内を足しただけで、文書が新しくなったと数えないため。site/docs/build.py にも同じものがある
+BODY_CHANGED = r"^([^>]|>$|>[^ ]|> [^- ]|> -[^ ]|> - [^*])"
+
+
 def last_commit_dates(paths: list[str]) -> dict[str, date]:
-    """ファイルごとの最後のコミットの日。履歴が浅いと古い日が欠ける（そのときは None 扱い）。"""
+    """ファイルごとの、本文が最後に変わったコミットの日。履歴が浅いと古い日が欠ける（そのときは None 扱い）。"""
     if not paths:
         return {}
-    out = git("log", "--format=%x1e%cs", "--name-only", "--no-renames", "--", *paths)
+    log = ("log", "--format=%x1e%cs", "--name-only", "--no-renames")
+    # 後ろに足した 2 回目は、本文が変わったコミットが見つからない文書（空のファイルなど）のため
+    out = git(*log, "-G", BODY_CHANGED, "--", *paths) + git(*log, "--", *paths)
     dates: dict[str, date] = {}
     for record in out.split("\x1e"):
         lines = [line for line in record.split("\n") if line]

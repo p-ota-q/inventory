@@ -1,5 +1,10 @@
 # 人気の指標
 
+> - **結論**: TIOBE は Python、Stack Overflow は JavaScript、GitHub は TypeScript が 1 位。
+>   1 つの指標で決めない。
+> - **読むとき**: 言語の人気の数字と、指標ごとの測り方の違いを確かめるとき。
+> - **判断ガイド**: [言語とフレームワーク](../../../guides/languages.md)
+
 > **事実のまとめ**。
 > 言語の人気を測る主な指標（TIOBE・Stack Overflow・GitHub Octoverse・State of JS・paiza）の 2026 年の結果を並べる。
 > 調べた日: 2026-12-19（数字と出典を 2026-12-21 に見直した）

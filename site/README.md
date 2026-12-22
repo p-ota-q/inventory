@@ -21,7 +21,7 @@ GitHub Pages（`https://p-ota-q.github.io/inventory/`）に配信するサイト
 |---|---|---|
 | `main` に push | `pages.yml` | サイト全体を組み立てて配信する。どのフォルダの変更でも必ず組み立て直すので、対象のフォルダを書き足す作業はない |
 | 毎朝 6 時（日本時間） | `pages.yml` | 組み立て直して配信する。リポジトリの様子（`/status/`）の課題と PR を新しくするため |
-| どのブランチでも push | `docs-check.yml` | 組み立てのテストと、文書のリンク切れ（ファイル・見出し）の検査、`notes/`・`lab/`・`learning/`・`apps/` の書き方の検査。壊れていれば失敗にする（配信は止めない） |
+| どのブランチでも push | `docs-check.yml` | 組み立てのテストと、文書のリンク切れ（ファイル・見出し）の検査、`guides/`・`notes/`・`lab/`・`learning/`・`apps/` の書き方の検査、判断ガイド（`guides/`）へのリンクと冒頭の案内の検査。壊れていれば失敗にする（配信は止めない） |
 | 月に 1 回 | Dependabot（`.github/dependabot.yml`） | `docs/` の npm パッケージを上げる PR を作る。docs-check が通れば取り込んでよい |
 
 ## ページを追加する
@@ -53,7 +53,7 @@ GitHub Pages（`https://p-ota-q.github.io/inventory/`）に配信するサイト
 
 ## ドキュメントサイト（`docs/`）
 
-`notes/`・`articles/`・`lab/`・`apps/`・`learning/` の Markdown を、スマホでも読みやすいサイトにします。
+`guides/`・`notes/`・`articles/`・`lab/`・`apps/`・`learning/` の Markdown を、スマホでも読みやすいサイトにします。
 文書は GitHub で読むときと同じ書き方（CommonMark ＋ GFM）のまま使い、元のファイルは書き換えません。
 ただし段落の中の改行は、サイトではそのまま改行にします（GitHub では空白になる）。1 文 1 行で書いた文書が、スマホで長い塊にならないようにするためです。
 字間・行間・リストの字下げ・表の横スクロールなど、スマホで読むための見た目は `docs/src/custom.css` にまとめています。
@@ -65,12 +65,13 @@ GitHub Pages（`https://p-ota-q.github.io/inventory/`）に配信するサイト
 | `docs/index.md` | トップページの元。「やりたいことから探す」は手で書く。`<!-- auto:recent -->`・`<!-- auto:sections -->` の所に一覧が自動で入る |
 | `docs/build.py` | 組み立てる（下の流れ）。`docs/test_build.py` がそのテスト |
 | `docs/style_check.py` | 文書が書き方の目安（`notes/writing-guide.md`）から外れている所を挙げる。`--strict` のとき（CI）は、外れていれば失敗にする（コードの行の長さは数えるだけ）。`docs/test_style_check.py` がそのテスト |
+| `docs/guide_check.py` | 載せる文書が、どれかの判断ガイド（`guides/`）からリンクされ、冒頭に「結論・読むとき・判断ガイド」があるかを調べる。`docs/test_guide_check.py` がそのテスト |
 | `docs/astro.config.mjs` ほか | Starlight の設定・図（Mermaid）の描画・見た目・検索の日本語の文言 |
 | `docs/package.json`・`package-lock.json` | 使うパッケージの版を固定する |
 
 `build.py` がすること（どれも手でやる必要はない）:
 
-- 文書の最初の見出し（`#`）をタイトルに、Git の履歴を最終更新日に、GitHub の編集画面を「ページを編集」のリンクにする
+- 文書の最初の見出し（`#`）をタイトルに、Git の履歴を最終更新日（冒頭の案内だけを直したコミットは数えない）に、GitHub の編集画面を「ページを編集」のリンクにする
 - リンクをサイトの URL に直す。見出しへのリンク（`#…`）は GitHub と同じ ID なのでそのまま動く。Markdown 以外のファイルやフォルダへのリンクは GitHub に向け、画像はサイトにコピーする
 - README のないフォルダには、中の文書の一覧ページを作る。フォルダの呼び名は、親の README の「`### aws/ — AWS での実装`」のような見出しから取る
 - サイドバー・トップの「最近の更新」「分野から探す」を作る

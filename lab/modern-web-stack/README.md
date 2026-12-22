@@ -1,5 +1,9 @@
 # Taskboard（いまの理想の構成で作った試しのアプリ）
 
+> - **結論**: React・Hono の BFF・Go の API で作った見本で、`docker compose up` だけで IdP と DB まで動く。
+> - **読むとき**: BFF 構成の Web アプリを、動くコードと設計の説明で見たいとき。
+> - **判断ガイド**: [クラウドと設計](../../guides/cloud.md)
+
 React の画面・TypeScript（Hono）の BFF・Go の API で作った、小さなタスクボード。
 `docker compose up` だけで、IdP（Keycloak）・PostgreSQL・Valkey まで含めて手元で動く。
 
