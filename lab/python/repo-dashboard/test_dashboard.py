@@ -6,6 +6,7 @@ python3 -m unittest discover -s lab/python/repo-dashboard -p 'test_*.py'
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -112,6 +113,19 @@ class GitDatesTest(unittest.TestCase):
                 self.assertIn("notes/生成AI.md", d.added_dates(paths, date(2026, 12, 5)))
             finally:
                 d.REPO_ROOT = original
+
+
+class BodyChangedTest(unittest.TestCase):
+    def test_intro_lines_are_not_counted(self) -> None:
+        for line in ("> - **結論**: 使う。", ">   続き。", ""):
+            self.assertIsNone(re.search(d.BODY_CHANGED, line), line)
+        for line in ("本文", "> 引用", "> - 引用の中の項目", ">"):
+            self.assertIsNotNone(re.search(d.BODY_CHANGED, line), line)
+
+    def test_same_as_docs_site(self) -> None:
+        """ドキュメントサイトと同じ数え方をする。"""
+        build = (d.REPO_ROOT / "site" / "docs" / "build.py").read_text(encoding="utf-8")
+        self.assertIn(f"BODY_CHANGED = r'{d.BODY_CHANGED}'", build)
 
 
 class DocsUrlTest(unittest.TestCase):

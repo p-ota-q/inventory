@@ -1,11 +1,13 @@
 name: docs-check
 
 # どのブランチでも push のたびに、サイト全体（ドキュメントサイトを含む）を組み立てて、次を確かめる。
-#   - 組み立てのスクリプトのテスト（site/docs/test_build.py・lab/python/repo-dashboard/test_dashboard.py）と、
+#   - 組み立てのスクリプトのテスト（site/docs/test_*.py・lab/python/repo-dashboard/test_dashboard.py）と、
 #     自律作業のスキルの公開前の点検（.claude/skills/autonomous-work/test_check_public.py）
 #   - 文書のリンク切れ（ファイル・見出し）。GitHub で見てもサイトで見ても壊れるものを失敗にする
 #   - notes/・lab/・learning/・apps/ が書き方の目安（notes/writing-guide.md）から外れていないか。外れていれば失敗にする（コードの行の長さは数えるだけ）
-#     articles/ は投稿先の書き方に従うので調べない。サイトに載せないファイル（docs.json の exclude）も調べない
+#     guides/（判断ガイド）も同じ。articles/ は投稿先の書き方に従うので調べない。サイトに載せないファイル（docs.json の exclude）も調べない
+#   - サイトに載る文書が、どれかの判断ガイド（guides/）からリンクされ、冒頭に「結論・読むとき・判断ガイド」の案内があるか
+#     （site/docs/guide_check.py。新しい文書を足す PR で、ガイドへのリンクの足し忘れを見つけるため）
 # 配信は pages.yml がする。ここは確かめるだけで、何も書き換えない。
 
 on:
@@ -46,4 +48,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: 書き方の目安から外れている所を調べる
-        run: python3 site/docs/style_check.py --summary --strict notes lab learning apps
+        run: python3 site/docs/style_check.py --summary --strict guides notes lab learning apps
+      - name: 判断ガイドへのリンクと、文書の冒頭の案内を調べる
+        run: python3 site/docs/guide_check.py
