@@ -57,6 +57,7 @@
 - [debate/round-02.md](debate/round-02.md): ラウンド 2（目的を先に決める・手首の筋電・声・作って学ぶ）
 - [debate/round-03.md](debate/round-03.md): ラウンド 3（記録・評価・部品表・承認・日本語の声）
 - [debate/round-04.md](debate/round-04.md): ラウンド 4（在宅を前提に、声・待ち窓への移動・体の負担を見直す）
+- [debate/round-05.md](debate/round-05.md): ラウンド 5（元の動機に立ち返る・自作を毎日使う形に・G2 の画面）
 
 考察（見直し前のキー入力の案）:
 
