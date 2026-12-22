@@ -1,5 +1,9 @@
 # GitHub Copilot 対応 AI モデル一覧
 
+> - **結論**: Copilot はトークンの単価で課金されるので、軽い作業は軽量、難しい作業だけ高性能のモデルにする。
+> - **読むとき**: GitHub Copilot で選べるモデルの単価を、会社をまたいで比べるとき。
+> - **判断ガイド**: [AI ツール](../../guides/ai.md)
+
 > 最終更新: 2026年12月11日（2026年4月14日の版を、公式ドキュメントで確かめ直した）  
 > 公式ドキュメント: [GitHub Copilot の対応モデル](https://docs.github.com/en/copilot/reference/ai-models/supported-models) ／ [モデルと料金](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 

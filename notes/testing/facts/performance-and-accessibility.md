@@ -1,5 +1,9 @@
 # 性能とアクセシビリティのテスト
 
+> - **結論**: 自動の検査で見つかるアクセシビリティの問題は、ベンダーの調査で件数の約 57%。
+> - **読むとき**: k6・Lighthouse CI・axe と、Core Web Vitals や WCAG の基準を確かめるとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 > **事実のまとめ**。
 > 非機能のうち、自動で確かめやすく、CI に入れやすい「性能（負荷と画面の速さ）」と「アクセシビリティ」の基準と道具を並べる。
 > 使い方の考察は [design/nonfunctional-tests.md](../design/nonfunctional-tests.md) に分ける。

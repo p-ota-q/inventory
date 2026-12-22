@@ -1,5 +1,9 @@
 # AppService Easy Auth デモアプリ
 
+> - **結論**: SessionStorage・Ref・毎回取得の 3 方式を、画面で切り替えて比べられるデモアプリ。
+> - **読むとき**: デモを手元で動かすときや、App Service に置くとき。
+> - **判断ガイド**: [認証・ログイン](../../../guides/auth.md)
+
 Azure AppService の Easy Auth を使ったアクセストークン管理の検証用 Vue3 + Vite アプリです。
 
 ## 特徴

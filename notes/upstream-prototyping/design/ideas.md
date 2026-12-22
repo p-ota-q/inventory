@@ -1,5 +1,9 @@
 # 考察: デザインから動くプロトタイプへ — できることの案
 
+> - **結論**: デザイナーが描くのは変える部分だけにし、本物の部品で組んで、会議で決めたことを仕様に残す。
+> - **読むとき**: プロトタイプの作り方・渡し方・見せ方の案を、50 個の中から探すとき。
+> - **判断ガイド**: [デザインと上流工程](../../../guides/design.md)
+
 > **考察**（筆者の案を含む）。
 > 根拠の事実は [facts/company-cases.md](../facts/company-cases.md) と [facts/tools-and-context.md](../facts/tools-and-context.md)。
 > 使える道具と共有のルールごとにどの案を使うかは [by-environment.md](by-environment.md)、会社の型ごとの組み合わせは [choosing-by-company.md](choosing-by-company.md) に分ける。

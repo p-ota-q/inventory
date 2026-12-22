@@ -1,5 +1,9 @@
 # Google Gemini モデル比較
 
+> - **結論**: Gemini 4 世代が現行で、Copilot でも 3.8 Flash と 4 世代を選べる（2026-12-11 の時点）。
+> - **読むとき**: Gemini のモデルの名前と、Copilot や API で使えるものを確かめるとき。
+> - **判断ガイド**: [AI ツール](../../guides/ai.md)
+
 > 最終更新: 2026年12月11日（2026年4月14日の版を、公式ドキュメントで確かめ直した）  
 > 公式ドキュメント: [Gemini API のモデル一覧](https://ai.google.dev/gemini-api/docs/models)
 

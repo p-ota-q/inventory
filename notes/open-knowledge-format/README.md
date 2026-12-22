@@ -1,5 +1,10 @@
 # Open Knowledge Format（OKF）
 
+> - **結論**: AI と人の両方が読む知識の書き方の約束で、まだ v0.x。
+>   全面的な移行はせず、軽く試すにとどめる。
+> - **読むとき**: Open Knowledge Format が何かと、使うべきかを短く知りたいとき。
+> - **判断ガイド**: [情報の整理と共有](../../guides/knowledge.md)
+
 Google Cloud 発の、AI エージェントと人の両方が読むための「知識の書き方の約束」を調べたもの。
 この inventory の `notes/` に取り入れるべきか、メリットとデメリットも考えた。
 事実（`facts/`）と考察（`design/`）を分けている。

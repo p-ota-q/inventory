@@ -1,5 +1,9 @@
 # 事実: Figma の製品
 
+> - **結論**: プロトタイプに関係が深いのは、Figma Design・Make・code layers・Sites の 4 つ。
+> - **読むとき**: Figma の製品が多くて、どれが何をするものか知りたいとき。
+> - **判断ガイド**: [デザインと上流工程](../../../guides/design.md)
+
 Design・FigJam・Make など
 
 > **事実のまとめ**。

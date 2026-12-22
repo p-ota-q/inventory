@@ -1,5 +1,9 @@
 # Anthropic Claude モデル比較
 
+> - **結論**: 難しい作業は Fable、長い自律作業は Opus、日常は Sonnet、大量の処理は Haiku（2026-12-11 の時点）。
+> - **読むとき**: Claude のどのモデルを使うかを、単価と用途で選ぶとき。
+> - **判断ガイド**: [AI ツール](../../guides/ai.md)
+
 > 最終更新: 2026年12月11日（2026年4月14日の版を、公式ドキュメントで確かめ直した）  
 > 公式ドキュメント: [Claude のモデル概要](https://platform.claude.com/docs/en/docs/about-claude/models)
 

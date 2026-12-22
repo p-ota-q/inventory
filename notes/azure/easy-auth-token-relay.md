@@ -1,5 +1,9 @@
 # Easy Auth と nginx でトークンを中継する
 
+> - **結論**: nginx で `/api` を中継してトークンを JS に渡さず、Front Door の WAF で `/.auth/me` も遮断する。
+> - **読むとき**: App Service の Easy Auth でログインした SPA から、保護された API を呼ぶとき。
+> - **判断ガイド**: [認証・ログイン](../../guides/auth.md)
+
 対象は App Service の Easy Auth。
 
 ## 概要

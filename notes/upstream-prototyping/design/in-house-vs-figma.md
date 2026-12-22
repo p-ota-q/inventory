@@ -1,5 +1,9 @@
 # 考察: Figma か、自作の道具か
 
+> - **結論**: いきなり専用の環境を作らず、Figma からテンプレートのリポジトリへ、1 段ずつ進む。
+> - **読むとき**: Figma で続けるか、自作のプロトタイプの道具を持つか迷うとき。
+> - **判断ガイド**: [デザインと上流工程](../../../guides/design.md)
+
 > **考察**（筆者の案を含む）。
 > Figma で作るか、自作のプロトタイプの道具を持つか。
 > 根拠の事実は [facts/in-house-tools.md](../facts/in-house-tools.md)（Reddit・Zalando・GOV.UK Prototype Kit・Make kit）と [figma/](../../figma/)。
