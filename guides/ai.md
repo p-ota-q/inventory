@@ -23,7 +23,6 @@ AI コーディングツール・モデル・Gemini アプリの設定を、状�
 | 状況・条件 | 案 | 文書 |
 |---|---|---|
 | Copilot の動きが変わった | 新しいハーネスの違いを見る | [Copilot のハーネス](../notes/coding-ai/github-copilot-harness.md) |
-| 組織に入れる前に確かめる | 契約・データ・運用の質問を使う | [導入前の質問](../notes/coding-ai/claude-code-meeting-questions.md) |
 | 更新の PR がたまる | 調査と修正を AI に、承認は人に | [Dependabot の自動化](../notes/ai-use-cases/生成AIユースケース.md) |
 | AI にテストを書かせる | 期待値は人が決めて守る | [テストのガイド](testing.md) |
 | AI の権限が心配 | 道具と権限を先に絞る | [セキュリティのガイド](security.md) |
@@ -49,7 +48,6 @@ AI コーディングツール・モデル・Gemini アプリの設定を、状�
 ### coding-ai
 
 - [AIコーディングツール比較](../notes/coding-ai/ai-coding-tools-comparison.md)
-- [Claude Code — AWS営業への質問リスト](../notes/coding-ai/claude-code-meeting-questions.md)
 - [VS Code の Copilot ハーネス調査](../notes/coding-ai/github-copilot-harness.md)
 - [Anthropic Claude モデル比較](../notes/coding-ai/models-anthropic-claude.md)
 - [Google Gemini モデル比較](../notes/coding-ai/models-google-gemini.md)
