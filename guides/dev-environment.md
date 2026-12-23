@@ -20,6 +20,7 @@
 | PC の性能が足りない | Codespaces か Coder | [クラウド型と DevPod](../notes/dev-environments/facts/cloud-and-devpod.md) |
 | DevPod を使ってよいか | 新しくは選ばない | [DevPod の現状](../notes/dev-environments/facts/cloud-and-devpod.md#4-devpod-の現状) |
 | 社内の確認の材料が要る | 権限・通信・テレメトリの表 | [セキュリティとネットワーク](../notes/dev-environments/facts/security-and-network.md) |
+| AI をコンテナの中で動かす | 通信先を絞ったプロキシを置く | [コンテナと通信の制限](../notes/ai-agent-permissions/design/recommended-setup.md#5-コンテナと通信の制限) |
 | 候補を並べて比べたい | 5 つの表で見る | [観点ごとの比較](../notes/dev-environments/design/comparison.md) |
 
 ## 詳細ページ
