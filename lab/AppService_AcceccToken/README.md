@@ -24,6 +24,9 @@ Azure AppService For Container の Easy Auth を使った Vue3 アプリで、�
 4. **SessionStorage 管理** - SessionStorage でアクセストークンを管理
 5. **HttpOnly Cookie** - HttpOnly Cookie でアクセストークンを管理
 
+動くコードがあるのは 2〜4 です。
+1 と 5 は [比較ドキュメント](./docs/implementation-comparison.md) での検討だけです。
+
 ## 技術スタック
 
 - **Vue**: Vue 3
@@ -37,25 +40,25 @@ Azure AppService For Container の Easy Auth を使った Vue3 アプリで、�
 lab/AppService_AcceccToken/
 ├── README.md                          # このファイル
 ├── docs/
-│   └── implementation-comparison.md   # 実装方法の比較検討ドキュメント
+│   ├── implementation-comparison.md   # 実装方法の比較検討ドキュメント
+│   └── security-guide.md              # セキュリティガイド
 ├── lib/
 │   └── auth-axios/                    # アクセストークン管理 Vue ライブラリ
 │       ├── src/
 │       │   ├── index.ts              # エントリーポイント
-│       │   ├── strategies/           # 各アプローチの実装
-│       │   │   ├── localStorage.ts
-│       │   │   ├── everyTime.ts
-│       │   │   ├── ref.ts
-│       │   │   ├── sessionStorage.ts
-│       │   │   └── httpOnlyCookie.ts
-│       │   └── types.ts              # 型定義
+│       │   ├── axios-factory.ts      # Axios インスタンスの作成
+│       │   ├── strategies/           # 実装した3方式
+│       │   │   ├── fetch-everytime.ts
+│       │   │   ├── ref-state.ts
+│       │   │   └── session-storage.ts
+│       │   ├── types.ts              # 型定義
+│       │   └── utils.ts              # トークンの取得・マスク処理
 │       ├── package.json
 │       └── tsconfig.json
 └── app/                               # 検証用 Vue アプリ
     ├── src/
-    │   ├── App.vue
-    │   ├── main.ts
-    │   └── components/               # 各アプローチのデモコンポーネント
+    │   ├── App.vue                   # 3方式を切り替えるデモ画面
+    │   └── main.ts
     ├── package.json
     ├── vite.config.ts
     └── tsconfig.json
@@ -89,7 +92,7 @@ npm run dev
 
 ### 3. 検証
 
-各アプローチのデモページにアクセスし、以下を検証：
+デモ画面で方式を切り替えて、以下を検証：
 
 - アクセストークンの取得と保存
 - API コール時のトークン付与

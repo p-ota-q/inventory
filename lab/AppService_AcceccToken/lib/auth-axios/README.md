@@ -9,7 +9,7 @@ Azure AppService Easy Auth 用のアクセストークン管理とAxiosインス
 ## 特徴
 
 - ✅ **トークン管理の完全な隠蔽**: ライブラリ利用者はトークンの扱い方を意識不要
-- ✅ **自動リフレッシュ**: トークンの有効期限を監視し、期限切れ前に自動で再取得
+- ✅ **自動の再取得**: トークンの有効期限を監視し、期限切れ前に `/.auth/me` から自動で再取得（`/.auth/refresh` は呼ばない）
 - ✅ **複数の実装方式**: SessionStorage、Ref状態管理、毎回取得の3方式をサポート
 - ✅ **型安全**: TypeScript で完全に型付け
 - ✅ **セキュリティ対策**: トークンマスク処理、エラー時の自動クリア
@@ -105,6 +105,12 @@ console.debug(`Token: ${maskToken(token)}`); // Token: eyJhbGciOi...
 // 401エラー時、ライブラリが自動でトークンをクリアして再取得を試行
 // 再取得に失敗した場合は /.auth/login/aad にリダイレクト
 ```
+
+## 制約
+
+- 期限の前に `/.auth/me` を呼び直しますが、`/.auth/refresh` は呼びません。
+  `/.auth/me` はトークンストアの中身を返すだけなので、トークンストアが更新されていなければ、同じトークンが返ります
+- トークンを更新するには、アプリ側で `/.auth/refresh` を呼びます（[公式の手順](https://learn.microsoft.com/ja-jp/azure/app-service/configure-authentication-oauth-tokens#refresh-auth-tokens)）
 
 ## ライセンス
 
