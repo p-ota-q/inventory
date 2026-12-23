@@ -227,6 +227,8 @@ axios.interceptors.request.use((config) => {
 **対策 3: 自動リフレッシュの実装**
 
 トークンの有効期限を監視し、期限切れ前に自動でリフレッシュします。
+`/.auth/me` はトークンストアの中身を返すだけなので、更新するときは先に `/.auth/refresh` を呼びます。
+Microsoft Entra ID では、`loginParameters` に `offline_access` を足して、リフレッシュトークンを受け取る設定が必要です（[公式の手順](https://learn.microsoft.com/ja-jp/azure/app-service/configure-authentication-oauth-tokens#refresh-auth-tokens)）。
 
 ```typescript
 interface TokenData {
@@ -243,6 +245,11 @@ const getValidToken = async (): Promise<string> => {
   const cached = getCachedToken(); // SessionStorage or Ref から取得
   
   if (!cached || isTokenExpired(cached)) {
+    if (cached) {
+      // トークンストアのトークンを更新する（失敗したら再ログインが必要）
+      const refreshed = await fetch('/.auth/refresh');
+      if (!refreshed.ok) throw new Error('Token refresh failed');
+    }
     // /.auth/me から再取得
     const newToken = await fetchTokenFromAuthMe();
     cacheToken(newToken);
@@ -277,6 +284,7 @@ axios.interceptors.response.use(
       // リトライ（1回のみ）
       if (!error.config._retry) {
         error.config._retry = true;
+        await fetch('/.auth/refresh'); // トークンストアを更新してから取り直す
         const newToken = await fetchTokenFromAuthMe();
         error.config.headers.Authorization = `Bearer ${newToken.token}`;
         return axios(error.config);
@@ -348,7 +356,7 @@ describe('Token Management', () => {
 - ユニットテスト・E2Eテストを実装
 - 社内セキュリティチームによるコードレビュー
 - 定期的なペネトレーションテスト（年1回以上）
-- OWASP ZAP 等のツールで自動脆弱性スキャン
+- ZAP（Zed Attack Proxy）等のツールで自動脆弱性スキャン
 
 #### 総合評価
 
@@ -539,32 +547,31 @@ Set-Cookie: access_token=abc123; HttpOnly; Secure; SameSite=Strict; Path=/; Max-
 
 Azure AppService の Easy Auth は標準で HttpOnly Cookie を使用していますが、カスタムトークンを Cookie に保存する場合は以下のように実装します。
 
-**Azure Functions での例（Node.js）**
+**Azure Functions での例（Node.js・プログラミングモデル v4）**
 ```typescript
-import { AzureFunction, Context, HttpRequest } from "@azure/functions";
+import { app, HttpRequest, HttpResponseInit } from '@azure/functions';
 
-const httpTrigger: AzureFunction = async function (
-  context: Context,
-  req: HttpRequest
-): Promise<void> {
+async function setTokenCookie(request: HttpRequest): Promise<HttpResponseInit> {
   // /.auth/me からトークンを取得
-  const authMeResponse = await fetch(`${req.headers['x-ms-original-url']}/.auth/me`);
+  const authMeResponse = await fetch(`${request.headers.get('x-ms-original-url')}/.auth/me`);
   const authData = await authMeResponse.json();
   const accessToken = authData[0].access_token;
 
   // HttpOnly Cookie に設定
-  context.res = {
+  return {
     status: 200,
     headers: {
-      'Set-Cookie': [
+      'Set-Cookie':
         `access_token=${accessToken}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=3600`
-      ]
     },
-    body: { success: true }
+    jsonBody: { success: true }
   };
-};
+}
 
-export default httpTrigger;
+app.http('setTokenCookie', {
+  methods: ['GET'],
+  handler: setTokenCookie
+});
 ```
 
 ### クライアントサイドでの使用
@@ -625,14 +632,14 @@ const response = await axios.get('/api/data', {
 
 ### XSS 対策
 - [OWASP XSS Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
-- [Content Security Policy (CSP) - MDN](https://developer.mozilla.org/ja/docs/Web/HTTP/CSP)
+- [Content Security Policy (CSP) - MDN](https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/CSP)
 
 ### CSRF 対策
 - [OWASP CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
-- [SameSite Cookie - MDN](https://developer.mozilla.org/ja/docs/Web/HTTP/Headers/Set-Cookie/SameSite)
+- [Set-Cookie の SameSite 属性 - MDN](https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/Set-Cookie)
 
 ### トークン管理
-- [OWASP JWT Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html)
+- [OWASP JWT Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html)
 - [Azure App Service の認証と承認](https://learn.microsoft.com/ja-jp/azure/app-service/overview-authentication-authorization)
 
 ### セキュリティ全般
