@@ -30,6 +30,8 @@ Microsoft Defender の、Security Copilot のエージェント。
 - **説明**: 判断の理由を文章と図で示す
 - **人の関わり**: 分析者は判断を変えられ、言葉で指摘して教えられる
 - **前提**: Security Copilot と、Defender for Office 365 Plan 2
+- **広がり**: ID とクラウドの知らせも仕分ける「Security Alert Triage Agent」に広がった。
+  広がった分はプレビュー（2026-12-23 に確認）
 
 出典: [Phishing Triage Agent（Microsoft Learn）](https://learn.microsoft.com/en-us/defender-xdr/phishing-triage-agent)
 
@@ -120,6 +122,8 @@ C2PA（Content Credentials）は、画像・動画・音声に「誰が・何で
 
 - 作成や編集の記録（アサーション）をまとめ、X.509 の証明書で署名する
 - 時刻の証明を付けて、後からも確かめられるようにする
+- 今の版は 2.5（2026-10）。
+  2.3（2025-12）でライブの動画、2.5 で量子計算機に耐える署名（ML-DSA）に対応した（2026-12-23 に検索の抜粋で確認）
 - ディープフェイクを見破る道具ではなく、本物の側が「本物だ」と示すための仕組み
 
-出典: [C2PA の仕様 2.2](https://spec.c2pa.org/specifications/specifications/2.2/specs/C2PA_Specification)
+出典: [C2PA の仕様 2.5](https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html)
