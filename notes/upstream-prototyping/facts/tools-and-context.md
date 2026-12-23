@@ -7,7 +7,7 @@
 > **事実のまとめ**。
 > デザインを動くプロトタイプにする道具、既存のコードやデザインシステムを AI に渡す仕組み、プロトタイプを見せる・守る仕組み、会社が AI を管理する仕組みを並べる。
 > Figma の料金や機能の細かいところは [figma/](../../figma/) にある。
-> 調べた日: 2026-12-11。
+> 調べた日: 2026-12-11（Figma・Storybook・Vercel・Claude の公式の情報は 2026-12-23 に確かめ直した）。
 > β・プレビューの機能が多い
 
 ## まとめ
@@ -18,13 +18,14 @@
   - 既存のコードの中で作る: Claude Code・Cursor などのコーディングエージェント、Builder.io（既存のリポジトリに PR で返す）
 - **文脈の渡し方**
   - Figma MCP（デザインを読む）と Code Connect（Figma の部品とコードの部品の対応）
-  - Code to Canvas（動いている画面を Figma の編集できるレイヤーにする。2026-02、Claude Code から）
-  - Storybook MCP（部品の説明・ストーリーをエージェントに渡す。React のみ・プレビュー）
+  - Code to Canvas（動いている画面を Figma の編集できるレイヤーにする。Claude Code・Codex・Cursor・VS Code などから）
+  - Storybook MCP（部品の説明・ストーリーをエージェントに渡す。Storybook 11 ではスキルが勧め）
   - デザインシステムのガイドライン（Atlassian は 1 つの `guidelines.md` にまとめた）
 - **共有の守り方**
   - Figma のプロトタイプはパスワード（有料プラン）や招待で守れる。
-    **Figma Make の公開版はアクセスを制限できない**
-  - Vercel は認証（全プラン）・パスワード（Enterprise か Pro の追加料金）・共有リンクでプレビューを守れる
+    **Figma Make の公開版は、既定では誰でも開ける**。
+    パスワードを付けられ、Organization と Enterprise は組織の中だけにもできる
+  - Vercel は認証（全プラン）・パスワード（Enterprise は込み、Pro は追加料金）・共有リンクでプレビューを守れる
 - **会社の管理**
   - Figma は組織の管理者が AI の機能をまとめて止められる。
     MCP のクライアント（Claude Code など）を許可制にできる
@@ -53,11 +54,14 @@
   - 既存のデザインシステム・コード: **GitHub のリポジトリから始められる**
   - 出典: [figma/facts/products.md](../../figma/facts/products.md#code-layers)
 - **Claude Design**
+  - 状態: 2026-10-08 に一般提供。
+    無料プランを含む全プランで使える。
+    単独のサイト（claude.ai/design）は 2026-12-14 に閉じ、Claude の中で使う
   - 入力: 会話
   - 出力: デザイン・操作できるプロトタイプ・スライド
   - 既存のデザインシステム・コード: 最初に**コードとデザインのファイルを読んでデザインシステムを作る**。
     Claude Code に渡す束を作れる
-  - 出典: [The New Stack](https://thenewstack.io/anthropic-claude-design-launch/)、[Claude Design のチュートリアル](https://claude.com/resources/tutorials/using-claude-design-for-prototypes-and-ux)
+  - 出典: [一般提供の告知](https://claude.com/changelog/docs-slides-design-out-of-beta)、[Claude への統合の告知](https://claude.com/changelog/claude-design-built-into-claude)、[The New Stack](https://thenewstack.io/anthropic-claude-design-launch/)、[Claude Design のチュートリアル](https://claude.com/resources/tutorials/using-claude-design-for-prototypes-and-ux)
 - **Google Stitch**
   - 入力: 文章・画像・声
   - 出力: UI のデザイン・クリックできるプロトタイプ。
@@ -92,7 +96,7 @@
   - 入力: 依頼・リポジトリ・MCP
   - 出力: 既存のアプリの中のコード
   - 既存のデザインシステム・コード: **本物の部品とデータの形をそのまま使える**
-  - 出典: [How Anthropic teams use Claude Code](https://claude.com/blog/how-anthropic-teams-use-claude-code)
+  - 出典: [How Anthropic teams use Claude Code](https://claude.com/resources/articles/how-anthropic-teams-use-claude-code)
 
 - Lenny's Newsletter のガイド（2025-01）は、見た目が既定で良いのは v0、速さと柔軟さは Bolt、社内の道具は Replit、本番に近いものは Lovable と勧めている
 - Uber は Lovable・Figma Make・Claude Code・Cursor を使っている（[company-cases.md](company-cases.md#uber-プロトタイプと-prd-は組にする)）
@@ -106,7 +110,7 @@
 - **Figma MCP サーバー（読む）**
   - 内容: 選んだ部分の設計情報と参考のコード・構造・スクリーンショット・変数を、エージェントが読む。
     ツールの一覧は [testing/facts/scenario-sources.md](../../testing/facts/scenario-sources.md#figma-mcp-サーバー)
-  - 出典: [Get started with the Figma MCP server](https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server)
+  - 出典: [Get started with the Figma MCP server](https://help.figma.com/hc/en-us/articles/32132100833559-Get-started-with-the-Figma-MCP-server)
 - **Code Connect**
   - 内容: Figma の部品とコードの部品を対応づける。
     MCP が出すコードで**本物の部品を使わせる**
@@ -115,7 +119,8 @@
   - 内容: ブラウザで動いている画面を、Figma の**編集できるレイヤー**にする。
     文字は文字、ボタンは部品、オートレイアウトつき。
     2026-02-17 に Figma と Anthropic が発表。
-    Claude Code とリモートの MCP サーバーだけ
+    リモートの MCP サーバーだけで使え、Claude Code のほか Codex・Cursor・VS Code・Warp などが対応。
+    取り込んだものは平らなレイヤーで、ライブラリの部品とはつながらない（色などの変数は、ファイルにライブラリがあれば自動で結び付く）
   - 出典: [Code to canvas（Figma 開発者向け）](https://developers.figma.com/docs/figma-mcp-server/code-to-canvas/)、[Agents, meet the Figma canvas](https://www.figma.com/blog/the-figma-canvas-is-now-open-to-agents/)
 - **Figma のスキル**
   - 内容: `/figma-generate-design`（既存の部品と変数で新しいデザインを作る）など。
@@ -128,16 +133,18 @@
   - 内容: 仕様の文書をキャンバスの横に置き、MCP でコーディングエージェントが仕様とつながったデザインを読む
   - 出典: [figma/facts/products.md](../../figma/facts/products.md#figma-specs)
 
-- Code to Canvas は、フォーラムで「Claude Code のセッションで使えなくなった」という報告がある（[フォーラム](https://forum.figma.com/report-a-problem-6/generate-figma-design-not-available-in-claude-code-connector-51173/index3.html)）
+- Code to Canvas は、フォーラムで「Claude Code のセッションで使えなくなった」という報告がある（[フォーラム](https://forum.figma.com/report-a-problem-6/generate-figma-design-not-available-in-claude-code-connector-51173/index3.html)）。
+  公式の説明では、デスクトップ版の MCP サーバーの設定が残っていることが、いちばん多い原因（[Code to canvas](https://developers.figma.com/docs/figma-mcp-server/code-to-canvas/)）
 
 ### コード・デザインシステムから
 
 - **Storybook MCP**
   - 内容: 部品の説明・ストーリー・API をエージェントに渡し、新しい部品を作らせずに**既存の部品を使わせる**。
     ストーリーの生成とテストの実行もできる。
-    Storybook 10.3 以上・React のみ・プレビュー。
+    10.3 で React 向けに始まり、今は Vue 3・Angular・Svelte・Web Components・SolidJS でも使える。
+    Storybook 11 では、同じことができる**スキル**（CLI で動く）が勧めで、MCP サーバーは代わりの方法。
     Chromatic で MCP サーバーを公開できる
-  - 出典: [Storybook MCP overview](https://storybook.js.org/docs/ai/mcp/overview)、[Storybook MCP for React](https://storybook.js.org/blog/storybook-mcp-for-react/)
+  - 出典: [Connect your agent](https://storybook.js.org/docs/ai/connect)、[Storybook MCP overview](https://storybook.js.org/docs/ai/mcp/overview)、[Storybook MCP for React](https://storybook.js.org/blog/storybook-mcp-for-react/)
 - **ガイドラインのファイル**
   - 内容: Atlassian は、複数のファイルに分けた指示を AI の道具が読めなかったので `guidelines.md` 1 つにした。
     ロゴやナビゲーションは JSON の設定に
@@ -179,11 +186,13 @@
   - 内容: デスクトップでオフラインのまま見せる
   - 出典: [Present prototypes offline](https://help.figma.com/hc/en-us/articles/26463081577367-Present-prototypes-offline)
 - **Figma Make の公開**
-  - 内容: 専用の URL で**誰でも開ける。公開版はアクセスを制限できない**。
+  - 内容: 専用の URL で**誰でも開ける**のが基本。
+    パスワードを付けられる。
+    Organization と Enterprise は、公開先を組織の中だけにもできる（ゲストと組織の外の人は開けない）。
     Full の席なら非公開で共有もできる
   - 出典: [Publish, update, or unpublish a Figma Make file](https://help.figma.com/hc/en-us/articles/31304586129559-Publish-update-or-unpublish-a-Figma-Make-file)、[Figma Make Is Now Available to All Users](https://www.figma.com/blog/figma-make-general-availability/)
 - **Vercel の Deployment Protection**
-  - 内容: Vercel Authentication（全プラン・既定）・共有リンク（チームの外の人に見せる）・パスワード（Enterprise、Pro は追加料金）。
+  - 内容: Vercel Authentication（全プラン・既定）・共有リンク（チームの外の人に見せる）・パスワード（Enterprise は込み。Pro は保護するプロジェクトごとに月 $20。Hobby は使えない）。
     認証とパスワードは同時に使える。
     SAML SSO は Enterprise
   - 出典: [Deployment Protection](https://vercel.com/docs/deployment-protection)、[Methods to protect deployments](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments)
@@ -191,7 +200,7 @@
   - 内容: Chromatic で Storybook と MCP サーバーを公開できる
   - 出典: [Storybook MCP overview](https://storybook.js.org/docs/ai/mcp/overview)
 
-- Vercel のパスワードの料金は資料で違う（古いブログは Pro の追加機能で $150、新しいドキュメントは保護するプロジェクトごとに月 $20）
+- Vercel のパスワードの「月 $150」は、前からの追加機能（Advanced Deployment Protection）を使っている Pro のチームだけの料金（[Password Protection](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/password-protection)）
 
 ---
 
@@ -205,14 +214,15 @@
   - 出典: [Manage AI settings and content training](https://help.figma.com/hc/en-us/articles/17725942479127-Manage-AI-settings-and-content-training-for-your-team-or-organization)
 - **agent・Make の MCP コネクタ**
   - 内容: 用意されたコネクタと独自のコネクタを切り替える。
-    独自のコネクタを作れる人を管理者だけにできる
+    独自のコネクタを作れるのは、既定では管理者だけ（メンバーにも許可できる）
   - 出典: [Manage MCP connectors for the Figma agent and Figma Make](https://help.figma.com/hc/en-us/articles/36343926263703-Manage-MCP-connectors-for-the-Figma-agent-and-Figma-Make)
 - **OAuth のアプリと MCP のクライアント**
   - 内容: Cursor・Claude Code などを「すべて許可（既定）」か「管理者が承認したものだけ」にする
   - 出典: [Manage OAuth apps and MCP clients for your organization](https://help.figma.com/hc/en-us/articles/44716871463319-Manage-OAuth-apps-and-MCP-clients-for-your-organization)
 - **MCP の認可を会社で管理**
   - 内容: Okta などで Figma MCP へのアクセスをまとめて管理。
-    SAML SSO が前提
+    SAML SSO が前提。
+    Claude から自動でつなぐ方法（β）は、Okta などが対応していなくても使える
   - 出典: [Set up enterprise-managed authorization for Figma MCP](https://help.figma.com/hc/en-us/articles/41992841175959-Set-up-enterprise-managed-authorization-for-Figma-MCP)
 - **AI の通信を Figma の AWS の中に限る**
   - 内容: Enterprise の Governance+ の追加機能

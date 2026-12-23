@@ -7,7 +7,8 @@
 このフォルダーの文書で使った資料の一覧。
 分野ごとに、発行元と資料の種類を付けた。
 
-- 調べた日: 2026-12-11
+- 調べた日: 2026-12-11。
+  Figma・Storybook・Vercel・Claude の公式の情報は 2026-12-23 に確かめ直した
 - 調べ方: Web 検索で探し、**検索結果の抜粋で内容を確かめた**。
   このセッションのネットワークの制限で、多くのページを直接開けなかった。
   **全文を読んでいないページがほとんど**。
@@ -101,7 +102,7 @@
 - [Design technologists: the role that turns creativity into code](https://www.atlassian.com/blog/how-we-build/design-technologists-the-role-that-turns-creativity-into-code)
   - 発行元: Atlassian
   - 種類: 事例
-- [How Anthropic teams use Claude Code](https://claude.com/blog/how-anthropic-teams-use-claude-code)
+- [How Anthropic teams use Claude Code](https://claude.com/resources/articles/how-anthropic-teams-use-claude-code)
   - 発行元: Anthropic
   - 種類: 事例
 - [Anthropic launches Claude Design](https://thenewstack.io/anthropic-claude-design-launch/)
@@ -110,13 +111,19 @@
 - [Anthropic just launched Claude Design](https://venturebeat.com/technology/anthropic-just-launched-claude-design-an-ai-tool-that-turns-prompts-into-prototypes-and-challenges-figma)
   - 発行元: VentureBeat
   - 種類: 報道
+- [Claude Docs, Slides, and Design are now out of beta](https://claude.com/changelog/docs-slides-design-out-of-beta)
+  - 発行元: Anthropic
+  - 種類: 公式
+- [Claude Design is now built into Claude](https://claude.com/changelog/claude-design-built-into-claude)
+  - 発行元: Anthropic
+  - 種類: 公式
 - [Using Claude Design for prototypes and UX](https://claude.com/resources/tutorials/using-claude-design-for-prototypes-and-ux)
   - 発行元: Anthropic
   - 種類: 公式
 - [Meta product sense interview](https://www.tryexponent.com/blog/meta-product-sense-interview)
   - 発行元: Exponent
   - 種類: コミュニティ
-- [Meta product sense AI interview](https://igotanoffer.com/en/advice/meta-product-sense-ai-interview)
+- [How to Crack AI Product Sense Interviews](https://igotanoffer.com/en/advice/ai-product-sense-interview)
   - 発行元: IGotAnOffer
   - 種類: コミュニティ
 - [AI Prototyping in 2026（Product Compass）](https://www.productcompass.pm/p/ai-prototyping-lovable-ai-studio-claude)
@@ -159,7 +166,7 @@
 - [Agents, meet the Figma canvas](https://www.figma.com/blog/the-figma-canvas-is-now-open-to-agents/)
   - 発行元: Figma
   - 種類: ベンダー
-- [Get started with the Figma MCP server](https://help.figma.com/hc/en-us/articles/32132100833559-Guide-to-the-Figma-MCP-server)
+- [Get started with the Figma MCP server](https://help.figma.com/hc/en-us/articles/32132100833559-Get-started-with-the-Figma-MCP-server)
   - 発行元: Figma
   - 種類: 公式
 - [Figma MCP server FAQs](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)
@@ -204,6 +211,9 @@
 - [generate_figma_design が使えない（フォーラム）](https://forum.figma.com/report-a-problem-6/generate-figma-design-not-available-in-claude-code-connector-51173/index3.html)
   - 発行元: Figma フォーラム
   - 種類: コミュニティ
+- [Connect your agent（Storybook）](https://storybook.js.org/docs/ai/connect)
+  - 発行元: Storybook
+  - 種類: 公式
 - [Storybook MCP overview](https://storybook.js.org/docs/ai/mcp/overview)
   - 発行元: Storybook
   - 種類: 公式
@@ -229,6 +239,9 @@
   - 発行元: Vercel
   - 種類: 公式
 - [Methods to protect deployments](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments)
+  - 発行元: Vercel
+  - 種類: 公式
+- [Password Protection](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/password-protection)
   - 発行元: Vercel
   - 種類: 公式
 - [Claude Code on Amazon Bedrock](https://code.claude.com/docs/en/amazon-bedrock)
