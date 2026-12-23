@@ -1,5 +1,9 @@
 # 始め方（進める順番・テンプレート）
 
+> - **結論**: 約束 → 既存の連携 → 個人で MCP → チームで横断検索 → 測る・知らせる、の順に進める。
+> - **読むとき**: 情報の探しにくさを直す最初の一歩と、そのまま使えるひな形が要るとき。
+> - **判断ガイド**: [情報の整理と共有](../../../guides/knowledge.md)
+
 > **考察（推測を含む）**。
 > [解決策の一覧](solutions.md) のうち、すぐ始められるものの進め方と型を書く。
 > 根拠の事実は [facts/](../facts/) にある。
@@ -196,7 +200,7 @@ flowchart LR
 | Atlassian（Jira・Confluence）が中心 | Rovo（GitHub・Figma のコネクタ） | Figma・FigJam のコネクタがある。権限は元のアプリから同期 |
 | Microsoft 365 | Microsoft 365 Copilot のコネクタ | Jira・Confluence・GitHub はある。Figma のコネクタは見つからなかった |
 | Google Workspace | Gemini Enterprise | Jira・Confluence・GitHub のコネクタ。Rovo のエージェントも使える |
-| AWS | Amazon Q Business（次の形とされる AWS Quick も確かめる） | Confluence・Jira・GitHub・Slack のコネクタ |
+| AWS | AWS Quick（Amazon Q Business は新規の受け付けを終了） | 取り込めるのは Confluence。Jira・GitHub・Slack は操作だけ |
 | Slack が中心 | Slack のエンタープライズ検索 | フェデレーテッド型で鮮度はよい。Enterprise+ などが要る |
 | どの基盤にも寄せたくない | Glean、または Onyx（OSS） | Onyx は自分で運用する |
 | チームの導入を待てない | 段階 3（個人で MCP） | 本人の権限で動く。会社の AI 利用の規則を先に確かめる |

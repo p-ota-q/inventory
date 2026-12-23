@@ -1,5 +1,9 @@
 # E2E の状態づくりと後片付け（事実）
 
+> - **結論**: `DeleteUser` などは IAM を評価せず、`example.com` 宛てのメールは Null MX で届かない。
+> - **読むとき**: E2E のユーザー・メール・DB の後片付けに関わる仕様を確かめるとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 > **事実（出典つき、推測を入れない）**。
 > E2E のためにテストユーザー・確認メール・DB のデータを作り、消すときに関わる、クラウドとツールの仕様。
 > どう組み合わせるかの考察は [E2E の状態づくりと後片付け](../design/test-state-and-cleanup.md)。
@@ -206,7 +210,7 @@
 
 - 管理用の操作は、プールの ARN だけでなく、**プールに付けたタグ**でも絞れる
 - `CreateUserPool` は、**作るときに付けるタグ**を条件にできる
-- 出典: [Actions, resources, and condition keys for Amazon Cognito User Pools](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazoncognitouserpools.html)
+- 出典: [Actions, resources, and condition keys for Amazon Cognito User Pools](https://docs.aws.amazon.com/service-authorization/latest/reference/list_cognito-idp.html)
 
 ### CloudFormation のサービスロール
 

@@ -1,5 +1,9 @@
 # E2E テストの実装方法とアーキテクチャごとの考え方
 
+> - **結論**: Web は Playwright が、AI エージェント向けの機能をいちばんそろえている。
+> - **読むとき**: E2E の道具を選ぶときや、構成ごとの公式の勧めを確かめるとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 > **事実のまとめ**。
 > ツールの機能と、公式ドキュメント・著名な記事が勧めている内容を出典つきで並べる。
 > 筆者の推測・考察は入れない。
@@ -140,7 +144,7 @@
 
 ### CI でエミュレーターを使う
 
-- [Gradle Managed Devices](https://developer.android.com/studio/test/gradle-managed-devices): `build.gradle.kts` に端末を宣言すると、Gradle がシステムイメージの取得・起動・テスト・終了まで行う
+- [Gradle Managed Devices](https://developer.android.com/studio/test/managed-devices): `build.gradle.kts` に端末を宣言すると、Gradle がシステムイメージの取得・起動・テスト・終了まで行う
 - [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner): GitHub Actions のアクション。
   Linux・macOS のランナーでハードウェアアクセラレーションを使ってエミュレーターを起動し、`./gradlew connectedCheck` などを流す。
   AVD のスナップショットをキャッシュして起動を速くできる

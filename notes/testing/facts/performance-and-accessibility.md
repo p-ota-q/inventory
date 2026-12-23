@@ -1,5 +1,9 @@
 # 性能とアクセシビリティのテスト
 
+> - **結論**: 自動の検査で見つかるアクセシビリティの問題は、ベンダーの調査で件数の約 57%。
+> - **読むとき**: k6・Lighthouse CI・axe と、Core Web Vitals や WCAG の基準を確かめるとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 > **事実のまとめ**。
 > 非機能のうち、自動で確かめやすく、CI に入れやすい「性能（負荷と画面の速さ）」と「アクセシビリティ」の基準と道具を並べる。
 > 使い方の考察は [design/nonfunctional-tests.md](../design/nonfunctional-tests.md) に分ける。
@@ -42,7 +46,8 @@
 
 ### k6
 
-- 2025-05-07 に 1.0 がリリースされた（Grafana）
+- 2025-05-07 に 1.0 がリリースされた（Grafana）。
+  2026-12-23 の時点の最新は v2.4.0（[k6 のリリース](https://github.com/grafana/k6/releases)）
 - **しきい値（thresholds）**が合否を決める。
   すべて通れば終了コード 0、1 つでも外れれば 0 以外
 - **チェック（checks）**は確認を記録するだけで、終了コードに影響しない。
@@ -78,7 +83,7 @@ export default function () {
 - 失敗の条件（平均応答時間・エラーの数など）を決め、Azure Pipelines・GitHub Actions・Azure CLI から動かせる。
   特定のエラーで自動で止まる（設定を間違えたときの費用の暴走を防ぐ）
 - Azure のアプリなら、Application Insights・Container insights のサーバー側の指標を、クライアント側の指標（仮想ユーザー数・応答時間）と同じ画面で見られる
-- 出典: [What is Azure Load Testing?](https://learn.microsoft.com/azure/load-testing/overview-what-is-azure-load-testing)
+- 出典: [What is Azure Load Testing?](https://learn.microsoft.com/azure/app-testing/load-testing/overview-what-is-azure-load-testing)
 
 ---
 

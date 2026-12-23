@@ -8,13 +8,17 @@ import {
   TextContainerUpgrade,
   waitForEvenAppBridge,
 } from '@evenrealities/even_hub_sdk';
-import { BridgeClient, type BridgeEvent, type BridgeState } from './bridge-client';
+import { BRIDGE_BASE_URL, BridgeClient, type BridgeEvent, type BridgeState } from './bridge-client';
 import { CLAUDE_WATCH_MS, loadKey, SESSIONS_KEY, sessionKey, shouldLoad } from './data';
 import { DICTATION_ERRORS, takeDictations } from './dictation';
 import { inputFromHubEvent, type ReceivedInput } from './input';
 import {
   DEFAULT_AUTO_ADVANCE,
+  DEFAULT_DISPLAY,
+  displayFromSaved,
+  errorText,
   initialState,
+  recover,
   reduce,
   tick,
   withData,
@@ -22,11 +26,14 @@ import {
   withVoice,
   type Action,
   type AutoAdvance,
+  type DisplaySettings,
+  type ReduceResult,
 } from './menu';
 import { NotificationsClient } from './notifications';
 import { PcApi } from './pc-api';
 import { describeInput, lineCount, pageCount, render } from './render';
 import { dataKeyOfPage, describeKey, requiredKeys, settlePage } from './sources';
+import { applyLayout, fitBytes } from './text';
 
 /** G2 に出すのは、画面いっぱいの文字のコンテナ 1 つ。入力もここで受ける */
 const MAIN = { id: 1, name: 'main' } as const;
@@ -87,6 +94,20 @@ function fromBridge(event: BridgeEvent): ReceivedInput {
 
 /** 自動送りの設定の保存先（Even アプリの保存領域） */
 const AUTO_ADVANCE_KEY = 'g2remote.autoAdvance';
+
+/** 表示の設定（会話の空行・1 画面の量）の保存先 */
+const DISPLAY_KEY = 'g2remote.display';
+
+/** 開き直したセッションを、Even Terminal が受け持つまで読み直す間隔（ミリ秒） */
+const REOPEN_RELOAD_MS = [3_000, 8_000, 15_000];
+
+/** 開き直したあとの案内 */
+const REOPEN_NOTICES = {
+  launched: '開き直しました（数秒で送れる）',
+  // 5 分以内にもう開き直している。大きな会話は、PC の窓で確認が出て止まっていることがある
+  recent: 'さっき開き直した（PC で確認待ちかも）',
+  managed: 'もう開いています',
+} as const;
 
 /** 自動送りを進めるかを確かめる間隔（ミリ秒） */
 const TICK_MS = 100;
@@ -157,13 +178,33 @@ async function loadAutoAdvance(bridge: EvenAppBridge): Promise<AutoAdvance> {
   return DEFAULT_AUTO_ADVANCE;
 }
 
+async function loadDisplay(bridge: EvenAppBridge): Promise<DisplaySettings> {
+  try {
+    const raw = await bridge.getLocalStorage(DISPLAY_KEY);
+    if (raw) return displayFromSaved(JSON.parse(raw));
+  } catch {
+    // 読めなければ、決まりの値で始める
+  }
+  return DEFAULT_DISPLAY;
+}
+
 async function main(): Promise<void> {
   const bridge = await waitForEvenAppBridge();
-  let state = initialState(Date.now(), await loadAutoAdvance(bridge));
+  let state = { ...initialState(Date.now(), await loadAutoAdvance(bridge)), display: await loadDisplay(bridge) };
+  applyLayout(state.display.amount);
   let bridgeState: BridgeState = 'connecting';
   let token = await loadToken(bridge);
   const pcToken = await loadPcToken(bridge);
-  const api = new PcApi({ getToken: () => pcToken });
+  // PC の開発サーバーから読み込んだときは、同じオリジンの /api を読む。
+  // Even Hub に登録した版は、スマホのブリッジを通して読む（PC の行き先と合言葉は、ブリッジが持つ）
+  const api = import.meta.env.DEV
+    ? new PcApi({ getToken: () => pcToken, baseUrl: '/api' })
+    : new PcApi({
+        getToken: () => token,
+        baseUrl: `${BRIDGE_BASE_URL}/pc`,
+        unauthorizedMessage: 'ブリッジの合言葉が違う（スマホの画面で入れ直す）',
+      });
+  if (!import.meta.env.DEV && pcStatus) pcStatus.textContent = 'PC: ブリッジを通して読む（まだ読んでいない）';
 
   const mainText = (): TextContainerProperty =>
     new TextContainerProperty({
@@ -176,7 +217,7 @@ async function main(): Promise<void> {
       paddingLength: 8,
       containerID: MAIN.id,
       containerName: MAIN.name,
-      content: render(state, { bridge: bridgeState }),
+      content: fitBytes(render(state, { bridge: bridgeState })),
       isEventCapture: 1,
     });
 
@@ -211,6 +252,26 @@ async function main(): Promise<void> {
     else if (now - noticeShown.at >= NOTICE_MS) state = { ...state, notice: null };
   }
 
+  /** 思わぬエラーのあと、一番上の画面に戻す（G2 にも、スマホにも出す） */
+  function fail(where: string, error: unknown): void {
+    state = recover(state, error);
+    logOnPhone(`${where}でエラー: ${errorText(error)}（最初の画面に戻した）`);
+  }
+
+  /** G2 に出す文。作れなかったら、一番上の画面に戻して作り直す */
+  function safeRender(now: number): string {
+    try {
+      return render(state, { bridge: bridgeState, now });
+    } catch (error) {
+      fail('表示', error);
+    }
+    try {
+      return render(state, { bridge: bridgeState, now });
+    } catch (error) {
+      return `表示できない: ${errorText(error)}\nR1 のダブルタップで閉じられます`;
+    }
+  }
+
   async function draw(): Promise<void> {
     if (drawing) {
       dirty = true;
@@ -222,7 +283,8 @@ async function main(): Promise<void> {
         dirty = false;
         const now = Date.now();
         expireNotice(now);
-        const content = render(state, { bridge: bridgeState, now });
+        // G2 は 999 バイトを超える文を受け取らない（画面が書き換わらなくなる）
+        const content = fitBytes(safeRender(now));
         if (content === drawn) continue;
         await bridge.textContainerUpgrade(
           new TextContainerUpgrade({ containerID: MAIN.id, containerName: MAIN.name, content }),
@@ -236,6 +298,8 @@ async function main(): Promise<void> {
 
   // ── PC 側の API（ニュース・GitHub・Claude Code） ──────────────
   const inFlight = new Set<string>();
+  /** 最後にスマホへ出した、PC から読めなかった理由（同じ理由を何度も出さない） */
+  let lastPcError: string | null = null;
 
   async function load(key: string): Promise<void> {
     if (inFlight.has(key)) return;
@@ -246,11 +310,13 @@ async function main(): Promise<void> {
       const value = await loadKey(api, key, previous?.value);
       state = settlePage(withData(state, key, { status: 'ok', at: Date.now(), value }));
       if (pcStatus) pcStatus.textContent = 'PC: つながっている';
+      lastPcError = null;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorText(error);
       state = withData(state, key, { status: 'error', at: Date.now(), message, value: previous?.value });
       if (pcStatus) pcStatus.textContent = `PC: ${message}`;
-      logOnPhone(`PC から読めない（${key}）: ${message}`);
+      if (message !== lastPcError) logOnPhone(`PC から読めない（${key}）: ${message}`);
+      lastPcError = message;
     } finally {
       inFlight.delete(key);
     }
@@ -264,6 +330,8 @@ async function main(): Promise<void> {
     for (const key of keys) {
       if (shouldLoad(key, state.data[key], now)) void load(key);
     }
+    // PC の行き先がなければ、承認待ちは見張らない（読めないと分かっているので）
+    if (!api.configured) return;
     const sessions = state.data[SESSIONS_KEY];
     if (!keys.includes(SESSIONS_KEY) && (!sessions || (sessions.status !== 'loading' && now - sessions.at >= CLAUDE_WATCH_MS))) {
       void load(SESSIONS_KEY);
@@ -286,18 +354,29 @@ async function main(): Promise<void> {
         void load(sessionKey(action.sessionId));
         return;
       }
-      if (action.type === 'permission') {
+      if (action.type === 'reopen') {
+        const result = await api.post<{ ok: true; launched: boolean; reason?: 'recent' | 'managed' }>(`/claude/sessions/${id}/reopen`, {});
+        state = { ...state, notice: REOPEN_NOTICES[result.launched ? 'launched' : (result.reason ?? 'managed')] };
+        // Even Terminal がセッションを受け持つまで、少し時間がかかる。何回か読み直して「送れる」に変える
+        for (const ms of REOPEN_RELOAD_MS) {
+          setTimeout(() => {
+            void load(SESSIONS_KEY);
+            void load(sessionKey(action.sessionId));
+          }, ms);
+        }
+      } else if (action.type === 'permission') {
         await api.post(`/claude/sessions/${id}/permission`, { decision: action.decision, toolUseId: action.toolUseId });
         state = { ...state, notice: ACTION_NOTICES[action.decision] ?? '答えました' };
       } else if (action.type === 'question') {
         await api.post(`/claude/sessions/${id}/question`, { answer: action.answer, toolUseId: action.toolUseId });
         state = { ...state, notice: '答えました' };
-      } else {
+      } else if (action.type === 'interrupt') {
         await api.post(`/claude/sessions/${id}/interrupt`, {});
         state = { ...state, notice: '中断しました' };
       }
     } catch (error) {
-      state = { ...state, notice: `送れない: ${error instanceof Error ? error.message : String(error)}` };
+      const failed = action.type === 'reopen' ? '開き直せない' : '送れない';
+      state = { ...state, notice: `${failed}: ${error instanceof Error ? error.message : String(error)}` };
       // 指示が送れなかったら、確かめる画面に戻す（送り先を選び直せるように）
       if (action.type === 'prompt') state = withVoice(state, action.text, Date.now());
     }
@@ -310,11 +389,24 @@ async function main(): Promise<void> {
   async function handle(received: ReceivedInput): Promise<void> {
     logOnPhone(describeInput(received));
     const before = state;
-    const result = reduce(state, received, {
-      now: Date.now(),
-      pageCount: (page) => pageCount(page, before),
-      lineCount: (page) => lineCount(page, before),
-    });
+    let result: ReduceResult;
+    try {
+      result = reduce(state, received, {
+        now: Date.now(),
+        pageCount: (page) => pageCount(page, before),
+        lineCount: (page) => lineCount(page, before),
+      });
+    } catch (error) {
+      // 操作のたびに同じエラーになって止まらないよう、一番上の画面に戻す
+      fail('操作', error);
+      await draw();
+      return;
+    }
+    if (result.state.display !== before.display) {
+      // 1 画面の量を先に変えてから、読む位置を合わせ直す
+      applyLayout(result.state.display.amount);
+      void bridge.setLocalStorage(DISPLAY_KEY, JSON.stringify(result.state.display));
+    }
     state = settlePage(result.state);
     if (state.auto !== before.auto) {
       void bridge.setLocalStorage(AUTO_ADVANCE_KEY, JSON.stringify(state.auto));

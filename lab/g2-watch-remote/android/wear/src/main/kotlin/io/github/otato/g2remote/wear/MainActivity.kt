@@ -23,13 +23,17 @@ import kotlinx.coroutines.launch
  * 「進行中のアクティビティ」（[RemoteOngoingActivity]）も出して、操作がない間に文字盤へ戻されないようにする。
  *
  * 画面の長押しかタイル（[VoiceTileService]）で、Watch の音声入力を開き、話した文をスマホへ送る。
- * 話し終えたらこの画面に戻るので、そのままダブルピンチで、G2 に出た指示を送れる。
+ * タイルの「打つ」と、音声入力をやめたときに出る「キーボードで打つ」からは、キーボードで打てる。
+ * 話し終えたら（打ち終えたら）この画面に戻るので、そのままダブルピンチで、G2 に出た指示を送れる。
  */
 class MainActivity : ComponentActivity() {
     private val ambient = mutableStateOf(false)
 
     /** 画面の一番下に出す、話した文の結果（次の操作で消す） */
     private val voiceNotice = mutableStateOf<String?>(null)
+
+    /** 「キーボードで打つ」を出しているか（音声入力をやめたとき・聞き取れなかったときに、少しの間だけ出す） */
+    private val keyboardOffered = mutableStateOf(false)
     private lateinit var sender: RemoteSender
 
     private val ambientObserver = AmbientLifecycleObserver(
@@ -53,12 +57,14 @@ class MainActivity : ComponentActivity() {
 
     private val recognizer =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            onSpoken(VoiceInput.recognizedText(result.data))
+            val spoken = VoiceInput.recognizedText(result.data)
+            keyboardOffered.value = offersKeyboardAfterVoice(spoken)
+            onSpoken(spoken)
         }
 
     private val textInput =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            onSpoken(VoiceInput.typedText(result.data))
+            onSpoken(VoiceInput.typedText(result.data), emptyNotice = "何も入っていません")
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,14 +77,17 @@ class MainActivity : ComponentActivity() {
                 sender = sender,
                 ambient = ambient.value,
                 notice = voiceNotice.value,
+                offerKeyboard = keyboardOffered.value,
                 onVoice = ::startVoice,
+                onKeyboard = ::startKeyboard,
                 onClearNotice = { voiceNotice.value = null },
+                onEndKeyboardOffer = { keyboardOffered.value = false },
                 onExit = ::exitRemote,
             )
         }
-        // タイルから開かれたら、すぐ音声入力を開く（画面を作り直したときは開き直さない）。
+        // タイルから開かれたら、すぐ音声入力（キーボード）を開く（画面を作り直したときは開き直さない）。
         // そのときは通知の許可を求める画面を重ねず、許可済みなら進行中のアクティビティだけを出す
-        if (savedInstanceState == null && handleVoice(intent)) {
+        if (savedInstanceState == null && handleStart(intent)) {
             val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
             if (granted) RemoteOngoingActivity.start(applicationContext)
@@ -90,36 +99,52 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (handleStop(intent)) return
-        handleVoice(intent)
+        handleStart(intent)
     }
 
-    /** タイルの「話す」から開かれたら、音声入力を開く */
-    private fun handleVoice(intent: Intent?): Boolean {
-        if (intent?.getStringExtra(EXTRA_START) != START_VOICE) return false
+    /** タイルの「話す」「打つ」から開かれたら、音声入力かキーボードを開く */
+    private fun handleStart(intent: Intent?): Boolean {
+        val start = intent?.getStringExtra(EXTRA_START) ?: return false
         intent.removeExtra(EXTRA_START)
-        startVoice()
+        when (start) {
+            START_VOICE -> startVoice()
+            START_KEYBOARD -> startKeyboard()
+            else -> return false
+        }
         return true
     }
 
     /** 音声入力を開く。音声認識がなければ、Wear OS の文字入力の画面を開く */
     private fun startVoice() {
         voiceNotice.value = null
+        keyboardOffered.value = false
         try {
             recognizer.launch(VoiceInput.recognizerIntent())
         } catch (_: ActivityNotFoundException) {
-            try {
-                textInput.launch(VoiceInput.textInputIntent())
-            } catch (_: ActivityNotFoundException) {
-                voiceNotice.value = "音声入力がない"
-            }
+            openTextInput(missing = "音声入力がない")
         }
     }
 
-    /** 話した文を確かめて送る。やめたとき（null）は何もしない */
-    private fun onSpoken(text: String?) {
+    /** キーボードで打つ（Wear OS の文字入力の画面を開く） */
+    private fun startKeyboard() {
+        voiceNotice.value = null
+        keyboardOffered.value = false
+        openTextInput(missing = "文字入力がない")
+    }
+
+    private fun openTextInput(missing: String) {
+        try {
+            textInput.launch(VoiceInput.textInputIntent())
+        } catch (_: ActivityNotFoundException) {
+            voiceNotice.value = missing
+        }
+    }
+
+    /** 話した（打った）文を確かめて送る。やめたとき（null）は何もしない */
+    private fun onSpoken(text: String?, emptyNotice: String = "聞き取れませんでした") {
         if (text == null) return
         when (val check = checkDictation(text)) {
-            DictationCheck.Empty -> voiceNotice.value = "聞き取れませんでした"
+            DictationCheck.Empty -> voiceNotice.value = emptyNotice
             is DictationCheck.TooLong -> voiceNotice.value = "長すぎます（${RemoteProtocol.PROMPT_MAX_CHARS} 字まで）"
             is DictationCheck.Ok -> {
                 voiceNotice.value = "送信中…"
@@ -145,8 +170,9 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        /** タイルから開くときに付ける値の名前と、音声入力を開くときの値 */
+        /** タイルから開くときに付ける値の名前と、音声入力・キーボードを開くときの値 */
         const val EXTRA_START = "io.github.otato.g2remote.START"
         const val START_VOICE = "voice"
+        const val START_KEYBOARD = "keyboard"
     }
 }

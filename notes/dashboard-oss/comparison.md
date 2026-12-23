@@ -1,6 +1,10 @@
 # 情報を俯瞰するダッシュボードの OSS
 
-> 調べた日: 2026-12-11。
+> - **結論**: 1 人で持つなら、サーバーの要らない Evidence や Observable Framework の形が軽い。
+> - **読むとき**: 散らばった情報を一目で見るダッシュボードの道具を選ぶとき。
+> - **判断ガイド**: [情報の整理と共有](../../guides/knowledge.md)
+
+> 調べた日: 2026-12-11（版・ライセンスは 2026-12-23 に確かめ直した）。
 > 各製品の公式サイト・GitHub・ブログで確かめた。
 > 版や機能は変わりやすいので、使う前に公式の情報を見直す
 
@@ -65,11 +69,13 @@
 
 - **得意**: 時系列のデータ（メトリクス・ログ）を、さまざまなデータソースから 1 枚に並べる
 - **ライセンス**: AGPLv3（2021 年に変更）
-- **新しい版**: Grafana 13 が 2026-04-21 に出た。
+- **新しい版**: 13.4.1（2026-12-22）。
+  脆弱性の修正（CVE）が 7 件入っているので、動かしているなら上げる
+- **13 の目玉**: Grafana 13 が 2026-04-21 に出た。
   ダッシュボードを Git で版管理し、PR で直す Git Sync が全エディションで正式になった
 - **向き不向き**: 数値が時間で動くものに強い。
   文書の一覧や課題の中身を読むのには向かない
-- 出典: [Grafana 13 の発表](https://grafana.com/blog/grafana-13-release-all-the-latest-features/)・[ライセンス変更の告知](https://grafana.com/tags/licensing/)
+- 出典: [Grafana 13 の発表](https://grafana.com/blog/grafana-13-release-all-the-latest-features/)・[変更履歴](https://github.com/grafana/grafana/blob/main/CHANGELOG.md)・[ライセンス変更の告知](https://grafana.com/tags/licensing/)
 
 ---
 
@@ -88,6 +94,8 @@
 - **得意**: データとダッシュボードの静的サイトを作る。
   ビルドのときにデータローダーがデータを取り、スナップショットにする
 - **ライセンス**: ISC
+- **新しい版**: v1.13.4（2026-03-02）。
+  そのあと 9 か月あまり、新しい版は出ていない
 - **書く言語**: 画面は JavaScript。
   データを取る側は、どの言語でもよい
 - 出典: [framework（GitHub）](https://github.com/observablehq/framework)
@@ -109,6 +117,7 @@
 
 - **得意**: 自分で動かしているサービスへのリンクと状態を並べる。
   100 を超えるサービスと連携する
+- **ライセンス**: GPL-3.0
 - **動かし方**: Docker。
   設定は YAML か Docker のラベル
 - **注意**: API の鍵を隠すために、サーバー側で中継する。
@@ -122,10 +131,12 @@
 ### Backstage
 
 - **得意**: サービスごとに、リポジトリ・文書・担当者・監視をまとめる（CNCF のプロジェクト）
-- **新しい版**: 1.57.0 で、新しいフロントエンドの仕組みの API が安定版になった
+- **新しい版**: 1.58.0（2026-12-15）。
+  ログ・OpenID のトークン・AWS ALB の認証などに互換性の無い変更があり、上げる前に設定の直しが要る。
+  1 つ前の 1.57.0 では、新しいフロントエンドの仕組みの API が安定版になった
 - **自分で動かす手間**: 権限の仕組みは最初から全部は入っていない。
   プラグインごとに手入れが要り、数週ごとの更新が一番の悩みだという
-- 出典: [v1.57.0 のリリースノート](https://backstage.io/docs/releases/v1.57.0)・[Roadie の記事（2026-01）](https://roadie.io/blog/self-hosting-backstage-the-real-to-do-list/)
+- 出典: [v1.58.0 のリリースノート](https://github.com/backstage/backstage/blob/master/docs/releases/v1.58.0.md)・[v1.57.0 のリリースノート](https://backstage.io/docs/releases/v1.57.0)・[Roadie の記事（2026-01）](https://roadie.io/blog/self-hosting-backstage-the-real-to-do-list/)
 
 Roadie は Backstage のマネージドサービスを売る会社なので、手間を大きめに書いている可能性がある。
 
@@ -146,7 +157,7 @@ Roadie は Backstage のマネージドサービスを売る会社なので、�
 
 ## 確認できなかったこと
 
-- Homepage のライセンス（Docker Hub の説明には書いていない）
 - Evidence が対応するデータソースの最新の一覧
-- Observable Framework の最新の版と更新の頻度
-- Redash の今後（2024 年 5 月の時点で、コミュニティで進める形になっていた。[議論](https://github.com/getredash/redash/discussions/6874)）
+- Redash の今後の計画。
+  2024 年 5 月の時点で、コミュニティで進める形になっていた（[議論](https://github.com/getredash/redash/discussions/6874)）。
+  2026 年も v26.3.0 と v26.9.0（2026-09）が出ている（[リリース](https://github.com/getredash/redash/releases)）

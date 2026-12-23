@@ -1,5 +1,9 @@
 # 事実: 上流工程の工夫の事例（国内・海外）
 
+> - **結論**: プロトタイプを先に作る会社が増えたが、理由や制約を残す文書はなくなっていない。
+> - **読むとき**: 上流工程で AI を使う国内外の事例と、その出典が要るとき。
+> - **判断ガイド**: [デザインと上流工程](../../../guides/design.md)
+
 > **事実のまとめ**。
 > 要件定義・デザイン・プロトタイプといった上流工程を、AI でどう速くしているかの事例を集めた。
 > どう使うかの考察は [design/ideas.md](../design/ideas.md) と [design/choosing-by-company.md](../design/choosing-by-company.md) に分ける。
@@ -228,8 +232,8 @@ Figma から Claude Code、そして Claude Design へ。
 - **Claude Design**（Anthropic Labs、2026-04-17 にリサーチプレビュー）: 会話からデザイン・操作できるプロトタイプ・スライドなどを作る。
   最初に**チームのコードとデザインのファイルを読んでデザインシステムを作り**、以後の作品に自動で当てる。
   Claude Code に渡す束（バンドル）を作れる。
-  有料プランで使える
-- 出典: [How Anthropic teams use Claude Code](https://claude.com/blog/how-anthropic-teams-use-claude-code)、[Anthropic launches Claude Design（The New Stack）](https://thenewstack.io/anthropic-claude-design-launch/)、
+  今は無料プランを含む全プランで使える（2026-10-08 に一般提供。[告知](https://claude.com/changelog/docs-slides-design-out-of-beta)）
+- 出典: [How Anthropic teams use Claude Code](https://claude.com/resources/articles/how-anthropic-teams-use-claude-code)、[Anthropic launches Claude Design（The New Stack）](https://thenewstack.io/anthropic-claude-design-launch/)、
   [VentureBeat](https://venturebeat.com/technology/anthropic-just-launched-claude-design-an-ai-tool-that-turns-prompts-into-prototypes-and-challenges-figma)、[Using Claude Design for prototypes and UX](https://claude.com/resources/tutorials/using-claude-design-for-prototypes-and-ux)
 
 ### Meta・Microsoft・Stripe・Zalando
@@ -238,7 +242,7 @@ Figma から Claude Code、そして Claude Design へ。
 
 - **Meta**
   - 内容: PM の採用面接に、AI の道具でその場でプロトタイプを作る回（約 30 分）が入ったと、面接対策のサイトが報告
-  - 出典: [Exponent](https://www.tryexponent.com/blog/meta-product-sense-interview)、[IGotAnOffer](https://igotanoffer.com/en/advice/meta-product-sense-ai-interview)
+  - 出典: [Exponent](https://www.tryexponent.com/blog/meta-product-sense-interview)、[IGotAnOffer](https://igotanoffer.com/en/advice/ai-product-sense-interview)
 - **Microsoft**
   - 内容: ある CPO のチームは、まず「良い出力とは何か」をプロンプトの組で決め、UI と会話の記録を並べて試作する。
     エンジニアリングでは仕様駆動開発を勧めている

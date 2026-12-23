@@ -7,6 +7,8 @@
 > ブラウザやスマホで読むなら、検索と目次のある [ドキュメントサイト](https://p-ota-q.github.io/inventory/docs/) が便利です（push すると自動で更新されます）。
 <!-- /github-only -->
 
+どの文書を読めばよいか迷ったら、[判断ガイド](../guides/README.md) から探せる。
+
 ## 書き方
 
 スマホでも読みやすく書くための目安は、[notes の書き方](writing-guide.md) にまとめている。
@@ -16,6 +18,7 @@
 
 ```text
 notes/
+├── ai-agent-permissions/  # AI エージェントの権限と隔離（区切った環境・クラウド・Copilot・Claude Code・配り方）
 ├── ai-era-security/    # AI の時代に注目されるセキュリティ対策（エージェント・ID・AI の攻撃と守り）
 ├── ai-use-cases/       # 生成 AI の活用事例
 ├── aws/                # AWS での実装メモ
@@ -26,10 +29,12 @@ notes/
 ├── cyber-deception/    # サイバーデセプション（ハニーポット・ハニートークン・AI 向けのおとり）
 ├── dashboard-oss/      # 情報を俯瞰するダッシュボードの OSS（BI・監視・コードで書くレポート）
 ├── defense-in-depth/   # 多層防御（定義・層の分け方・ゼロトラストとの関係）
+├── dev-environments/   # チームでそろえる開発環境（Dev Container・mise・devbox・クラウド型）
 ├── eeg-wearable/       # 脳波で操作する自作デバイス（研究者役の討論・方式・機材と費用・安全）
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── languages-and-frameworks/  # 言語とフレームワークの動向（Rattle・人気・Go と Rust・処理速度・現場と国・脱仮想 DOM）
+├── open-knowledge-format/  # Open Knowledge Format（OKF）の仕様・経緯・評価と、このナレッジ集に取り入れるか
 ├── passkeys/           # パスキーとパスワード（ログイン方式の違い・数字の PIN の強さ）
 ├── prompt/             # AI に渡すプロンプトの下書き
 ├── security-scanning/  # 構成まで含めたセキュリティ検査（IaC・依存・鍵・CI の OSS）
@@ -41,6 +46,26 @@ notes/
 ```
 
 ## ドキュメント一覧
+
+### ai-agent-permissions/ — AI エージェントの権限と隔離
+
+影響の範囲を区切った環境を用意し、その中では AI に自由に任せるための、仕組みの比較と設定例。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [ai-agent-permissions/README.md](ai-agent-permissions/README.md)、出典は [references.md](ai-agent-permissions/references.md)。
+
+- [facts/cloud-boundaries.md](ai-agent-permissions/facts/cloud-boundaries.md): 事実: 専用のサブスクリプション・Policy・SCP・予算・資格情報の寿命
+- [facts/github-protection.md](ai-agent-permissions/facts/github-protection.md): 事実: ruleset・必須の検査・environment で止まるものと穴
+- [facts/local-emulators.md](ai-agent-permissions/facts/local-emulators.md): 事実: Azurite などのエミュレーターと、本物との違い
+- [facts/copilot.md](ai-agent-permissions/facts/copilot.md): 事実: Copilot のサンドボックス・ファイアウォール・管理設定
+- [facts/claude-code.md](ai-agent-permissions/facts/claude-code.md): 事実: Claude Code の権限・サンドボックス・フック・管理設定
+- [facts/isolation.md](ai-agent-permissions/facts/isolation.md): 事実: コンテナ・VM・Dev Container・通信の制限
+- [facts/cli-credentials.md](ai-agent-permissions/facts/cli-credentials.md): 事実: Azure・AWS・Google Cloud・GitHub の権限と監査ログ
+- [design/comparison.md](ai-agent-permissions/design/comparison.md): 考察: 仕組みの比較と、作業ごとの選び方
+- [design/recommended-setup.md](ai-agent-permissions/design/recommended-setup.md): 考察: 区切った環境の段階・設定例・厳しいチーム向けの形
+- [design/github-guardrails.md](ai-agent-permissions/design/github-guardrails.md): 考察: ブランチの保護・必須の検査・CI/CD だけの反映の設定例
+- [design/cloud-sandbox.md](ai-agent-permissions/design/cloud-sandbox.md): 考察: AI 専用のクラウド環境の作り方（Bicep・自動の削除・SCP）
+- [design/extra-restrictions.md](ai-agent-permissions/design/extra-restrictions.md): 考察: 読み取り専用の ID・フック・組織の設定を足す場面と限界
+- [design/rollout.md](ai-agent-permissions/design/rollout.md): 考察: 導入の段階・配り方・個人と会社の違い
 
 ### ai-era-security/ — AI の時代のセキュリティ対策
 
@@ -93,7 +118,6 @@ notes/
 - [models-openai-gpt.md](coding-ai/models-openai-gpt.md): OpenAI GPT モデル比較（GPT-6 世代の Astra / Sol / Terra / Luna）
 - [models-google-gemini.md](coding-ai/models-google-gemini.md): Google Gemini モデル比較（Gemini 4 世代と 3.8 Flash）
 - [ai-coding-tools-comparison.md](coding-ai/ai-coding-tools-comparison.md): AI コーディングツール比較（Copilot / Grok Build（旧 Cursor） / Claude Code / Antigravity）
-- [claude-code-meeting-questions.md](coding-ai/claude-code-meeting-questions.md): Claude Code 導入検討 — AWS営業打ち合わせ質問集
 - [github-copilot-harness.md](coding-ai/github-copilot-harness.md): VS Code の Copilot ハーネス調査（Local と Copilot の違い・組み込み GitHub MCP・セキュリティ）
 
 ### cross-tool-knowledge/ — ツールをまたいだ情報の見つけやすさ
@@ -134,10 +158,23 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [facts/zero-trust.md](defense-in-depth/facts/zero-trust.md): 事実: ゼロトラストの定義と原則（NIST SP 800-207・NSA・CISA）と境界型の扱い
 - [design/applying.md](defense-in-depth/design/applying.md): 考察: ゼロトラストとの関係・よくある誤解・SPA と Azure での層の並べ方・新しい対策の位置
 
+### dev-environments/ — チームでそろえる開発環境
+
+Dev Container の負荷を下げつつ、チームの環境をそろえる道具の比較と、おすすめの構成。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [dev-environments/README.md](dev-environments/README.md)、出典は [references.md](dev-environments/references.md)。
+
+- [facts/container-runtimes.md](dev-environments/facts/container-runtimes.md): 事実: Docker Desktop・Podman・Rancher Desktop・WSL のコンテナ機能
+- [facts/local-tools.md](dev-environments/facts/local-tools.md): 事実: mise・asdf・devbox・devenv・Flox・Nix flakes
+- [facts/cloud-and-devpod.md](dev-environments/facts/cloud-and-devpod.md): 事実: Codespaces・Dev Box の終了・Coder・DevPod の現状
+- [facts/security-and-network.md](dev-environments/facts/security-and-network.md): 事実: テレメトリ・出どころ・管理者権限・通信の制限
+- [design/comparison.md](dev-environments/design/comparison.md): 考察: 観点ごとの比較
+- [design/recommended-setup.md](dev-environments/design/recommended-setup.md): 考察: おすすめの構成・ひな形・段階的な移行
+
 ### eeg-wearable/ — 脳波で操作する自作デバイス
 
 ニット帽に電極を入れ、脳波などで G2 やモニターを直感的に操作する自作デバイスの調べ物。
-文字入力をやめ「候補から選ぶ」形にする方向を、研究者役の討論で決めている。
+研究者役の 3 日間の討論で、作って学ぶことを主な目的にし、最初の試作を眼電位 1ch にすると決めた。
 事実（`facts/`）と考察（`design/`）を分けている。
 入口は [eeg-wearable/README.md](eeg-wearable/README.md)、出典は [references.md](eeg-wearable/references.md)。
 
@@ -145,6 +182,7 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [facts/import-and-radio-law.md](eeg-wearable/facts/import-and-radio-law.md): 事実: 輸入・電波法・医療機器（関税と消費税・技適の特例制度・薬機法）
 - [facts/signals-and-accuracy.md](eeg-wearable/facts/signals-and-accuracy.md): 事実: 信号の種類と精度（SSVEP の乾式電極・運動想像の向き不向き）
 - [facts/spellers.md](eeg-wearable/facts/spellers.md): 事実: 脳波で文字を打つ方式と速さ（SSVEP・c-VEP・P300・スキャン・予測変換・点滅の注意）
+- [conclusion.md](eeg-wearable/conclusion.md): 3 日間の討論の最終結論（目的・操作の形・最初の試作・費用・マイルストーン）
 - [debate/README.md](eeg-wearable/debate/README.md): 討論: 研究者役の討論（役・今の結論・決着していない点）
 - [debate/round-01.md](eeg-wearable/debate/round-01.md): 討論: ラウンド 1（文字入力をやめるか・脳波の役目・試作の段階）
 - [debate/round-02.md](eeg-wearable/debate/round-02.md): 討論: ラウンド 2（目的を先に決める・手首の筋電・声・作って学ぶ）
@@ -154,7 +192,6 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [debate/round-06.md](eeg-wearable/debate/round-06.md): 討論: ラウンド 6（訂正を受けて目的を組み直す・眼電位の目配せと誤りの気づき）
 - [debate/round-07.md](eeg-wearable/debate/round-07.md): 討論: ラウンド 7（自作でしかできない操作は残るか・G2 の頭の動きと眼電位・時機）
 - [debate/round-08.md](eeg-wearable/debate/round-08.md): 討論: ラウンド 8（主な目的を作って学ぶに・自作の段と費用・脳波の置き場所）
-- [conclusion.md](eeg-wearable/conclusion.md): 3 日間の討論の最終結論（目的・操作の形・最初の試作・費用・マイルストーン）
 - [debate/round-09.md](eeg-wearable/debate/round-09.md): 討論: ラウンド 9（最初の試作と E の基準）
 - [design/build-options.md](eeg-wearable/design/build-options.md): 考察: 作り方の選択肢と費用（方式・機材・電極の置き方・本人専用の学習）
 - [design/roadmap.md](eeg-wearable/design/roadmap.md): 考察: キー入力までの道のり（7 つの段階・較正・予測変換・G2 での確かめ方）
@@ -196,6 +233,17 @@ Figma でプロトタイプを作ることを考えるための下調べ。
 - [facts/regions.md](languages-and-frameworks/facts/regions.md): 事実: 国ごとの開発者の数・中国と日本・年収
 - [facts/frontend.md](languages-and-frameworks/facts/frontend.md): 事実: React・Vue Vapor・Svelte・Solid・Angular とシグナル
 - [design/outlook.md](languages-and-frameworks/design/outlook.md): 考察: Go と Rust・現場ごとの選び方・脱仮想 DOM の行方・Rattle の意味
+
+### open-knowledge-format/ — Open Knowledge Format（OKF）
+
+Google Cloud 発の、AI エージェントと人の両方が読むための知識の書き方（Markdown ＋ YAML の frontmatter）。
+仕様・経緯・評価と、この `notes/` に取り入れるべきかを考えた。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [open-knowledge-format/README.md](open-knowledge-format/README.md)、出典は [references.md](open-knowledge-format/references.md)。
+
+- [facts/spec.md](open-knowledge-format/facts/spec.md): 事実: 仕様 v0.3（バンドルの形・frontmatter・出どころと信頼と鮮度・リンク・版）
+- [facts/ecosystem.md](open-knowledge-format/facts/ecosystem.md): 事実: 経緯・LLM Wiki・公式と第三者の道具・外からの評価・ほかの仕組みとの関係
+- [design/adoption.md](open-knowledge-format/design/adoption.md): 考察: ナレッジ集に取り入れるか（メリットとデメリット・軽い frontmatter の案・試し方）
 
 ### passkeys/ — パスキーとパスワード（ログイン方式の違い）
 

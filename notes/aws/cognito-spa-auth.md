@@ -1,5 +1,9 @@
 # Cognito ＋ SPA のトークンの扱いと構成の選び方
 
+> - **結論**: できればトークンをブラウザに置かず、CloudFront で SPA と API を同じオリジンにまとめて BFF に持たせる。
+> - **読むとき**: Cognito ＋ S3 配信の SPA で、構成（SPA で完結・BFF・ALB）を選ぶとき。
+> - **判断ガイド**: [認証・ログイン](../../guides/auth.md)
+
 ## 概要
 
 Amazon Cognito のユーザープールで利用者を認証し、SPA を S3（CloudFront 経由）で配信する構成で、トークンをどこに持たせるかの整理。

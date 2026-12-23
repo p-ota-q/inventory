@@ -8,6 +8,13 @@
 技術メモ・記事・検証の記録を、やりたいことや分野から探すためのページです。
 言葉で探すときは、画面の上の検索（スマホでは右上の虫眼鏡）を使ってください。
 
+## 状況から選ぶ
+
+「こういうときは、この案・この文書」を、分野ごとに 1 枚の表にまとめています。
+どれを読めばよいか迷ったら、[判断ガイド](../../guides/README.md)から始めてください。
+
+[認証](../../guides/auth.md)・[セキュリティ](../../guides/security.md)・[クラウド](../../guides/cloud.md)・[テスト](../../guides/testing.md)・[デザイン](../../guides/design.md)・[AI ツール](../../guides/ai.md)・[情報の共有](../../guides/knowledge.md)・[開発環境](../../guides/dev-environment.md)・[言語](../../guides/languages.md)・[PC・デバイス](../../guides/devices.md)・[アプリと記事](../../guides/works.md)
+
 ## やりたいことから探す
 
 ### SPA にログインを付けたい
@@ -48,7 +55,7 @@
 - 道具を選ぶ: [E2E の実装方法とアーキテクチャごとの考え方](../../notes/testing/facts/e2e-tools-and-architectures.md)
 - ログインが要る画面: [認証・認可のある E2E](../../notes/testing/facts/e2e-authentication.md)
 - 会員登録やメール: [会員登録・初期設定・メールのテスト設計](../../notes/testing/design/signup-onboarding-email-tests.md)
-- Cognito のメールのリンクを E2E で読む: [Cognito のメールのリンクを E2E で読む](../../notes/testing/design/cognito-email-link-e2e.md)（予約済みのドメインのまま・Runner に権限なし・パスキーにしたとき）
+- Cognito のメールのリンクを E2E で読む: [Cognito のメールのリンクを E2E で読む](../../notes/testing/design/cognito-email-link-e2e.md)（予約済みのドメインのまま・Runner に権限なし・パスキーにしたとき・SMS の認証コード）
 - トークンをメモリだけに置く SPA: [トークンをメモリに置く SPA の E2E](../../notes/testing/design/memory-token-e2e.md)（フィクスチャでのログイン・使い捨てのユーザー・CI の権限）
 - テストユーザーやデータの作り方と消し方: [E2E の状態づくりと後片付け](../../notes/testing/design/test-state-and-cleanup.md)（CI に管理用 API を持たせない案・DB の片付け）
 - CI で回す: [CI とテスト環境の設計](../../notes/testing/design/ci-pipeline.md)
@@ -64,6 +71,16 @@
 - 脆弱性の検査と、直した穴を回帰テストにする: [セキュリティテストの設計](../../notes/testing/design/security-testing.md)
 - 負荷・画面の速さ・アクセシビリティ: [性能とアクセシビリティのテスト設計](../../notes/testing/design/nonfunctional-tests.md)
 - flaky が多い・CI が遅い: [テストの運用](../../notes/testing/design/test-operations.md)
+
+### AI に、書き込みや動作確認まで任せたい
+
+1. 全体をつかむ: [AI エージェントの権限と隔離](../../notes/ai-agent-permissions/README.md)
+2. 入れる: [おすすめの構成と設定例](../../notes/ai-agent-permissions/design/recommended-setup.md)（段階の選び方・コンテナ・厳しいチーム向けの形）
+3. 本番を守る: [GitHub と CI/CD で本番を守る](../../notes/ai-agent-permissions/design/github-guardrails.md)（ruleset・必須の検査・environment）
+4. クラウドまで任せる: [AI 専用のクラウド環境](../../notes/ai-agent-permissions/design/cloud-sandbox.md)（Azure Policy・予算・自動の削除）
+5. 制限を足す: [制限を足す選択肢](../../notes/ai-agent-permissions/design/extra-restrictions.md)（読み取り専用の ID・フック・組織の設定）
+6. 広げる: [導入の段階とチームへの配り方](../../notes/ai-agent-permissions/design/rollout.md)（個人と会社の違い）
+7. 根拠を見る: [GitHub の守り](../../notes/ai-agent-permissions/facts/github-protection.md)・[クラウドの区切り](../../notes/ai-agent-permissions/facts/cloud-boundaries.md)・[エミュレーター](../../notes/ai-agent-permissions/facts/local-emulators.md)・[Copilot](../../notes/ai-agent-permissions/facts/copilot.md)・[Claude Code](../../notes/ai-agent-permissions/facts/claude-code.md)・[共通の隔離](../../notes/ai-agent-permissions/facts/isolation.md)・[CLI の権限と記録](../../notes/ai-agent-permissions/facts/cli-credentials.md)
 
 ### AI コーディングツールやモデルを選びたい
 
@@ -81,6 +98,12 @@
 - [数字の PIN は弱いのか・どの方式を選ぶか](../../notes/passkeys/design/pin-and-choices.md)
 - 仕組みから知る: [ログイン方式の仕組み](../../notes/passkeys/facts/mechanisms.md)
 
+### チームの開発環境をそろえたい
+
+1. 比べる: [観点ごとの比較](../../notes/dev-environments/design/comparison.md)（Dev Container・mise・devbox・Nix・クラウド型）
+2. 決めて試す: [おすすめの構成と移行案](../../notes/dev-environments/design/recommended-setup.md)
+3. 社内の確認の材料: [セキュリティとネットワーク](../../notes/dev-environments/facts/security-and-network.md)
+
 ### スマホや外から家の PC を使いたい
 
 - [据え置き PC にスマホ・ノート PC からリモート接続する](../../notes/windows/remote-access-with-tailscale.md)（Tailscale・RDP・Remote Control）
@@ -95,6 +118,7 @@
 6. Figma で作るなら: [Figma のプロトタイプの機能](../../notes/figma/facts/prototyping.md)・[プランと料金](../../notes/figma/facts/plans-and-pricing.md)
 7. 画面の流れだけ先に作るなら: [Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（流れの文字から Figma のワイヤーとつながりを作るプラグイン）
 8. Figma を使わずに動く画面を見せるなら: [flow-proto](../../lab/typescript/flow-proto/README.md)（同じ流れの文字から、クリックで画面を移れる HTML を 1 ファイルで作る。[見本](https://p-ota-q.github.io/inventory/flow-proto/)はスマホでも触れる）
+9. Figma のデザインをファイルで渡すなら: [Flow Pack](../../lab/typescript/figma-flow-pack/README.md)（画面とつながりを、オフラインで触れる 1 ファイルの HTML に書き出すプラグイン）
 
 ### 職場で情報を見つけやすくしたい
 
@@ -111,7 +135,7 @@
 ### 作ったもの・書いたものを見る
 
 - 記事: [ISUCON2026 に「パートナーズ」で参加しました](../../articles/isucon2026-partners.md)・[AI 時代の ISUCON2026](../../articles/isucon2026-ai.md)
-- 検証: [G2 Watch リモコン](../../lab/g2-watch-remote/README.md)（[作った経過](../../lab/g2-watch-remote/docs/devlog.md)）・[Pixel Pal](../../lab/typescript/vscode-grogu/README.md)（VS Code にドット絵のペット）・[Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)（Figma のプラグイン）・[flow-proto](../../lab/typescript/flow-proto/README.md)（流れの文字から 1 ファイルで動くプロトタイプ）
+- 検証: [G2 Watch リモコン](../../lab/g2-watch-remote/README.md)（[作った経過](../../lab/g2-watch-remote/docs/devlog.md)）・[Pixel Pal](../../lab/typescript/vscode-grogu/README.md)（VS Code にドット絵のペット）・[Flow Sketch](../../lab/typescript/figma-flow-sketch/README.md)・[Flow Pack](../../lab/typescript/figma-flow-pack/README.md)（Figma のプラグイン）・[flow-proto](../../lab/typescript/flow-proto/README.md)（流れの文字から 1 ファイルで動くプロトタイプ）
 - アプリ: [アプリの一覧](../../apps/README.md)
 - 勉強会資料: [ゼロトラストとシフトレフト](../../learning/azure/zt-shiftleft-lecture/README.md)
 

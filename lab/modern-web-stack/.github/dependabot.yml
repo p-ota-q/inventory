@@ -1,0 +1,46 @@
+# 依存の更新の見本（別のリポジトリに切り出したときに効く）。
+# 出たばかりの版は 7 日たつまで取らない（cooldown）。壊れた版や乗っ取られた版を避けるため。
+version: 2
+updates:
+  - package-ecosystem: npm # pnpm-lock.yaml も見る
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      typescript:
+        patterns: ['*']
+        update-types: [minor, patch]
+
+  - package-ecosystem: gomod
+    directory: /backend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      go:
+        patterns: ['*']
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directories: [/backend, /bff, /web]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

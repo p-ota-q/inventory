@@ -1,0 +1,21 @@
+# TypeScript のワークスペース（Go のバックエンドは入れない）
+packages:
+  - web
+  - bff
+  - packages/*
+  - tools/*
+
+# インストール時にスクリプトを動かしてよいパッケージ（それ以外は動かさない）
+allowBuilds:
+  esbuild: true
+
+# 公開されて 3 日たたない版は入れない（乗っ取られた版はすぐ消されることが多いため）
+# 7 日にすると、いまのロックファイルの版（hono・vite など）を断るので 3 日にしている。
+# 切り出したあとは、ロックファイルを作り直すときに 10080（7 日）へ上げてよい
+minimumReleaseAge: 4320
+
+# 依存の依存が Git や URL から直接入るのを断る（レジストリーを通らない経路を塞ぐ）
+blockExoticSubdeps: true
+
+# 前の版より信頼の度合い（公開元の証明など）が下がった版は入れない
+trustPolicy: no-downgrade

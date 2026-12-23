@@ -23,8 +23,9 @@ import {
 import type { RemoteInput } from './input';
 import { currentFrame, entriesOf, initialState, reduce, tick, VOICE_SEND_GUARD_MS, withData, withVoice, type AppState } from './menu';
 import { PcApi, PcApiError } from './pc-api';
-import { lineCount, MAX_LINES, pageCount, render } from './render';
+import { lineCount, MAX_LINES, pageCount, POSITION_MS, render } from './render';
 import { requiredKeys, settlePage } from './sources';
+import { alignRight, displayPx, LINE_UNITS } from './text';
 
 const T0 = 1_000_000;
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -49,6 +50,10 @@ function put(state: AppState, key: string, value: unknown): AppState {
 }
 
 const lines = (state: AppState, now = T0) => render(state, { bridge: 'connected', now }).split('\n');
+/** 操作から少したったあとの画面（読む画面は、一番上に重ねた何ページ目かが消え、中身だけになる） */
+const later = (state: AppState) => lines(state, T0 + POSITION_MS);
+/** 読む画面の一番下の行（開いた・送った直後は、右端に何ページ目かが出る） */
+const corner = (state: AppState) => lines(state)[MAX_LINES - 1];
 
 /** いまのメニューで、ラベルに指定の文字を含む項目まで手で動かして決定する */
 function choose(state: AppState, label: string): AppState {
@@ -79,7 +84,10 @@ describe('ニュース', () => {
 
     const body = Array.from({ length: 12 }, (_, i) => `段落 ${i + 1}`).join('\n');
     state = put(state, articleKey('https://zenn.dev/a'), { title: '記事 A', site: 'zenn.dev', url: 'https://zenn.dev/a', text: body });
-    expect(lines(state).slice(0, 3)).toEqual(['zenn.dev（1/3）', '■ 記事 A', '段落 1']);
+    // 開いた直後は、一番下の行の右端に何ページ目かを出す。少したつと消える
+    expect(lines(state).slice(0, 2)).toEqual(['■ 記事 A', '段落 1']);
+    expect(corner(state)).toMatch(/（1\/2）$/);
+    expect(later(state)[MAX_LINES - 1]).not.toMatch(/（1\/2）$/);
   });
 
   it('読めないときは、理由を出す', () => {
@@ -90,7 +98,7 @@ describe('ニュース', () => {
 });
 
 describe('GitHub', () => {
-  it('リポジトリ → フォルダ → ファイル。コードは行番号を見出しに出す', () => {
+  it('リポジトリ → フォルダ → ファイル。コードは行番号を右下に出す', () => {
     let state = choose(choose(initialState(T0), 'GitHub'), '自分のリポジトリ');
     state = put(state, reposKey('mine'), {
       repos: [{ fullName: 'me/app', description: '', private: false, pushedAt: null }],
@@ -109,13 +117,16 @@ describe('GitHub', () => {
     expect(entriesOf(state).map((entry) => ('label' in entry ? entry.label : ''))).toEqual(['← 戻る', 'PR', 'ブランチ', 'src/', 'main.ts']);
 
     state = choose(state, 'main.ts');
-    const code = Array.from({ length: 7 }, (_, i) => `\tline${i + 1}();`).join('\n');
+    const code = Array.from({ length: 8 }, (_, i) => `\tline${i + 1}();`).join('\n');
     state = put(state, fileKey('me/app', 'main.ts'), { repo: 'me/app', path: 'main.ts', text: `${code}\n`, size: 100 });
-    expect(lines(state).slice(0, 3)).toEqual(['main.ts 1-5行', '  line1();', '  line2();']);
+    expect(lines(state).slice(0, 2)).toEqual(['  line1();', '  line2();']);
+    expect(corner(state)).toMatch(/^ {2}line7\(\);[ 　]+（1-7行）$/);
+    expect(later(state)[MAX_LINES - 1]).toBe('  line7();');
     // 最後の画面は、末尾の行までちょうど出す。その先には行かない（長い文は折り返さない）
     state = press(state, 'scroll_down').state;
-    expect(lines(state).slice(0, 2)).toEqual(['main.ts 3-7行', '  line3();']);
-    expect(press(state, 'scroll_down').state.page?.index).toBe(2);
+    expect(lines(state)[0]).toBe('  line2();');
+    expect(corner(state)).toMatch(/（2-8行）$/);
+    expect(press(state, 'scroll_down').state.page?.index).toBe(1);
   });
 });
 
@@ -239,10 +250,12 @@ describe('GitHub のブランチ・PR', () => {
     // ファイルの一覧も PR のデータから作る（読み直さない）
     expect(requiredKeys(files)).toEqual([pullKey('me/app', 3)]);
     const diff = choose(files, 'login.ts（変更 +2 -1）');
-    expect(lines(diff).slice(0, 5)).toEqual(['#3 login.ts', '■ src/login.ts（変更 +2 -1）', '@@ -1,2 +1,3 @@', '-a', '+b']);
+    // 短くて見出しと一緒に収まるときは、見出しを出したままにする
+    expect(later(diff).slice(0, 5)).toEqual(['#3 login.ts', '■ src/login.ts（変更 +2 -1）', '@@ -1,2 +1,3 @@', '-a', '+b']);
 
     const body = choose(state, '説明を読む');
-    expect(lines(body).slice(0, 6)).toEqual(['#3 の説明（1/2）', '■ #3 ログインを直す', '開いている　作った人: me', 'claude/fix → main', '1 ファイル +2 -1', 'CI: 成功 1 / 失敗 1 / 実行中 1']);
+    expect(corner(body)).toMatch(/（1\/2）$/);
+    expect(later(body).slice(0, 5)).toEqual(['■ #3 ログインを直す', '開いている　作った人: me', 'claude/fix → main', '1 ファイル +2 -1', 'CI: 成功 1 / 失敗 1 / 実行中 1']);
 
     // そのときのコミットで読む
     const code = choose(state, 'コードを読む（claude/fix）');
@@ -470,19 +483,21 @@ describe('Claude Code', () => {
   it('「最新を読む」は最後のページを出し、会話が増えるとついていく。さかのぼると止まる', () => {
     let state = openSession({ entries: entries(30), live: live() });
     state = choose(state, '最新を読む');
-    const last = lineCount(state.page!, state) - 5;
+    // 長い文は見出しの行を置かないので、ふつうでは 7 行すべてが中身
+    const last = lineCount(state.page!, state) - 7;
     expect(state.page?.index).toBe(last);
-    expect(lines(state)[5]).toBe('返事 29');
+    expect(later(state)[6]).toBe('返事 29');
 
     state = put(state, sessionKey(ID), { entries: entries(40), live: live() });
-    const grown = lineCount(state.page!, state) - 5;
+    const grown = lineCount(state.page!, state) - 7;
     expect(grown).toBeGreaterThan(last);
     expect(state.page?.index).toBe(grown);
 
     state = press(state, 'scroll_up').state;
     expect(state.page?.follow).toBe(false);
     state = put(state, sessionKey(ID), { entries: entries(50), live: live() });
-    expect(state.page?.index).toBe(grown - 5);
+    // 前の画面の最後の 1 行を重ねるので、6 行ずつ戻る
+    expect(state.page?.index).toBe(grown - 6);
   });
 
   it('「指示から選ぶ」は新しい順に並び、選ぶとその指示のページから読む', () => {
@@ -492,8 +507,147 @@ describe('Claude Code', () => {
     expect(labels.slice(1, 3)).toEqual(['指示 27', '指示 24']);
     state = choose(state, '指示 3');
     expect(state.page?.anchor).toBeUndefined();
-    // 選んだ指示が、画面の一番上から出る
-    expect(lines(state).slice(1, 3)).toEqual(['【指示】', '指示 3']);
+    // 選んだ指示が、画面の一番上から出る（右に寄せてある。開いた直後は、何ページ目かが重なる）
+    expect(later(state).slice(0, 2).map((line) => line.trim())).toEqual(['【指示】', '指示 3']);
+  });
+
+  describe('会話の見た目', () => {
+    const talk: Entry[] = [
+      { kind: 'user', text: 'README の誤字を直して', at: null },
+      { kind: 'assistant', text: '直しました。\n\n\n2 か所ありました。', at: null },
+      { kind: 'tool', text: 'Edit README.md', at: null },
+      { kind: 'user', text: '次へ', at: null },
+    ];
+
+    it('指示は右に寄せ、指示と返事の間・段落の間に 1 行空ける', () => {
+      const state = choose(openSession({ entries: talk, live: live({ state: 'idle' }) }), '最初から読む');
+      expect(later(state).slice(0, 5)).toEqual([alignRight('【指示】'), alignRight('README の誤字を直して'), '', '直しました。', '']);
+      // 右の端がそろう（半角の空白 1 つ分の誤差まで）
+      expect(Math.abs(displayPx(later(state)[1]) - LINE_UNITS * 10)).toBeLessThanOrEqual(3);
+      expect(later(press(state, 'tap').state).slice(1, 6)).toEqual(['', '2 か所ありました。', '・Edit README.md', '', alignRight('【指示】')]);
+    });
+
+    it('設定で空行をなくすと、詰めて出す（右寄せは残す）', () => {
+      let state = openSession({ entries: talk, live: live({ state: 'idle' }) });
+      state = choose({ ...state, display: { ...state.display, spacing: false } }, '最初から読む');
+      expect(later(state).slice(0, 5)).toEqual([
+        alignRight('【指示】'),
+        alignRight('README の誤字を直して'),
+        '直しました。',
+        '2 か所ありました。',
+        '・Edit README.md',
+      ]);
+    });
+
+    it('長い指示は、左を全角 4 字あけて折り返す', () => {
+      const state = choose(openSession({ entries: [{ kind: 'user', text: 'あ'.repeat(20), at: null }], live: live({ state: 'idle' }) }), '最初から読む');
+      expect(lines(state).slice(2, 4)).toEqual([`　　　　${'あ'.repeat(16)}`, `${'　'.repeat(16)}${'あ'.repeat(4)}`]);
+    });
+
+    it('ページを送ると、前の画面の最後の行が、次の画面の一番上に出る', () => {
+      let state = choose(openSession({ entries: entries(30), live: live() }), '最初から読む');
+      const before = later(state);
+      expect(corner(state)).toMatch(/（1\/\d+）$/);
+      state = press(state, 'tap').state;
+      expect(later(state)[0]).toBe(before[6]);
+      // 送った直後は、一番下の行の右端に何ページ目かを出す（ほかの行には重ねない）
+      expect(corner(state)).toMatch(/（2\/\d+）$/);
+      expect(lines(state).slice(0, 6)).toEqual(later(state).slice(0, 6));
+    });
+
+    it('見出しの行も操作の案内も置かず、7 行（ふつう）すべてに中身を出す。何ページ目かは開いた・送った直後だけ出る', () => {
+      const state = choose(openSession({ entries: entries(30), live: live() }), '最初から読む');
+      const shown = later(state);
+      expect(shown).toHaveLength(7);
+      expect(shown.some((line) => line.includes('戻るでメニュー'))).toBe(false);
+      expect(shown.some((line) => /（\d+\/\d+）$/.test(line))).toBe(false);
+      expect(lines(state, T0 + POSITION_MS - 1)[6]).toMatch(/（1\/\d+）$/);
+    });
+
+    it('知らせがあるときは一番下の行に出す。途中の画面で隠れた行は、次の画面の一番上に出る', () => {
+      const plain = choose(openSession({ entries: entries(30), live: live() }), '最初から読む');
+      const noticed = { ...plain, notice: '知らせ' };
+      const shown = later(noticed);
+      expect(shown).toHaveLength(7);
+      expect(shown[6]).toBe('知らせ');
+      expect(shown.slice(0, 6)).toEqual(later(plain).slice(0, 6));
+      const next = press(plain, 'tap').state;
+      expect(later(next)[0]).toBe(later(plain)[6]);
+      // 知らせがあるときは、開いた直後でも何ページ目かを出さない（一番下の行は知らせに使う）
+      expect(lines(noticed)[6]).toBe('知らせ');
+      expect(lines(noticed).some((line) => /（\d+\/\d+）$/.test(line))).toBe(false);
+    });
+
+    it('最後の画面で知らせがあるときは、1 行上へずらして一番新しい行を残す', () => {
+      const latest = choose(openSession({ entries: entries(30), live: live() }), '最新を読む');
+      expect(later(latest)[6]).toBe('返事 29');
+      const shown = later({ ...latest, notice: '知らせ' });
+      expect(shown[5]).toBe('返事 29');
+      expect(shown[6]).toBe('知らせ');
+      expect(shown.slice(0, 5)).toEqual(later(latest).slice(1, 6));
+    });
+
+    it('ページ番号の 1 は一番上だけ。最新から戻って、区切りの途中にいるときは 2 以上にする', () => {
+      let state = choose(openSession({ entries: entries(30), live: live() }), '最新を読む');
+      const count = Number(/\/(\d+)）$/.exec(corner(state))?.[1]);
+      expect(corner(state)).toMatch(new RegExp(`（${count}/${count}）$`));
+      // 最後のページは、区切り（6 行ずつ）の途中から始まる
+      expect((state.page?.index ?? 0) % 6).not.toBe(0);
+      while ((state.page?.index ?? 0) > 6) {
+        state = press(state, 'scroll_up').state;
+        expect(corner(state)).not.toMatch(/（1\/\d+）$/);
+        expect(corner(state)).not.toMatch(new RegExp(`（${count}/${count}）$`));
+      }
+      state = press(state, 'scroll_up').state;
+      expect(state.page?.index).toBe(0);
+      expect(corner(state)).toMatch(/（1\/\d+）$/);
+    });
+  });
+
+  describe('いつものセッションを Even Terminal で開き直す', () => {
+    const readOnly = () => live({ managed: false, state: 'idle' });
+
+    it('読むだけのセッションには「Even Terminal で開き直す」があり、確かめてから PC に頼む', () => {
+      let state = openSession({ entries: entries(3), live: readOnly() });
+      state = choose(state, 'Even Terminal で開き直す');
+      expect(lines(state)[1]).toBe('PC の新しい窓で Even Terminal の下に');
+      const result = press(run(['scroll_down'], state), 'tap');
+      expect(result.action).toEqual({ type: 'reopen', sessionId: ID });
+    });
+
+    it('Even Terminal で動いているセッション・Even Terminal がないときは出さない', () => {
+      const has = (state: AppState) => entriesOf(state).some((entry) => 'label' in entry && entry.label.includes('開き直す'));
+      expect(has(openSession({ entries: entries(3), live: live({ state: 'idle' }) }))).toBe(false);
+      expect(has(openSession({ entries: entries(3), live: live({ connected: false, managed: false, state: 'idle' }) }))).toBe(false);
+    });
+
+    it('話した指示の画面でも、見ていたセッションが読むだけなら開き直せる。開き直すと「送る」に変わる', () => {
+      let state = openSession({ entries: entries(3), live: readOnly() });
+      state = put(state, SESSIONS_KEY, list(readOnly()));
+      state = withVoice(state, '続けて', T0);
+      const labels = () => entriesOf(state).map((entry) => ('label' in entry ? entry.label : entry.kind));
+      expect(labels()).toEqual(['← 戻る', '開き直す: inv', '送り先を選ぶ', '全文を読む']);
+      const result = press(state, 'tap', T0 + VOICE_SEND_GUARD_MS);
+      expect(result.action).toEqual({ type: 'reopen', sessionId: ID });
+      // 画面はそのまま（開き直したら、ここで送る）
+      expect(currentFrame(result.state).menu.source).toBe('voice');
+      state = put(result.state, SESSIONS_KEY, list(live({ state: 'idle' })));
+      expect(labels()).toEqual(['← 戻る', '送る: inv', 'ほかのセッションに送る', '全文を読む']);
+    });
+
+    it('見ていたセッションが読むだけなら、送れるセッションがほかに 1 つあっても、そちらへは回さない', () => {
+      const OTHER = '33333333-3333-4333-8333-333333333333';
+      let state = openSession({ entries: entries(3), live: readOnly() });
+      const both: SessionList = {
+        evenTerminal: 'connected',
+        sessions: [
+          { id: ID, project: 'inv', title: 'テストを足す', updatedAt: T0, sizeBytes: 1, live: readOnly() },
+          { id: OTHER, project: 'other', title: '別の作業', updatedAt: T0, sizeBytes: 1, live: live({ state: 'idle' }) },
+        ],
+      };
+      state = withVoice(put(state, SESSIONS_KEY, both), '続けて', T0);
+      expect(entriesOf(state).map((entry) => ('label' in entry ? entry.label : entry.kind))).toEqual(['← 戻る', '開き直す: inv', '送り先を選ぶ', '全文を読む']);
+    });
   });
 
   it('作業中なら「中断する」があり、確かめてから PC に頼む', () => {

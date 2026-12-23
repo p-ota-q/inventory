@@ -1,5 +1,9 @@
 # 参考文献
 
+> - **結論**: 分野と発行元を付けた、仕様から E2E を作る調べものの出典の一覧。
+> - **読むとき**: このフォルダーの文書の根拠をたどるとき。
+> - **判断ガイド**: [デザインと上流工程](../../guides/design.md)
+
 このフォルダーの文書で使った資料の一覧。
 分野ごとに、発行元と資料の種類を付けた。
 
@@ -22,7 +26,7 @@
 | [Tools and prompts](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts) | Figma | 公式 |
 | [Rate limits & access](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/) | Figma | 公式 |
 | [Figma MCP server FAQs](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs) | Figma | 公式 |
-| [Claude Code and Figma](https://help.figma.com/hc/en-us/articles/39888612464151-Claude-Code-and-Figma-Set-up-the-MCP-server) | Figma | 公式 |
+| [Claude and Figma](https://help.figma.com/hc/en-us/articles/39888612464151-Claude-and-Figma-Set-up-the-MCP-server) | Figma | 公式 |
 | [Guide to Specs in Figma](https://help.figma.com/hc/en-us/articles/44049066011671-Guide-to-Specs-in-Figma) | Figma | 公式 |
 | [mcp-server-guide](https://github.com/figma/mcp-server-guide) | Figma | 公式 |
 | [FigJam is now your coding agent's whiteboard too](https://www.figma.com/blog/figjam-your-coding-agents-whiteboard/) | Figma | ベンダー |
@@ -42,7 +46,7 @@
 
 | 資料 | 発行元 | 種類 |
 |---|---|---|
-| [Supported tools](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/supported-tools/) | Atlassian | 公式 |
+| [Supported tools](https://support.atlassian.com/atlassian-ai-gateway/docs/supported-tools/) | Atlassian | 公式 |
 | [Get started with the Atlassian MCP server](https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/) | Atlassian | 公式 |
 | [Authentication and authorization](https://support.atlassian.com/atlassian-ai-gateway/docs/authentication-and-authorization/) | Atlassian | 公式 |
 | [Authenticate with a service account](https://support.atlassian.com/atlassian-ai-gateway/docs/authenticate-with-a-service-account/) | Atlassian | 公式 |
@@ -71,9 +75,9 @@
 | [Headless](https://code.claude.com/docs/en/headless) | Anthropic | 公式 |
 | [GitHub Actions](https://code.claude.com/docs/en/github-actions) | Anthropic | 公式 |
 | [GitLab CI/CD](https://code.claude.com/docs/en/gitlab-ci-cd) | Anthropic | 公式 |
-| [Plugins](https://code.claude.com/docs/en/plugins) | Anthropic | 公式 |
-| [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) | Anthropic | 公式 |
-| [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) | Anthropic | 公式 |
+| [Plugins](https://code.claude.com/docs/en/plugins/overview) | Anthropic | 公式 |
+| [Building effective agents](https://www.anthropic.com/research/building-effective-agents) | Anthropic | 公式 |
+| [Effective context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) | Anthropic | 公式 |
 
 ---
 

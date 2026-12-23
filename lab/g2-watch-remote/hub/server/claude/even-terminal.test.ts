@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EvenTerminalClient, pendingFrom } from './even-terminal.ts';
+import { EvenTerminalClient, lastResultFrom, pendingFrom } from './even-terminal.ts';
 
 const PERMISSION = {
   id: 7,
@@ -117,5 +117,18 @@ describe('EvenTerminalClient', () => {
   it('答えを受け付けなかったら 409 にする', async () => {
     const { et } = client(() => json({ error: 'no permission request is pending' }, 400));
     await expect(et.respondPermission(SESSION, 'deny')).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe('作業の終わり', () => {
+  it('最後の result を返す。まだなければ null', () => {
+    const messages = [
+      { id: 1, type: 'result', success: true, text: '前の回', durationMs: 10 },
+      { id: 2, type: 'status', state: 'busy' },
+      { id: 3, type: 'result', success: false, text: 'Interrupted by user', durationMs: 20 },
+      { id: 4, type: 'status', state: 'idle' },
+    ];
+    expect(lastResultFrom(messages)).toEqual({ messageId: 3, success: false, text: 'Interrupted by user', durationMs: 20 });
+    expect(lastResultFrom([{ id: 1, type: 'status', state: 'busy' }])).toBeNull();
   });
 });

@@ -1,5 +1,9 @@
 # 設計・信頼性・性能のアンチパターン
 
+> - **結論**: 目立つのは密結合・リトライの嵐・タイムアウトの未設定・1 つの AZ だけの本番。
+> - **読むとき**: 設計・信頼性・性能の避けたい形を、公式の出典つきで確かめるとき。
+> - **判断ガイド**: [クラウドと設計](../../../guides/cloud.md)
+
 > **事実のまとめ**。
 > 設計（アーキテクチャ）・信頼性・性能のアンチパターンを、AWS と Microsoft の公式ドキュメントから並べる。
 > 調べた日: 2026-12-16
@@ -57,8 +61,9 @@ DB の共有は [DATA-2](data.md#data-2-サービスどうしで-db-を共有す
 - **避け方**: 測った正常時の時間から、接続と要求の両方に決める。
   サーキットブレーカーと上限のあるリトライを組み合わせる
 - **AWS**: REL05-BP05（リスク High）。
-  API Gateway の統合のタイムアウトは 50 ミリ秒〜29 秒
-- **出典**: [REL05-BP05](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp05.html)
+  API Gateway（REST API）の統合のタイムアウトは、既定で 50 ミリ秒〜29 秒。
+  リージョンとプライベートの API は申請で 29 秒より長くできるが、アカウントのスロットリングの上限が下がることがある（2026-12-23 に確認）
+- **出典**: [REL05-BP05](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp05.html)・[API Gateway の REST API のクォータ](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-execution-service-limits-table.html)
 
 ## 2. 置き場所と容量
 

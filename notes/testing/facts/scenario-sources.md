@@ -1,5 +1,9 @@
 # テストシナリオの材料（技法・Figma・AI のツール）
 
+> - **結論**: テスト設計の技法・Figma・動いているアプリ・仕様の 4 つから、シナリオの材料を取れる。
+> - **読むとき**: テストのシナリオの材料を、どこからどう取り出せるか調べるとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 > **事実のまとめ**。
 > シナリオを作るのに使える技法と、デザインや既存アプリから情報を取り出す手段を並べる。
 > 作り方の流れの考察は [design/scenario-workflow.md](../design/scenario-workflow.md) に分ける。
@@ -149,7 +153,7 @@ Playwright Test Agents の planner。
   - 出典: [Böckeler](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)
 - **sprint contract**
   - 内容: 作業の単位ごとに、コードを書く前に「完了とは何か」を作る役と評価する役で合意する
-  - 出典: [Anthropic](https://www.anthropic.com/engineering/harness-design-long-running-apps)
+  - 出典: [Anthropic](https://www.anthropic.com/research/harness-design-long-running-apps)
 - **customer tests**
   - 内容: 利用者の視点の振る舞いのテスト。
     AI が本番コードを書くなら、主にこれに頼るべきという主張

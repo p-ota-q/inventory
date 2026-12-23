@@ -1,5 +1,9 @@
 # 認証・認可のある E2E テスト
 
+> - **結論**: 方法は状態の使い回し・トークンの取得・偽の IdP・テスト用のテナントの 4 つ。
+> - **読むとき**: Cognito・Entra ID・Easy Auth・ALB の E2E で、公式の方法と制約を確かめるとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 Cognito・Entra ID・Easy Auth・ALB
 
 > **事実のまとめ**。
@@ -203,7 +207,7 @@ await page.goto('/');
   形は `arn:aws:cognito-idp:<リージョン>:<アカウント>:userpool/<プールの ID>`
 - `SignUp` は、IAM のポリシーを評価しない（IAM の認証情報なしで呼べる）。
   本文に `Password` が入る
-- 出典: [Actions, resources, and condition keys for Amazon Cognito User Pools](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazoncognitouserpools.html)、[SignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignUp.html)
+- 出典: [Actions, resources, and condition keys for Amazon Cognito User Pools](https://docs.aws.amazon.com/service-authorization/latest/reference/list_cognito-idp.html)、[SignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignUp.html)
 
 ### Cognito をローカルで代替する
 

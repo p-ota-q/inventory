@@ -1,5 +1,9 @@
 # 最初に置くファイル一式
 
+> - **結論**: 読む役には読むツールだけを渡し、書き込みは 3 重に止め、検査はスクリプトで行う。
+> - **読むとき**: まとめとシナリオを作る仕組みを、Claude Code の設定ファイルから始めるとき。
+> - **判断ガイド**: [デザインと上流工程](../../../guides/design.md)
+
 機能ごとのまとめとシナリオを作る仕組みを、Claude Code で始めるときに置くファイルの例。
 
 > **考察（推測を含む）**。
@@ -111,6 +115,9 @@ scripts/
 - `Edit(/specs/e2e/*.feature)` は承認済みのシナリオを守る。
   `/` で始めると、設定ファイルのあるプロジェクトが起点になる。
   `*` はフォルダーをまたがないので、`drafts/` には書ける
+- Figma の書くツールは増え続けている。
+  2026-12-23 の公式の一覧には、ほかに `html_to_figma`・`send_code_to_figma`・`generate_image` などがある。
+  deny は一覧に漏れが出るので、読む役の `tools` で絞るほうを主な守りにする
 - このリポジトリで Figma のデザインを書き換える作業もするなら、Figma の行は外し、読む役の `tools` だけで守る
 
 ---
@@ -672,7 +679,7 @@ feature-brief-f03:
     - mkdir -p .work/F-03
     - node scripts/figma-export.mjs "$FIGMA_FILE_KEY" "$F03_NODES" > .work/F-03/figma.json
     - >
-      claude -p ".claude/skills/feature-brief/SKILL.md を読み、その手順で F-03 のまとめを作り直して（\$0 は F-03）"
+      claude -p "/feature-brief F-03"
       --mcp-config ci/mcp.json
       --permission-mode dontAsk
       --allowedTools "Read,Write,Glob,Grep,Agent,Bash(node scripts/check-briefs.mjs *),mcp__atlassian__getConfluenceContent,mcp__atlassian__searchConfluence"
@@ -683,10 +690,9 @@ feature-brief-f03:
 
 - 差分があれば、MR を作るステップを足す（ここでは省いた）。
   マージは人がする
-- `claude -p` で `/feature-brief` のようにスキルを呼べるかは確かめていない。
-  ここでは SKILL.md を読ませている
-- `--bare` は自動の読み込みを省く。
-  プロジェクトのサブエージェントや設定を使うこのジョブでは付けない（何を省くかは公式で確かめる）
+- `claude -p` では、プロンプトに `/<スキル名>` を渡すとスキルを呼べる（[公式の文書](https://code.claude.com/docs/en/headless)で 2026-12-23 に確認。このジョブは動かしていない）
+- `--bare` は、スキル・サブエージェント・フックなどの自動の読み込みを省く。
+  どれも使うこのジョブでは付けない
 - FigJam は、この例では CI で読まない。
   決まったことは Confluence にも残す約束にすると、CI でも拾える
 - GitHub Actions なら、`anthropics/claude-code-action@v1` の `prompt` と `claude_args` で同じことをする

@@ -1,5 +1,9 @@
 # 参考文献
 
+> - **結論**: 公的・公式・ベンダー・研究・報道に分けた、AI の時代の対策の出典の一覧。
+> - **読むとき**: このフォルダーの文書の根拠をたどるとき。
+> - **判断ガイド**: [セキュリティ対策](../../guides/security.md)
+
 このフォルダーの文書で使った資料の一覧。
 発行元と資料の種類を付けた。
 
@@ -21,8 +25,8 @@
 
 | 資料 | 発行元 | 種類 |
 |---|---|---|
-| [LLM Top 10](https://genai.owasp.org/llm-top-10/) | OWASP | 公的 |
-| [Agentic Applications Top 10](https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agent) | OWASP | 公的 |
+| [LLM Top 10 2026](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md) | OWASP | 公的 |
+| [Agentic Applications Top 10](https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/) | OWASP | 公的 |
 | [NHI Top 10](https://owasp.org/projects/non-human-identities-top-10) | OWASP | 公的 |
 | [Practical AI Agent Security](https://ai.meta.com/blog/practical-ai-agent-security/) | Meta | ベンダー |
 | [MCP Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices) | MCP | 公式 |
@@ -54,4 +58,4 @@
 | [AI Labyrinth](https://blog.cloudflare.com/ai-labyrinth/) | Cloudflare | ベンダー |
 | [model-signing 1.0](https://blog.sigstore.dev/model-transparency-v1.0) | Sigstore | 公式 |
 | [AI/ML-BOM の手引き](https://cyclonedx.org/guides/OWASP_CycloneDX-Authoritative-Guide-to-AI-ML-BOM-en.pdf) | OWASP CycloneDX | 公的 |
-| [C2PA 仕様 2.2](https://spec.c2pa.org/specifications/specifications/2.2/specs/C2PA_Specification) | C2PA | 公的 |
+| [C2PA 仕様 2.5](https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html) | C2PA | 公的 |

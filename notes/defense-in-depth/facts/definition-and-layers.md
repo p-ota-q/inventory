@@ -1,8 +1,12 @@
 # 多層防御とは
 
+> - **結論**: NIST は多層防御を、人・技術・運用を組み合わせて複数の層に障壁を置く戦略と定義している。
+> - **読むとき**: 多層防御の定義・由来・層の分け方の例を、出典つきで確かめるとき。
+> - **判断ガイド**: [セキュリティ対策](../../../guides/security.md)
+
 > **事実のまとめ**。
 > 多層防御（defense in depth）の定義と由来、層の分け方の例を、公的機関と公式の資料から並べる。
-> 調べた日: 2026-12-14
+> 調べた日: 2026-12-14（OWASP・Microsoft の資料は 2026-12-23 に確かめ直した）
 
 ## まとめ
 
@@ -50,9 +54,9 @@ OWASP の Developer Guide は、セキュリティの原則の 1 つに多層防
 
 - 攻撃への防御を、複数のセキュリティの対策で行う
 - 目的は「1 か所が破られたら全部が破られる」所を無くすか、減らすこと
-- 1 つの層が足りなくても、別の層が侵害の全体を防げる
+- 1 つの層が足りなくても、**種類の違う**守りがあれば、別の層が全体の侵害を防げることがある
 
-出典: [OWASP Developer Guide: Security principles](https://devguide.owasp.org/02-foundations/03-security-principles)
+出典: [OWASP Developer Guide: Security principles](https://devguide.owasp.org/en/02-foundations/03-security-principles/)
 
 ---
 

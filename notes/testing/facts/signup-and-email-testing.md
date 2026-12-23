@@ -1,10 +1,15 @@
 # 会員登録・初期設定・メールのテスト（事実）
 
+> - **結論**: Cognito の既定のメールは 1 日 50 通まで、SES のシミュレーター宛ては上限に数えない。
+> - **読むとき**: メールが絡むテストの道具と、Cognito・SES の制限を確かめるとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 > **事実（出典つき、推測を入れない）**。
 > 会員登録・初期設定・パスワードの変更やリセットなど、**メールが絡む流れ**をテストするための公式の勧め・道具・クラウドの仕様。
 > どう組み合わせるかの考察は [会員登録・初期設定・メールのテスト設計](../design/signup-onboarding-email-tests.md) と [Cognito のメールのリンクを E2E で読む](../design/cognito-email-link-e2e.md)。
 > 調べた日: 2026-12-10（3 節の送信の評価と、4 節の管理用 API とトリガーは 2026-12-16。
-> Mailpit の設定・ほかのローカルの SMTP・SES の受信のアクション・Cognito のメッセージのトリガーの詳細・パスワードなしは 2026-12-20）
+> Mailpit の設定・ほかのローカルの SMTP・SES の受信のアクション・Cognito のメッセージのトリガーの詳細・パスワードなしは 2026-12-20。
+> カスタム送信者の鍵の権限・OTP に要る設定・VPC エンドポイント・SMTP の道具の版は 2026-12-23）
 
 ## まとめ
 
@@ -168,9 +173,9 @@ Mailpit の代わりになる、メールを受けて HTTP で読める道具。
 
 | 道具 | 読む API | 最新の版 |
 |---|---|---|
-| smtp4dev | REST（OpenAPI） | CI の版のみ確認 |
+| smtp4dev | REST（OpenAPI） | v3.16.0（2026-11） |
 | Inbucket | REST | v3.2.0（2026-10） |
-| MailCatcher | REST 風の URL | v0.10.0 |
+| MailCatcher | REST 風の URL | v0.11.0（2026-09） |
 | GreenMail | Java の API | 2.1.18 |
 
 - **smtp4dev**: .NET 製。
@@ -209,7 +214,7 @@ Mailpit の代わりになる、メールを受けて HTTP で読める道具。
     tag は自由に決めてよい
   - Playwright との使い方: API で読む
 
-- 出典: [Mailosaur: Playwright email testing](https://mailosaur.com/docs/email-testing/playwright)、[MailSlurp: Playwright](https://www.mailslurp.com/docs/playwright/)、[testmail.app: Docs](https://testmail.app/docs/)
+- 出典: [Mailosaur: Playwright email testing](https://mailosaur.com/docs/automation/playwright/email-testing)、[MailSlurp: Playwright](https://www.mailslurp.com/docs/playwright/)、[testmail.app: Docs](https://testmail.app/docs/)
 
 ### 送信を横取りするサービス
 
@@ -421,7 +426,7 @@ sequenceDiagram
 
 - 最初の要素（`AllowedFirstAuthFactors`）に選べるのは `PASSWORD`・`EMAIL_OTP`・`SMS_OTP`・`WEB_AUTHN`
 - **メールの OTP**（サインインと MFA）を使うには、プールが **Essentials 以上**の機能プランであること
-- **メールの MFA** には、プールが**自分の SES** でメールを送る設定も要る
+- **メールの OTP と MFA** のどちらにも、プールが**自分の SES** でメールを送る設定が要る（[Email settings](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-email.html)）
 - **パスワードなしの登録**: メールか SMS の OTP でサインインできるプールなら、`SignUp` の `Password` を省ける
 - **登録の後すぐサインイン**: `SignUp` の応答の `Session` を `ConfirmSignUp` に渡す。
   `ConfirmSignUp` の応答の `Session` を `InitiateAuth`（`USER_AUTH`）に渡すと、確認に使ったワンタイムのコードで、そのままサインインできる
@@ -435,15 +440,23 @@ sequenceDiagram
 
 2026-12-20 は、AWS の文書のサイトをこの環境から開けなかった。
 上の Cognito と SES の API の説明は、AWS の SDK（botocore）に入っている API リファレンスと同じ文で確かめた。
-次のことは確かめられていない。
+2026-12-23 に文書のサイトで確かめ直し、分かったことは下に移した。
+次のことは、まだ確かめられていない。
 
 - カスタム送信者を付けたとき、`CONFIRM_WITH_LINK` のリンクがどう扱われるか
-- カスタム送信者の関数に要る権限（KMS の鍵のポリシー・`kms:Decrypt`）の正確な書き方
-- パスワードなしのサインインのメールの OTP に、自分の SES が要るか（メールの MFA に要ることは、上の「パスワードなしとメールの OTP」で確かめた）
-- VPC に置いた Lambda から、KMS と SES へ VPC エンドポイントだけで出られるか
+- カスタム送信者を付けたプールでも、メールの OTP に自分の SES の設定が要るか
+- VPC に置いた Lambda から、SES の API を VPC エンドポイントだけで呼べるか
 - Mailtrap Email Sandbox の、メールを読む API
 
-同じ日のレビューで、開発者ガイドの次の点は確かめた。
+2026-12-23 に確かめたこと。
+
+- **カスタム送信者の鍵の権限**: 関数の実行ロールに `kms:Decrypt`、プールを作る・変える人に `kms:CreateGrant` が要る。
+  鍵のポリシーの例もあり、`kms:CreateGrant` は `kms:EncryptionContext:userpool-id` の条件でプールを絞っている（[Custom sender Lambda triggers](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sender-triggers.html)）
+- **VPC エンドポイント**: KMS（`kms`）と、SES の SMTP（`email-smtp`）にはある。
+  SES の API のエンドポイントは一覧に見当たらない（[PrivateLink に対応するサービス](https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html)）
+- SES の SMTP のエンドポイントは、使えないアベイラビリティーゾーンがある（[SES の VPC エンドポイント](https://docs.aws.amazon.com/ses/latest/dg/send-email-set-up-vpc-endpoints.html)）
+
+2026-12-20 のレビューで、開発者ガイドの次の点は確かめた。
 
 - メールの MFA には、Plus か Essentials の機能プランと、自分の SES で送る設定の両方が要る（[SMS and email message MFA](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-sms-email-message.html)）
 - VPC につないだ Lambda は、既定ではインターネットへ出られない。

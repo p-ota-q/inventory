@@ -1,9 +1,13 @@
 # 構成まで検査する OSS の事実
 
+> - **結論**: Trivy がいちばん広いが Bicep と CI の設定は見ず、Bicep は Checkov と KICS、CI は zizmor が見る。
+> - **読むとき**: 検査の道具を、見る範囲・ライセンス・版で比べるとき。
+> - **判断ガイド**: [セキュリティ対策](../../../guides/security.md)
+
 > **事実のまとめ**。
 > コード・依存・コンテナ・IaC・動いているクラウド・シークレット・CI の設定を検査する OSS の、ライセンス・版・見るものを出典つきで並べる。
 > どれを選ぶかの考察は [design/minimal-set.md](../design/minimal-set.md) に分ける。
-> 調べた日: 2026-12-11
+> 調べた日: 2026-12-11（版とライセンスは 2026-12-23 に確かめ直した）
 
 ## まとめ
 
@@ -51,7 +55,7 @@
 
 ## 2. 道具ごとの事実
 
-版は 2026-12-11 時点の最新。
+版は 2026-12-23 時点の最新。
 日付は、Go のモジュールのプロキシ・PyPI・Git のタグで確かめた。
 
 ### Trivy
@@ -60,7 +64,7 @@
 - 版: v0.77.0（2026-12-01）
 - 対象: コンテナイメージ・ファイルシステム・Git リポジトリ・VM イメージ・Kubernetes
 - 見つけるもの: 依存とその脆弱性・IaC の設定ミス・シークレット・ライセンス
-- IaC で読む形式: Kubernetes・Dockerfile・Terraform（plan も）・CloudFormation・Azure ARM・Helm。
+- IaC で読む形式: Kubernetes・Dockerfile・Terraform（plan も）・CloudFormation・Azure ARM・Helm・Ansible。
   **Bicep は一覧に無い**
 - 2026-03 に、配布物と GitHub Action が乗っ取られた（[サプライチェーンの事件](supply-chain-incidents.md)）
 
@@ -69,7 +73,7 @@
 ### Checkov
 
 - ライセンス: Apache-2.0
-- 版: 3.4.14（2026-12-01）
+- 版: 3.4.15（2026-12-13）
 - 見るもの: Terraform・Bicep・ARM・CloudFormation・Kubernetes・Helm・Dockerfile・GitHub Actions など
 - 2026-12-11 に、わざと危なく書いた Bicep・Terraform・Dockerfile・Kubernetes の見本で試すと、66 件を見つけた
 - 有料の基盤（Prisma Cloud）につながないと、指摘に重さが付かない。
@@ -90,13 +94,13 @@
 ### Semgrep CE と Opengrep
 
 - **Semgrep CE**: エンジンは LGPL-2.1。
-  版は 1.189.0（2026-12-09）
+  版は 1.190.0（2026-12-17）
 - **公式のルール**: 2024-12 から「Semgrep Rules License」。
   Semgrep 自身が「オープンソースのライセンスではない」と書いている
   - 個人・コンサルタント・会社が、内部で使うのはよい
   - 競合する製品や SaaS に組み込むのはだめ
 - **Opengrep**: Semgrep CE 1.100.0 から分かれた LGPL-2.1 のエンジン。
-  版は v2.1.0（2026-11-25）。
+  版は v2.2.0（2026-12-16）。
   自前のルールの集まりは無く、ルールは自分で用意する
 
 出典: [Semgrep: Opengrep との比較](https://docs.semgrep.dev/faq/comparisons/opengrep)、[Opengrep](https://github.com/opengrep/opengrep)
@@ -104,7 +108,7 @@
 ### OSV-Scanner
 
 - ライセンス: Apache-2.0
-- 版: v2.7.1（2026-11-09）
+- 版: v2.8.1（2026-12-22）
 - ロックファイルなどから依存を読み、Google の脆弱性データベース（OSV）に問い合わせる
 - 問い合わせられないと、エラーを出しつつ 0 件の結果を書いた（手元で確かめた）。
   「0 件」と読み違えないよう、ログも見る
@@ -114,7 +118,7 @@
 ### Grype と Syft
 
 - ライセンス: どちらも Apache-2.0
-- 版: Grype v0.122.1（2026-11-18）、Syft v1.57.2（2026-11-16）
+- 版: Grype v0.124.0（2026-12-16）、Syft v1.58.0（2026-12-16）
 - **Syft**: イメージやフォルダから SBOM（使っている部品の一覧）を作る
 - **Grype**: イメージ・フォルダ・SBOM の既知の脆弱性を探す。
   EPSS・KEV で優先度を付けられる
@@ -124,10 +128,10 @@
 ### gitleaks と TruffleHog
 
 - **gitleaks**: MIT。
-  版は v8.30.1（2026-03 のタグ）。
+  版は v8.30.1（2026-03-12。そのあと新しい版は出ていない）。
   フォルダか Git の履歴から、鍵やトークンを探す
 - **TruffleHog**: **AGPL-3.0**。
-  版は v3.100.1（2026-11-20）。
+  版は v3.101.0（2026-12-22）。
   800 種類以上の鍵を見分け、本物かどうかを実際にログインして確かめる機能がある
 
 出典: [gitleaks](https://github.com/gitleaks/gitleaks)、[TruffleHog](https://github.com/trufflesecurity/trufflehog)

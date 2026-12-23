@@ -1,11 +1,16 @@
 # 参考文献
 
+> - **結論**: 使った文書ごとに分けた、Figma の調べものの出典の一覧。
+> - **読むとき**: このフォルダーの文書の根拠をたどるとき。
+> - **判断ガイド**: [デザインと上流工程](../../guides/design.md)
+
 このフォルダーの文書で使った資料の一覧。
 分野ごとに、発行元と資料の種類を付けた。
 
-- 調べた日: 2026-12-11
-- 調べ方: Web 検索で探し、**検索結果の抜粋で内容を確かめた**。
-  このセッションのネットワークの制限で figma.com を直接開けなかったので、**公式のページも全文は読んでいない**。
+- 調べた日: 2026-12-11。
+  ヘルプの記事（help.figma.com）と料金ページは 2026-12-23 に本文で確かめ直した
+- 調べ方: それ以外は、Web 検索で探し、**検索結果の抜粋で内容を確かめた**。
+  **ブログは全文を読んでいないものがある**。
   料金・クレジットの数字を使うときは、元のページで確かめる
 - 種類の見方
   - **公式**: Figma のヘルプ・料金ページ・開発者向けドキュメント・規約
@@ -88,9 +93,6 @@
 - [Downgrade from Organization to Professional - branches](https://forum.figma.com/ask-the-community-7/downgrade-from-organization-to-professional-branches-38789)
   - 発行元: Figma フォーラム
   - 種類: コミュニティ
-- [Figma Pricing in 2026（usecarly）](https://www.usecarly.com/blog/figma-pricing/)
-  - 発行元: Carly
-  - 種類: コミュニティ
 - [Figma の料金体系と 4 つのプラン](https://wise.com/jp/blog/figma-pricing)
   - 発行元: Wise
   - 種類: コミュニティ
@@ -167,7 +169,10 @@
 - [Run voting sessions in FigJam](https://help.figma.com/hc/en-us/articles/9359912208663-Run-voting-sessions-in-FigJam)
   - 発行元: Figma
   - 種類: 公式
-- [Config 2026: a guide for admins](https://help.figma.com/hc/en-us/articles/41301052048791-Config-2026-a-guide-for-admins)
+- [Figma Sites beta coming to a close](https://help.figma.com/hc/en-us/articles/45691199003799-Figma-Sites-beta-coming-to-a-close)
+  - 発行元: Figma
+  - 種類: 公式
+- [Migrate Figma Sites files to Figma Make](https://help.figma.com/hc/en-us/articles/45703522523287-Migrate-Figma-Sites-files-to-Figma-Make)
   - 発行元: Figma
   - 種類: 公式
 - [What's new from Config India 2026](https://help.figma.com/hc/en-us/articles/43663368947863-What-s-new-from-Config-India-2026)
@@ -209,9 +214,6 @@
 - [Figma acquires AI-powered media generation company Weavy](https://techcrunch.com/2025/10/30/figma-acquires-ai-powered-media-generation-company-weavy)
   - 発行元: TechCrunch
   - 種類: 報道
-- [Figma Config 2026 Recap（dragdropship）](https://dragdropship.com/blog/figma-config-2026-what-it-actually-means-for-no-code-and-the-web)
-  - 発行元: dragdropship
-  - 種類: コミュニティ
 - [Figma News（mean.ceo）](https://blog.mean.ceo/figma-news-december-2026/)
   - 発行元: mean.ceo
   - 種類: コミュニティ
@@ -228,7 +230,7 @@
 - [How Figma AI credits work](https://help.figma.com/hc/en-us/articles/33459875669015-How-Figma-AI-credits-work)
   - 発行元: Figma
   - 種類: 公式
-- [Manage AI credits](https://help.figma.com/hc/en-us/articles/35865276858647-Manage-AI-credits)
+- [Purchase Figma AI credits](https://help.figma.com/hc/en-us/articles/35865276858647-Manage-AI-credits)
   - 発行元: Figma
   - 種類: 公式
 - [AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)
@@ -261,6 +263,12 @@
 - [Workflow lab: Figma Motion, Figma Weave, and shaders](https://help.figma.com/hc/en-us/articles/42847574436119-Workflow-lab-New-tools-more-expression-with-Figma-Motion-Figma-Weave-and-shaders)
   - 発行元: Figma
   - 種類: 公式
+- [Use Weave tools in Figma](https://help.figma.com/hc/en-us/articles/40779260614935-Use-Weave-tools-in-Figma)
+  - 発行元: Figma
+  - 種類: 公式
+- [Use First Draft with Figma AI](https://help.figma.com/hc/en-us/articles/23955143044247-Use-First-Draft-with-Figma-AI)
+  - 発行元: Figma
+  - 種類: 公式
 - [Rate limits & access（MCP）](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/)
   - 発行元: Figma
   - 種類: 公式
@@ -288,12 +296,6 @@
 - [Figma Unveils AI Agents and Code-Native Design Tools at Config 2026](https://analyticsindiamag.com/ai-news/figma-unveils-ai-agents-and-code-native-design-tools-at-config-2026)
   - 発行元: Analytics India Magazine
   - 種類: 報道
-- [Figma AI Credits（licenseware）](https://wiki.licenseware.io/wiki/figma-ai-credits/)
-  - 発行元: Licenseware
-  - 種類: コミュニティ
-- [Figma AI Credits: How They Work Before March 18, 2026](https://www.vibecodingacademy.ai/blog/figma-ai-credits-everything-you-need-to-know)
-  - 発行元: Vibe Coding Academy
-  - 種類: コミュニティ
 - [Figma AI credits are way too limited for Professional users](https://forum.figma.com/share-your-feedback-26/figma-ai-credits-are-way-too-limited-for-professional-users-59354)
   - 発行元: Figma フォーラム
   - 種類: コミュニティ

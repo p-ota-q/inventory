@@ -1,5 +1,9 @@
 # アクセストークン取り扱い方法の比較検討
 
+> - **結論**: 9 方式の比較で、本番は nginx のリバースプロキシ、開発の初期は Ref か SessionStorage を勧める。
+> - **読むとき**: Easy Auth ＋ API Management で、トークンの扱い方を候補から選ぶとき。
+> - **判断ガイド**: [認証・ログイン](../../../guides/auth.md)
+
 ## 概要
 
 Azure AppService の Easy Auth (`/.auth/me`) から取得したアクセストークンを、API Management で保護されたバックエンドAPIを呼び出す際にどのように扱うかを比較検討します。
@@ -29,6 +33,10 @@ Azure AppService の Easy Auth (`/.auth/me`) から取得したアクセスト�
 - ✅ **API Management との相性抜群**: Authorization ヘッダーでの JWT 検証が標準的
 
 **使用場面**: 本番環境、セキュリティとパフォーマンスを両立したい場合
+
+> **注意**: トークンストアを有効にすると、ブラウザの JavaScript からも `/.auth/me` でトークンを取れます。
+> 「XSS 完全防御」と言えるのは `/.auth/me` を遮断した場合だけです。
+> 遮断のしかたは [Easy Auth と nginx でトークンを中継する](../../../notes/azure/easy-auth-token-relay.md) にまとめています。
 
 ### 2位: Ref 状態管理 / SessionStorage
 
@@ -414,7 +422,7 @@ server {
 
 ##### Dockerfile 例
 ```dockerfile
-FROM node:18 AS build
+FROM node:26 AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -735,7 +743,7 @@ server {
 
 2. **Dockerfile の作成**
 ```dockerfile
-FROM node:18 AS build
+FROM node:26 AS build
 WORKDIR /app
 COPY . .
 RUN npm ci && npm run build
@@ -821,23 +829,13 @@ axios.interceptors.request.use(async (config) => {
 
 ## 実装例の提供
 
-本プロジェクトでは、上記の9つの方式のうち、実装可能な方式について実装例を提供し、実際に動作を確認できるようにします。
+上記の9つの方式のうち、動くコードがあるのは次の3つです（`lib/auth-axios/src/strategies/`）。
 
-### 実装する方式
+- **毎回取得方式** - `fetch-everytime.ts`
+- **Ref 状態管理方式** - `ref-state.ts`
+- **SessionStorage 方式** - `session-storage.ts`
 
-1. **LocalStorage キャッシュ方式** - フロントエンド実装
-2. **毎回取得方式** - フロントエンド実装
-3. **Ref 状態管理方式** - フロントエンド実装
-4. **SessionStorage 方式** - フロントエンド実装
-5. **HttpOnly Cookie 方式** - 設計ドキュメントのみ（サーバーサイド実装が必要）
-6. **IndexedDB 方式** - フロントエンド実装
-7. **BFF パターン** - アーキテクチャ設計ドキュメントのみ
-8. **Web Worker 方式** - フロントエンド実装
-9. **Nginx リバースプロキシパターン** - Dockerfile と設定ファイルを提供
-
-各方式の具体的な実装は `lib/auth-axios/src/strategies/` ディレクトリに配置されます。
-
-Nginx リバースプロキシパターンの実装例は `app/docker/` ディレクトリに配置されます。
+残りの6つ（LocalStorage・HttpOnly Cookie・IndexedDB・BFF・Web Worker・Nginx リバースプロキシ）は、この文書の説明と設定例だけで、コードはありません。
 
 ## 参考資料
 

@@ -1,5 +1,9 @@
 # ツールをまたいだ情報の見つけやすさ
 
+> - **結論**: ツールは 1 つにまとめず、正の置き場所と Jira キーの約束を決めてから、つなぐ層を足す。
+> - **読むとき**: 議事録・デザイン・コード・チケットが別々のツールに散らばって、探しにくいとき。
+> - **判断ガイド**: [情報の整理と共有](../../guides/knowledge.md)
+
 Confluence（議事録）・FigJam（プロダクトバックログ）・Figma（デザイン）・GitHub／GitLab（コード・ドキュメント）・Jira（チケット）を、**役割ごとに使い分けたまま**、散らばった情報を見つけやすくする方法の調査。
 **事実（facts/）と考察（design/）を分けている**。
 出典は [参考文献](references.md) にまとめた。
@@ -8,8 +12,10 @@ Confluence（議事録）・FigJam（プロダクトバックログ）・Figma�
 
 - **業界の流れは「一つにまとめる」ではなく「つなぐ層を足す」**（事実）
   - コネクタで GitHub・Figma・Confluence・Jira などを横断する製品が出ている。
-    出しているのは Atlassian（Rovo・Teamwork Graph）、Glean、Slack、Microsoft 365 Copilot、Gemini Enterprise、Amazon Q Business。
+    出しているのは Atlassian（Rovo・Teamwork Graph）、Glean、Slack、Microsoft 365 Copilot、Gemini Enterprise、AWS Quick。
     OSS の Onyx もある
+  - **Amazon Q Business は 2026-07-31 に新規の受け付けを終えた**。
+    後継は AWS Quick
   - 方式は**インデックス型**（先に取り込む）と**フェデレーテッド型**（検索のたびに問い合わせる、Slack）。
     権限は「元のツールの権限に従う」が共通の約束
   - Atlassian・Figma・GitHub・GitLab が、AI エージェントに直接つなぐ公式の MCP サーバーを出している
@@ -95,7 +101,7 @@ flowchart TB
 
 ## 調べた範囲と限界
 
-- 調べた日: 2026-12-08（2026-12-11 に、変わりやすい箇所を公式の情報で見直した）。
+- 調べた日: 2026-12-08（2026-12-11 に、変わりやすい箇所を公式の情報で見直した。2026-12-23 に、開ける公式のページで確かめ直した）。
   AI 製品のコネクタ・MCP サーバー・料金・提供時期は月単位で変わるので、使う前に公式のドキュメントで確かめる
 - Web 検索の結果の抜粋で内容を確かめた。
   全文を読んでいないページがある

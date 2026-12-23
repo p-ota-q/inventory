@@ -1,5 +1,9 @@
 # VS Code の Copilot ハーネス調査
 
+> - **結論**: 既定は Local から Copilot のハーネスへ移りつつあり、Local は 2027 年 2 月に削除の予定。
+> - **読むとき**: VS Code の Copilot の動きが変わったときや、GitHub MCP の既定の接続を見直すとき。
+> - **判断ガイド**: [AI ツール](../../guides/ai.md)
+
 対象は GitHub Copilot の Local ハーネスと Copilot ハーネス。
 
 調査日: 2026-10-20 ／ 対象: VS Code 1.142（2026-10-14 リリース）時点
@@ -325,6 +329,9 @@ VS Code の Copilot ハーネスはこれと同じ挙動を引き継いでいる
   - Copilot: 1.142 で Assisted と Allow All を別々に禁止可能（`disableBypassPermissionsMode` / `disableAssistedPermissionsMode`）
 
 ### 5.3 サンドボックス
+
+> この節は 2026-10-20 の時点の内容。
+> その後の正式版と、CLI・クラウド・組織の設定は [GitHub Copilot を制限する仕組み](../ai-agent-permissions/facts/copilot.md) にまとめた。
 
 公式: [Agent sandboxing](https://code.visualstudio.com/docs/agents/run/agent-sandboxing)
 

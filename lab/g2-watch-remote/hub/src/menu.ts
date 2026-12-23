@@ -2,7 +2,7 @@ import { SESSIONS_KEY, type Loadable } from './data';
 import { isFromGlasses, type ReceivedInput } from './input';
 import type { BridgeNote, NotificationStatus } from './notifications';
 import { attentionItems, sourceItems, viewedSessionId, VOICE_SOURCE } from './sources';
-import { maxTop, PAGE_BODY_LINES } from './text';
+import { LAYOUT_NAMES, type LayoutName, maxTop, pageStep } from './text';
 
 /**
  * G2 に出すメニューの動き（表示とは分けて、入力 → 次の状態だけを決める）。
@@ -29,8 +29,8 @@ import { maxTop, PAGE_BODY_LINES } from './text';
  * note: 通知 1 件（param に通知の key）、nav: 道案内、
  * doc: PC から読んだ長い文（param に中身のキー。記事・コード・Claude の会話）
  */
-export type PageId = 'log' | 'bridge' | 'howto' | 'font' | 'long' | 'note' | 'nav' | 'doc';
-export type SettingId = 'auto' | 'speed';
+export type PageId = 'log' | 'bridge' | 'howto' | 'font' | 'edge' | 'long' | 'note' | 'nav' | 'doc';
+export type SettingId = 'auto' | 'speed' | 'spacing' | 'amount';
 
 export interface PageRef {
   id: PageId;
@@ -65,7 +65,9 @@ export type Action =
   | { type: 'question'; sessionId: string; answer: string; toolUseId?: string }
   | { type: 'interrupt'; sessionId: string }
   /** Watch で話した指示を送る */
-  | { type: 'prompt'; sessionId: string; text: string };
+  | { type: 'prompt'; sessionId: string; text: string }
+  /** いつものセッションを、PC で Even Terminal の下に開き直す（指示を送れるようにする） */
+  | { type: 'reopen'; sessionId: string };
 
 /** Watch で話した、Claude Code への指示（G2 で確かめてから送る） */
 export interface VoiceDraft {
@@ -122,6 +124,8 @@ export const ROOT_MENU: MenuNode = {
         items: [
           { kind: 'setting', setting: 'auto' },
           { kind: 'setting', setting: 'speed' },
+          { kind: 'setting', setting: 'spacing' },
+          { kind: 'setting', setting: 'amount' },
         ],
       },
     },
@@ -139,6 +143,7 @@ export const ROOT_MENU: MenuNode = {
           { kind: 'page', label: 'ブリッジの状態', page: 'bridge' },
           { kind: 'page', label: '文字の種類', page: 'font' },
           { kind: 'page', label: '長い文（ページ送り）', page: 'long' },
+          { kind: 'page', label: '画面の端', page: 'edge' },
         ],
       },
     },
@@ -154,6 +159,36 @@ export interface AutoAdvance {
 }
 
 export const DEFAULT_AUTO_ADVANCE: AutoAdvance = { enabled: true, intervalMs: 1500 };
+
+/** 表示の設定 */
+export interface DisplaySettings {
+  /** 会話で、指示と返事の間・段落の間に空行を入れる（詰めたい人は切る） */
+  spacing: boolean;
+  /** 1 画面の量（text.ts の LAYOUTS） */
+  amount: LayoutName;
+}
+
+/** 決まりは「最大」（一度に読める量を増やしたい、本人の希望、2026-12-20） */
+export const DEFAULT_DISPLAY: DisplaySettings = { spacing: true, amount: 'max' };
+
+/**
+ * スマホに覚えた表示の設定を読む。0.1.2 までは「1 画面の量」を「多め」かどうか（dense）で覚えていた。
+ * 多めを選んでいた人は多めのまま、そうでなければ決まり（最大）にする
+ */
+export function displayFromSaved(saved: unknown): DisplaySettings {
+  const value = (typeof saved === 'object' && saved !== null ? saved : {}) as { spacing?: unknown; amount?: unknown; dense?: unknown };
+  const amount = LAYOUT_NAMES.includes(value.amount as LayoutName)
+    ? (value.amount as LayoutName)
+    : value.dense === true
+      ? 'dense'
+      : DEFAULT_DISPLAY.amount;
+  return { spacing: typeof value.spacing === 'boolean' ? value.spacing : DEFAULT_DISPLAY.spacing, amount };
+}
+
+/** 1 画面の量を次へ回す（ふつう → 多め → 最大 → ふつう） */
+export function nextAmount(amount: LayoutName): LayoutName {
+  return LAYOUT_NAMES[(LAYOUT_NAMES.indexOf(amount) + 1) % LAYOUT_NAMES.length];
+}
 
 /** 手でカーソルを動かしたあと、自動送りを止めておく時間 */
 export const MANUAL_PAUSE_MS = 4000;
@@ -192,6 +227,7 @@ export interface AppState {
   /** 一時的な案内（次の操作で消える） */
   notice: string | null;
   auto: AutoAdvance;
+  display: DisplaySettings;
   /** カーソルや画面が最後に変わった時刻。自動送りの間隔は、ここから数える */
   changedAt: number;
   /** 手でカーソルを動かした時刻。このあと [MANUAL_PAUSE_MS] の間は自動送りを止める */
@@ -232,6 +268,7 @@ export function initialState(now: number, auto: AutoAdvance = DEFAULT_AUTO_ADVAN
     log: [],
     notice: null,
     auto,
+    display: DEFAULT_DISPLAY,
     changedAt: now,
     manualAt: Number.NEGATIVE_INFINITY,
     lastAuto: null,
@@ -253,10 +290,36 @@ const NOTES_STATUS_LABELS: Record<NotificationStatus, string> = {
   offline: 'ブリッジにつながらない',
 };
 
+/** エラーの文（Error 以外が投げられても文にする） */
+export function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * メニューに並ぶ項目。データから作る項目は、作る途中でエラーになっても止めずに 1 行で出す。
+ * 前は、データの形が思っていたのと違うと、どの操作でもエラーになり、G2 が止まって見えた（2026-12-20）
+ */
 function itemsOf(menu: MenuNode, state: AppState): MenuItem[] {
-  if (menu.attention) return [...attentionItems(state), ...menu.items];
+  if (menu.attention) {
+    // 一番上の画面は、近道が作れなくても、いつもの項目は出す（戻れる場所をなくさない）
+    let attention: MenuItem[] = [];
+    try {
+      attention = attentionItems(state);
+    } catch {
+      attention = [];
+    }
+    return [...attention, ...menu.items];
+  }
   if (!menu.source) return menu.items;
-  if (menu.source !== 'notifications') return sourceItems(menu.source, state);
+  try {
+    return dataItemsOf(menu.source, state);
+  } catch (error) {
+    return [{ kind: 'label', label: `表示できない: ${errorText(error)}` }];
+  }
+}
+
+function dataItemsOf(source: string, state: AppState): MenuItem[] {
+  if (source !== 'notifications') return sourceItems(source, state);
   const { messages, status } = state.notes;
   if (messages.length === 0) return [{ kind: 'label', label: NOTES_STATUS_LABELS[status] }];
   return messages.map((note) => ({
@@ -298,6 +361,21 @@ function clampCursor(state: AppState): AppState {
   const length = entriesOf(state).length;
   const { cursor } = currentFrame(state);
   return cursor < length ? state : withCursor(state, Math.max(0, length - 1));
+}
+
+/**
+ * 思わぬエラーのあと、一番上の画面に戻す。読んだデータも捨てて読み直す。
+ * 同じ画面・同じデータで何度もエラーになり、操作できなくなるのを防ぐ（2026-12-20）
+ */
+export function recover(state: AppState, error: unknown): AppState {
+  return {
+    ...state,
+    stack: [{ ...state.stack[0], cursor: 0 }],
+    page: null,
+    voice: null,
+    data: {},
+    notice: `エラーのため最初に戻った: ${errorText(error)}`,
+  };
 }
 
 /**
@@ -378,19 +456,21 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
   if (received.input === 'long_press') return changed(toggleAuto(base));
 
   if (state.page?.id === 'doc') {
-    // 長い文: 1 画面分ずつ進む。端で折り返さない。最後まで来ているときは、中身が増えたらついていく
+    // 長い文: 1 画面分ずつ進む（前の画面の最後の 1 行は、次の画面の一番上にも出す）。端で折り返さない。
+    // 最後まで来ているときは、中身が増えたらついていく
     const page = state.page;
     const lastTop = maxTop(env.lineCount?.(page) ?? 0);
     const top = Math.max(0, Math.min(lastTop, page.index));
+    const step = pageStep();
     const goTo = (next: number) => changed({ ...base, page: { ...page, index: next, follow: next >= lastTop, anchor: undefined } });
     switch (received.input) {
       case 'tap':
-        if (top < lastTop) return goTo(Math.min(lastTop, top + PAGE_BODY_LINES));
+        if (top < lastTop) return goTo(Math.min(lastTop, top + step));
         return changed({ ...base, page: null });
       case 'scroll_down':
-        return goTo(Math.min(lastTop, top + PAGE_BODY_LINES));
+        return goTo(Math.min(lastTop, top + step));
       case 'scroll_up':
-        return goTo(Math.max(0, top - PAGE_BODY_LINES));
+        return goTo(Math.max(0, top - step));
       case 'double_tap':
         return changed({ ...base, page: null });
     }
@@ -447,6 +527,8 @@ export function reduce(state: AppState, received: ReceivedInput, env: ReduceEnv)
           return changed({ ...at, stack: [...at.stack, { menu: entry.menu, cursor: 0 }] });
         case 'setting':
           if (entry.setting === 'auto') return changed(toggleAuto(at));
+          if (entry.setting === 'spacing') return changed({ ...at, display: { ...at.display, spacing: !at.display.spacing } });
+          if (entry.setting === 'amount') return changed({ ...at, display: { ...at.display, amount: nextAmount(at.display.amount) } });
           return changed({ ...at, auto: { ...at.auto, intervalMs: nextInterval(at.auto.intervalMs) } });
         case 'label':
           return none(at);

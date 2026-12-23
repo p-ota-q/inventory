@@ -1,9 +1,13 @@
 # 参考文献
 
+> - **結論**: 分野と発行元を付けた、情報の見つけやすさの出典の一覧。
+> - **読むとき**: このフォルダーの文書の根拠をたどるとき。
+> - **判断ガイド**: [情報の整理と共有](../../guides/knowledge.md)
+
 このフォルダーの文書で使った資料の一覧。
 分野ごとに、発行元と資料の種類を付けた。
 
-- 調べた日: 2026-12-08
+- 調べた日: 2026-12-08（2026-12-23 に、公式のものを中心に見直した）
 - 調べ方: Web 検索で探し、検索結果の抜粋で内容を確かめた。
   **全文を読んでいないページがある**。
   数字や提供時期を引用するときは、元のページで確かめる
@@ -58,7 +62,7 @@
 - [Rovo の GitHub コネクタ](https://www.atlassian.com/ja/software/rovo/connectors/github)
   - 発行元: Atlassian
   - 種類: 公式
-- [Manage connector details（Rovo）](https://support.atlassian.com/rovo/docs/manage-rovo-connectors/)
+- [Manage your Teamwork Graph connectors](https://support.atlassian.com/organization-administration/docs/manage-your-teamwork-graph-connectors/)
   - 発行元: Atlassian
   - 種類: 公式
 - [Admin connectors setup and governance](https://www.atlassian.com/blog/ai-at-work/admin-connectors-setup-and-governance)
@@ -103,7 +107,7 @@
 - [Gemini Enterprise のコネクタ](https://cloud.google.com/gemini-enterprise/connectors)
   - 発行元: Google Cloud
   - 種類: 公式
-- [Introduction to connectors and data stores](https://docs.cloud.google.com/agentspace/docs/introduction-to-connectors-and-data-stores)
+- [Introduction to connectors and data stores](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/introduction-to-connectors-and-data-stores)
   - 発行元: Google Cloud
   - 種類: 公式
 - [Connect your Google apps and third-party data](https://support.google.com/g/answer/16550932?hl=en)
@@ -112,16 +116,22 @@
 - [Connect Google Workspace and Gemini to Jira, Confluence, and Rovo](https://www.atlassian.com/partnerships/google/guide)
   - 発行元: Atlassian
   - 種類: ベンダー
-- [Gemini connectors](https://zapier.com/blog/gemini-connectors/)
-  - 発行元: Zapier
-  - 種類: コミュニティ
 - [Amazon Q Business のコネクタ一覧](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/connectors-list.html)
   - 発行元: AWS
   - 種類: 公式
 - [Confluence Cloud コネクタ](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/confluence-cloud-overview.md)
   - 発行元: AWS
   - 種類: 公式
-- [Amazon Q Business の FAQ](https://aws.amazon.com/es/q/business/faqs/)
+- [Gemini Enterprise release notes](https://cloud.google.com/agentspace/docs/release-notes?hl=en)
+  - 発行元: Google Cloud
+  - 種類: 公式
+- [Amazon Q Business availability change](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/qbusiness-availability-change.html)
+  - 発行元: AWS
+  - 種類: 公式
+- [Supported integrations（AWS Quick）](https://docs.aws.amazon.com/quick/latest/userguide/supported-integrations.html)
+  - 発行元: AWS
+  - 種類: 公式
+- [What is AWS Quick?](https://docs.aws.amazon.com/quick/latest/userguide/what-is.html)
   - 発行元: AWS
   - 種類: 公式
 - [Amazon Quick と Amazon Quick Sight が AWS Quick と AWS Quick Sight に名称変更](https://dev.classmethod.jp/articles/20261109-amazon-quick-aws-quick/)
@@ -130,7 +140,7 @@
 - [Onyx Connectors](https://onyx.app/connectors)
   - 発行元: Onyx
   - 種類: 公式
-- [Onyx のコネクタの説明](https://docs.onyx.app/admins/connectors)
+- [Onyx のコネクタの説明](https://docs.onyx.app/admins/connectors/overview)
   - 発行元: Onyx
   - 種類: 公式
 - [Why Onyx thinks its open source solution will win enterprise search](https://www.techcrunch.com/2025/03/12/why-onyx-thinks-its-open-source-solution-will-win-enterprise-search/)
@@ -152,6 +162,12 @@
 - [Atlassian Rovo MCP Server](https://www.atlassian.com/platform/remote-mcp-server)
   - 発行元: Atlassian
   - 種類: 公式
+- [How Rovo credits work](https://support.atlassian.com/rovo/docs/rovo-usage-limits/)
+  - 発行元: Atlassian
+  - 種類: 公式
+- [GitLab MCP server](https://docs.gitlab.com/user/model_context_protocol/mcp_server/)
+  - 発行元: GitLab
+  - 種類: 公式
 - [Atlassian Rovo MCP の GA](https://www.atlassian.com/blog/announcements/atlassian-rovo-mcp-ga)
   - 発行元: Atlassian
   - 種類: ベンダー
@@ -164,7 +180,7 @@
 - [Atlassian MCP Server GA（MindStudio）](https://www.mindstudio.ai/blog/atlassian-mcp-server-ga-claude-reads-writes-jira-confluence-compass-oauth)
   - 発行元: MindStudio
   - 種類: コミュニティ
-- [How to set up the Figma desktop MCP server](https://help.figma.com/hc/en-us/articles/35281186390679-Figma-MCP-collection-How-to-setup-the-Figma-desktop-MCP-server)
+- [How to set up the Figma desktop MCP server](https://help.figma.com/hc/en-us/articles/35281186390679-Figma-MCP-collection-How-to-setup-the-Figma-desktop-MCP-server-alternative)
   - 発行元: Figma
   - 種類: 公式
 - [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide)
@@ -230,7 +246,7 @@
 - [Figma for Jira（Atlassian Marketplace）](https://marketplace.atlassian.com/apps/1217865/figma-for-jira)
   - 発行元: Figma
   - 種類: 公式
-- [Figma for Jira（Figma ヘルプ）](https://help.figma.com/hc/en-us/articles/360039827834)
+- [Figma for Jira（Figma ヘルプ）](https://help.figma.com/hc/en-us/articles/360039827834-Jira-and-Figma)
   - 発行元: Figma
   - 種類: 公式
 - [Integrate Figma with Jira](https://support.atlassian.com/jira-cloud-administration/docs/integrate-figma-with-jira)
@@ -248,6 +264,9 @@
 - [GitHub + Jira Two-Way Sync（Unito）](https://marketplace.atlassian.com/apps/1218053/sync-jira-with-github)
   - 発行元: Unito
   - 種類: ベンダー
+- [Exalate connectors](https://docs.exalate.com/docs/exalate-supported-integrations)
+  - 発行元: Exalate
+  - 種類: 公式
 - [Exalate Connector for Jira GitHub Integration](https://marketplace.atlassian.com/apps/1221082/exalate-connector-for-jira-github-integration)
   - 発行元: Exalate
   - 種類: ベンダー
@@ -269,6 +288,7 @@
 | [Loom AI-powered meeting notes](https://www.atlassian.com/blog/ai-at-work/loom-ai-powered-meeting-notes) | Atlassian | ベンダー |
 | [Turn meetings and bugs into action](https://www.atlassian.com/blog/loom/turn-meetings-and-bugs-into-action) | Atlassian | ベンダー |
 | [Use Loom with Jira and Confluence](https://support.atlassian.com/loom/docs/use-loom-with-jira-and-confluence/) | Atlassian | 公式 |
+| [Loom の会議から Jira の更新の提案](https://support.atlassian.com/loom/docs/get-ai-suggested-work-item-updates-from-loom-meetings-in-jira/) | Atlassian | 公式 |
 | [LOOM-251（機能の要望）](https://jira.atlassian.com/browse/LOOM-251) | Atlassian | 公式 |
 | [Architecture Decision Record](https://www.martinfowler.com/bliki/ArchitectureDecisionRecord.html) | Martin Fowler | コミュニティ |
 | [MADR](https://github.com/adr/madr) | ADR GitHub organization | コミュニティ |
@@ -295,10 +315,19 @@
 
 使ったところ: [facts/portals-and-analytics.md](facts/portals-and-analytics.md)
 
-- [Port vs Cortex vs Backstage](https://getdx.com/blog/port-vs-cortex-vs-backstage)
+- [The Next Chapter for Compass](https://www.atlassian.com/blog/company-news/the-next-chapter-for-compass)
+  - 発行元: Atlassian
+  - 種類: ベンダー
+- [Migrate from Compass to DX](https://support.atlassian.com/compass/docs/migrate-from-compass-to-dx/)
+  - 発行元: Atlassian
+  - 種類: 公式
+- [Compass changelog](https://developer.atlassian.com/cloud/compass/changelog/)
+  - 発行元: Atlassian
+  - 種類: 公式
+- [What is an internal developer portal?](https://getdx.com/blog/developer-portals/)
   - 発行元: DX
   - 種類: ベンダー
-- [What is Cortex, and how does it compare to alternatives](https://getdx.com/blog/cortex-and-alternatives)
+- [Introducing software catalogs, scorecards, and self-service](https://getdx.com/blog/introducing-software-catalogs-scorecards-and-self-service/)
   - 発行元: DX
   - 種類: ベンダー
 - [Top Backstage alternatives](https://www.port.io/blog/top-backstage-alternatives)
@@ -366,7 +395,7 @@
 | [LINEヤフーの SeekAI の報道](https://www.watch.impress.co.jp/docs/news/1607695.html) | Impress Watch | 報道 |
 | [生成 AI 活用の義務化を前提とした新しい働き方](https://www.lycorp.co.jp/ja/news/release/018121/) | LINEヤフー | 事例 |
 | [LINEヤフーの SeekAI の紹介](https://aismiley.co.jp/ai_news/line-yahoo-introduced-seekai-to-all-employees/) | AIsmiley | 報道 |
-| [Slack 上で LLM を活用する社内チャットボット「しぇるぱ」](https://blog.kinto-technologies.com/posts/torii-sherpa_slack) | KINTO テクノロジーズ | 事例 |
+| [社内の Slack のチャットボット（英語版）](https://blog.kinto-technologies.com/posts/torii-ai_tool_slack-en/) | KINTO テクノロジーズ | 事例 |
 | [社内情報管理のための RAG 構築 - どのように検証していくべきか](https://dev.classmethod.jp/articles/enterprise-rag-evaluation-design/) | クラスメソッド | 事例 |
 | [RAG を使った社内情報を回答できる生成 AI ボットで業務効率化してみた](https://dev.classmethod.jp/articles/improve-work-efficiency-with-generateive-ai-chatbot-using-rag/) | クラスメソッド | 事例 |
 | [自社サービスの知識を Claude Code に覚えさせたかったので MCP サーバーを作ってみた](https://dev.classmethod.jp/articles/growthpack-mcp/) | クラスメソッド | 事例 |

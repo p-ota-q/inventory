@@ -1,5 +1,9 @@
 # 開発ガイド
 
+> - **結論**: このフォルダーを VS Code で開いて F5 を押せば試せ、公開は版を上げてから手順どおりに進める。
+> - **読むとき**: VS Code の拡張機能 Pixel Pal を、開発・確認・公開するとき。
+> - **判断ガイド**: [アプリと記事](../../../guides/works.md)
+
 Pixel Pal の開発・動作確認・公開のための文書です。
 使い方は [README.md](README.md) を参照してください。
 
@@ -157,7 +161,8 @@ code --install-extension pixel-pal-0.0.1.vsix
 3. `npm run package` で `.vsix` を作る。
 4. [Marketplace の発行者の管理画面](https://marketplace.visualstudio.com/manage)で発行者 `p-ota-q` を開き、拡張機能の「…」メニューから更新版の `.vsix` をアップロードする。
 
-コマンドでの公開（`vsce publish`）に使うアクセストークンは、2026年12月1日に廃止される。
+コマンドでの公開（`vsce publish`）に使える Azure DevOps の global な個人用アクセストークン（PAT）は、2027年1月27日に廃止される（2026年12月23日に[公式の手順](https://code.visualstudio.com/api/working-with-extensions/publishing-extension)で確認）。
+CI から公開するなら、公式の手順は PAT の代わりに、GitHub Actions の Trusted Publishing を勧めている。
 
 `main` にマージする前に公開する場合は、README の画像とリンクが切れないよう、基準 URL をプッシュ済みのコミットに向けてパッケージ化する。
 

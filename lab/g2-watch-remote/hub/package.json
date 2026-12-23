@@ -10,6 +10,9 @@
     "sim": "node node_modules/@evenrealities/evenhub-simulator/bin/index.js http://localhost:5173 --automation-port 9898",
     "qr": "evenhub qr",
     "pack": "npm run build && evenhub pack app.json dist -o g2-watch-remote.ehpk",
+    "build:pc": "vite build --ssr server/pc-server-main.ts --outDir dist-server",
+    "pc": "npm run build:pc && node dist-server/pc-server-main.js",
+    "pc:link": "npm run build:pc && node dist-server/pc-server-main.js --link",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json"
   },
   "dependencies": {
@@ -22,9 +25,9 @@
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.20.8",
     "fast-xml-parser": "^5.12.1",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2",
+    "vite": "^8.4.3",
     "vitest": "^5.1.2"
   }
 }

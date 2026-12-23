@@ -92,6 +92,22 @@ export function isLoopback(address: string | undefined): boolean {
   return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
 }
 
+/**
+ * Tailscale のアドレス（100.64.0.0/10・fd7a:115c:a1e0::/48）か、PC の中からのつなぎか。
+ * 家の LAN（192.168.x.x など）からのつなぎは false
+ */
+export function isLoopbackOrTailnet(address: string | undefined): boolean {
+  if (!address) return false;
+  if (isLoopback(address)) return true;
+  const lower = address.toLowerCase();
+  if (lower.startsWith('fd7a:115c:a1e0:')) return true;
+  const v4 = lower.startsWith('::ffff:') ? lower.slice('::ffff:'.length) : lower;
+  const match = /^100\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(v4);
+  if (!match) return false;
+  const second = Number(match[1]);
+  return second >= 64 && second <= 127;
+}
+
 /** リクエストの合言葉（`Authorization: Bearer` か、`?pc=`） */
 export function requestToken(req: IncomingMessage, query: URLSearchParams): string | null {
   const header = req.headers.authorization;
@@ -106,7 +122,7 @@ export function isJsonRequest(req: IncomingMessage): boolean {
 
 const MAX_BODY_BYTES = 64 * 1024;
 
-async function readJsonBody(req: IncomingMessage): Promise<unknown> {
+export async function readJsonBody(req: IncomingMessage): Promise<unknown> {
   if (req.method !== 'POST') return undefined;
   const chunks: Buffer[] = [];
   let size = 0;
@@ -123,7 +139,7 @@ async function readJsonBody(req: IncomingMessage): Promise<unknown> {
   }
 }
 
-function send(res: ServerResponse, status: number, body: unknown): void {
+export function send(res: ServerResponse, status: number, body: unknown): void {
   const text = JSON.stringify(body);
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -135,6 +151,11 @@ export interface MiddlewareOptions {
   router: Router;
   /** 合言葉（PC の外からのつなぎに要る） */
   token: () => string;
+  /**
+   * PC の中（127.0.0.1）からのつなぎは、合言葉なしで通すか（決まりは通す。シミュレーターが読むため）。
+   * 単独で動かすサーバー（pc-server.ts）は通さない。ブラウザーで開いたほかのページに読まれないように
+   */
+  trustLoopback?: boolean;
   log?: (message: string) => void;
 }
 
@@ -148,7 +169,7 @@ export function apiMiddleware(options: MiddlewareOptions) {
     }
     void (async () => {
       try {
-        const loopback = isLoopback(req.socket.remoteAddress);
+        const loopback = (options.trustLoopback ?? true) && isLoopback(req.socket.remoteAddress);
         if (!loopback && !tokenMatches(options.token(), requestToken(req, url.searchParams))) {
           throw new ApiError(401, 'token');
         }

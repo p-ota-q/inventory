@@ -1,5 +1,9 @@
 # Copilot による Dependabot 対応の自動化
 
+> - **結論**: CI が失敗した更新 PR の調査と修正を AI に任せ、対応が週約 8 時間から約 30 分に減った。
+> - **読むとき**: Dependabot の PR がたまるときや、Copilot のカスタム Agent と Skill の使い方の例が要るとき。
+> - **判断ガイド**: [AI ツール](../../guides/ai.md)
+
 社内業務システムのモダナイズを担当するチームで、GitHub Copilot をカスタマイズし、Dependabot の更新提案（PR）への対応を AI に任せた取り組みの記録。
 
 ## 概要

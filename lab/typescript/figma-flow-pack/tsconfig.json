@@ -1,0 +1,34 @@
+{
+  "//": "本体（code.ts）と純粋なロジックとテスト用。画面（ui.ts）と再生の部品（viewer.ts）は DOM の型が Figma の型とぶつかるので tsconfig.ui.json で調べる",
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "ES2020"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "typeRoots": [
+      "./node_modules/@types",
+      "./node_modules/@figma"
+    ],
+    "types": [
+      "plugin-typings",
+      "node"
+    ]
+  },
+  "include": [
+    "src",
+    "test"
+  ],
+  "exclude": [
+    "src/ui.ts",
+    "src/viewer.ts",
+    "test/ui.test.ts",
+    "test/viewer.test.ts"
+  ]
+}
