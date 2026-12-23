@@ -126,8 +126,11 @@ Microsoft の Windows Hello for Business の FAQ より。
   - 同期するパスキー: 鍵が持ち出せる（exportable）ので **AAL2 まで**。
     AAL3 では使えない（2.3.2・3.2.13）
   - 端末に固定したパスキー（セキュリティキーなど）: AAL3 で使える
+- **同期の仕組みへの要件**（付録 B）
+  - 同期先に置く鍵は、暗号化して保存する（SHALL）
+  - 同期先の鍵を使うときは、**AAL2 相当の多要素認証**で守る（SHALL）
 
-Apple の説明（サポート記事「About the security of passkeys」、検索結果の抜粋で確認）:
+Apple の説明（サポート記事「About the security of passkeys」、2026-12-23 に検索結果の抜粋で確認）:
 
 - パスキーは WebAuthn の標準に基づく
 - iCloud キーチェーンで同期し、**エンドツーエンドで暗号化**される。
@@ -138,7 +141,6 @@ Apple の説明（サポート記事「About the security of passkeys」、検�
 
 ## 確認できなかったこと
 
-- NIST SP 800-63B-4 の付録 B（同期できる認証器の詳しい要件）は、本文を逐語では確かめていない
 - Apple のサポート記事は検索結果の抜粋で確かめた。
   本文全体は読んでいない
 - Google パスワードマネージャーでのパスキーの同期の仕組みは、今回は読んでいない
