@@ -7,7 +7,7 @@
 > **事実のまとめ**。
 > 公式ドキュメント・製品の説明を出典つきで並べる。
 > 筆者の推測・考察は入れない（考察は [design/](../design/) に分ける）。
-> 調べた日: 2026-12-08
+> 調べた日: 2026-12-08（2026-12-23 に公式の情報で見直した）
 
 ## まとめ
 
@@ -20,7 +20,7 @@
 - **リンクと同期は別物**: 標準の GitHub for Jira はリンクを作るだけで、同期はしない。
   両方向の同期には Unito・Exalate などを使う
 - **議事録から Jira へは一部だけ自動**: Confluence の AI で、議事録のアクションアイテムを Jira の作業項目に変えられる。
-  Loom の録画から Jira を更新する機能は「今後」の扱い
+  Loom の会議の録画から、Jira の更新を AI が提案する機能も出た
 - **決定はリポジトリに残す方法がある**: ADR（Architecture Decision Record）をリポジトリに置き、PR でレビューする
 - **個人でもできる入口がある**: ブラウザのサイト検索（`%s`）や Raycast の拡張
 
@@ -34,9 +34,12 @@
 
 | 書く場所 | Jira の開発パネルに出るもの |
 |---|---|
-| ブランチ名 | ブランチへのリンク |
-| コミットメッセージ | コミットへのリンク |
-| MR のタイトル・説明 | MR へのリンク（GitLab 15.11 以降はブランチへのリンクも） |
+| ブランチ名 | ブランチ・デプロイへのリンク |
+| コミットメッセージ | コミット・デプロイへのリンク |
+| MR のタイトル・説明 | MR・ブランチ・パイプライン・デプロイへのリンク、レビュアーと承認の状態 |
+
+この表は GitLab for Jira Cloud アプリの場合。
+Jira DVCS コネクタは、ビルドとデプロイを送らない。
 
 - つなぎ方: Jira Cloud は GitLab が作った「GitLab for Jira Cloud」アプリ、Jira Data Center・Server は Atlassian の Jira DVCS コネクタ
 - パイプライン: GitLab でパイプラインが動くと、ブランチ名とコミットメッセージから Jira キーを探し、見つかればビルドとデプロイの情報を Jira に送る
@@ -48,8 +51,9 @@
   1 つのコミットで複数のコマンドを使える
 - 例: `KEY-123 #close Closing issue`。
   コメントの追加、作業時間の記録、ワークフローの任意の状態への移動ができる
-- 機能が使える版（ブランチのリンクは 15.11、デプロイの GA は 16.3 など）は GitLab のドキュメントの版によって書き方が違う。
-  使っている版のドキュメントで確かめる
+- 条件: GitLab と Jira のメールアドレスかユーザー名が同じこと。
+  コミットメッセージは 1 行で書く
+- 古い版の GitLab を使っているなら、その版のドキュメントで確かめる
 - 出典: [Jira development panel（GitLab）](https://docs.gitlab.com/integration/jira/development_panel)
 
 ---
@@ -64,11 +68,13 @@
   ファイル単位の webhook で、状態が変わったときやファイルが更新されたときに Jira が更新される
 - **Jira ウィジェット**: Figma・FigJam の中で、担当者・優先度・状態・課題の種類を変えられる。
   正の情報は Jira に残る
-- **入れるのに必要な権限**: Jira のサイト管理者と、Figma のチーム管理者。
-  Jira の管理者には Full か Dev の席（または Dev Mode の試用）が必要
+- **状態の同期の設定**: ファイルを紐づけると webhook が自動で登録される。
+  Figma のチームの URL の登録や、管理者の設定は要らない（2026-12-18 更新のヘルプ）
+- **入れるのに必要な権限**: 2026-12-08 の検索では、Jira のサイト管理者とされていた。
+  今のヘルプには書かれておらず、確かめられなかった
 
 - 報告されている問題: プラグインで紐づけると URL の `mode=dev` が消え、デザインモードで開いてしまうという報告がある（直ったかは確かめていない）
-- 出典: [Figma for Jira（Atlassian Marketplace）](https://marketplace.atlassian.com/apps/1217865/figma-for-jira)、[Figma ヘルプ](https://help.figma.com/hc/en-us/articles/360039827834)、[Atlassian コミュニティの解説](https://community.atlassian.com/forums/discussion/2595042/keep-design-and-dev-in-sync-with-figma-for-jira)、
+- 出典: [Figma for Jira（Atlassian Marketplace）](https://marketplace.atlassian.com/apps/1217865/figma-for-jira)、[Figma ヘルプ](https://help.figma.com/hc/en-us/articles/360039827834-Jira-and-Figma)、[Atlassian コミュニティの解説](https://community.atlassian.com/forums/discussion/2595042/keep-design-and-dev-in-sync-with-figma-for-jira)、
   [Integrate Figma with Jira（Atlassian）](https://support.atlassian.com/jira-cloud-administration/docs/integrate-figma-with-jira)、[`mode=dev` が消える報告（Figma フォーラム）](https://forum.figma.com/suggest-a-feature-11/jira-x-figma-plugin-should-preserve-dev-mode-url-parameter-22396)
 
 ---
@@ -90,7 +96,7 @@
 
 - 標準の GitHub for Jira アプリはリンクを作るが、作業項目は同期しない。
   そのため、本当の両方向の同期には他社のツールが使われる（[Atlassian コミュニティの解説](https://community.atlassian.com/forums/App-Central-articles/How-To-Set-up-a-Two-Way-Jira-GitHub-Integration/ba-p/2692144)）
-- Exalate が Jira ⇄ GitLab に対応しているかは、今回の資料では確かめられなかった
+- Exalate の公式の対応一覧に、GitLab は載っていない（2026-12-23 に確認。[Exalate connectors](https://docs.exalate.com/docs/exalate-supported-integrations)）
 - 汎用の自動化（Zapier）にも、Jira の課題に Figma の Dev resources を足すテンプレートがある（[Zapier](https://zapier.com/apps/figma/integrations/jira-software-cloud/255669972/add-figma-dev-resources-for-new-jira-issues)）
 
 ---
@@ -102,7 +108,9 @@
 - **Confluence の AI で、議事録の担当者つきのアクションアイテムを Jira の作業項目に変える**: 使える
 - **Loom の AI 議事録（担当者つきのアクションアイテム・決定・フォローアップを拾い、Confluence に保存）**: 使える。
   Loom の Business+ AI か Enterprise と、Confluence の契約が必要
-- **Loom の録画から、AI が Jira の作業項目の更新を提案する**: 「近いうちに」と書かれている
+- **Loom の会議の録画から、AI が Jira の作業項目の更新を提案する**: 使える（順に提供中）。
+  担当者・優先度・状態の変更やコメントを提案し、人が受け入れるか捨てるかを選ぶ。
+  Jira Cloud の Standard 以上と、Loom AI が要る（[ヘルプ](https://support.atlassian.com/loom/docs/get-ai-suggested-work-item-updates-from-loom-meetings-in-jira/)）
 - **Rovo のエージェントが議事録を読んで、関係する Confluence のページ・Jira の課題を自動で更新する**: 「将来」と書かれている
 - **Loom でバグを録画すると、AI が再現手順つきの報告を作り、Jira に送れる**: 使える
 
@@ -150,5 +158,4 @@ Architecture Decision Record
 ## 確認できなかったこと
 
 - Figma for Jira の `mode=dev` の問題が直ったか
-- Exalate の Jira ⇄ GitLab 対応
-- Loom・Rovo の「今後」の機能の提供時期
+- Rovo のエージェントが議事録から自動で更新する機能の提供時期
