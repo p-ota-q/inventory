@@ -53,6 +53,7 @@ notes/
 入口は [ai-agent-permissions/README.md](ai-agent-permissions/README.md)、出典は [references.md](ai-agent-permissions/references.md)。
 
 - [facts/cloud-boundaries.md](ai-agent-permissions/facts/cloud-boundaries.md): 事実: 専用のサブスクリプション・Policy・SCP・予算・資格情報の寿命
+- [facts/github-protection.md](ai-agent-permissions/facts/github-protection.md): 事実: ruleset・必須の検査・environment で止まるものと穴
 - [facts/local-emulators.md](ai-agent-permissions/facts/local-emulators.md): 事実: Azurite などのエミュレーターと、本物との違い
 - [facts/copilot.md](ai-agent-permissions/facts/copilot.md): 事実: Copilot のサンドボックス・ファイアウォール・管理設定
 - [facts/claude-code.md](ai-agent-permissions/facts/claude-code.md): 事実: Claude Code の権限・サンドボックス・フック・管理設定
@@ -60,6 +61,7 @@ notes/
 - [facts/cli-credentials.md](ai-agent-permissions/facts/cli-credentials.md): 事実: Azure・AWS・Google Cloud・GitHub の権限と監査ログ
 - [design/comparison.md](ai-agent-permissions/design/comparison.md): 考察: 仕組みの比較と、作業ごとの選び方
 - [design/recommended-setup.md](ai-agent-permissions/design/recommended-setup.md): 考察: 区切った環境の段階・設定例・厳しいチーム向けの形
+- [design/github-guardrails.md](ai-agent-permissions/design/github-guardrails.md): 考察: ブランチの保護・必須の検査・CI/CD だけの反映の設定例
 - [design/cloud-sandbox.md](ai-agent-permissions/design/cloud-sandbox.md): 考察: AI 専用のクラウド環境の作り方（Bicep・自動の削除・SCP）
 - [design/extra-restrictions.md](ai-agent-permissions/design/extra-restrictions.md): 考察: 読み取り専用の ID・フック・組織の設定を足す場面と限界
 - [design/rollout.md](ai-agent-permissions/design/rollout.md): 考察: 導入の段階・配り方・個人と会社の違い

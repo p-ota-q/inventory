@@ -97,6 +97,7 @@ az deployment group what-if \
 - **サーバー側の規則**: ruleset で、PR を必須にし、force push と削除を禁じられる。
   手元のフックと違い、飛ばせない
 - **Actions からクラウドへ**: OIDC の `sub` を、リポジトリと environment まで絞る
+- 権限ごとにできることと、ruleset の穴は、[GitHub で本番を守る仕組み](github-protection.md) にまとめた
 
 出典: [個人用トークン](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)・[ruleset の規則](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)・[OIDC](https://docs.github.com/en/actions/reference/security/oidc)
 

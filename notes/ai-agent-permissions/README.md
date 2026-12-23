@@ -16,6 +16,8 @@ GitHub Copilot・Claude Code と、`az` や `git` などの CLI を、AI に安�
 - **操作ごとの承認より、環境の区切り**（考察）: 承認は量が多いと見なくなる。
   壊れてもよい環境を渡し、人は PR と本番の前で見る
 - **箱はサブスクリプションやアカウントで分ける**（考察）: 決まりは上の階層に置き、中の ID では外せないようにする
+- **本番への道は CI/CD の 1 本にする**（考察）: 既定のブランチは ruleset・必須のレビュー・必須の検査で守る。
+  本番の権限は、承認の付いた CI のジョブだけに渡す
 - **チームの決まりで段階を選ぶ**（考察）: ローカルだけ → 開発用クラウド → 無人。
   どの段階でも、本番には触れさせない
 - **予算の通知だけでは止まらない**（事実）: Azure の予算は知らせるだけで、判定も遅れる
@@ -25,18 +27,20 @@ GitHub Copilot・Claude Code と、`az` や `git` などの CLI を、AI に安�
 ## 読む順番
 
 1. 決める: [おすすめの構成と設定例](design/recommended-setup.md)
-2. クラウドまで任せる: [AI 専用のクラウド環境](design/cloud-sandbox.md)
-3. 制限を強める: [制限を足す選択肢](design/extra-restrictions.md)
-4. 広げる: [導入の段階とチームへの配り方](design/rollout.md)
-5. 比べる: [仕組みの比較](design/comparison.md)
-6. 根拠を見る
+2. 本番を守る: [GitHub と CI/CD で本番を守る](design/github-guardrails.md)
+3. クラウドまで任せる: [AI 専用のクラウド環境](design/cloud-sandbox.md)
+4. 制限を強める: [制限を足す選択肢](design/extra-restrictions.md)
+5. 広げる: [導入の段階とチームへの配り方](design/rollout.md)
+6. 比べる: [仕組みの比較](design/comparison.md)
+7. 根拠を見る
    - [クラウドで範囲を区切る仕組み](facts/cloud-boundaries.md)
+   - [GitHub で本番を守る仕組み](facts/github-protection.md)
    - [ローカルのエミュレーター](facts/local-emulators.md)
    - [GitHub Copilot を制限する仕組み](facts/copilot.md)
    - [Claude Code を制限する仕組み](facts/claude-code.md)
    - [ツールをまたぐ隔離の仕組み](facts/isolation.md)
    - [CLI に渡す権限と記録](facts/cli-credentials.md)
-7. 出典: [参考文献](references.md)
+8. 出典: [参考文献](references.md)
 
 関連: [AI エージェントと LLM アプリの守り](../ai-era-security/facts/agent-and-llm-app-defense.md)・[エージェントへの指示とガードレール](../testing/design/agent-instructions.md)
 

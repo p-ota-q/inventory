@@ -130,13 +130,8 @@ AI に渡す場合は、決まりを外せない Contributor にとどめるほ�
 
 ## 7. 本番への入口
 
-GitHub の environment は、使うジョブに次の条件を付けられる。
-
-- 決めた人の承認。
-  始めた人が自分で承認することも禁じられる
-- 反映できるブランチとタグの限定
-- 契約によっては、承認者の設定は公開リポジトリだけで使える
-
-クラウドの側では、OIDC の条件を environment まで絞ると、ほかのジョブから本番の権限を使えなくなる。
+本番のクラウドを変える権限は、CI/CD の決まったジョブだけに渡せる。
+OIDC の条件を GitHub の environment まで絞ると、ほかのジョブからは使えない。
+くわしくは、[GitHub で本番を守る仕組み](github-protection.md) にある。
 
 出典: [Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)・[Azure の OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure)

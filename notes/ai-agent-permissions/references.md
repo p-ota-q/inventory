@@ -46,6 +46,15 @@
 - [Hooks](https://code.claude.com/docs/en/hooks)・[Managed settings](https://code.claude.com/docs/en/managed-settings)
 - [Security](https://code.claude.com/docs/en/security)・[Secure deployment](https://code.claude.com/docs/en/agent-sdk/secure-deployment)
 
+## GitHub と CI/CD
+
+- [ruleset の規則](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)・[ruleset とは](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
+- [ruleset の REST API](https://docs.github.com/en/rest/repos/rules)
+- [コードオーナー](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
+- [必須の検査の困りごと](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks)
+- [Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)・[OIDC](https://docs.github.com/en/actions/reference/security/oidc)
+- [Actions の安全な使い方](https://docs.github.com/en/actions/reference/security/secure-use)
+
 ## クラウドと CLI
 
 - [Azure のサンドボックス環境](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/considerations/sandbox-environments)
@@ -58,7 +67,6 @@
 - [Azure の Activity log](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log)
 - [AWS の AssumeRole の権限](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_assumerole.html)
 - [Google Cloud のサービスアカウントの借用](https://docs.cloud.google.com/docs/authentication/use-service-account-impersonation)
-- [GitHub の ruleset の規則](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
 
 ## 共通の仕組み
 

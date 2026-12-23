@@ -105,3 +105,4 @@
 
 本番を変える権限は、AI の手元ではなく CI に置く。
 AI は PR を作り、人が承認し、CI が反映する。
+作り方は [GitHub と CI/CD で本番を守る](github-guardrails.md) にある。

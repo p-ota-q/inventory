@@ -73,30 +73,22 @@ flowchart TB
 
 ## 4. 共通の土台: GitHub の側
 
-最初に、AI が何をしても壊れない形にする。
+AI に自由に書き込ませる前に、GitHub の側で本番への道を 1 本にする。
+どの段階でも要る。
 
-- 既定のブランチの ruleset: PR 必須・force push の禁止・削除の禁止・検査の必須
-- CODEOWNERS で、AI の設定と CI を人のレビューの対象にする
-- トークンは fine-grained にし、1 つのリポジトリ・短い期限・必要な権限だけにする
+| 守り | 決めること |
+|---|---|
+| AI 専用のアカウント | 人の承認と AI の操作を分ける |
+| 既定のブランチの ruleset | PR・force push の禁止・削除の禁止 |
+| 必須のレビュー | コードオーナーの人が承認する |
+| 必須の検査 | テストとスキャンが通るまで入れない |
+| CI/CD の environment | 本番への反映は、ここからだけ |
+| OIDC | 本番の権限を、決めたジョブだけに渡す |
 
-```text
-# .github/CODEOWNERS（@OWNER は持ち主の名前にする）
-/.github/        @OWNER
-/.claude/        @OWNER
-/.devcontainer/  @OWNER
-/.sandbox/       @OWNER
-/AGENTS.md       @OWNER
-/CLAUDE.md       @OWNER
-/.mcp.json       @OWNER
-```
+AI の作業用のブランチには、制限をかけない。
+何度 push しても、本番には届かない。
 
-CODEOWNERS は、ruleset でコードオーナーの承認を必須にして初めて効く。
-一人のリポジトリでは自分の PR を自分で承認できないので、承認は必須にせず、差分を必ず見る決まりにする。
-
-- 本番への反映は、CI の environment に承認者とブランチの条件を付ける。
-  使える機能は、契約とリポジトリの公開の設定で変わる
-
-出典: [Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
+ruleset の JSON・workflow・抜け道のふさぎ方は、[GitHub と CI/CD で本番を守る](github-guardrails.md) にまとめた。
 
 ## 5. コンテナと通信の制限
 

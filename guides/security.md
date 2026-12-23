@@ -37,6 +37,7 @@
 | AI の対策の順番に迷う | 権限 → 鍵の棚卸し → おとり | [始める順番](../notes/ai-era-security/design/priorities.md) |
 | AI に承認なしで任せたい | 区切った環境の中で自由に | [おすすめの構成](../notes/ai-agent-permissions/design/recommended-setup.md) |
 | Copilot と Claude Code の制限 | 既定値と対象の範囲で比べる | [仕組みの比較](../notes/ai-agent-permissions/design/comparison.md) |
+| AI の書き込みから本番を守る | ruleset と、CI/CD だけの反映 | [GitHub と CI/CD で守る](../notes/ai-agent-permissions/design/github-guardrails.md) |
 | クラウドの操作も任せる | AI 専用のサブスクリプション | [AI 専用のクラウド環境](../notes/ai-agent-permissions/design/cloud-sandbox.md) |
 | クラウドは触らせたくない | ローカルのエミュレーター | [エミュレーター](../notes/ai-agent-permissions/facts/local-emulators.md) |
 | AI の制限を強めたい | 読み取り専用・規則・フックを足す | [制限を足す選択肢](../notes/ai-agent-permissions/design/extra-restrictions.md) |
@@ -66,6 +67,7 @@
 - [AI エージェントの権限と隔離](../notes/ai-agent-permissions/README.md)
 - [AI 専用のクラウド環境](../notes/ai-agent-permissions/design/cloud-sandbox.md)
 - [仕組みの比較](../notes/ai-agent-permissions/design/comparison.md)
+- [GitHub と CI/CD で本番を守る](../notes/ai-agent-permissions/design/github-guardrails.md)
 - [制限を足す選択肢](../notes/ai-agent-permissions/design/extra-restrictions.md)
 - [おすすめの構成と設定例](../notes/ai-agent-permissions/design/recommended-setup.md)
 - [導入の段階とチームへの配り方](../notes/ai-agent-permissions/design/rollout.md)
@@ -73,6 +75,7 @@
 - [クラウドで範囲を区切る仕組み](../notes/ai-agent-permissions/facts/cloud-boundaries.md)
 - [CLI に渡す権限と記録](../notes/ai-agent-permissions/facts/cli-credentials.md)
 - [GitHub Copilot を制限する仕組み](../notes/ai-agent-permissions/facts/copilot.md)
+- [GitHub で本番を守る仕組み](../notes/ai-agent-permissions/facts/github-protection.md)
 - [ローカルのエミュレーター](../notes/ai-agent-permissions/facts/local-emulators.md)
 - [ツールをまたぐ隔離の仕組み](../notes/ai-agent-permissions/facts/isolation.md)
 - [参考文献](../notes/ai-agent-permissions/references.md)
