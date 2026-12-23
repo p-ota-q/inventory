@@ -107,7 +107,8 @@ T-Pot のように外に出すハニーポットは、攻撃の傾向を集め�
    ```
 
 3. 設定ファイルで、試したいサービス（SSH・HTTP・FTP など）を有効にする。
-   `docker-compose.yml` は、`ports` を合わせ、`networks` を外部のネットワーク `deception-lab` に書き換える
+   `docker-compose.yml` は、`network_mode: "host"` の行を消し、`networks` に外部のネットワーク `deception-lab` を足す。
+   攻撃役も同じネットワークから試すので、`ports` は消してよい
 
 4. 起動して、ログを流しておく
 
@@ -144,8 +145,8 @@ T-Pot のように外に出すハニーポットは、攻撃の傾向を集め�
    docker network rm deception-lab
    ```
 
-付属の Compose は、ホストのネットワークを使う設定のことがある。
-そのままだと PC のネットワークに直接出るので、手順 3 で書き換えておく。
+付属の Compose は、ホストのネットワークを使う設定（`network_mode: "host"`）になっている（2026-12-23 に確認）。
+そのままだと PC のネットワークに直接出るうえ、`networks` とは一緒に書けないので、手順 3 で必ず消す。
 
 ### ハニートークンを試す
 
