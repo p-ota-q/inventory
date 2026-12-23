@@ -12,6 +12,7 @@
 
 - 公式ドキュメントでは、Microsoft の CAF が**マルチクラウドは運用を複雑にする**と書き、使い分けの決め方を示している
 - AWS と Microsoft の公式で、ロックインそのものを扱ったアンチパターンのページは見つからなかった
+- Google Cloud は、マルチクラウドを選ぶ理由の 1 つにロックインを避けることを挙げ、実現できるかは技術の依存・作り直しの費用・技能などによると書いている（[Drivers](https://docs.cloud.google.com/architecture/hybrid-multicloud-patterns/drivers)、2026-12-23 に確認）
 - 第三者の記事（Martin Fowler のサイトの Gregor Hohpe の記事、Thoughtworks の Technology Radar）は、**ロックインを避けること自体を目的にする**のをアンチパターンとしている
 - 「どのクラウドでも使える機能だけを使う」は、各社の強みを捨て、抽象化の層を作って保つ費用が高い
 - OSS・コンテナ・マルチクラウドにしても、ロックインは種類を変えて残る

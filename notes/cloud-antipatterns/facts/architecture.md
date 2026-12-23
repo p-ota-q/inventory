@@ -61,8 +61,9 @@ DB の共有は [DATA-2](data.md#data-2-サービスどうしで-db-を共有す
 - **避け方**: 測った正常時の時間から、接続と要求の両方に決める。
   サーキットブレーカーと上限のあるリトライを組み合わせる
 - **AWS**: REL05-BP05（リスク High）。
-  API Gateway の統合のタイムアウトは 50 ミリ秒〜29 秒
-- **出典**: [REL05-BP05](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp05.html)
+  API Gateway（REST API）の統合のタイムアウトは、既定で 50 ミリ秒〜29 秒。
+  リージョンとプライベートの API は申請で 29 秒より長くできるが、アカウントのスロットリングの上限が下がることがある（2026-12-23 に確認）
+- **出典**: [REL05-BP05](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel05-bp05.html)・[API Gateway の REST API のクォータ](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-execution-service-limits-table.html)
 
 ## 2. 置き場所と容量
 

@@ -188,5 +188,6 @@ Thoughtworks の項目は Hold（使わない方がよい）の評価で、今�
   災害対策のページを使った
 - **AWS の古い形の URL**: `sec_permissions_least_privileges.html` などは 404。
   同じ番号の新しい形のページを使った
-- **Google Cloud のハイブリッドとマルチクラウドのパターン**: [hybrid-multicloud-patterns](https://cloud.google.com/architecture/hybrid-multicloud-patterns) は、導入の部分しか読めなかった
+- **Google Cloud のハイブリッドとマルチクラウドのパターン**: 最初は [導入の部分](https://docs.cloud.google.com/architecture/hybrid-multicloud-patterns)しか読めなかった。
+  2026-12-23 に[選ぶ理由のページ](https://docs.cloud.google.com/architecture/hybrid-multicloud-patterns/drivers)を読み、[マルチクラウドとロックイン](facts/multicloud-lockin.md)に足した
 - **AWS の公式のロックインの資料**: 見つけられなかった
