@@ -6,11 +6,12 @@
 
 > **事実のまとめ**。
 > LLM を組み込んだアプリと AI エージェントを守るための、OWASP・MCP・各社の公式の資料を並べる。
-> 調べた日: 2026-12-14
+> 調べた日: 2026-12-14（OWASP の LLM の一覧・MCP・Entra Agent ID は 2026-12-23 に確かめ直した）
 
 ## まとめ
 
-- LLM アプリのリスクは **OWASP Top 10 for LLM Applications 2025**、エージェントは **OWASP Top 10 for Agentic Applications 2026**（2025-12）にまとまっている
+- LLM アプリのリスクは **OWASP Top 10 for LLM Applications 2026**（2026-08）にまとまっている。
+  エージェントは **OWASP Top 10 for Agentic Applications 2026**（2025-12）にまとまっている
 - どちらも、1 位はプロンプトインジェクション（エージェントでは「目的の乗っ取り」）
 - Meta の **Agents Rule of Two**: 1 つのセッションで「信用できない入力」「機微なデータ」「外への書き込み」の 3 つを同時に持たせない
 - MCP の公式は、トークンの素通し禁止・同意の画面・SSRF 対策・ローカルのサーバーのサンドボックス・スコープの最小化を求めている
@@ -21,22 +22,32 @@
 
 ## 1. OWASP の LLM の Top 10
 
-OWASP Top 10 for LLM Applications 2025 は、LLM を組み込んだアプリの、よくあるリスクの一覧。
+OWASP Top 10 for LLM Applications 2026 は、LLM を組み込んだアプリの、よくあるリスクの一覧。
+2026-08-04 に公開され、2025 年版から順位が変わった。
 
-| 番号 | リスク |
-|---|---|
-| LLM01 | プロンプトインジェクション |
-| LLM02 | 機微な情報の漏えい |
-| LLM03 | サプライチェーン |
-| LLM04 | データとモデルの汚染 |
-| LLM05 | 出力の扱いの不備 |
-| LLM06 | 過剰な権限（Excessive Agency） |
-| LLM07 | システムプロンプトの漏えい |
-| LLM08 | ベクトルと埋め込みの弱点 |
-| LLM09 | 誤情報 |
-| LLM10 | 際限のない消費 |
+| 2026 年版 | リスク | 2025 年版 |
+|---|---|---|
+| LLM01 | プロンプトインジェクション | LLM01 |
+| LLM02 | 機微な情報の漏えい | LLM02 |
+| LLM03 | 過剰な権限（Excessive Agency） | LLM06 |
+| LLM04 | サプライチェーン | LLM03 |
+| LLM05 | データとモデルの汚染 | LLM04 |
+| LLM06 | 際限のない消費 | LLM10 |
+| LLM07 | 誤情報 | LLM09 |
+| LLM08 | 隠れた文脈の露出（Hidden Context Exposure） | LLM07 |
+| LLM09 | ベクトルと埋め込みの弱点 | LLM08 |
+| LLM10 | 出力の扱いの不備 | LLM05 |
 
-出典: [OWASP GenAI Security Project: LLM Top 10](https://genai.owasp.org/llm-top-10/)
+- **番号だけで書くと取り違える**: 同じ番号が別のリスクを指すので、「LLM05:2026」のように年を付ける
+- **LLM08**: 2025 年版の「システムプロンプトの漏えい」を広げたもの。
+  RAG で取り込んだ方針の文や、ツールの定義も含む
+- **順位の決め方**: 専門家の投票が 4 分の 3、実際の事故の記録が 4 分の 1。
+  事故の記録だけなら、プロンプトインジェクションは 10 位に入らない。
+  OWASP は、守る側が力を入れているために記録に出にくいのだと説明している
+- **範囲**: モデルがアプリの部品である場合のリスク。
+  モデルがツールを使って自分で動く場合は、次の Agentic の一覧と合わせて読む
+
+出典: [OWASP Top 10 for LLM Applications 2026（GitHub の原稿）](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md)、[公開のページ](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)
 
 ---
 
@@ -61,7 +72,7 @@ OWASP Top 10 for Agentic Applications 2026 は、自分で計画し、ツール�
 LLM の一覧との違いは、「エージェントが自分で動くこと」「ほかのエージェントや道具とつながること」から来るリスクが多いこと。
 記憶の汚染や、エージェントどうしの通信は、LLM の一覧には無い。
 
-出典: [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agent)
+出典: [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/)
 
 ---
 
