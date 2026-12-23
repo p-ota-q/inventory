@@ -6,7 +6,7 @@
 
 > **事実のまとめ**。
 > Figma の AI の機能（Figma AI・agent・Make・code layers・Weave tools）と、その料金の仕組み（AI クレジット）、AI エージェントから使う MCP サーバーを並べる。
-> 調べた日: 2026-12-11（MCP の回数の上限は 2026-12-17 に更新）。
+> 調べた日: 2026-12-11（MCP の回数の上限は 2026-12-17、ヘルプの記事は 2026-12-23 に確かめ直した）。
 > AI の機能と消費量は月単位で変わる
 
 ## まとめ
@@ -19,7 +19,7 @@
   - 毎月リセット・繰り越しなし・人に譲れない
 - **使う量は機能による**
   - 固定: レイヤーの名前を付ける（無料）、プロトタイプのつながりを付ける（1 回 20）、FigJam のテンプレートや図（2〜24）
-  - 変動: Make・agent は作業の大きさしだい（フォントの変更で 30 以上、画面を操作できるようにする 75 以上、アプリをゼロから 100 以上）。
+  - 変動: Make・agent は作業の大きさしだい（フォントの変更で 30 以上、画面を操作できるようにする 75 以上、アプリをゼロから 100 以上、code layer をフレームから 250 以上）。
     **前もって正確には分からない**
 - **Figma の agent**（2026-05 にβ、**2026-10-06 に一般提供**）: Figma Design・FigJam・Slides・Specs の中で、チャットで作業を頼む。
   スキル・外部のツールとの連携（MCP コネクタ）・Web 検索が使える。
@@ -47,7 +47,7 @@
 - 出典: [How Figma AI credits work](https://help.figma.com/hc/en-us/articles/33459875669015-How-Figma-AI-credits-work)、[Plans & Pricing](https://www.figma.com/pricing/)
 - 毎月リセットし、繰り越さない。
   席を持っている人のもので、人に分けられない
-- 1 日 150 の上限は Starter と View の席にかかる（二次情報: [Figma AI Credits（licenseware）](https://wiki.licenseware.io/wiki/figma-ai-credits/)）
+- 1 日 150 の上限は Starter と View の席にかかる
 - Education は地域で量が変わる場合があるとされる（[Figma for Education](https://help.figma.com/hc/en-us/articles/360041061214-Figma-for-Education)）
 
 ### 足りないとき
@@ -61,11 +61,13 @@
   次の請求に載る。
   上限を今月の使用額より下げると、すぐ止まる
 
-- 出典: [Manage AI credits](https://help.figma.com/hc/en-us/articles/35865276858647-Manage-AI-credits)、[Figma AI Credit Terms](https://www.figma.com/legal/ai-credit-terms/)
+- 出典: [Purchase Figma AI credits](https://help.figma.com/hc/en-us/articles/35865276858647-Manage-AI-credits)、[Figma AI Credit Terms](https://www.figma.com/legal/ai-credit-terms/)
 - 値段: 2026-03 の導入時の Figma のブログでは、5,000 クレジットが月額 $120（まとめ買い）か $150（従量課金）。
   **今の値段は管理画面で確かめる**（[Updates to AI Credits in Figma](https://www.figma.com/blog/updates-to-ai-credits-in-figma/)）
-- 二次情報では、2026-08-25 に、同じ値段のまままとめ買いのクレジットの量を増やした（Professional 2 倍・Organization と Enterprise 1.6 倍）とされる。
-  **公式では確かめられなかった**（[Figma AI Credits（licenseware）](https://wiki.licenseware.io/wiki/figma-ai-credits/)）
+- 2026-08-25 に、同じ値段のまま、追加で買うクレジットの量が増えた（Professional 2 倍・Organization と Enterprise 1.6 倍）。
+  上の 2026-03 の量は、この前のもの（[AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)）
+- まとめ買いは、Professional では月ごとの契約、Organization と Enterprise では年の契約。
+  後者は、更新の前の 30 日間だけ減らしたり止めたりできる（[Purchase Figma AI credits](https://help.figma.com/hc/en-us/articles/35865276858647-Manage-AI-credits)）
 - 席の上限を実際にかけ始めたのは 2026-03-18 とされる（二次情報: [Figma AI Credits: How They Work Before March 18, 2026](https://www.vibecodingacademy.ai/blog/figma-ai-credits-everything-you-need-to-know)）
 - 利用者からは「Professional のクレジットは少なすぎる」という声がある（[フォーラム](https://forum.figma.com/share-your-feedback-26/figma-ai-credits-are-way-too-limited-for-professional-users-59354)）。
   Make の 1 回の指示で 136、直しで 200〜300 使ったという報告もある（[フォーラム](https://forum.figma.com/report-a-problem-6/urgent-unexpected-ai-credit-usage-issue-52324)。1 人の報告）
@@ -83,8 +85,14 @@
 | Make: デザインを操作できるようにする | 約 75 以上 | 変動 |
 | Make: アプリをゼロから作る | 約 100 以上 | 変動 |
 | agent: キャンバスを要約する | 約 100 以上 | 変動 |
+| agent: スマホの購入の流れを 5 画面作る | 約 300 以上 | 変動 |
+| code layers: フレームから作る | 約 250 以上 | 変動 |
+| code layers: 今あるものから別案を作る | 約 315 以上 | 変動 |
+| code layers: 直したデザインを反映する | 約 175 以上 | 変動 |
 
 - 出典: [How Figma AI credits work](https://help.figma.com/hc/en-us/articles/33459875669015-How-Figma-AI-credits-work)、[AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)、[Get started with Figma AI](https://help.figma.com/hc/en-us/articles/23870272542231-Get-started-with-Figma-AI)
+- 量は 2026-11-25 の時点のもの。
+  Add interactions の 1 回 20 は、今の消費量の表には載っていない（2026-12-23 に確かめた）
 - Make と agent は「モデルが何をするかを決めるので、前もって正確な量は予測できない」。
   終わったあと、AI クレジットのアイコンにカーソルを乗せると使った量が分かる（[AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)）
 - Weave tools と agent は、Make などほかの一般提供の AI と**同じ予算**から使う。
@@ -125,8 +133,8 @@
   - 出典: [Use AI tools in FigJam](https://help.figma.com/hc/en-us/articles/16822138920343-Use-AI-tools-in-FigJam)
 
 - **FigJam では、2026-11-19 から agent が AI を使う主な入口になった**（ヘルプの記載）
-- 「First Draft（文章から画面の下書きを作る）」は今回の検索で公式の現在の情報を見つけられなかった。
-  agent・Make に置き換わったかは確かめられなかった
+- **First Draft（文章から画面の下書きを作る）は、2026-05-20 から agent が新しい入口になった**。
+  ヘルプには First Draft の手順もまだ残っている（[Use First Draft with Figma AI](https://help.figma.com/hc/en-us/articles/23955143044247-Use-First-Draft-with-Figma-AI)）
 
 ---
 
@@ -141,7 +149,7 @@
 - **Web 検索**: Professional・Education（K-12 を除く）・Organization・Enterprise で、ファイルの編集権がある人
 - **会話の公開**: チームから見える（既定）。
   非公開にもできる。
-  2026-06-23 より前の会話は非公開のまま
+  2026-06-23 より前の会話は非公開のまま（出典にした管理者向けの記事が消え、2026-12-23 には確かめられなかった）
 - **状態**: 2026-05-20 にβで出し始め、Config 2026 で拡張。
   **2026-10-06 に Figma Design の agent を一般提供**。
   βの間は無料だった
@@ -150,12 +158,12 @@
 
 - 出典: [Work with the Figma agent in design files](https://help.figma.com/hc/en-us/articles/37998629035799-Work-with-the-Figma-agent-in-design-files)、[The Figma Design Agent is Here](https://www.figma.com/blog/the-figma-agent-is-here/)、
   [Figma's Design Agent, Now With Custom Tools and Greater Context](https://www.figma.com/blog/agent-custom-tools-context-skills/)、
-  [Config 2026: a guide for admins](https://help.figma.com/hc/en-us/articles/41301052048791-Config-2026-a-guide-for-admins)、[AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)、
+  [AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)、
   [Work with the Figma agent in slide decks](https://help.figma.com/hc/en-us/articles/42091139542679-Work-with-the-Figma-agent-in-slide-decks)
 - コネクタの例の一部は二次情報: [Analytics India Magazine](https://analyticsindiamag.com/ai-news/figma-unveils-ai-agents-and-code-native-design-tools-at-config-2026)
-- 使えるプランの書き方が資料で食い違う:
-  新しいヘルプは「Starter・Professional・Education（K-12 を除く）・Organization・Enterprise」、
-  βのころの FAQ は「Education・Government・Starter では使えない」
+- 使えるプランは製品で違う（[Get started with Figma AI](https://help.figma.com/hc/en-us/articles/23870272542231-Get-started-with-Figma-AI)）
+  - Figma Design: Starter・Professional・Education（K-12 と高校を除く）・Organization・Enterprise
+  - FigJam・Slides: 上から Starter を除いたもの
 
 ---
 
@@ -171,7 +179,8 @@ Make・code layers・Weave tools などを並べる。
   詳しくは [製品](products.md#code-layers)
 - **Weave tools**: Figma Weave（もとは Weavy）の画像の道具を Figma Design の中で使う。
   背景の差し替え・ロゴの追加など。
-  2026-10-06 に一般提供（[Workflow lab: Figma Motion, Figma Weave, and shaders](https://help.figma.com/hc/en-us/articles/42847574436119-Workflow-lab-New-tools-more-expression-with-Figma-Motion-Figma-Weave-and-shaders)、[AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)）
+  有料プランと Education（K-12 を除く）で使える。
+  2026-10-06 に一般提供（[Use Weave tools in Figma](https://help.figma.com/hc/en-us/articles/40779260614935-Use-Weave-tools-in-Figma)、[Workflow lab: Figma Motion, Figma Weave, and shaders](https://help.figma.com/hc/en-us/articles/42847574436119-Workflow-lab-New-tools-more-expression-with-Figma-Motion-Figma-Weave-and-shaders)、[AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)）
 - **generative plugins**: やりたいことを文章で書くと、agent がファイルの中で使える**プラグインを作る**。
   コードは要らない（二次情報: [Analytics India Magazine](https://analyticsindiamag.com/ai-news/figma-unveils-ai-agents-and-code-native-design-tools-at-config-2026)）。
   作ったプラグインを使うときにクレジットを使うかは、フォーラムで質問が出ている（[フォーラム](https://forum.figma.com/ask-the-community-7/will-using-the-plugin-i-created-with-figma-agent-also-use-up-figma-ai-credits-58957)）
@@ -193,11 +202,14 @@ AI エージェント（Claude Code・Cursor・VS Code など）から Figma を
 | Enterprise | 月 20 回 | 1 日 600 回 | 1 日 10,000 回 |
 
 - 出典: [Rate limits & access](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/)、[Figma MCP server FAQs](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)
-- Education は Professional と同じ上限
-- 上限に数えないツール: `add_code_connect_map`・`create_new_file`・`generate_figma_design`・`whoami`
+- Education は Professional と、Government は Enterprise と同じ上限
+- 上限は、Figma からデータを読むツールにかかる。
+  ファイルに書くツールなどは数えない: `add_code_connect_map`・`create_new_file`・`generate_figma_design`・`whoami` など
 - AI クレジットを使う操作（画像の生成・Make への指示など）は、MCP の回数には数えない
 - `use_figma` で、エージェントが Figma のファイルに直接書き込める。
-  1 回の出力は 20 KB まで
+  1 回の出力は 20 KB まで。
+  βの間は無料で、いずれ使った量に応じた有料の機能になる。
+  下書きの外のファイルに書くには Full の席が要る
 - 1 分あたりの上限は、公式の FAQ に書かれていない（12-11 版では 1 分 10〜20 回と書いていた）。
   開発者向けの Rate limits & access には、2026-12-16 の時点で古い表が残っていた
 - フォーラムと GitHub の [README](https://github.com/figma/mcp-server-guide) には「View は月 6 回」という数字が残っている。

@@ -8,7 +8,7 @@
 > **事実のまとめ**。
 > Figma のプラン・席（シート）の種類・料金・無料プランの制限・プランごとの違いを、出典つきで並べる。
 > どれを選ぶかの考察はここに書かない。
-> 調べた日: 2026-12-11。
+> 調べた日: 2026-12-11（ヘルプの記事は 2026-12-23 に全文で確かめ直した。料金ページは開けず、金額は 2026-12-11 のまま）。
 > 料金は変わるので、契約の前に [料金ページ](https://www.figma.com/pricing/) で確かめる
 
 ## まとめ
@@ -81,11 +81,12 @@
 
 - 出典: [Plans & Pricing](https://www.figma.com/pricing/)、[Compare and manage seats in Figma](https://help.figma.com/hc/en-us/articles/360039960434-Compare-and-manage-seats-in-Figma)
 - Make・agent は、Full 以外の席でも**下書き（Drafts）の中だけ**で試せる（[AI 機能とクレジット](ai-tools.md)）
-- 有料の席の申請は、**管理者が先に承認する**のが既定。
+- 有料の席の申請は、先に買った空きの席があるときだけ自動で承認し、なければ**管理者が承認する**のが既定（[Guide to billing at Figma](https://help.figma.com/hc/en-us/articles/29717597009431-Guide-to-billing-at-Figma)）。
   承認を待つ間、申請した席の機能を最大 3 日使える（[Updates to our pricing, seats, and billing experience](https://www.figma.com/blog/billing-experience-update-2025/)）
 - 年払いの途中で席を足すと、その席は**月払いの値段で別に請求**される（[Manage billing on the Professional plan](https://help.figma.com/hc/en-us/articles/360041061034-Manage-billing-on-the-Professional-plan)）
-- Organization・Enterprise は、割り当てた席がそのまま更新に入る。
-  次の期間に減らすなら、先に View の席に移す（[Compare and manage seats in Figma](https://help.figma.com/hc/en-us/articles/360039960434-Compare-and-manage-seats-in-Figma)）
+- 請求は、割り当てていない席も含めた、買った席の数にかかる。
+  人を View の席に移しても、買った席の数は減らない。
+  年払いの席は、更新の前に管理画面で数を減らす（Figma で直接買った場合は 30 日前から。注文書で契約した場合は 30〜60 日前に担当者に連絡する）（[Compare and manage seats in Figma](https://help.figma.com/hc/en-us/articles/360039960434-Compare-and-manage-seats-in-Figma)）
 
 ---
 
@@ -140,7 +141,7 @@
 
 ## 4. Starter（無料）の制限
 
-- **ファイル**: 1 つのフォルダーの中に、Design と Sites を合わせて 3 つ・FigJam 3 つ・Slides 3 つ。
+- **ファイル**: 1 つのフォルダーの中に、Design と Sites（2027-02-01 に終了）を合わせて 3 つ・FigJam 3 つ・Slides 3 つ。
   Buzz は今のところ無制限
 - **下書き**: 無制限（フォルダーに入れていないファイル）
 - **ページ**: 1 ファイル 3 ページまで（FigJam は 1 ページという資料もあり、確かめられなかった）
@@ -212,9 +213,9 @@ Organization と Enterprise:
 - **申し込み**: 学校のメールで `figma.com/education/apply` から。
   SheerID で確認する。
   高校は学校が発行したアドレスが必須
-- **期間**: 2 年（ブートキャンプは 6 か月）。
+- **期間**: 学生は 1 年、教員は 2 年（ブートキャンプの学生は 6 か月。K-12 は学校の管理者が決める）。
   在籍していれば申し込み直せる
-- **AI・Make・Sites**: 大学とブートキャンプだけ。
+- **AI・Make**: 大学とブートキャンプだけ。
   K-12・高校は使えない
 - **13 歳未満**: 学校が Figma の学校向けの規約に署名する必要がある
 
