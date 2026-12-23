@@ -175,7 +175,7 @@ Birgitta Böckeler、2026-08-10
   - 出典: [Red/green TDD](https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/)
 - **Anthropic**
   - 内容: テストを先に書かせ、失敗を確かめ、テストをコミットしてから、テストを変えずに通る実装を書かせる手順を紹介（2025 年のブログ。現在は公式ドキュメントに移行）
-  - 出典: [Claude Code best practices（旧ブログ）](https://code.claude.com/docs/en/best-practices)
+  - 出典: [Claude Code best practices（公式ドキュメント。旧ブログから移った）](https://code.claude.com/docs/en/best-practices)
 
 ---
 
