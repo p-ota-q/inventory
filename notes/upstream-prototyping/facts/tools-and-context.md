@@ -19,7 +19,7 @@
 - **文脈の渡し方**
   - Figma MCP（デザインを読む）と Code Connect（Figma の部品とコードの部品の対応）
   - Code to Canvas（動いている画面を Figma の編集できるレイヤーにする。Claude Code・Codex・Cursor・VS Code などから）
-  - Storybook MCP（部品の説明・ストーリーをエージェントに渡す。Storybook 11 ではスキルが勧め）
+  - Storybook MCP（部品の説明・ストーリーをエージェントに渡す。Storybook 11 ではスキルが勧められている）
   - デザインシステムのガイドライン（Atlassian は 1 つの `guidelines.md` にまとめた）
 - **共有の守り方**
   - Figma のプロトタイプはパスワード（有料プラン）や招待で守れる。
@@ -142,7 +142,7 @@
   - 内容: 部品の説明・ストーリー・API をエージェントに渡し、新しい部品を作らせずに**既存の部品を使わせる**。
     ストーリーの生成とテストの実行もできる。
     10.3 で React 向けに始まり、今は Vue 3・Angular・Svelte・Web Components・SolidJS でも使える。
-    Storybook 11 では、同じことができる**スキル**（CLI で動く）が勧めで、MCP サーバーは代わりの方法。
+    Storybook 11 では、同じことができる**スキル**（CLI で動く）が勧められていて、MCP サーバーは代わりの方法。
     Chromatic で MCP サーバーを公開できる
   - 出典: [Connect your agent](https://storybook.js.org/docs/ai/connect)、[Storybook MCP overview](https://storybook.js.org/docs/ai/mcp/overview)、[Storybook MCP for React](https://storybook.js.org/blog/storybook-mcp-for-react/)
 - **ガイドラインのファイル**
