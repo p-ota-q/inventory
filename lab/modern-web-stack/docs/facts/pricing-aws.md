@@ -1,27 +1,27 @@
 # AWS の単価（東京リージョン）
 
-> - **結論**: 常に動く固定費は ALB・NAT Gateway・RDS の Multi-AZ が大きい（2026-12-19 の東京の単価）。
+> - **結論**: 常に動く固定費は ALB・NAT Gateway・RDS の Multi-AZ が大きい（2026-12-23 の東京の単価）。
 > - **読むとき**: コンテナの Web アプリの AWS の月額を、単価から見積もるとき。
 > - **判断ガイド**: [クラウドと設計](../../../../guides/cloud.md)
 
 > **事実のまとめ**。
 > この構成を AWS に移すときに使うサービスの、東京リージョン（ap-northeast-1）のオンデマンドの単価。
-> 調べた日: 2026-12-19
+> 調べた日: 2026-12-19（主な単価は 2026-12-23 に確かめ直し、変わっていなかった）
 
 ## まとめ
 
 - 単価は AWS の公式の Price List API（一括のファイル）から取った。
-  2026-12-10〜17 に公開された版
+  2026-12-23 に見た版の公開日は、多くが 2026-12-10〜18（Cognito は 11-19、WAF は 12-03）
 - 値はすべて米ドルで、税を含まない。
   1 か月は 730 時間として月額を書いた
 - コンテナ（Fargate）は Graviton（ARM）が x86 より 2 割ほど安い
 - 常に動く固定費は、ALB・NAT Gateway・RDS の Multi-AZ が大きい
 - Cognito は 1 か月のアクティブユーザー（MAU）1 万人までは無料
-- CloudFront には、使った分の料金のほかに定額のプラン（月 $0・$15・$200・$1,000）もある
+- CloudFront には、使った分の料金のほかに定額のプラン（月 $0・$15・$200・$1,000 から）もある
 
 ## 調べ方
 
-- [Price List API の一括のファイル](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-ppslong.html)を、
+- [Price List API の一括のファイル](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html)を、
   サービスごとに東京リージョンの分だけ落とした
 - `terms.OnDemand` の `pricePerUnit.USD` を読んだ。
   リザーブドや Savings Plans の割引は入れていない
@@ -66,7 +66,7 @@
 - [料金のページ](https://aws.amazon.com/cloudfront/pricing/)によると、使った分の料金には無料枠がある。
   毎月 1 TB の転送と 1,000 万回のリクエスト
 - [定額のプラン](https://docs.aws.amazon.com/PricingPlanManager/latest/UserGuide/plans.html)は、
-  Free（$0）・Pro（$15）・Business（$200）・Premium（$1,000）で、配信（ディストリビューション）ごとの月額
+  Free（$0）・Pro（$15）・Business（$200）・Premium（$1,000 から。使う量の段階で上がる）で、配信（ディストリビューション）ごとの月額
 - 定額のプランは超過の料金が無く、プランごとに使える機能が違う
 
 ## データベース（RDS for PostgreSQL）
