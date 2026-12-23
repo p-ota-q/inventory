@@ -92,6 +92,22 @@ export function isLoopback(address: string | undefined): boolean {
   return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
 }
 
+/**
+ * Tailscale のアドレス（100.64.0.0/10・fd7a:115c:a1e0::/48）か、PC の中からのつなぎか。
+ * 家の LAN（192.168.x.x など）からのつなぎは false
+ */
+export function isLoopbackOrTailnet(address: string | undefined): boolean {
+  if (!address) return false;
+  if (isLoopback(address)) return true;
+  const lower = address.toLowerCase();
+  if (lower.startsWith('fd7a:115c:a1e0:')) return true;
+  const v4 = lower.startsWith('::ffff:') ? lower.slice('::ffff:'.length) : lower;
+  const match = /^100\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(v4);
+  if (!match) return false;
+  const second = Number(match[1]);
+  return second >= 64 && second <= 127;
+}
+
 /** リクエストの合言葉（`Authorization: Bearer` か、`?pc=`） */
 export function requestToken(req: IncomingMessage, query: URLSearchParams): string | null {
   const header = req.headers.authorization;
