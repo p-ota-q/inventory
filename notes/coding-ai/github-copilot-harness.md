@@ -330,6 +330,9 @@ VS Code の Copilot ハーネスはこれと同じ挙動を引き継いでいる
 
 ### 5.3 サンドボックス
 
+> この節は 2026-10-20 の時点の内容。
+> その後の正式版と、CLI・クラウド・組織の設定は [GitHub Copilot を制限する仕組み](../ai-agent-permissions/facts/copilot.md) にまとめた。
+
 公式: [Agent sandboxing](https://code.visualstudio.com/docs/agents/run/agent-sandboxing)
 
 - **対応 OS**

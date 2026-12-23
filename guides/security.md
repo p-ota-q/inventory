@@ -35,6 +35,10 @@
 | 状況・条件 | 案 | 文書 |
 |---|---|---|
 | AI の対策の順番に迷う | 権限 → 鍵の棚卸し → おとり | [始める順番](../notes/ai-era-security/design/priorities.md) |
+| AI にコマンドを使わせたい | 読み取り専用の ID とサンドボックス | [おすすめの構成](../notes/ai-agent-permissions/design/recommended-setup.md) |
+| Copilot と Claude Code の制限 | 既定値と対象の範囲で比べる | [仕組みの比較](../notes/ai-agent-permissions/design/comparison.md) |
+| `az` や `gh` を使わせる | 専用の ID と狭いロール | [CLI に渡す権限](../notes/ai-agent-permissions/facts/cli-credentials.md) |
+| チームや会社に広げる | 共有と強制を分けて段階で | [導入の段階](../notes/ai-agent-permissions/design/rollout.md) |
 | LLM アプリや MCP を守る | プロンプトインジェクションに備える | [エージェントの守り](../notes/ai-era-security/facts/agent-and-llm-app-defense.md) |
 | AI による攻撃を知りたい | 実例と出典を見る | [AI を使った攻撃](../notes/ai-era-security/facts/ai-powered-attacks.md) |
 | 侵入に早く気づきたい | ハニートークンから始める | [おとりの入れ方](../notes/cyber-deception/design/adoption-and-lab.md) |
@@ -53,6 +57,18 @@
 ### zt-shiftleft-lecture
 
 - [ゼロトラストとシフトレフト（座学資料）](../learning/azure/zt-shiftleft-lecture/README.md)
+
+### ai-agent-permissions
+
+- [AI エージェントの権限と隔離](../notes/ai-agent-permissions/README.md)
+- [仕組みの比較](../notes/ai-agent-permissions/design/comparison.md)
+- [おすすめの構成と設定例](../notes/ai-agent-permissions/design/recommended-setup.md)
+- [導入の段階とチームへの配り方](../notes/ai-agent-permissions/design/rollout.md)
+- [Claude Code を制限する仕組み](../notes/ai-agent-permissions/facts/claude-code.md)
+- [CLI に渡す権限と記録](../notes/ai-agent-permissions/facts/cli-credentials.md)
+- [GitHub Copilot を制限する仕組み](../notes/ai-agent-permissions/facts/copilot.md)
+- [ツールをまたぐ隔離の仕組み](../notes/ai-agent-permissions/facts/isolation.md)
+- [参考文献](../notes/ai-agent-permissions/references.md)
 
 ### ai-era-security
 
