@@ -34,7 +34,7 @@ Figma の選び方・動くプロトタイプの作り方・仕様からシナ�
 | 状況・条件 | 案 | 文書 |
 |---|---|---|
 | プランと席を決める | デザインする人は Full、見る人は無料 | [プランと料金](../notes/figma/facts/plans-and-pricing.md) |
-| 製品が多くて迷う | 関係が深い 4 つから見る | [Figma の製品](../notes/figma/facts/products.md) |
+| 製品が多くて迷う | 関係が深い 3 つから見る | [Figma の製品](../notes/figma/facts/products.md) |
 | 動きの作り方に迷う | 画面をつなぐか、Make で作る | [プロトタイプの機能](../notes/figma/facts/prototyping.md) |
 | AI の費用や上限が気になる | クレジットと MCP の上限を見る | [AI の機能](../notes/figma/facts/ai-tools.md) |
 
