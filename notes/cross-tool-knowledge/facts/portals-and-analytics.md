@@ -7,14 +7,17 @@
 > **事実のまとめ**。
 > 製品・発表・報道を出典つきで並べる。
 > 筆者の推測・考察は入れない（考察は [design/](../design/) に分ける）。
-> 調べた日: 2026-12-08（2026-12-11 に公式の情報で見直した）。
+> 調べた日: 2026-12-08（2026-12-11 と 2026-12-23 に公式の情報で見直した）。
 > 比較記事の多くは競合するベンダーが書いたもので、相手の評価には偏りがありうる
 
 ## まとめ
 
 - **開発者ポータル**: サービス（やプロダクト）ごとに、リポジトリ・課題・ドキュメント・担当者・監視をまとめる入口。
-  OSS の Backstage と、SaaS の Port・Cortex・Atlassian Compass などがある
-- **ポータルは作業の流れに入れないと使われにくい**: DX の分析は、Slack や Jira など普段の流れに組み込まないと、開発者の使い方が浅くなると指摘している
+  OSS の Backstage と、SaaS の Port・Cortex などがある
+- **Atlassian Compass は終わる**: 2026-05-13 に新規の受け付けを終え、2027-12-31 に使えなくなる。
+  この日付は予定。
+  カタログとスコアカードは DX に移る
+- **ポータルは作業の流れに入れないと使われにくい**: DX の分析は、Slack や Jira など普段の流れに組み込まないと、開発者の使い方が浅くなると指摘していた（出典の記事は消えた）
 - **データ分析は「取り込む → 整える → 見せる」の一式**: OSS の Faros Community Edition は Airbyte・Hasura・Metabase・n8n の組み合わせ。
   Fivetran には Jira を dbt で整えるパッケージがある。
   Atlassian には Atlassian Analytics がある
@@ -35,17 +38,28 @@
 - **Port**
   - 形: マネージドの SaaS（ノーコード）
   - 内容: Jira・PagerDuty・Sentry・Grafana などとの連携、スコアカード
-  - 出典: [DX の比較記事](https://getdx.com/blog/port-vs-cortex-vs-backstage)、[Port による Backstage の代替の記事](https://www.port.io/blog/top-backstage-alternatives)
+  - 出典: [Port による Backstage の代替の記事](https://www.port.io/blog/top-backstage-alternatives)
 - **Cortex**
   - 形: SaaS
   - 内容: マイクロサービスの一覧、SLO や運用の成熟度を守らせるスコアカード、GitHub・PagerDuty・Datadog などとの連携
-  - 出典: [Cortex の記事](https://www.cortex.io/post/what-is-port)、[DX の記事](https://getdx.com/blog/cortex-and-alternatives)
-- **Atlassian Compass**
+  - 出典: [Cortex の記事](https://www.cortex.io/post/what-is-port)
+- **Atlassian Compass（終了の予定）**
   - 形: SaaS
-  - 内容: チームが Jira を中心に使っているなら Compass、という勧めがある
-  - 出典: [DX の比較記事](https://getdx.com/blog/port-vs-cortex-vs-backstage)
+  - 状態: 2026-05-13 から新しい顧客は使えない。
+    契約の終わりか、サポートを終える 2027-12-31（予定）に使えなくなる
+  - 移る先: カタログとスコアカードは DX（DX Fabric）。
+    スコアカードは自動では移らず、作り直す。
+    アラートとオンコールは Jira Service Management
+  - 出典: [The Next Chapter for Compass](https://www.atlassian.com/blog/company-news/the-next-chapter-for-compass)、[Migrate from Compass to DX](https://support.atlassian.com/compass/docs/migrate-from-compass-to-dx/)、[Compass changelog](https://developer.atlassian.com/cloud/compass/changelog/)
+- **DX（ページによって DX Fabric・DX Service Cloud と呼ぶ）**
+  - 形: SaaS（DX は Atlassian の会社）
+  - 内容: カタログ・スコアカード・セルフサービス。
+    単体でも、Backstage につないでも使える
+  - 出典: [Introducing software catalogs, scorecards, and self-service](https://getdx.com/blog/introducing-software-catalogs-scorecards-and-self-service/)
 
-- DX の分析: ポータルを Slack や Jira などの普段の作業の流れに組み込まないと、開発者の使い方が浅くなりやすい（[DX の比較記事](https://getdx.com/blog/port-vs-cortex-vs-backstage)）
+- DX の分析: ポータルを Slack や Jira などの普段の作業の流れに組み込まないと、開発者の使い方が浅くなりやすい。
+  出典の比較記事は消えていて、2026-12-23 には確かめられなかった
+- DX の今の記事は、広く始めると定着しにくいので、1 つのチーム・1 つのカタログ・1 つのスコアカードから始めるよう勧めている（[What is an internal developer portal?](https://getdx.com/blog/developer-portals/)）
 - Port の費用が規模によって高いという声を、Cortex の比較ページが紹介している（競合の資料なので割り引いて読む）
 
 ---
