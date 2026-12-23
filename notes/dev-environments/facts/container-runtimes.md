@@ -58,7 +58,11 @@ Podman の Mac は、Apple シリコンだけ。
 - 必要なメモリは 8 GB（Windows の要件）
 - **Resource Saver**: コンテナが動いていないと、既定では 5 分で仮想マシンを止める。
   公式は 2 GB 以上の節約としている
-- **落とし穴**: WSL の連携（WSL integration）を 1 つでも有効にすると、Resource Saver は働かない
+- **WSL2 の上での落とし穴**: 仮想マシンは止めず、中の Docker Engine を一時停止するだけ。
+  CPU は減るが、メモリは減らない。
+  さらに、WSL の連携（WSL integration）を 1 つでも有効にすると、Resource Saver 自体が働かない
+- **WSL2 のメモリ**: 公式は、WSL の `autoMemoryReclaim` で減らすよう案内している。
+  WSL の文書では、この設定は既定で有効（`dropCache`）
 - **Docker VMM**: Windows でも選べる方式で、使っていないメモリを PC に返す。
   ただし WSL2 も使うなら、仮想マシンが 2 つ同時に動く
 
@@ -66,7 +70,8 @@ Podman の Mac は、Apple シリコンだけ。
 
 - **権限**: ユーザーごとのインストールなら、管理者権限は要らない。
   WSL2 を最初に有効にするときは要る
-- **有料の条件**: 従業員が 250 人を超えるか、年間の売上が 1,000 万ドルを超える企業での商用利用
+- **有料の条件**: 無料で使えるのは、従業員が 250 人未満で、年間の売上が 1,000 万ドル未満の企業と、非商用の OSS。
+  政府機関は、規模によらず有料
 - **料金**: Team は 1 人あたり年払いで月 15 ドル、月払いで 16 ドル。
   Pro は年払いで月 9 ドル、月払いで 11 ドル
 
@@ -102,7 +107,7 @@ Podman の Mac は、Apple シリコンだけ。
 - [制限のある環境](https://github.com/podman-desktop/podman-desktop/blob/main/website/docs/proxy/index.mdx)
 - [Podman のリリースノート](https://github.com/containers/podman/blob/main/RELEASE_NOTES.md)
 
-## 5. Rancher Desktop と Colima
+## 5. そのほかの実行環境
 
 - **Rancher Desktop**: 実行環境に `dockerd (moby)` を選ぶと、Docker の CLI と Dev Containers がそのまま使える。
   VS Code の文書でも、代わりの例に挙がっている
@@ -112,12 +117,15 @@ Podman の Mac は、Apple シリコンだけ。
   その場合、コンテナのポートは `127.0.0.1` にだけ公開できる
 - **Colima**: Mac で `docker` の CLI をそのまま使える、画面の無い道具。
   Windows では使えない
+- **OrbStack**: Mac 専用（macOS 14 以降）の、Docker の代わりになるアプリ。
+  ソースは非公開で、商用で使うには有料のライセンスが要る（30 日の試用のあとは個人用だけ）
 
 出典:
 
 - [Rancher Desktop のインストール](https://github.com/rancher-sandbox/docs.rancherdesktop.io/blob/main/docs/getting-started/installation.md)
 - [Rancher Desktop と Dev Containers](https://github.com/rancher-sandbox/docs.rancherdesktop.io/blob/main/docs/how-to-guides/vs-code-remote-containers.md)
 - [Colima](https://github.com/abiosoft/colima)
+- [OrbStack の FAQ](https://docs.orbstack.dev/faq)・[ライセンス](https://docs.orbstack.dev/licensing)
 
 ## 6. WSL のコンテナ機能
 

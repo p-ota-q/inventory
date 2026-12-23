@@ -46,6 +46,7 @@ flowchart TB
 | PC の性能がどうしても足りない | Codespaces か Coder を一部の人だけ |
 
 - WSL2 の中から Docker Desktop を使うと、WSL の連携が要るので Resource Saver は働かない。
+  そもそも WSL2 の上では、Resource Saver でメモリは減らない。
   DB だけなら、WSL2 の中に Docker Engine を直接入れるほうが、動くものが少ない
 - Docker Engine を直接入れる形は、更新を各自でする。
   手順をひな形に書いておく
@@ -159,8 +160,8 @@ sparseVhd=true
 道具を替えずにできることを先に試し、比べる基準の数字を取る。
 
 - 起動時間・メモリ・ディスクを、数人の PC で測る
-- Docker Desktop の WSL の連携を切ると、Resource Saver が働くかを見る。
-  ただし、WSL2 の中から `docker` を使う人は切れない
+- `.wslconfig` で WSL2 のメモリの上限を決める。
+  Docker Desktop の Resource Saver は、WSL2 の上ではメモリを減らさないので、頼らない
 - WSL2 の中にソースを移す
 - Dev Container のイメージを、CI で事前にビルドする
 - 使っていないイメージとボリュームを片付ける。

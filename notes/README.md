@@ -28,7 +28,7 @@ notes/
 ├── cyber-deception/    # サイバーデセプション（ハニーポット・ハニートークン・AI 向けのおとり）
 ├── dashboard-oss/      # 情報を俯瞰するダッシュボードの OSS（BI・監視・コードで書くレポート）
 ├── defense-in-depth/   # 多層防御（定義・層の分け方・ゼロトラストとの関係）
-├── dev-environments/  # チームでそろえる開発環境（Dev Container・mise・devbox・クラウド型）
+├── dev-environments/   # チームでそろえる開発環境（Dev Container・mise・devbox・クラウド型）
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── languages-and-frameworks/  # 言語とフレームワークの動向（Rattle・人気・Go と Rust・処理速度・現場と国・脱仮想 DOM）
