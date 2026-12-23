@@ -45,7 +45,7 @@ Anthropic の「Demystifying evals for AI agents」（2026-01-09）は、次の�
 | 結果（outcome） | 試行が終わった後の**環境の状態**。「予約しました」と言ったかではなく、DB に予約があるか |
 | ハーネス | 評価を最初から最後まで動かす仕組み（タスクの実行・記録・採点・集計） |
 
-出典: [Anthropic: Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+出典: [Anthropic: Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
 
 ---
 
@@ -61,7 +61,7 @@ Anthropic の「Demystifying evals for AI agents」（2026-01-09）は、次の�
 - OpenAI: LLM の採点は、**2 つを比べる**か**合否**にするほうが、自由な点数づけより確か（「LLM は選択肢の区別のほうが得意」）。
   採点の前に理由を書かせ、基準（ルーブリック）を細かく書く
 - Anthropic: LLM の採点者には「**わからない**」という選択肢を与えると、でっち上げが減る
-- 出典: [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)、[OpenAI: Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices)
+- 出典: [Anthropic](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)、[OpenAI: Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices)
 
 ### LLM の採点の偏り（研究）
 
@@ -87,7 +87,7 @@ Anthropic の「Demystifying evals for AI agents」（2026-01-09）は、次の�
 - 例: 1 回の成功率が 75% なら、pass^3 は 0.75³ ≒ **42%**（Anthropic）
 - τ-bench（Sierra、2024-06）: 小売りの領域で、GPT-4o のエージェントの pass^8 は約 25% で、pass^1 から約 60% 下がった。
   「同じ問題を 8 人の客について解決できる確率が約 25%」ということ
-- 出典: [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)、[Sierra: τ-bench](https://sierra.ai/blog/benchmarking-ai-agents)
+- 出典: [Anthropic](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)、[Sierra: τ-bench](https://sierra.ai/blog/benchmarking-ai-agents)
 
 ---
 
@@ -124,7 +124,7 @@ Evaluation best practices
 - **非決定性が入る場所**（入力・モデルの出力・ツールの選択・エージェントの引き継ぎ）ごとに評価する
 - 避けること: 一般的な学術指標（BLEU など）だけに頼る、本番と違うデータで評価する、雰囲気で品質を決める、リリース後まで評価を作らない、自動の採点を人と照らし合わせない
 
-出典: [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)、[OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices)
+出典: [Anthropic](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)、[OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices)
 
 ---
 

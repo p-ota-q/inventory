@@ -122,7 +122,7 @@ Azure App Testing の Playwright Workspaces。
   - 出典: [Böckeler 2026](https://martinfowler.com/articles/exploring-gen-ai/tdd-in-the-agent-loop.html)
 - **長い自律作業**
   - 内容: 並列の Claude で C コンパイラを作り、約 2,000 セッション・API の費用は約 $20,000
-  - 出典: [Anthropic](https://www.anthropic.com/engineering/building-c-compiler)
+  - 出典: [Anthropic](https://www.anthropic.com/research/building-c-compiler)
 - **ブラウザの操作の道具**
   - 内容: Playwright の公式は、CLI は MCP より**トークンが少ない**と説明している。
     ただし同じ課題で測って「ほぼ同じだった」という測定もある

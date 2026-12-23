@@ -210,7 +210,7 @@
 
 - 管理用の操作は、プールの ARN だけでなく、**プールに付けたタグ**でも絞れる
 - `CreateUserPool` は、**作るときに付けるタグ**を条件にできる
-- 出典: [Actions, resources, and condition keys for Amazon Cognito User Pools](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazoncognitouserpools.html)
+- 出典: [Actions, resources, and condition keys for Amazon Cognito User Pools](https://docs.aws.amazon.com/service-authorization/latest/reference/list_cognito-idp.html)
 
 ### CloudFormation のサービスロール
 

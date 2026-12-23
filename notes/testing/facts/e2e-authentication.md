@@ -207,7 +207,7 @@ await page.goto('/');
   形は `arn:aws:cognito-idp:<リージョン>:<アカウント>:userpool/<プールの ID>`
 - `SignUp` は、IAM のポリシーを評価しない（IAM の認証情報なしで呼べる）。
   本文に `Password` が入る
-- 出典: [Actions, resources, and condition keys for Amazon Cognito User Pools](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazoncognitouserpools.html)、[SignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignUp.html)
+- 出典: [Actions, resources, and condition keys for Amazon Cognito User Pools](https://docs.aws.amazon.com/service-authorization/latest/reference/list_cognito-idp.html)、[SignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignUp.html)
 
 ### Cognito をローカルで代替する
 

@@ -86,7 +86,7 @@
 - 「こうしたテストのツールを渡すと、性能が劇的に上がった」
 - 新しい機能に取りかかる前に、基本的な E2E テストを 1 回通す手順を入れた
 - 限界: Puppeteer MCP からはブラウザのネイティブの alert が見えない
-- 出典: [Effective harnesses for long-running agents（Justin Young）](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
+- 出典: [Effective harnesses for long-running agents（Justin Young）](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)
 
 ### Anthropic: 長時間のアプリ開発のハーネス設計
 
@@ -99,7 +99,7 @@
   表面的にテストし、境界のケースを突かないので、細かいバグを見逃した
 - 「エージェントは自分の仕事を採点させると、安定して甘くなる」
 - 作業の単位ごとに、コードを書く前に「完了とは何か」を作る役と評価役で合意する（sprint contract）
-- 出典: [Harness design for long-running application development（Prithvi Rajasekaran）](https://www.anthropic.com/engineering/harness-design-long-running-apps)
+- 出典: [Harness design for long-running application development（Prithvi Rajasekaran）](https://www.anthropic.com/research/harness-design-long-running-apps)
 
 ### Thoughtworks: AI の自律性
 
@@ -175,7 +175,7 @@ Birgitta Böckeler、2026-08-10
   - 出典: [Red/green TDD](https://simonwillison.net/guides/agentic-engineering-patterns/red-green-tdd/)
 - **Anthropic**
   - 内容: テストを先に書かせ、失敗を確かめ、テストをコミットしてから、テストを変えずに通る実装を書かせる手順を紹介（2025 年のブログ。現在は公式ドキュメントに移行）
-  - 出典: [Claude Code best practices（旧ブログ）](https://www.anthropic.com/engineering/claude-code-best-practices)
+  - 出典: [Claude Code best practices（旧ブログ）](https://code.claude.com/docs/en/best-practices)
 
 ---
 
@@ -262,7 +262,7 @@ Birgitta Böckeler、2026-08-10
   - 結果: 並列の Claude でコンパイラを作った。
     「検証役がほぼ完璧でないと、Claude は違う問題を解く」。
     GCC を正解の出し手（オラクル）として比べた
-  - 出典: [Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/engineering/building-c-compiler)
+  - 出典: [Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/research/building-c-compiler)
 
 ---
 
