@@ -87,6 +87,8 @@
 | [Announcing .NET 11](https://devblogs.microsoft.com/dotnet/?p=61205) | Microsoft | 公式 |
 | [What's new in .NET 11](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/overview) | Microsoft | 公式 |
 | [Zig のニュース](https://ziglang.org/news/) | Zig | 公式 |
+| [Mojo のリポジトリ](https://github.com/modular/modular) | Modular | 公式 |
+| [typescript の npm のページ](https://www.npmjs.com/package/typescript?activeTab=versions) | Microsoft | 公式 |
 | [倉頡の公式サイト](https://cangjie-lang.cn/en) | Huawei | 公式 |
 | [倉頡のオープンソース化](https://www.scmp.com/tech/big-tech/article/3316506/huawei-open-source-self-developed-programming-language-cangjie-rival-java-and-swift) | SCMP | 第三者 |
 | [Next.js のブログ](https://nextjs.org/blog) | Vercel | 公式 |
@@ -163,6 +165,7 @@
 | [Svelte の概要](https://svelte.dev/docs/svelte/overview) | Svelte | 公式 |
 | [Solid のドキュメント](https://docs.solidjs.com/) | Solid | 公式 |
 | [Solid のリリース](https://github.com/solidjs/solid/releases) | Solid | 公式 |
+| [solid-js の npm のページ](https://www.npmjs.com/package/solid-js?activeTab=versions) | Solid | 公式 |
 | [Angular の zoneless](https://angular.dev/guide/zoneless) | Angular | 公式 |
 | [Angular v22](https://angular.dev/events/v22) | Angular | 公式 |
 | [Angular の版の予定](https://angular.dev/reference/releases) | Angular | 公式 |
