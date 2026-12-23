@@ -7,7 +7,7 @@
 > **事実のまとめ**。
 > 機能ごとのまとめやシナリオを作る仕組みを、Claude Code で組むときに使う部品を、公式のドキュメントで確かめた。
 > 権限・フックの使い方の例は[エージェントへの指示](../../testing/design/agent-instructions.md)に書いたので、ここでは仕組みを組む部品に絞る。
-> 調べた日: 2026-12-17
+> 調べた日: 2026-12-17（2026-12-23 に今の公式の文書と照らし直した）
 
 ## まとめ
 
@@ -57,7 +57,7 @@
 | `name`・`description` | 必須。名前と、いつ任せるか |
 | `tools` | 使えるツール。省くと全部を継ぐ |
 | `disallowedTools` | 使わせないツール |
-| `model` | `sonnet`・`opus`・`haiku`・`inherit` など |
+| `model` | `sonnet`・`opus`・`haiku`・`fable`・`inherit` など |
 | `mcpServers` | このサブエージェントの MCP |
 | `skills` | 起動時に中身を読み込むスキル |
 | `hooks` | このサブエージェントのフック |
@@ -229,7 +229,8 @@ hooks:
 |---|---|
 | `default` | 作業フォルダーの読み取りなど |
 | `acceptEdits` | 読み取り・編集・よくあるファイル操作 |
-| `plan` | 読み取り |
+| `plan` | 読み取りと、分類器が認めたコマンド |
+| `auto` | ほぼ全部（分類器が裏で確かめる） |
 | `dontAsk` | 読み取りと、事前に許可したもの |
 | `bypassPermissions` | ほぼ全部 |
 
@@ -253,7 +254,12 @@ claude -p "F-03 のシナリオを作って" \
 - `--output-format` は `text`・`json`・`stream-json`
 - `--json-schema` で出力の形を決めると、結果は `structured_output` に入る
 - `--bare` は自動の読み込みを省いて速く起動する。
-  スクリプトからの呼び出しに勧められている
+  スクリプトからの呼び出しに勧められている。
+  省くのは、フック・スキル・コマンド・サブエージェント・MCP サーバー・自動のメモリ・CLAUDE.md。
+  設定ファイルと権限の決まりは読む
+- `--bare` を付けないと、信頼していないフォルダーでも、プロジェクトのフックと `.mcp.json` の MCP サーバーが確認なしに動く。
+  よそのリポジトリを CI で動かすときに注意する
+- プロンプトに `/<スキル名>` を渡すと、そのスキルを呼べる
 - `--mcp-config` で MCP の設定を渡す
 - `--append-system-prompt` で指示を足す
 - 出典: [Headless](https://code.claude.com/docs/en/headless)
@@ -274,7 +280,7 @@ claude -p "F-03 のシナリオを作って" \
 - どれも単独でも動く。
   まとめて配りたいときに使う
 - プラグインは、使う人の権限でコードを動かせる
-- 出典: [Plugins](https://code.claude.com/docs/en/plugins)
+- 出典: [Plugins](https://code.claude.com/docs/en/plugins/overview)
 
 ---
 
@@ -295,7 +301,7 @@ claude -p "F-03 のシナリオを作って" \
 - prompt chaining では、途中にプログラムの検査（ゲート）を入れられる
 - エージェント（LLM が手順を決める）は、手順を予測できない仕事に向くが、費用が高く、誤りが積み重なりうる
 - 「最も単純な方法を見つけ、成果がはっきり良くなるときだけ複雑にする」と勧めている
-- 出典: [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)（2024-12-19）
+- 出典: [Building effective agents](https://www.anthropic.com/research/building-effective-agents)（2024-12-19）
 
 ### コンテキストの扱い
 
@@ -303,4 +309,4 @@ claude -p "F-03 のシナリオを作って" \
 - **just-in-time**: 全部を先に読まず、パスやリンクを持っておき、要るときにツールで読む
 - **メモを残す**: コンテキストの外にメモを書き、後で読み戻す
 - トークンが増えると思い出す精度が落ちる（context rot）
-- 出典: [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)（2025-09-29）
+- 出典: [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)（2025-09-29）
