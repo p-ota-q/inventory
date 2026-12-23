@@ -41,6 +41,7 @@ updates:
   - package-ecosystem: npm
     directories:
       - /lab/typescript/vscode-grogu
+      - /lab/typescript/figma-flow-pack
       - /lab/typescript/figma-flow-sketch
       - /lab/typescript/flow-proto
       - /lab/g2-watch-remote/hub

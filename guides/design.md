@@ -25,6 +25,7 @@ Figma の選び方・動くプロトタイプの作り方・仕様からシナ�
 | 状況・条件 | 案 | 文書 |
 |---|---|---|
 | Figma にワイヤーが欲しい | Flow Sketch | [Flow Sketch](../lab/typescript/figma-flow-sketch/README.md) |
+| Figma のデザインを URL なしで触ってもらう | Flow Pack の 1 ファイルの HTML | [Flow Pack](../lab/typescript/figma-flow-pack/README.md) |
 | URL を渡せない相手に見せる | flow-proto の 1 ファイルの HTML | [flow-proto](../lab/typescript/flow-proto/README.md) |
 | 流れの書き方を知りたい | 1 行に 1 つのつながりを書く | [流れの書き方](../lab/typescript/flow-syntax/docs/format.md) |
 
@@ -51,6 +52,10 @@ Figma の選び方・動くプロトタイプの作り方・仕様からシナ�
 
 この分野の文書の一覧です。
 どんなときに読むかは、各文書の冒頭にあります。
+
+### figma-flow-pack
+
+- [Flow Pack（触れる HTML に書き出すプラグイン）](../lab/typescript/figma-flow-pack/README.md)
 
 ### figma-flow-sketch
 
