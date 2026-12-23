@@ -1,12 +1,12 @@
 # Azure の単価（東日本リージョン）
 
-> - **結論**: PostgreSQL の高可用性は汎用以上、Front Door のマネージド WAF と Private Link は Premium が要る（2026-12-19）。
+> - **結論**: PostgreSQL の高可用性は汎用以上、Front Door のマネージド WAF と Private Link は Premium が要る（2026-12-23）。
 > - **読むとき**: コンテナの Web アプリの Azure の月額を、単価から見積もるとき。
 > - **判断ガイド**: [クラウドと設計](../../../../guides/cloud.md)
 
 > **事実のまとめ**。
 > この構成を Azure に移すときに使うサービスの、東日本（japaneast）の従量課金の単価。
-> 調べた日: 2026-12-19
+> 調べた日: 2026-12-19（主な単価は 2026-12-23 に料金ページで確かめ直した）
 
 ## まとめ
 
@@ -19,7 +19,8 @@
   汎用（General Purpose）以上が要る
 - Front Door は Standard が月 $35、Premium が月 $330 の基本料金。
   マネージドの WAF ルールとオリジンへの Private Link は Premium だけ
-- Entra External ID は、1 か月 5 万 MAU まで無料
+- Entra External ID は、1 か月 5 万 MAU まで無料。
+  超えた分は $0.03 / MAU
 
 ## 調べ方
 
@@ -72,7 +73,7 @@ Environment の時間の課金について:
 
 - Zone 2 は、日本を含むアジア太平洋の区分。
   [帯域の料金のページ](https://azure.microsoft.com/en-us/pricing/details/bandwidth/)などで、東日本・西日本が Zone 2 に入っている
-- [Front Door の階層の比べ方](https://learn.microsoft.com/en-us/azure/frontdoor/standard-premium/tier-comparison)によると、
+- [Front Door の階層の比べ方](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-cdn-comparison)によると、
   Standard の WAF はカスタムルールだけ
 - [Front Door の料金の資料](https://learn.microsoft.com/en-us/azure/frontdoor/understanding-pricing)によると、
   Premium ではマネージドの WAF ルールと Private Link に追加の料金が無い
@@ -94,22 +95,25 @@ Environment の時間の課金について:
 
 ## セッションの置き場（Azure Managed Redis）
 
-| 項目 | 単価 |
-| --- | --- |
-| Balanced B0 | $0.02 / 時 |
-| Balanced B1 | $0.041 / 時 |
-| Balanced B3 | $0.083 / 時 |
+| 項目 | 1 ノード | 2 ノード（高可用性） |
+| --- | --- | --- |
+| Balanced B0 | $0.02 / 時 | $0.04 / 時 |
+| Balanced B1 | $0.041 / 時 | $0.082 / 時 |
+| Balanced B3 | $0.083 / 時 | $0.166 / 時 |
 
 - [料金のページ](https://azure.microsoft.com/en-us/pricing/details/managed-redis/)は、本番では 2 ノードの高可用性を強く勧めている
-- Retail Prices API の「B0 Cache Instance」が 1 ノード分か 2 ノード分かは、API の値からは読み取れなかった
+- Retail Prices API の「B0 Cache Instance」（$0.02 / 時）は、料金のページの 1 ノードの値と同じ（2026-12-23 に確認）
 
 ## 認証（Entra External ID）
 
 | 項目 | 単価 |
 | --- | --- |
-| Core（5 万 MAU まで） | $0 |
-| Core（5 万 MAU から） | $0.01625 / MAU |
+| Basic（5 万 MAU まで） | $0 |
 | Basic（5 万 MAU から） | $0.03 / MAU |
+
+- 料金のページの区分は Basic だけ（2026-12-23 に確認）
+- Retail Prices API には「Core」の $0.01625 / MAU も載っている。
+  一般提供のときの告知では、これは **2025 年 5 月までの割引の値段**（[Microsoft の開発者ブログ](https://devblogs.microsoft.com/identity/external-id-ga/)。検索の抜粋で確認）
 
 ## そのほか
 
