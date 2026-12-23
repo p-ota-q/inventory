@@ -7,7 +7,7 @@
 > **事実のまとめ**。
 > 機能ごとのまとめを作るエージェントが、デザイン・仕様・設計を読むときに使える公式の手段を並べる。
 > [シナリオの材料](../../testing/facts/scenario-sources.md)と[横断検索と AI](../../cross-tool-knowledge/facts/search-and-ai.md)に書いたことは繰り返さず、確かめ直した点と足りなかった点だけを書く。
-> 調べた日: 2026-12-17
+> 調べた日: 2026-12-17（Figma の MCP と Atlassian のツールは 2026-12-23 に照らし直した）
 
 ## まとめ
 
@@ -62,7 +62,7 @@
 
 - 2026-12-03 の調べでは「MCP で遷移が取れるか確かでない」とした。
   [シナリオの作り方](../../testing/design/scenario-workflow.md)は、この調べに合わせて直した
-- 2026-12-17 の時点でも、公式ページ（Tools and prompts）の一覧に遷移を読むツールは無い
+- 2026-12-23 の時点でも、公式ページ（Tools and prompts）の一覧に遷移を読むツールは無い
 - 同じ日に、Figma のリモートのサーバーが返すツールの一覧（Claude の Figma のコネクタで見たもの）に `get_interaction_context` があった
 - その説明: ノードのプロトタイプのインタラクションのデータを取る。
   `overview` は Markdown の短い要約、`detail` は全部の項目を JSON で返す。
@@ -90,7 +90,7 @@
 - エージェントは `figma-spec` スキルを読み、`use_figma` で読む・作る・直す
 - 読むには仕様へのアクセス、直すには編集の権限とリモートのサーバーが要る
 - 状態はオープンβ。
-  Specs が有効なプランでだけ使える
+  Starter を含む全部のプランで使える
 - 出典: [Guide to Specs in Figma](https://help.figma.com/hc/en-us/articles/44049066011671-Guide-to-Specs-in-Figma)、[figma-spec の SKILL.md](https://github.com/figma/mcp-server-guide/blob/main/skills/figma-spec/SKILL.md)
 
 ### 回数の上限
@@ -107,7 +107,7 @@
   数えない例: `add_code_connect_map`・`create_new_file`・`generate_figma_design`・`whoami`
 - 上の数字は、ヘルプセンターの FAQ で確かめた。
   1 分あたりの上限は、FAQ には書かれていない
-- 開発者向けの Rate limits & access には、2026-12-16 の時点で古い表（Full・Dev とも 1 日 200〜600 回・1 分 10〜20 回）が残っていた
+- 開発者向けの Rate limits & access も、2026-12-23 には同じ数字になっていた（2026-12-16 には古い表が残っていた）
 - GitHub の README は「Dev・Full の席は 1 分あたりの上限が REST API の Tier 1 と同じ」「Starter と View・Collab は月 6 回まで」と書いている。
   公式ページ（月 20 回）と食い違う
 - 出典: [Rate limits & access](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/)、[Figma MCP server FAQs](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)、[mcp-server-guide の README](https://github.com/figma/mcp-server-guide)
@@ -123,7 +123,7 @@
   デスクトップアプリと、Dev か Full の席が要る
 - MCP サーバーは独自の OAuth を使い、REST API のスコープの設定は要らない
 - CI のように人がいない所から MCP を使う手順は、読んだ範囲には無かった
-- 出典: [Claude Code and Figma: Set up the MCP server](https://help.figma.com/hc/en-us/articles/39888612464151-Claude-Code-and-Figma-Set-up-the-MCP-server)、[Scopes](https://developers.figma.com/docs/rest-api/scopes/)
+- 出典: [Claude and Figma: Set up the MCP server](https://help.figma.com/hc/en-us/articles/39888612464151-Claude-and-Figma-Set-up-the-MCP-server)、[Scopes](https://developers.figma.com/docs/rest-api/scopes/)
 
 ---
 
@@ -209,7 +209,7 @@
   v1 を使っているものも、2027-03-01 から v2 のツールに切り替わる
 - 日本語のページには `searchConfluenceUsingCql` という名前が残っている。
   名前はページと時期で違うので、`/mcp` で見える名前を使う
-- 出典: [Supported tools](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/supported-tools/)、[Get started](https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/)
+- 出典: [Supported tools](https://support.atlassian.com/atlassian-ai-gateway/docs/supported-tools/)、[Get started](https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/)
 
 ### Claude Code への追加
 
