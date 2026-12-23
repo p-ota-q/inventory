@@ -24,7 +24,6 @@ Claude Code と Claude の API で、トークンの節約と精度に関わる�
   日付は、出典にある公開日や更新日
 - 分類は、トークン・精度・モデル・文脈・計画・課金・道具の 7 つ
 - **〔廃止・非推奨〕**: もう使えない、または終わりが決まっているもの
-- **〔要約で確認〕**: 公式ページの本文を開けず、検索結果の要約だけで確かめたもの
 - 出典の後ろの日付は、確かめた日
 
 ## 2026 年
@@ -148,7 +147,8 @@ Claude Code と Claude の API で、トークンの節約と精度に関わる�
   `workflow` と書いても起動しなくなる。
   出典: [changelog](https://code.claude.com/docs/en/changelog)（2026-12-23 確認）
 - **Fable 5**（06-09・モデル）
-  新しいトークナイザーで、同じ文章のトークンが約 30% 増える。
+  Opus 4.7 から入ったトークナイザーを使う。
+  4.7 より前のモデルと比べ、同じ文章のトークンが約 30% 増える。
   出典: [リリースノート](https://platform.claude.com/docs/en/release-notes/overview)（2026-12-23 確認）
 - **Opus 4・Sonnet 4 が終了**（06-15・モデル）〔廃止・非推奨〕
   新しいモデルへの移行が必要になる。
@@ -185,6 +185,7 @@ Claude Code と Claude の API で、トークンの節約と精度に関わる�
   出典: [リリースノート](https://platform.claude.com/docs/en/release-notes/overview)・[changelog](https://code.claude.com/docs/en/changelog)（2026-12-23 確認）
 - **Opus 4.7・`xhigh`・task budgets**（04-16・モデル）
   effort の段階が増え、作業ごとの予算を渡せる。
+  トークナイザーも新しくなり、同じ文章のトークンが増える。
   出典: [リリースノート](https://platform.claude.com/docs/en/release-notes/overview)（2026-12-23 確認）
 - **Sonnet 4.5・4 の 1M の beta が終了**（04-30・文脈）〔廃止・非推奨〕
   1M は 4.6 からのモデルで使う。

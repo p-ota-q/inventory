@@ -95,7 +95,7 @@ Claude Code で、トークンを抑えながら精度を保つやり方をま�
 | CLAUDE.md を直す | 残る（反映は `/clear` の後） |
 
 - effort を変えても残るのは、Opus 5.5・Sonnet 5.5・Haiku 5.5・Fable 5.1 以降。
-  Anthropic の API かサブスクリプションで使うときに限る
+  Bedrock・Google Cloud の Agent Platform などでは、v2.1.347 以降が要る
 - 寿命は、サブスクリプションの本会話が 1 時間、API キーなどでは 5 分
 - サブエージェントの寿命は、既定で 5 分
 

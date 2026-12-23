@@ -25,7 +25,6 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
   日付は、出典にある公開日や更新日
 - 分類は、トークン・精度・モデル・文脈・計画・課金・道具の 7 つ
 - **〔廃止・非推奨〕**: もう使えない、または終わりが決まっているもの
-- **〔要約で確認〕**: 公式ページの本文を開けず、検索結果の要約だけで確かめたもの
 - 出典の後ろの日付は、確かめた日
 
 ## 2026 年
@@ -85,7 +84,7 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
 
 ### 2026-07
 
-- **CLI の Auto が作業を見て選ぶ**（07-01・モデル）〔要約で確認〕
+- **CLI の Auto が作業を見て選ぶ**（07-01・モデル）
   難しさに合わせて、モデルを変える。
   出典: [GitHub の changelog](https://github.blog/changelog/2026-07-01-copilot-cli-auto-model-selection-routes-based-on-task/)（2026-12-23 確認）
 - **prompt files から skills へ**（07-15・文脈）〔廃止・非推奨〕
@@ -94,7 +93,7 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
 - **`/model plan`**（07-23・計画）
   計画だけ、別のモデルにする。
   出典: [CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)（2026-12-23 確認）
-- **コードレビューで skills と MCP**（07-29・精度）〔要約で確認〕
+- **コードレビューで skills と MCP**（07-29・精度）
   レビューの決まりを、skills で渡せる。
   出典: [GitHub の changelog](https://github.blog/changelog/2026-07-31-copilot-code-review-agent-skills-and-mcp-now-generally-available/)（2026-12-23 確認）
 
@@ -134,7 +133,7 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
 - **CLI の Critic（試験）**（04-04・精度）
   別のモデルが、計画や変更を見直す。
   出典: [CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)（2026-12-23 確認）
-- **従量課金への移行を発表**（04-27・課金）〔要約で確認〕
+- **従量課金への移行を発表**（04-27・課金）
   6 月から、トークンの量で払う形になる。
   出典: [GitHub の発表](https://github.blog/news-insights/github-copilot-is-moving-to-usage-based-billing/)（2026-12-23 確認）
 - **VS Code のトークン効率**（04-29・トークン）
@@ -146,8 +145,9 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
 - **`/compact`・Explore**（03-04・トークン）
   検索を、速い小さなモデルの別の文脈に任せる。
   出典: [VS Code 1.110](https://code.visualstudio.com/updates/v1_110)（2026-12-23 確認）
-- **コードレビューがエージェント型に**（03-05・精度）〔要約で確認〕
+- **コードレビューがエージェント型に**（03-05・精度）
   関係するコードを自分で調べて指摘する。
+  Pro・Pro+・Business・Enterprise で正式版。
   出典: [GitHub の changelog](https://github.blog/changelog/2026-03-05-copilot-code-review-now-runs-on-an-agentic-architecture/)（2026-12-23 確認）
 - **思考の量をモデル選択で指定**（03-25・モデル）
   `thinking.effort` の設定は使われなくなる。
@@ -161,7 +161,7 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
 - **Plan が 4 段階に**（02-04・計画）
   調査・確認・設計・詰めの順に進む。
   出典: [VS Code 1.109](https://code.visualstudio.com/updates/v1_109)（2026-12-23 確認）
-- **Copilot CLI が正式版**（02-25・道具）〔要約で確認〕
+- **Copilot CLI が正式版**（02-25・道具）
   同じころ、`/research` と `/chronicle` も入る。
   出典: [CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)・[changelog の一覧](https://github.blog/changelog/label/copilot/)（2026-12-23 確認）
 
@@ -181,8 +181,8 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
 
 ### 2025-12
 
-- **Auto が正式版（VS Code）**（12-10・モデル）〔要約で確認〕
-  有料プランでは、割り引きもある。
+- **Auto が正式版（VS Code）**（12-10・モデル）
+  有料プランでは、倍率が 10% 引きになる。
   出典: [GitHub の changelog](https://github.blog/changelog/2025-12-10-auto-model-selection-is-generally-available-in-github-copilot-in-visual-studio-code/)（2026-12-23 確認）
 - **カスタムエージェントをサブエージェントに**（12-10・文脈）
   役ごとの別の文脈で動かす。
@@ -194,7 +194,7 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
 
 ### 2025-11
 
-- **Claude Sonnet 3.5 が終了**（11-10・モデル）〔要約で確認〕〔廃止・非推奨〕
+- **Claude Sonnet 3.5 が非推奨**（11-10・モデル）〔廃止・非推奨〕
   モデルの入れ替わりが早くなる。
   出典: [GitHub の changelog](https://github.blog/changelog/2025-11-10-claude-sonnet-3-5-deprecated-claude-haiku-4-5-available-in-copilot-free/)（2026-12-23 確認）
 - **Plan agent**（11-12・計画）
@@ -206,8 +206,9 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
 - **handoffs・計画のエージェント（先行版）**（10-09・計画）
   計画から実装へ、役を渡して進める。
   出典: [VS Code 1.105](https://code.visualstudio.com/updates/v1_105)（2026-12-23 確認）
-- **コードレビューの強化（プレビュー）**（10-28・精度）〔要約で確認〕
-  リポジトリ全体を見て、CodeQL なども使う。
+- **コードレビューの強化（プレビュー）**（10-28・精度）
+  道具を呼び、リポジトリ全体を見て指摘する。
+  CodeQL やリンターとの連携は、この時点では予定。
   出典: [GitHub の changelog](https://github.blog/changelog/2025-10-28-new-public-preview-features-in-copilot-code-review-ai-reviews-that-see-the-full-picture/)（2026-12-23 確認）
 
 ### 2025-09
@@ -218,10 +219,10 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
 - **AGENTS.md（試験）**（09-11・文脈）
   道具をまたいで、同じ指示を読む。
   出典: [VS Code 1.104](https://code.visualstudio.com/updates/v1_104)（2026-12-23 確認）
-- **Copilot CLI（プレビュー）**（09-25・道具）〔要約で確認〕
+- **Copilot CLI（プレビュー）**（09-25・道具）
   ターミナルで動く。
   coding agent も同じ日に正式版。
-  出典: [GitHub の changelog](https://github.blog/changelog/2025-09-25-github-copilot-cli-is-now-in-public-preview/)（2026-12-23 確認）
+  出典: [GitHub の changelog](https://github.blog/changelog/2025-09-25-github-copilot-cli-is-now-in-public-preview/)・[coding agent の正式版](https://github.blog/changelog/2025-09-25-copilot-coding-agent-is-now-generally-available/)（2026-12-23 確認）
 
 ### 2025-08
 
@@ -242,8 +243,9 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
 - **カスタムのチャットモード（プレビュー）**（06-12・計画）
   計画用など、役ごとに指示と道具を分ける。
   出典: [VS Code 1.101](https://code.visualstudio.com/updates/v1_101)（2026-12-23 確認）
-- **premium request の適用**（06-18・課金）〔要約で確認〕
-  強いモデルほど、1 回の依頼の数え方が重くなる。
+- **premium request の適用**（06-18・課金）
+  有料プランで、月ごとの premium request の上限が適用される。
+  強いモデルほど、1 回の依頼の数え方（倍率）が重い。
   出典: [GitHub の changelog](https://github.blog/changelog/2025-06-18-update-to-github-copilot-consumptive-billing-experience/)（2026-12-23 確認）
 
 ### 2025-05
@@ -252,7 +254,7 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
   長い会話を速く続ける。
   再利用する指示の prompt files も入る。
   出典: [VS Code 1.100](https://code.visualstudio.com/updates/v1_100)（2026-12-23 確認）
-- **coding agent（プレビュー）**（05-19・道具）〔要約で確認〕
+- **coding agent（プレビュー）**（05-19・道具）
   issue を渡すと、クラウドで PR まで作る。
   出典: [GitHub の changelog](https://github.blog/changelog/2025-05-19-github-copilot-coding-agent-in-public-preview/)（2026-12-23 確認）
 
@@ -288,7 +290,7 @@ GitHub Copilot（VS Code・CLI・GitHub 上）で、トークンの節約と精�
   o1 の先行利用者が、チャットで切り替える。
   共通の指示のファイルも試験的に入る。
   出典: [VS Code 1.94](https://code.visualstudio.com/updates/v1_94)（2026-12-23 確認）
-- **Claude・Gemini・o1 を発表**（10-29・モデル）〔要約で確認〕
+- **Claude・Gemini・o1 を発表**（10-29・モデル）
   使い分けが前提になる。
   出典: [GitHub の発表](https://github.blog/news-insights/product-news/universe-2024-previews-releases/)（2026-12-23 確認）
 - **Copilot Edits・コードレビュー（プレビュー）**（10-29・精度）
