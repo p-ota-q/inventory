@@ -66,11 +66,26 @@ NSA の「Embracing a Zero Trust Security Model」（2021-02）は、原則を 3
 
 出典: [NSA: Embracing a Zero Trust Security Model](https://media.defense.gov/2021/Feb/25/2002588479/-1/-1/0/CSI_EMBRACING_ZT_SECURITY_MODEL_UOO115131-21.PDF)
 
+### 実装の手引き（2026 年）
+
+NSA は 2026 年に、進め方を段階ごとに書いた「Zero Trust Implementation Guidelines（ZIG）」を出している。
+2026-12-23 に、検索結果の抜粋で確かめた。
+
+- 2026-01-14: 入門（Primer）と、現状を調べる段階（Discovery Phase）
+- 2026-01-30: Phase One と Phase Two。
+  国防総省（Department of War）の目標の水準に届くための活動を並べる
+- 2026-05-28: 4 つをまとめたページを公開
+
+原則は、上の 3 つと同じ。
+
+出典: [NSA: 最初の手引きの発表](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4378980/nsa-releases-first-in-series-of-zero-trust-implementation-guidelines/)・[NSA: まとめのページの発表](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4496862/nsa-launches-zero-trust-implementation-guidelines-resource-webpage/)
+
 ---
 
 ## 3. CISA の成熟度モデル
 
 CISA の Zero Trust Maturity Model 2.0（2023-04）は、進み具合を測る枠組み。
+2026-06 の CISA の手引きも 2.0 を引いていて、次の版は見つからなかった（2026-12-23 に確認）。
 
 | 区分 | 中身 |
 |---|---|
