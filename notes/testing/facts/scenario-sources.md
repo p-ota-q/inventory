@@ -153,7 +153,7 @@ Playwright Test Agents の planner。
   - 出典: [Böckeler](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)
 - **sprint contract**
   - 内容: 作業の単位ごとに、コードを書く前に「完了とは何か」を作る役と評価する役で合意する
-  - 出典: [Anthropic](https://www.anthropic.com/engineering/harness-design-long-running-apps)
+  - 出典: [Anthropic](https://www.anthropic.com/research/harness-design-long-running-apps)
 - **customer tests**
   - 内容: 利用者の視点の振る舞いのテスト。
     AI が本番コードを書くなら、主にこれに頼るべきという主張

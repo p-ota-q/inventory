@@ -144,7 +144,7 @@
 
 ### CI でエミュレーターを使う
 
-- [Gradle Managed Devices](https://developer.android.com/studio/test/gradle-managed-devices): `build.gradle.kts` に端末を宣言すると、Gradle がシステムイメージの取得・起動・テスト・終了まで行う
+- [Gradle Managed Devices](https://developer.android.com/studio/test/managed-devices): `build.gradle.kts` に端末を宣言すると、Gradle がシステムイメージの取得・起動・テスト・終了まで行う
 - [android-emulator-runner](https://github.com/ReactiveCircus/android-emulator-runner): GitHub Actions のアクション。
   Linux・macOS のランナーでハードウェアアクセラレーションを使ってエミュレーターを起動し、`./gradlew connectedCheck` などを流す。
   AVD のスナップショットをキャッシュして起動を速くできる

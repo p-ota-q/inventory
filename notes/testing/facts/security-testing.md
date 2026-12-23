@@ -7,7 +7,7 @@
 > **事実のまとめ**。
 > 開発の流れの中で脆弱性を見つけるテストの種類・基準・道具と、AI がコードを書く時代に出てきた事実を、出典つきで並べる。
 > 使い方の考察は [design/security-testing.md](../design/security-testing.md) に分ける。
-> 調べた日: 2026-12-11
+> 調べた日: 2026-12-11（LLM Top 10 と WSTG の版は 2026-12-23）
 
 ## まとめ
 
@@ -17,7 +17,7 @@
   - **OWASP Top 10:2025** で、「ソフトウェアのサプライチェーンの失敗」（A03）と「例外的な状況の扱いの誤り」（A10）が新しく入った。
     SSRF はアクセス制御の不備（A01）にまとめられた
   - 何を確かめるかの一覧は **OWASP ASVS 5.0**（2025-05）、確かめ方は **WSTG**（v4.2）
-  - LLM を組み込んだアプリには **OWASP Top 10 for LLM Applications 2025**
+  - LLM を組み込んだアプリには **OWASP Top 10 for LLM Applications 2026**（2026-08）
 - **AI の時代の事実**:
   - Veracode（2025-07）: 100 以上の LLM に 80 の課題を書かせると、**45%** で OWASP Top 10 の脆弱性が入った。
     大きいモデルほど安全というわけではなかった
@@ -104,28 +104,30 @@
   - 版: 5.0.0（2025-05）
 - **WSTG（Web Security Testing Guide）**
   - 内容: Web アプリのセキュリティを確かめる手順の手引き
-  - 版: v4.2
+  - 版: 安定版は v4.2（2026-12-23 に確認）。
+    v5.0 は作業中で、番号が変わる項目がある
 
 出典: [OWASP ASVS](https://github.com/OWASP/ASVS)、[OWASP WSTG](https://owasp.org/www-project-web-security-testing-guide/)
 
 ### LLM アプリのリスク
 
-OWASP Top 10 for LLM Applications 2025
+OWASP Top 10 for LLM Applications 2026（2026-08-04 公開）。
+2025 年版から並びと番号が変わったので、番号で書くときは年も添える。
 
-| 番号 | リスク |
-|---|---|
-| LLM01 | プロンプトインジェクション |
-| LLM02 | 機密情報の漏えい |
-| LLM03 | サプライチェーン |
-| LLM04 | データとモデルの汚染 |
-| LLM05 | 出力の不適切な扱い（LLM の出力をそのまま HTML・SQL・コマンドに使う） |
-| LLM06 | 過剰な権限（Excessive Agency） |
-| LLM07 | システムプロンプトの漏えい |
-| LLM08 | ベクトルと埋め込みの弱点 |
-| LLM09 | 誤情報 |
-| LLM10 | 際限のない消費（費用・資源） |
+| 番号 | リスク | 2025 年版 |
+|---|---|---|
+| LLM01 | プロンプトインジェクション | LLM01 |
+| LLM02 | 機密情報の漏えい | LLM02 |
+| LLM03 | 過剰な権限（Excessive Agency） | LLM06 |
+| LLM04 | サプライチェーン | LLM03 |
+| LLM05 | データとモデルの汚染 | LLM04 |
+| LLM06 | 際限のない消費（費用・資源） | LLM10 |
+| LLM07 | 誤情報 | LLM09 |
+| LLM08 | 隠れた文脈の露出（システムプロンプトの漏えいを含む） | LLM07 |
+| LLM09 | ベクトルと埋め込みの弱点 | LLM08 |
+| LLM10 | 出力の不適切な扱い（LLM の出力をそのまま HTML・SQL・コマンドに使う） | LLM05 |
 
-出典: [OWASP GenAI Security Project: LLM Top 10](https://genai.owasp.org/llm-top-10/)
+出典: [OWASP: LLM Top 10 の 2026 年版の原稿](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md)、[OWASP GenAI Security Project: LLM Top 10](https://genai.owasp.org/llm-top-10/)
 
 ---
 
