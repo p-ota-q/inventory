@@ -70,8 +70,8 @@ Jira DVCS コネクタは、ビルドとデプロイを送らない。
   正の情報は Jira に残る
 - **状態の同期の設定**: ファイルを紐づけると webhook が自動で登録される。
   Figma のチームの URL の登録や、管理者の設定は要らない（2026-12-18 更新のヘルプ）
-- **入れるのに必要な権限**: 2026-12-08 の検索では、Jira のサイト管理者とされていた。
-  今のヘルプには書かれておらず、確かめられなかった
+- **入れるのに必要な権限**: Jira のサイト管理者と、Figma のチーム管理者（2026-12-23 に確認）。
+  アプリを入れなくても、課題の「Add design」に Figma の URL を貼る方法は使える
 
 - 報告されている問題: プラグインで紐づけると URL の `mode=dev` が消え、デザインモードで開いてしまうという報告がある（直ったかは確かめていない）
 - 出典: [Figma for Jira（Atlassian Marketplace）](https://marketplace.atlassian.com/apps/1217865/figma-for-jira)、[Figma ヘルプ](https://help.figma.com/hc/en-us/articles/360039827834-Jira-and-Figma)、[Atlassian コミュニティの解説](https://community.atlassian.com/forums/discussion/2595042/keep-design-and-dev-in-sync-with-figma-for-jira)、
@@ -108,7 +108,7 @@ Jira DVCS コネクタは、ビルドとデプロイを送らない。
 - **Confluence の AI で、議事録の担当者つきのアクションアイテムを Jira の作業項目に変える**: 使える
 - **Loom の AI 議事録（担当者つきのアクションアイテム・決定・フォローアップを拾い、Confluence に保存）**: 使える。
   Loom の Business+ AI か Enterprise と、Confluence の契約が必要
-- **Loom の会議の録画から、AI が Jira の作業項目の更新を提案する**: 使える（順に提供中）。
+- **Loom の会議の録画から、AI が Jira の作業項目の更新を提案する**: 使える。
   担当者・優先度・状態の変更やコメントを提案し、人が受け入れるか捨てるかを選ぶ。
   Jira Cloud の Standard 以上と、Loom AI が要る（[ヘルプ](https://support.atlassian.com/loom/docs/get-ai-suggested-work-item-updates-from-loom-meetings-in-jira/)）
 - **Rovo のエージェントが議事録を読んで、関係する Confluence のページ・Jira の課題を自動で更新する**: 「将来」と書かれている

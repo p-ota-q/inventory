@@ -15,6 +15,7 @@
 - **開発者ポータル**: サービス（やプロダクト）ごとに、リポジトリ・課題・ドキュメント・担当者・監視をまとめる入口。
   OSS の Backstage と、SaaS の Port・Cortex などがある
 - **Atlassian Compass は終わる**: 2026-05-13 に新規の受け付けを終え、2027-12-31 に使えなくなる。
+  この日付は予定。
   カタログとスコアカードは DX に移る
 - **ポータルは作業の流れに入れないと使われにくい**: DX の分析は、Slack や Jira など普段の流れに組み込まないと、開発者の使い方が浅くなると指摘していた（出典の記事は消えた）
 - **データ分析は「取り込む → 整える → 見せる」の一式**: OSS の Faros Community Edition は Airbyte・Hasura・Metabase・n8n の組み合わせ。
@@ -45,12 +46,12 @@
 - **Atlassian Compass（終了の予定）**
   - 形: SaaS
   - 状態: 2026-05-13 から新しい顧客は使えない。
-    2027-12-31 に使えなくなる
-  - 移る先: カタログとスコアカードは DX。
+    契約の終わりか、サポートを終える 2027-12-31（予定）に使えなくなる
+  - 移る先: カタログとスコアカードは DX（DX Fabric）。
     スコアカードは自動では移らず、作り直す。
     アラートとオンコールは Jira Service Management
   - 出典: [The Next Chapter for Compass](https://www.atlassian.com/blog/company-news/the-next-chapter-for-compass)、[Migrate from Compass to DX](https://support.atlassian.com/compass/docs/migrate-from-compass-to-dx/)、[Compass changelog](https://developer.atlassian.com/cloud/compass/changelog/)
-- **DX Service Cloud**
+- **DX（ページによって DX Fabric・DX Service Cloud と呼ぶ）**
   - 形: SaaS（DX は Atlassian の会社）
   - 内容: カタログ・スコアカード・セルフサービス。
     単体でも、Backstage につないでも使える

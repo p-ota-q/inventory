@@ -93,7 +93,7 @@
   [closing the AI context gap](https://www.atlassian.com/blog/company-news/closing-the-ai-context-gap)、[context graph](https://www.atlassian.com/blog/context/ai-strategy-context-graph)
 - **Glean**: ナレッジグラフは、取り込んだ中身・人・活動のあいだの実体と関係を表す。
   顧客ごとの専用の環境で機械学習で作る、と説明している（ベンダーの説明）
-- **Slack**: ヘルプでは、使えるのは Enterprise+ と、旧来の Slack AI のアドオンを付けた Enterprise Grid（2026-12-11 に確認）。
+- **Slack**: ヘルプでは、使えるのは Enterprise+ と、旧来の Slack AI のアドオンを付けた Enterprise Grid（2026-12-23 に確認）。
   設定できるのは組織のオーナーと管理者。
   Jira・Confluence はサブドメインを 5 つまで、GitHub は Organization を 5 つまで追加できる。
   組み込み以外の情報源は、Search Custom Connectors API で自作できる（2026-01-28 から Enterprise+ で利用可能）（[カスタムコネクタ](https://slack.dev/custom-ent-search/)）
@@ -119,11 +119,12 @@
 
 ## 2. AI エージェントに各ツールを直接つなぐ（MCP）
 
-- **Atlassian Rovo MCP Server**
+- **Atlassian MCP Server（Rovo MCP Server とも呼ぶ）**
   - できること: Jira・Confluence などを検索・要約し、自然な言葉で課題やページを作成・更新する
   - 権限・注意: Jira・Confluence・Jira Service Management・Bitbucket・Compass・Loom などのユーザーの権限に従う。
     2025 年に Claude と組んでベータ、2026-02-04 に GA を告知。
-    呼び出しは Rovo のクレジットを使い、簡単な検索と書き込みは無料（[How Rovo credits work](https://support.atlassian.com/rovo/docs/rovo-usage-limits/)）。
+    1 つの製品の中の読み取りと、書き込みは無料。
+    製品をまたぐ検索や文脈の取得は Rovo のクレジットを使い、多くは 1 回 1〜10（[How Rovo credits work](https://support.atlassian.com/rovo/docs/rovo-usage-limits/)）。
     1 時間あたりの回数の上限（Free 500・Standard 1,000 と書く日本語のページがある）は、公式の英語のページでは確かめられなかった
   - 出典: [Atlassian Rovo MCP Server](https://www.atlassian.com/platform/remote-mcp-server)、[GA の告知](https://www.atlassian.com/blog/announcements/atlassian-rovo-mcp-ga)、[ベータの告知（日本語）](https://www.atlassian.com/ja/blog/remote-mcp-server)、[GitHub](https://github.com/atlassian/atlassian-mcp-server)
 - **Figma MCP サーバー**
