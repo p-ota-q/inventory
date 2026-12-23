@@ -88,7 +88,14 @@ window.onmessage = (event: MessageEvent<{ pluginMessage?: PluginToUi }>) => {
     status.textContent = `画像にしています（${message.done + 1} / ${message.total}）`;
   } else if (message.type === 'exported') {
     exportButton.disabled = false;
-    finish(message);
+    try {
+      finish(message);
+    } catch (error) {
+      // 画像が大きすぎるなどで HTML を組み立てられないとき、進み具合の表示のまま止まらないようにする
+      const text = `HTML にできませんでした: ${error instanceof Error ? error.message : String(error)}`;
+      status.textContent = text;
+      send({ type: 'notify', message: text });
+    }
   } else if (message.type === 'error') {
     exportButton.disabled = false;
     status.textContent = message.message;

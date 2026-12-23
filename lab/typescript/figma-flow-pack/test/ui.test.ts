@@ -76,4 +76,18 @@ describe('ui.ts', () => {
     expect(el('status').textContent).toBe('だめでした');
     expect(el<HTMLButtonElement>('export').disabled).toBe(false);
   });
+
+  it('HTML にできないときも、止まらずに知らせる', () => {
+    el<HTMLButtonElement>('export').click();
+    receive({
+      type: 'exported',
+      prototype: { starts: [], screens: [] },
+      // 画像の形が壊れていて、data: の URL にできない
+      images: [{ screenId: 's1', format: 'PNG', bytes: null as unknown as Uint8Array }],
+      notes: [],
+    });
+    expect(el('status').textContent).toContain('HTML にできませんでした');
+    expect(sent.at(-1)).toMatchObject({ type: 'notify' });
+    expect(el<HTMLButtonElement>('export').disabled).toBe(false);
+  });
 });
