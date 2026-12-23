@@ -2,8 +2,9 @@ import type { AddressInfo } from 'node:net';
 import type { Plugin } from 'vite';
 import { createRouter, createServices } from './api.ts';
 import { apiMiddleware } from './http.ts';
-import { loadOrCreatePcToken } from './pc-token.ts';
-import { tailscaleIp } from './tailscale.ts';
+import { loadOrCreatePcToken, loadOrCreateWidgetToken } from './pc-token.ts';
+import { tailscaleHttpsName, tailscaleIp } from './tailscale.ts';
+import { widgetFiles } from './widget-manifest.ts';
 
 /**
  * Vite の開発サーバー（と `vite preview`）に、PC 側の API（/api/...）を足す。
@@ -42,6 +43,60 @@ export function g2Api(): Plugin {
     },
     configurePreviewServer(server) {
       server.middlewares.use(setUp());
+    },
+  };
+}
+
+/**
+ * G2 のダッシュボードのウィジェットのファイル（widget/manifest.json・layout.json）を、組み立てるときに作る。
+ *
+ * - 取りに行く先は、この PC の Tailscale の HTTPS の名前（環境変数 G2_WIDGET_URL で上書きできる）
+ * - 合言葉は ~/.g2remote/widget-token（読むだけ。G2_WIDGET_TOKEN で上書きできる）
+ * - HTTPS の名前がわからないとき（Tailscale が止まっている・証明書がオフ）や、G2_WIDGET=off のときは入れない
+ * - 開発サーバーでも同じものを出す（Even アプリの Widget preview が読む）
+ *
+ * 名前と合言葉はパッケージに入るが、ログには出さない
+ */
+export function g2Widget(): Plugin {
+  let files: Record<string, string> | null | undefined;
+  let ssr = false;
+  const load = (): Record<string, string> | null => {
+    if (files !== undefined) return files;
+    if (process.env.G2_WIDGET === 'off') return (files = null);
+    const fromEnv = process.env.G2_WIDGET_URL;
+    const name = fromEnv ? null : tailscaleHttpsName();
+    const baseUrl = fromEnv ?? (name ? `https://${name}` : null);
+    files = baseUrl ? widgetFiles(baseUrl, loadOrCreateWidgetToken()) : null;
+    return files;
+  };
+
+  return {
+    name: 'g2-widget',
+    configResolved(config) {
+      ssr = Boolean(config.build.ssr);
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = new URL(req.url ?? '/', 'http://localhost').pathname.replace(/^\//, '');
+        const body = path.startsWith('widget/') ? load()?.[path] : undefined;
+        if (body === undefined) {
+          next();
+          return;
+        }
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(body);
+      });
+    },
+    generateBundle() {
+      // PC 側の API だけを組み立てるとき（build:pc）は入れない
+      if (ssr) return;
+      const found = load();
+      if (!found) {
+        this.warn('ウィジェットは入れない（Tailscale の HTTPS の名前がわからない、または G2_WIDGET=off）');
+        return;
+      }
+      for (const [fileName, source] of Object.entries(found)) this.emitFile({ type: 'asset', fileName, source });
     },
   };
 }
