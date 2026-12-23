@@ -28,6 +28,7 @@ notes/
 ├── cyber-deception/    # サイバーデセプション（ハニーポット・ハニートークン・AI 向けのおとり）
 ├── dashboard-oss/      # 情報を俯瞰するダッシュボードの OSS（BI・監視・コードで書くレポート）
 ├── defense-in-depth/   # 多層防御（定義・層の分け方・ゼロトラストとの関係）
+├── dev-environments/   # チームでそろえる開発環境（Dev Container・mise・devbox・クラウド型）
 ├── figma/              # Figma（プラン・料金・製品・AI・プロトタイプ）
 ├── gemini-customization/  # Gemini アプリのカスタマイズ（指示・スキル・モデル）
 ├── languages-and-frameworks/  # 言語とフレームワークの動向（Rattle・人気・Go と Rust・処理速度・現場と国・脱仮想 DOM）
@@ -134,6 +135,19 @@ Confluence・FigJam・Figma・GitHub／GitLab・Jira を使い分けたまま、
 - [facts/definition-and-layers.md](defense-in-depth/facts/definition-and-layers.md): 事実: 定義（NIST・OWASP）・由来（DoD）・層の分け方（Microsoft・CISA）・多様性・スイスチーズモデル
 - [facts/zero-trust.md](defense-in-depth/facts/zero-trust.md): 事実: ゼロトラストの定義と原則（NIST SP 800-207・NSA・CISA）と境界型の扱い
 - [design/applying.md](defense-in-depth/design/applying.md): 考察: ゼロトラストとの関係・よくある誤解・SPA と Azure での層の並べ方・新しい対策の位置
+
+### dev-environments/ — チームでそろえる開発環境
+
+Dev Container の負荷を下げつつ、チームの環境をそろえる道具の比較と、おすすめの構成。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [dev-environments/README.md](dev-environments/README.md)、出典は [references.md](dev-environments/references.md)。
+
+- [facts/container-runtimes.md](dev-environments/facts/container-runtimes.md): 事実: Docker Desktop・Podman・Rancher Desktop・WSL のコンテナ機能
+- [facts/local-tools.md](dev-environments/facts/local-tools.md): 事実: mise・asdf・devbox・devenv・Flox・Nix flakes
+- [facts/cloud-and-devpod.md](dev-environments/facts/cloud-and-devpod.md): 事実: Codespaces・Dev Box の終了・Coder・DevPod の現状
+- [facts/security-and-network.md](dev-environments/facts/security-and-network.md): 事実: テレメトリ・出どころ・管理者権限・通信の制限
+- [design/comparison.md](dev-environments/design/comparison.md): 考察: 観点ごとの比較
+- [design/recommended-setup.md](dev-environments/design/recommended-setup.md): 考察: おすすめの構成・ひな形・段階的な移行
 
 ### figma/ — Figma（プラン・製品・AI・プロトタイプ）
 

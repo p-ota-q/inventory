@@ -13,7 +13,7 @@
 「こういうときは、この案・この文書」を、分野ごとに 1 枚の表にまとめています。
 どれを読めばよいか迷ったら、[判断ガイド](../../guides/README.md)から始めてください。
 
-[認証](../../guides/auth.md)・[セキュリティ](../../guides/security.md)・[クラウド](../../guides/cloud.md)・[テスト](../../guides/testing.md)・[デザイン](../../guides/design.md)・[AI ツール](../../guides/ai.md)・[情報の共有](../../guides/knowledge.md)・[言語](../../guides/languages.md)・[PC・デバイス](../../guides/devices.md)・[アプリと記事](../../guides/works.md)
+[認証](../../guides/auth.md)・[セキュリティ](../../guides/security.md)・[クラウド](../../guides/cloud.md)・[テスト](../../guides/testing.md)・[デザイン](../../guides/design.md)・[AI ツール](../../guides/ai.md)・[情報の共有](../../guides/knowledge.md)・[開発環境](../../guides/dev-environment.md)・[言語](../../guides/languages.md)・[PC・デバイス](../../guides/devices.md)・[アプリと記事](../../guides/works.md)
 
 ## やりたいことから探す
 
@@ -87,6 +87,12 @@
 
 - [数字の PIN は弱いのか・どの方式を選ぶか](../../notes/passkeys/design/pin-and-choices.md)
 - 仕組みから知る: [ログイン方式の仕組み](../../notes/passkeys/facts/mechanisms.md)
+
+### チームの開発環境をそろえたい
+
+1. 比べる: [観点ごとの比較](../../notes/dev-environments/design/comparison.md)（Dev Container・mise・devbox・Nix・クラウド型）
+2. 決めて試す: [おすすめの構成と移行案](../../notes/dev-environments/design/recommended-setup.md)
+3. 社内の確認の材料: [セキュリティとネットワーク](../../notes/dev-environments/facts/security-and-network.md)
 
 ### スマホや外から家の PC を使いたい
 
