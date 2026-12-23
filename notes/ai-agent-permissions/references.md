@@ -26,6 +26,8 @@
   代わりに、GitHub にある元のファイルを読んだ
 - OpenAI Codex の公式ドキュメント
 - Docker Sandboxes の公式ドキュメント
+- Copilot のローカルのサンドボックスで、ホストの規則を `settings.json` に書くときのキー。
+  公式の文書は `/sandbox` の画面で足す形だけを書いている
 
 ## GitHub Copilot
 

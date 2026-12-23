@@ -42,5 +42,6 @@ GitHub Copilot・Claude Code と、`az` や `git` などの CLI を、AI に安�
   設定例は、公式の見本とキーの一覧をもとに書いた
 - OpenAI Codex・Gemini CLI など、ほかのエージェントの制限の仕組み
 - Docker Sandboxes の公式の文書（開けなかった）
+- Copilot のホストの規則を `settings.json` に書くときのキーの名前（公式の文書に見当たらなかった）
 - 設定例のフックを、Claude Code と Copilot の中から呼んだときの動き。
   スクリプト単体では試した

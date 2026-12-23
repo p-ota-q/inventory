@@ -122,6 +122,7 @@ AZURE_CONFIG_DIR="$HOME/.azure-ai" claude
     "credentials": {
       "files": [
         { "path": "~/.config/gh", "mode": "deny" },
+        { "path": "~/.git-credentials", "mode": "deny" },
         { "path": "~/.npmrc", "mode": "deny" }
       ],
       "envVars": [
@@ -135,10 +136,15 @@ AZURE_CONFIG_DIR="$HOME/.azure-ai" claude
 
 - `gh` の資格情報を隠すので、push と PR は人がする。
   AI に任せるなら、狭いトークンを別に渡す
+- `gh`・npm・HTTPS の Git の資格情報は、既定では隠れない。
+  使っているものを `credentials.files` に足す
 - `strictAllowlist` を入れると、一覧にない宛先は聞かずに拒否する
 - `az` はログインの情報を書くので、`~/.azure-ai` だけ書き込みを許す
 - `Read` の拒否は、サンドボックスの中のコマンドにも効く。
   `~/.azure-ai` を拒否に入れると `az` も動かなくなる
+- サンドボックスの中から `.git` の一部に書ける。
+  仕込まれたファイルは、あとで人や CI が `git` を使ったときに外で動くことがある。
+  気になるなら `sandbox.filesystem.denyWrite` で `.git` を守る（`git commit` は中で失敗するようになる）
 
 ### Claude Code（リポジトリで共有）
 
@@ -243,14 +249,26 @@ if __name__ == '__main__':
 24 個のコマンドを渡して試した。
 `az group list` と `what-if` は通り、削除・`sudo` 経由・`sh -c` 経由・`az keyvault secret show` は止まった。
 
-**すり抜けるものもある**。
-変数でコマンド名を組み立てた形と、`curl` で API を直接呼ぶ形は通った。
-だから、このフックは補助にし、守りは Reader のロールに任せる。
+**すり抜ける形は多い**。
+次の形は、どれもフックを通った。
+
+- 変数でコマンド名を組み立てる（`${x}z group delete`）
+- `az` を書いたスクリプトのファイルを作り、`bash d.sh` で動かす
+- `base64` で隠した文字列を `sh` に渡す
+- Python などのほかの言語や、`npm run`・`make` から呼ぶ
+- `curl` で Azure の API を直接呼ぶ
+
+フックは、文字として見えた `az` しか調べられない。
+だから、このフックはうっかりを止める補助にし、守りは Reader のロールに任せる。
 
 ### Copilot（自分の PC）
 
 `~/.copilot/settings.json` に書く。
 外への通信が既定で許可なので、ホストの一覧まで入れる。
+
+公式の文書で確かめられたのは `sandbox.enabled` まで。
+ホストの規則は `/sandbox` の Network のタブで足す形が書かれていて、下の `userPolicy.network` のキーは公式の文書に見当たらなかった（未確認）。
+JSON で書く前に、`/sandbox` で足したあとの `settings.json` の中身を見て、キーの名前を合わせる。
 
 ```json
 {
@@ -271,6 +289,7 @@ if __name__ == '__main__':
 
 リポジトリで共有するフックは `.github/hooks/guard.json` に置く。
 同じ Python を使える。
+イベントの名前を `PreToolUse` と大文字で始めると、Claude Code と同じ形（`tool_input`）の入力が届き、`matcher` も同じ書き方になる。
 
 ```json
 {
@@ -338,6 +357,10 @@ http_access deny all
 ```
 
 - `.sandbox` を読み取りだけで重ね、AI が自分の制限を書き換えられないようにしている
+- それ以外の作業フォルダーは書ける。
+  `.git/hooks`・`.git/config`・`.vscode`・`.devcontainer` を書き換えられると、ホストで人が `git` や VS Code を使ったときに動く。
+  `git status` も `.git/config` の設定でコマンドを動かせるので、ホストで `git` を使う前に `.git/config` と `.git/hooks` を目で確かめる。
+  手間なら、コンテナの中の別の clone で作業し、PR で受け取る
 - `docker.sock`・ホームのフォルダー・SSH の鍵は渡さない
 - プロキシの記録に、止めた宛先が残る。
   足りない宛先は、これを見て 1 つずつ足す
