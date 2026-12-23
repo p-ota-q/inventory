@@ -22,13 +22,15 @@ Figma でプロトタイプを作ることを考えるための下調べ。
     Organization 以上は年払いだけ
   - 日本円でも払える。
     円の金額は公式で確かめられなかった（二次情報では Professional の Full が年払いで月 ¥2,400）
-- **Figma は 10 個ほどの製品の集まりになった**（事実）: Figma Design・FigJam・Dev Mode・Slides・Make・Sites・Draw・Buzz・Motion・Specs、別の製品として Weave。
+- **Figma は 10 個ほどの製品の集まりになった**（事実）: Figma Design・FigJam・Dev Mode・Slides・Make・Draw・Buzz・Motion・Specs、別の製品として Weave。
   Full の席ならすべて使える
+- **Figma Sites は 2027-02-01 に終わる**（事実）: 新しいサイトは作れず、今あるサイトは Make に移す（[製品](facts/products.md#figma-sites)）
 - **プロトタイプの作り方は 2 通り**（事実）
   - **Figma Design**: 描いた画面を「きっかけ → 動作」でつなぐ。
     変数・条件分岐で状態も持てる（有料プラン）
   - **Figma Make**: 文章とデザインの添付から、**コードで動く**プロトタイプを作る。
-    公開すると誰でも開ける URL になる
+    公開すると URL で開ける。
+    Organization・Enterprise は組織の中だけに絞れる
 - **AI は AI クレジットで払う**（事実）
   - Full の席に毎月 3,000〜4,250、ほかの席に 500。
     足りなければ組織でまとめ買いか従量課金
@@ -45,7 +47,7 @@ Full と Dev の席:
 | 製品 | Full | Dev |
 |---|---|---|
 | Figma Design（作る） | ✓ | 見る・コメント |
-| Figma Make・Sites・Draw・Motion | ✓ | Make だけ下書きで試せる |
+| Figma Make・Draw・Motion | ✓ | Make だけ下書きで試せる |
 | Dev Mode | ✓ | ✓ |
 | FigJam・Slides・Buzz・Specs | ✓ | ✓ |
 | AI クレジット（Professional・1 か月） | 3,000 | 500 |
@@ -56,7 +58,7 @@ Collab と View の席:
 | 製品 | Collab | View |
 |---|---|---|
 | Figma Design（作る） | 見る・コメント | 見る |
-| Figma Make・Sites・Draw・Motion | Make だけ下書きで試せる | Make だけ下書きで試せる |
+| Figma Make・Draw・Motion | Make だけ下書きで試せる | Make だけ下書きで試せる |
 | Dev Mode | 基本の検査だけ | — |
 | FigJam・Slides・Buzz・Specs | ✓ | 見る |
 | AI クレジット（Professional・1 か月） | 500 | 500 |
@@ -109,8 +111,8 @@ Collab と View の席:
 
 - [plans-and-pricing.md](facts/plans-and-pricing.md): プランの一覧・席の種類と使える製品・米ドルの料金・円での支払い・
   料金の変遷（2025-03 の改定）・Starter の制限・プランごとの違い（ライブラリ・変数のモード・ブランチ・SSO）・Education
-- [products.md](facts/products.md): 製品の一覧と状態（β か一般提供か）・Figma Make（公開・Supabase・Design との行き来）・
-  code layers・Figma Sites・Figma Motion・FigJam・Figma Specs・Dev Mode と Code Connect・大きな発表の時期
+- [products.md](facts/products.md): 製品の一覧と状態（β か一般提供か）・Figma Make（公開・Payload と Supabase・Design との行き来）・
+  code layers・Figma Sites（終了の予定）・Figma Motion・FigJam・Figma Specs・Dev Mode と Code Connect・大きな発表の時期
 - [ai-tools.md](facts/ai-tools.md): AI クレジット（席ごとの量・まとめ買い・従量課金・機能ごとの消費量）・
   Figma AI の機能・Figma の agent・Make と code layers と Weave tools・MCP サーバーの回数の上限
 - [prototyping.md](facts/prototyping.md): Figma Design のプロトタイプ（きっかけと動作・スマートアニメート・インタラクティブコンポーネント・変数と条件分岐）・
@@ -138,7 +140,7 @@ Collab と View の席:
 
 1. **何を確かめるプロトタイプか**: 見た目と画面の流れなら Figma Design、入力やデータまで本物に近く動かしたいなら Figma Make、のどちらが合うか
 2. **誰に、どこで見せるか**: 自分だけ・チーム・利用者のテスト・一般公開。
-   Make の公開版はアクセスを制限できない、パスワードは有料プラン、という制約との関係
+   Make の公開版を組織の中だけに絞れるのは Organization 以上、Design のパスワードは有料プラン、という制約との関係
 3. **どのプランで始めるか**: Starter で足りるか（変数・条件分岐・パスワードが要るなら Professional）。
    Full の席は何人分要るか（見るだけの人は View で無料）
 4. **AI クレジットは足りるか**: Make を何回くらい回すか。
@@ -152,14 +154,13 @@ Collab と View の席:
 
 - 調べた日: 2026-12-11。
   料金・AI クレジット・β の製品は月単位で変わるので、使う前に公式のページで確かめる
-- **このセッションのネットワークの制限で figma.com を直接開けなかった**。
-  公式のページも、Web 検索の結果の抜粋で内容を確かめた。
-  全文を読んでいない
+- 2026-12-23 に、ヘルプの記事（help.figma.com）・料金ページ・MCP の回数の上限のページは、本文で確かめ直した
+- **ほかのブログ・フォーラム・開発者向けドキュメントは、本文を読み直していない**。
+  2026-12-11 に、Web 検索の結果の抜粋で確かめたまま
 - 公式で確かめられなかったもの
   - 日本円の金額（二次情報だけ）
-  - Professional の Dev・Collab の席の月払いの値段
-  - AI クレジットの追加購入の今の値段（2026-03 のブログの値段だけ）と、2026-08 に量が増えたという話
+  - AI クレジットの追加購入の今の値段（2026-03 のブログの値段だけ。管理画面で見られる）
   - FigJam の Starter の 1 ファイルのページ数
-  - 「First Draft」（文章から画面の下書きを作る機能）が今もあるか
-- 資料どうしで食い違うもの: agent と Specs が使えるプラン（Starter を含むか）、Config 2026 の開催日（06-23〜25 と 06-24〜26）
+  - Add interactions の 1 回 20 クレジット（今の消費量の表にない）
+- 資料どうしで食い違うもの: Make の公開版のアクセスを制限できるか、Config 2026 の開催日（06-23〜25 と 06-24〜26）
 - Figma 以外の道具（ProtoPie・Framer・v0 など）との比べは、まだ調べていない

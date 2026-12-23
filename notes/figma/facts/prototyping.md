@@ -7,7 +7,7 @@
 > **事実のまとめ**。
 > Figma でプロトタイプを作る方法（Figma Design・Figma Make・code layers・Figma Sites）と、プロトタイプの機能・見せ方・共有のしかた・プランごとの制約を並べる。
 > どれを使うかの考察はここに書かない。
-> 調べた日: 2026-12-11
+> 調べた日: 2026-12-11（ヘルプの記事は 2026-12-23 に全文で確かめ直した）
 
 ## まとめ
 
@@ -16,14 +16,15 @@
     見た目は描いたとおり。
     変数と条件分岐で状態も持てる（有料プラン）
   - **Figma Make で生成する**: 文章とデザインの添付から、**コードで動く**プロトタイプを作る。
-    入力・データの保存（Supabase）までできる。
-    公開すると誰でも開ける URL になる
-  - ほかに、キャンバスにコードの部品を置く **code layers**（オープンβ）と、Web サイトとして公開する **Figma Sites**（β）がある
+    入力・データの保存（Payload か Supabase）までできる。
+    公開すると URL で開ける
+  - ほかに、キャンバスにコードの部品を置く **code layers**（オープンβ）がある。
+    Web サイトを公開する **Figma Sites** は 2027-02-01 に終わり、Make に移る（[製品](products.md#figma-sites)）
 - **Figma Design のプロトタイプでできること**
   - きっかけ: クリック・タップ・ホバー・押す・ドラッグ・キー入力・時間の経過など
   - 動作: 画面の移動・オーバーレイ・スクロール・戻る・リンクを開く・変数を変える・条件分岐
   - アニメーション: スマートアニメート（同じ名前のレイヤーの差を動かす）。
-    オーバーレイには使えない
+    オーバーレイを開く動作には使えない
   - 状態: 変数・式・条件分岐・複数の動作・変数のモード（**Starter では使えない**）
 - **見せ方**: ブラウザの再生画面・スマホのアプリ（再生とミラー）・オフラインの再生（デスクトップ）・Slides への埋め込み
 - **共有**: View の席は無料なので、見るだけの人に料金はかからない。
@@ -35,7 +36,7 @@ flowchart TB
   Q{"何を確かめたいか"}
   Q -->|"見た目と画面の流れ"| D["Figma Design の<br/>プロトタイプ"]
   Q -->|"入力・データ・<br/>本物に近い動き"| M["Figma Make<br/>（コードで動く）"]
-  Q -->|"Web サイトとして<br/>公開する"| S["Figma Sites"]
+  Q -->|"Web サイトとして<br/>公開する"| M
   D -->|"AI: Add interactions<br/>で自動でつなぐ"| D
   D -->|"デザインを添付"| M
   M -->|"Copy design で<br/>Design に戻す"| D
@@ -71,7 +72,8 @@ flowchart TB
 ### アニメーション
 
 - **スマートアニメート**: 前後の画面で同じ名前のレイヤーを対応させ、違い（位置・大きさ・色など）を動かす
-- オーバーレイは新しいフレームとして扱うので、スマートアニメートは使えない
+- オーバーレイは新しいフレームとして扱うので、開くときにスマートアニメートは使えない。
+  オーバーレイどうしの入れ替えでは、同じ名前のレイヤーがあれば使える
 - 時間軸のアニメーションは Figma Motion（オープンβ）で作る（[製品](products.md#figma-motion)）
 - 出典: [Smart animate layers between frames](https://help.figma.com/hc/en-us/articles/360039818874-Create-advanced-animations-with-smart-animate)
 
@@ -124,13 +126,14 @@ flowchart TB
   - 出典: 同上、[Guide to the Figma mobile app](https://help.figma.com/hc/en-us/articles/1500007537281-Guide-to-the-Figma-mobile-app)
 - **オフラインで再生**
   - 内容: デスクトップでオフラインのまま見せる。
+    つながっている間に先に読み込み、再生画面のタブを開いたままにする。
     **スマホではオフラインで再生できない**
   - 出典: [Present prototypes offline](https://help.figma.com/hc/en-us/articles/26463081577367-Present-prototypes-offline)
 - **Slides に埋め込む**
   - 内容: スライドの中でプロトタイプを操作できる
   - 出典: [Add interactive prototypes to slides](https://help.figma.com/hc/en-us/articles/24290046072727-Add-interactive-prototypes-to-slides)
 
-- スマホの記事は古い（2023 年ごろ）ので、メニューの名前が変わっている可能性がある
+- スマホの記事は 2026-10-28 に更新されたもので確かめた
 
 ---
 
@@ -150,14 +153,14 @@ flowchart TB
 - **パスワード**
   - 内容: 共有の設定で「Anyone」にし、「Password required」を選ぶ。
     **設定したパスワードはあとから見られない**
-  - プラン: Professional・Organization・Enterprise
+  - プラン: 有料プランと Education
 - **公開リンクの管理**
   - 内容: 組織の管理者が、公開リンクでの共有を制限できる
   - プラン: Organization・Enterprise
 
 - 出典: [Share files and prototypes](https://help.figma.com/hc/en-us/articles/360040531773-Share-files-and-prototypes)、[Add password protection to files and prototypes](https://help.figma.com/hc/en-us/articles/5726720100247-Add-password-protection-to-files-and-prototypes)、
   [Manage public link sharing and open sessions](https://help.figma.com/hc/en-us/articles/5726756336791-Manage-public-link-sharing-and-open-sessions)、[Compare Figma plans and features](https://help.figma.com/hc/en-us/articles/360040328273-Compare-Figma-plans-and-features)
-- 共有の記事は古い（2023 年ごろ）ので、メニューの名前が変わっている可能性がある
+- 共有の記事は 2026-10-28 に更新されたもので確かめた
 
 ---
 
@@ -166,11 +169,13 @@ flowchart TB
 - **作り方**: プロンプトを書く。
   既存のデザイン・コンポーネントを添付すると、実際の部品から始められる
 - **動き**: コードで動く。
-  入力・画面の状態・（Supabase をつなげば）データの保存
+  入力・画面の状態・（Payload か Supabase のバックエンドを足せば）データの保存
 - **Design との行き来**: 「Copy design」で Design に貼る（編集できるレイヤー）→ 直したものを Make に添付し直す
 - **見せ方**: プレビュー・公開 URL・Design・FigJam・Slides への埋め込み
-- **公開**: 公開版は**誰でも開ける**（アクセスを制限できない）。
-  検索エンジンには既定で載らない
+- **公開**: 公開版は**誰でも開ける**のが基本。
+  Organization・Enterprise は組織の中だけに絞れる。
+  パスワードも付けられる
+- **検索エンジン**: 既定では載らない
 - **共有・公開できる人**: Full の席。
   Starter はチームに 3 つまで共有できる（一般提供の時点）
 - **コード**: 見て直せる・ダウンロードできる。
@@ -199,7 +204,7 @@ Starter と Professional:
 | ファイル数・ページ数 | Design 3・1 ファイル 3 ページ | 無制限 |
 | Make | クレジットの範囲で（月 500・1 日 150） | Full の席で 3,000／月 |
 | Make の Web への公開 | コミュニティにも公開するなら | Full の席 |
-| Sites の公開 | 不可（有料が要る） | ✓（独自ドメイン 10 まで） |
+| Sites の公開（2027-02-01 に終了） | 不可（有料が要る） | ✓（独自ドメイン 10 まで） |
 
 Organization と Enterprise:
 
@@ -213,6 +218,6 @@ Organization と Enterprise:
 | ファイル数・ページ数 | 無制限 | 無制限 |
 | Make | 3,500／月 | 4,250／月 |
 | Make の Web への公開 | Full の席 | Full の席 |
-| Sites の公開 | ✓ | ✓ |
+| Sites の公開（2027-02-01 に終了） | ✓ | ✓ |
 
 - 出典は [プランと料金](plans-and-pricing.md#5-プランごとの主な違い) と、この文書の各節

@@ -1,6 +1,7 @@
 # 事実: Figma の製品
 
-> - **結論**: プロトタイプに関係が深いのは、Figma Design・Make・code layers・Sites の 4 つ。
+> - **結論**: プロトタイプに関係が深いのは、Figma Design・Make・code layers の 3 つ。
+>   Figma Sites は 2027-02-01 に終わり、Make に移る。
 > - **読むとき**: Figma の製品が多くて、どれが何をするものか知りたいとき。
 > - **判断ガイド**: [デザインと上流工程](../../../guides/design.md)
 
@@ -9,20 +10,21 @@ Design・FigJam・Make など
 > **事実のまとめ**。
 > Figma の中にある製品と、それぞれで何ができるかを並べる。
 > AI の機能は [AI 機能とクレジット](ai-tools.md)、プロトタイプの細かい機能は [プロトタイプの機能](prototyping.md) に分ける。
-> 調べた日: 2026-12-11。
+> 調べた日: 2026-12-11（ヘルプの記事は 2026-12-23 に全文で確かめ直した）。
 > β（ベータ）の製品が多く、名前や中身がよく変わる
 
 ## まとめ
 
 - **Figma は 1 つのアカウントと席で、10 個ほどの製品を使い分ける形になっている**。
   Full の席ならすべて使える
-- **プロトタイプに関係が深いのは 4 つ**
+- **プロトタイプに関係が深いのは 3 つ**
   - **Figma Design**: 画面を描き、フレームどうしをつないでクリックできるプロトタイプにする（従来の方法）
   - **Figma Make**: 文章（プロンプト）から、**コードで動くプロトタイプや Web アプリ**を作る。
     2025-07-24 に一般提供
   - **code layers**: キャンバスの上にコードで動く部品を置く。
     2026-10 に全プランでオープンβ
-  - **Figma Sites**: デザインから Web サイトを作って公開する（β）
+- **Figma Sites（β）は 2027-02-01 に終わる**。
+  新しいサイトはもう作れず、今あるサイトは Make に移す
 - **話し合いと計画**には FigJam（ホワイトボード）と Figma Specs（Markdown の文書、オープンβ）
 - **見せる**には Figma Slides（スライド）。
   Make のプロトタイプをスライドに埋め込める
@@ -43,7 +45,6 @@ flowchart LR
   end
   subgraph show["見せる・公開する"]
     SL["Figma Slides"]
-    SI["Figma Sites"]
     BZ["Figma Buzz<br/>販促の素材"]
   end
   subgraph hand["開発に渡す"]
@@ -91,9 +92,10 @@ flowchart LR
   - 出典: [Figma Make Is Now Available to All Users](https://www.figma.com/blog/figma-make-general-availability/)、[Explore Figma Make](https://help.figma.com/hc/en-us/articles/31304412302231-Explore-Figma-Make)
 - **Figma Sites**
   - 何をするか: デザインから Web サイトを作り、公開する
-  - 状態（2026-12）: オープンβ（Config 2025 で発表）
+  - 状態（2026-12）: **2027-02-01 に終了**。
+    新しいサイトは作れない（Config 2025 でβとして発表）
   - 使える席: Full
-  - 出典: [Publish, update, or unpublish a site](https://help.figma.com/hc/en-us/articles/31242845959703-Publish-update-or-unpublish-a-site)、[What Figma features are in beta?](https://help.figma.com/hc/en-us/articles/4406787442711-What-Figma-features-are-in-beta)
+  - 出典: [Figma Sites beta coming to a close](https://help.figma.com/hc/en-us/articles/45691199003799-Figma-Sites-beta-coming-to-a-close)、[Publish, update, or unpublish a site](https://help.figma.com/hc/en-us/articles/31242845959703-Publish-update-or-unpublish-a-site)
 - **Figma Draw**
   - 何をするか: Figma Design の中のイラストの道具（ツールバーの Draw から開く）
   - 状態（2026-12）: 一般提供
@@ -102,8 +104,8 @@ flowchart LR
 - **Figma Buzz**
   - 何をするか: SNS の投稿や広告など、ブランドに沿った静止画を作る。
     テンプレートとスプレッドシートからの一括作成
-  - 状態（2026-12）: β（ヘルプの記載）
-  - 使える席: Full・Dev・Collab
+  - 状態（2026-12）: オープンβ
+  - 使える席: βの間はすべての席
   - 出典: [Guide to Figma Buzz](https://help.figma.com/hc/en-us/articles/31271566667543-Guide-to-Figma-Buzz)
 - **Figma Motion**
   - 何をするか: 時間軸（タイムライン）とキーフレームのアニメーション
@@ -144,9 +146,14 @@ flowchart LR
 - **Design との行き来**: 「Copy design」でプレビューの見た目を Figma Design に貼る（編集できるレイヤーになる）。
   Design で直したものを Make に添付し直せる
 - **埋め込み**: Make のプロトタイプを Figma Design・FigJam・Figma Slides に埋め込める
-- **バックエンド**: Supabase をつなぐと、処理・秘密の値の保管・データの保存ができる。
+- **バックエンド**: 標準は **Payload**（オープンソースの CMS・アプリの枠組み）。
+  チャットで頼むと、データベース・ファイルの保存・認証・管理画面を作り、Figma が動かす。
+  2026-10-15 の発表で標準になった
+- **Supabase**: 外部の連携として、設定から手でつなげる。
   今はキーと値の保存で、本格的な SQL のテーブルは作らない
-- **公開**: 公開すると専用の URL で**誰でも開ける**（公開版はアクセスを制限できない）。
+- **公開**: 公開すると専用の URL で**誰でも開ける**のが基本。
+  Organization・Enterprise は組織の中だけに絞れる。
+  パスワードも付けられる
   検索エンジンには既定で載らない。
   チャットと元の Make ファイルは見えない
 - **席**: 公開・共有は Full の席。
@@ -158,6 +165,8 @@ flowchart LR
 
 - 出典: [Explore Figma Make](https://help.figma.com/hc/en-us/articles/31304412302231-Explore-Figma-Make)、[Figma Make FAQs](https://help.figma.com/hc/en-us/articles/31722591905559-Figma-Make-FAQs)、[Publish, update, or unpublish a Figma Make file](https://help.figma.com/hc/en-us/articles/31304586129559-Publish-update-or-unpublish-a-Figma-Make-file)、
   [Add a backend to a functional prototype or web app](https://help.figma.com/hc/en-us/articles/32640822050199-Add-a-backend-to-a-functional-prototype-or-web-app)、[Show Don't Tell: Embed Make Prototypes](https://www.figma.com/blog/introducing-figma-make-embeds/)
+- 公開の制限は資料で食い違う。
+  Make FAQs は「公開版のアクセスは制限できない」と書くが、公開の手順の記事には、組織の中だけの公開とパスワードの設定がある
 - 一般提供の発表（2025-07-24）の時点では、公開はまだβだった（[Figma Make Is Now Available to All Users](https://www.figma.com/blog/figma-make-general-availability/)）
 - Figma のブログは「不確かなことが多い・制約がはっきりしない」ときに Make を勧めている（[Prototypes Are the New PRDs](https://www.figma.com/blog/prototypes-are-the-new-prds/)）
 - 利用者からは「Make は手元のデザインに見た目を寄せきれない」という声がある（コミュニティ: [Figma Make should bridge the gap for hi-fi prototyping](https://forum.figma.com/share-your-feedback-26/figma-make-should-bridge-the-gap-for-hi-fi-prototyping-44082)）
@@ -179,28 +188,42 @@ flowchart LR
   Extract designs でふつうのレイヤーに戻し、直してから戻せる
 - **見せ方**: Play で動かせる。
   複数の code layer をまとめて Play できる
-- **GitHub**: リポジトリから取り込み、変更をつないだリポジトリに戻せる（二次情報）
+- **GitHub**: リポジトリの写し（clone）を取り込み、プルリクエストで元のリポジトリに戻せる
 - **状態**: Config 2026（2026-06）で「近日」として発表。
   Config India 2026（2026-10-15）で全プランのオープンβ
 - **クレジット**: 有料プランでは 2026-11-04 まで無料。
   今は AI クレジットを使う
 
-- 出典: [Code layers in Figma Design](https://help.figma.com/hc/en-us/articles/44193259600535-Code-layers-in-Figma-Design)（2026-12-13 に確かめた）、[What's new from Config India 2026](https://help.figma.com/hc/en-us/articles/43663368947863-What-s-new-from-Config-India-2026)、[Figma Deepens Investment in India](https://www.figma.com/blog/figma-deepens-investment-in-india/)、
-  GitHub に戻す点は [Figma Config 2026 Recap（dragdropship）](https://dragdropship.com/blog/figma-config-2026-what-it-actually-means-for-no-code-and-the-web)
+- 出典: [Code layers in Figma Design](https://help.figma.com/hc/en-us/articles/44193259600535-Code-layers-in-Figma-Design)（2026-12-23 に確かめた）、[What's new from Config India 2026](https://help.figma.com/hc/en-us/articles/43663368947863-What-s-new-from-Config-India-2026)、[Figma Deepens Investment in India](https://www.figma.com/blog/figma-deepens-investment-in-india/)
 
 ### Figma Sites
 
+**βは 2027-02-01 に終わる**（ヘルプの告知。2026-12-23 に確かめた）。
+
+- 新しいサイトはもう作れない。
+  Web サイトは Figma Make で作る
+- 2027-02-01 までに移さないと、サイトは公開が止まり、ファイルも編集できなくなる。
+  そのあとでも Make には移せるが、移して公開するまでサイトは止まったまま
+- 移行の道具で Make に作り直せる。
+  移行は無料で、AI クレジットを使わない。
+  移したあとの Make への指示はクレジットを使う
+- 移行のあとも、独自ドメインや `figma.site` のアドレスは自分で移す操作が要る
+- 大きいサイトは移行に問題が出ることがある（2026-12-15 の時点の既知の問題）
+- 出典: [Figma Sites beta coming to a close](https://help.figma.com/hc/en-us/articles/45691199003799-Figma-Sites-beta-coming-to-a-close)、[Migrate Figma Sites files to Figma Make](https://help.figma.com/hc/en-us/articles/45703522523287-Migrate-Figma-Sites-files-to-Figma-Make)
+
+終わるまでの条件は次のとおり。
+
 - **公開**: 実際のドメインに公開するには有料プランが要る
 - **独自ドメイン**: Professional・Organization・Enterprise。
-  Professional は 10 個まで（2025 年時点で「一時的な上限」とされていた）
+  Professional は 10 個まで（Make と合わせた数）
 - **Education**: サイトを 1 つ公開できる。
   独自ドメインは使えない
 - **ドメインの形**: ルートのドメインかサブドメイン。
   パスの下には置けない
 
 - 出典: [Manage a custom domain for your site](https://help.figma.com/hc/en-us/articles/31414274019863-Manage-a-custom-domain-for-your-site)、[Publish, update, or unpublish a site](https://help.figma.com/hc/en-us/articles/31242845959703-Publish-update-or-unpublish-a-site)
-- ヘルプの記事は 2025 年のもの。
-  上限が変わっている可能性がある
+- 独自ドメインの記事は「2025 年までは無料。上限は 2025 年のあとに変わることがある」と書いたままで、2026 年の扱いは書かれていない。
+  Make で公開したサイトは、ホスティングも独自ドメインも今は無料で、有料になる前に告知がある（[Migrate Figma Sites files to Figma Make](https://help.figma.com/hc/en-us/articles/45703522523287-Migrate-Figma-Sites-files-to-Figma-Make)）
 
 ### Figma Motion
 
@@ -212,7 +235,7 @@ flowchart LR
 - アニメーションつきのコンポーネントの公開、agent でのアニメーションの生成、高解像度の動画の書き出しは、**有料プランの Full の席**が要る。
   Starter は書き出しに制限がある
 - 開発者への受け渡しの方法もある
-- 出典: [Use the Figma Motion timeline](https://help.figma.com/hc/en-us/articles/41405906446999-Use-the-Figma-Motion-timeline)、[Hand off animations to development](https://help.figma.com/hc/en-us/articles/41296356954263-Hand-off-animations-to-development)、[Config 2026: a guide for admins](https://help.figma.com/hc/en-us/articles/41301052048791-Config-2026-a-guide-for-admins)
+- 出典: [Use the Figma Motion timeline](https://help.figma.com/hc/en-us/articles/41405906446999-Use-the-Figma-Motion-timeline)、[Hand off animations to development](https://help.figma.com/hc/en-us/articles/41296356954263-Hand-off-animations-to-development)、[What Figma features are in beta?](https://help.figma.com/hc/en-us/articles/4406787442711-What-Figma-features-are-in-beta)
 
 ---
 
@@ -236,7 +259,7 @@ flowchart LR
 - Figma の agent が下書きを書き、コメントに返信できる（AI クレジットを使う）
 - **Figma の MCP サーバーで、コーディングエージェントが仕様とそれにつながるデザインを読める**
 - 状態: オープンβ。
-  資料によって「Starter・Professional・Education・Organization・Enterprise」と「有料プラン」の 2 通りの書き方がある
+  Starter・Professional・Education・Organization・Enterprise で使える
 - 出典: [Introducing Specs: Markdown As a Medium](https://www.figma.com/blog/introducing-figma-specs/)、[Guide to Specs in Figma](https://help.figma.com/hc/en-us/articles/44049066011671-Guide-to-Specs-in-Figma)、[What's new from Config India 2026](https://help.figma.com/hc/en-us/articles/43663368947863-What-s-new-from-Config-India-2026)
 - 同じ名前の、別の人が作ったプラグイン（Specs・Spectacular）と混同しない
 
@@ -281,15 +304,19 @@ flowchart LR
 - **2026-06-24 前後**
   - 出来事: Config 2026（サンフランシスコ）。
     Figma Motion・シェーダー・agent の拡張・Weave tools、code layers（近日）
-  - 出典: [Everything announced at Config 2026](https://forum.figma.com/product-updates-3/everything-announced-at-config-2026-55221)、[Config 2026: a guide for admins](https://help.figma.com/hc/en-us/articles/41301052048791-Config-2026-a-guide-for-admins)
+  - 出典: [Everything announced at Config 2026](https://forum.figma.com/product-updates-3/everything-announced-at-config-2026-55221)
 - **2026-10-06**
   - 出来事: Figma Design の agent と Weave tools を一般提供。
     AI クレジットを使うように
   - 出典: [AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)
 - **2026-10-15**
   - 出来事: Config India 2026。
-    code layers・Specs・Guidelines をオープンβ
+    code layers・Specs・Guidelines をオープンβ。
+    Payload を Make の標準のバックエンドに
   - 出典: [What's new from Config India 2026](https://help.figma.com/hc/en-us/articles/43663368947863-What-s-new-from-Config-India-2026)
+- **2027-02-01（予定）**
+  - 出来事: Figma Sites のβを終える
+  - 出典: [Figma Sites beta coming to a close](https://help.figma.com/hc/en-us/articles/45691199003799-Figma-Sites-beta-coming-to-a-close)
 
 - Config 2026 の日付は資料によって 06-23〜25 と 06-24〜26 がある。
   基調講演の 06-24 はどの資料でも同じ（[Figma の IR のページ](https://investor.figma.com/news-events/events-and-presentations/default.aspx)）
