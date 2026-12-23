@@ -15,8 +15,10 @@
 - 手元の Linux で動かしたもの
   - `az` 2.94.1: 設定のフォルダーを分ける・ファイルログの中身
   - `az` を絞るフック: 24 個のコマンドと、壊れた入力
-  - Docker のコンテナ: 許可の一覧のプロキシ・権限を外した実行
-- 実際の Azure・GitHub の組織には、つないで試していない
+  - Docker のコンテナ: 許可の一覧のプロキシ・権限を外した実行・DB と Azurite への書き込み
+  - Bicep の例: 0.50.24 でのビルド
+  - 自動の削除のスクリプト: `az` の代わりの仮のコマンド
+- 実際の Azure・AWS・GitHub の組織には、つないで試していない
 
 ## 確かめられなかったもの
 
@@ -26,8 +28,6 @@
   代わりに、GitHub にある元のファイルを読んだ
 - OpenAI Codex の公式ドキュメント
 - Docker Sandboxes の公式ドキュメント
-- Copilot のローカルのサンドボックスで、ホストの規則を `settings.json` に書くときのキー。
-  公式の文書は `/sandbox` の画面で足す形だけを書いている
 
 ## GitHub Copilot
 
@@ -48,6 +48,11 @@
 
 ## クラウドと CLI
 
+- [Azure のサンドボックス環境](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/considerations/sandbox-environments)
+- [Azure Policy の組み込みのポリシー](https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-policies)
+- [Azure の予算](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets)
+- [AWS の SCP](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html)・[権限の境界](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html)
+- [Google Cloud の組織のポリシー](https://docs.cloud.google.com/organization-policy/overview)
 - [Azure RBAC の組み込みロール](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/general)
 - [Azure CLI の設定](https://learn.microsoft.com/en-us/cli/azure/azure-cli-configuration)
 - [Azure の Activity log](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log)

@@ -72,12 +72,14 @@
 - 負荷・画面の速さ・アクセシビリティ: [性能とアクセシビリティのテスト設計](../../notes/testing/design/nonfunctional-tests.md)
 - flaky が多い・CI が遅い: [テストの運用](../../notes/testing/design/test-operations.md)
 
-### AI にコマンドやクラウドの CLI を安全に使わせたい
+### AI に、書き込みや動作確認まで任せたい
 
 1. 全体をつかむ: [AI エージェントの権限と隔離](../../notes/ai-agent-permissions/README.md)
-2. 入れる: [おすすめの構成と設定例](../../notes/ai-agent-permissions/design/recommended-setup.md)（Claude Code・Copilot・`az`・コンテナ）
-3. 広げる: [導入の段階とチームへの配り方](../../notes/ai-agent-permissions/design/rollout.md)（個人と会社の違い）
-4. 根拠を見る: [Copilot](../../notes/ai-agent-permissions/facts/copilot.md)・[Claude Code](../../notes/ai-agent-permissions/facts/claude-code.md)・[共通の隔離](../../notes/ai-agent-permissions/facts/isolation.md)・[CLI の権限と記録](../../notes/ai-agent-permissions/facts/cli-credentials.md)
+2. 入れる: [おすすめの構成と設定例](../../notes/ai-agent-permissions/design/recommended-setup.md)（段階の選び方・コンテナ・厳しいチーム向けの形）
+3. クラウドまで任せる: [AI 専用のクラウド環境](../../notes/ai-agent-permissions/design/cloud-sandbox.md)（Azure Policy・予算・自動の削除）
+4. 制限を足す: [制限を足す選択肢](../../notes/ai-agent-permissions/design/extra-restrictions.md)（読み取り専用の ID・フック・組織の設定）
+5. 広げる: [導入の段階とチームへの配り方](../../notes/ai-agent-permissions/design/rollout.md)（個人と会社の違い）
+6. 根拠を見る: [クラウドの区切り](../../notes/ai-agent-permissions/facts/cloud-boundaries.md)・[エミュレーター](../../notes/ai-agent-permissions/facts/local-emulators.md)・[Copilot](../../notes/ai-agent-permissions/facts/copilot.md)・[Claude Code](../../notes/ai-agent-permissions/facts/claude-code.md)・[共通の隔離](../../notes/ai-agent-permissions/facts/isolation.md)・[CLI の権限と記録](../../notes/ai-agent-permissions/facts/cli-credentials.md)
 
 ### AI コーディングツールやモデルを選びたい
 

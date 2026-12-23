@@ -25,7 +25,7 @@ AI コーディングツール・モデル・Gemini アプリの設定を、状�
 | Copilot の動きが変わった | 新しいハーネスの違いを見る | [Copilot のハーネス](../notes/coding-ai/github-copilot-harness.md) |
 | 更新の PR がたまる | 調査と修正を AI に、承認は人に | [Dependabot の自動化](../notes/ai-use-cases/生成AIユースケース.md) |
 | AI にテストを書かせる | 期待値は人が決めて守る | [テストのガイド](testing.md) |
-| AI の権限が心配 | 読み取り専用の ID とサンドボックス | [AI エージェントの権限と隔離](../notes/ai-agent-permissions/README.md) |
+| AI に承認なしで任せたい | 本番に触れない環境を用意する | [AI エージェントの権限と隔離](../notes/ai-agent-permissions/README.md) |
 | ほかの AI の守りも知りたい | 道具と権限を先に絞る | [セキュリティのガイド](security.md) |
 
 ## Gemini アプリを合わせる
