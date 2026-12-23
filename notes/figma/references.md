@@ -8,9 +8,9 @@
 分野ごとに、発行元と資料の種類を付けた。
 
 - 調べた日: 2026-12-11。
-  ヘルプの記事（help.figma.com）は 2026-12-23 に全文で確かめ直した
-- 調べ方: ヘルプの記事のほかは、Web 検索で探し、**検索結果の抜粋で内容を確かめた**。
-  ネットワークの制限で www.figma.com などを直接開けなかったので、**料金ページ・ブログは全文を読んでいない**。
+  ヘルプの記事（help.figma.com）と料金ページは 2026-12-23 に本文で確かめ直した
+- 調べ方: それ以外は、Web 検索で探し、**検索結果の抜粋で内容を確かめた**。
+  **ブログは全文を読んでいないものがある**。
   料金・クレジットの数字を使うときは、元のページで確かめる
 - 種類の見方
   - **公式**: Figma のヘルプ・料金ページ・開発者向けドキュメント・規約
@@ -92,9 +92,6 @@
   - 種類: コミュニティ
 - [Downgrade from Organization to Professional - branches](https://forum.figma.com/ask-the-community-7/downgrade-from-organization-to-professional-branches-38789)
   - 発行元: Figma フォーラム
-  - 種類: コミュニティ
-- [Figma Pricing in 2026（usecarly）](https://www.usecarly.com/blog/figma-pricing/)
-  - 発行元: Carly
   - 種類: コミュニティ
 - [Figma の料金体系と 4 つのプラン](https://wise.com/jp/blog/figma-pricing)
   - 発行元: Wise
@@ -299,9 +296,6 @@
 - [Figma Unveils AI Agents and Code-Native Design Tools at Config 2026](https://analyticsindiamag.com/ai-news/figma-unveils-ai-agents-and-code-native-design-tools-at-config-2026)
   - 発行元: Analytics India Magazine
   - 種類: 報道
-- [Figma AI Credits: How They Work Before March 18, 2026](https://www.vibecodingacademy.ai/blog/figma-ai-credits-everything-you-need-to-know)
-  - 発行元: Vibe Coding Academy
-  - 種類: コミュニティ
 - [Figma AI credits are way too limited for Professional users](https://forum.figma.com/share-your-feedback-26/figma-ai-credits-are-way-too-limited-for-professional-users-59354)
   - 発行元: Figma フォーラム
   - 種類: コミュニティ

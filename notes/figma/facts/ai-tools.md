@@ -65,10 +65,11 @@
 - 値段: 2026-03 の導入時の Figma のブログでは、5,000 クレジットが月額 $120（まとめ買い）か $150（従量課金）。
   **今の値段は管理画面で確かめる**（[Updates to AI Credits in Figma](https://www.figma.com/blog/updates-to-ai-credits-in-figma/)）
 - 2026-08-25 に、同じ値段のまま、追加で買うクレジットの量が増えた（Professional 2 倍・Organization と Enterprise 1.6 倍）。
-  上の 2026-03 の量は、この前のもの（[AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)）
+  上の 2026-03 の量は、この前のもの。
+  今の料金ページにも、この倍率のお知らせが出ている（[AI credit updates FAQ](https://help.figma.com/hc/en-us/articles/42614902212887-AI-credit-updates-FAQ)）
 - まとめ買いは、Professional では月ごとの契約、Organization と Enterprise では年の契約。
   後者は、更新の前の 30 日間だけ減らしたり止めたりできる（[Purchase Figma AI credits](https://help.figma.com/hc/en-us/articles/35865276858647-Manage-AI-credits)）
-- 席の上限を実際にかけ始めたのは 2026-03-18 とされる（二次情報: [Figma AI Credits: How They Work Before March 18, 2026](https://www.vibecodingacademy.ai/blog/figma-ai-credits-everything-you-need-to-know)）
+- 席の上限を実際にかけ始めたのは 2026-03-18 （[Updates to AI Credits in Figma](https://www.figma.com/blog/updates-to-ai-credits-in-figma/)）
 - 利用者からは「Professional のクレジットは少なすぎる」という声がある（[フォーラム](https://forum.figma.com/share-your-feedback-26/figma-ai-credits-are-way-too-limited-for-professional-users-59354)）。
   Make の 1 回の指示で 136、直しで 200〜300 使ったという報告もある（[フォーラム](https://forum.figma.com/report-a-problem-6/urgent-unexpected-ai-credit-usage-issue-52324)。1 人の報告）
 
@@ -204,14 +205,15 @@ AI エージェント（Claude Code・Cursor・VS Code など）から Figma を
 - 出典: [Rate limits & access](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/)、[Figma MCP server FAQs](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)
 - Education は Professional と、Government は Enterprise と同じ上限
 - 上限は、Figma からデータを読むツールにかかる。
-  ファイルに書くツールなどは数えない: `add_code_connect_map`・`create_new_file`・`generate_figma_design`・`whoami` など
-- AI クレジットを使う操作（画像の生成・Make への指示など）は、MCP の回数には数えない
+  ファイルに書くツールなどは数えない: `add_code_connect_map`・`create_new_file`・`generate_figma_design`・`send_feedback`・`whoami` など
+- AI クレジットを使う操作（画像の生成・Make への指示など）は、MCP の回数には数えない。
+  Weave のツールは、Figma ではなく Weave のクレジットを使う
 - `use_figma` で、エージェントが Figma のファイルに直接書き込める。
   1 回の出力は 20 KB まで。
   βの間は無料で、いずれ使った量に応じた有料の機能になる。
   下書きの外のファイルに書くには Full の席が要る
 - 1 分あたりの上限は、公式の FAQ に書かれていない（12-11 版では 1 分 10〜20 回と書いていた）。
-  開発者向けの Rate limits & access には、2026-12-16 の時点で古い表が残っていた
+  開発者向けの Rate limits & access も、2026-12-23 には上の表と同じ
 - フォーラムと GitHub の [README](https://github.com/figma/mcp-server-guide) には「View は月 6 回」という数字が残っている。
   公式ページは 20 回
 - 席を上げてから新しい上限になるまで、最大 1 時間かかることがある（コミュニティ: [フォーラム](https://forum.figma.com/report-a-problem-6/you-upgraded-from-view-full-seat-and-the-mcp-rate-limit-hasn-t-reset-54372)）

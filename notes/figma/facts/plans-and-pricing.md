@@ -1,14 +1,14 @@
 # 事実: プランと料金（個人・チーム・会社）
 
 > - **結論**: 画面をデザインする人は Full の席が要り、Professional の年払いで月 $16。
->   見るだけなら無料（2026-12-11 の時点）。
+>   見るだけなら無料（2026-12-23 の時点）。
 > - **読むとき**: Figma のプランと席を選ぶときや、無料プランの制限を確かめるとき。
 > - **判断ガイド**: [デザインと上流工程](../../../guides/design.md)
 
 > **事実のまとめ**。
 > Figma のプラン・席（シート）の種類・料金・無料プランの制限・プランごとの違いを、出典つきで並べる。
 > どれを選ぶかの考察はここに書かない。
-> 調べた日: 2026-12-11（ヘルプの記事は 2026-12-23 に全文で確かめ直した。料金ページは開けず、金額は 2026-12-11 のまま）。
+> 調べた日: 2026-12-11（ヘルプの記事と料金ページは 2026-12-23 に確かめ直した）。
 > 料金は変わるので、契約の前に [料金ページ](https://www.figma.com/pricing/) で確かめる
 
 ## まとめ
@@ -27,7 +27,7 @@
   | Organization | $55 | $25 | $5 | 年払いのみ |
   | Enterprise | $90 | $35 | $5 | 年払いのみ |
 
-- **Professional の月払いは高くなる**: Full の席は年払いで月 $16、月払いで月 $20（Figma の社員のフォーラムの回答。Dev・Collab の月払いの値段は公式で確かめられなかった）
+- **Professional の月払いは高くなる**: 月払いでは Full $20・Dev $15・Collab $5（年払いは月あたり $16・$12・$3）
 - **円で払える**: 2023 年 4 月から、新しい有料プランは日本円（JPY）で払える。
   **円の金額は公式ページで確かめられなかった**（二次情報では Professional の Full が年払いで月 ¥2,400・月払いで月 ¥3,000）
 - **席ごとに AI クレジットが付く**（Full は Professional 3,000・Organization 3,500・Enterprise 4,250／月。ほかの席は 500／月）。
@@ -97,24 +97,23 @@
 | プラン | Full | Dev | Collab | View | 払い方 |
 |---|---|---|---|---|---|
 | Starter | 無料 | — | — | — | — |
-| Professional | $16／月 | $12／月 | $3／月 | 無料 | 年払い・月払い |
+| Professional | $16／月 | $12／月 | $3／月 | 無料 | 年払い |
+| Professional | $20／月 | $15／月 | $5／月 | 無料 | 月払い |
 | Organization | $55／月 | $25／月 | $5／月 | 無料 | 年払い |
 | Enterprise | $90／月 | $35／月 | $5／月 | 無料 | 年払い |
 
 - 出典: [Plans & Pricing](https://www.figma.com/pricing/)、[Professional plan](https://www.figma.com/professional/)、[Figma Organization](https://www.figma.com/organization/)
 - 料金ページの $16 は、年払いを月あたりに割った値。
-  月払いの Full の席は $20。
+  表示を Monthly に切り替えると月払いの値段が出る（2026-12-23 に確認）。
   Figma の社員の回答: [Why does the Professional plan price change at checkout?](https://forum.figma.com/report-a-problem-6/why-does-the-professional-plan-price-change-at-checkout-57528)、
   [Full Seat Offers at $16 but I am being charged $20](https://forum.figma.com/report-a-problem-6/full-seat-offers-at-16-but-i-am-being-charged-20-57530)。
   購入画面では年払いを「20% お得」と表示する
-- 二次情報では、Professional の月払いは Dev $15・Collab $5 とされる（[Figma Pricing in 2026（usecarly）](https://www.usecarly.com/blog/figma-pricing/)）。
-  **公式では確かめられなかった**
 
 ### 日本円
 
 - 2023 年 4 月から、新しい Professional・Organization・Enterprise は **GBP・CAD・EUR・JPY・USD** で払える。
   Organization・Enterprise は、営業を通じて通貨を変えられる（[Supported billing currencies](https://help.figma.com/hc/en-us/articles/13496718847255-Supported-billing-currencies)）
-- 円の金額は、**公式のページでは確かめられなかった**（このセッションから figma.com を直接開けず、検索の抜粋にも出なかった）
+- 円の金額は、**公式のページでは確かめられなかった**（日本語の料金ページも、2026-12-23 に開くと米ドルで表示された）
   - 二次情報: Professional の Full が年払いで月 ¥2,400・月払いで月 ¥3,000（[Figma の料金とシートの違い（CG メソッド）](https://cg-method.com/figma/figma-pricing-seats/)、[Figma の料金【2026 年 12 月最新】（kasoudesign）](https://kasoudesign.com/knowledge/figma-pricing-personal/)）
   - 2024〜2025 年の記事には古い金額（ビジネス ¥8,300 など）が残っている。
     記事の日付に注意
