@@ -82,6 +82,12 @@
 6. 広げる: [導入の段階とチームへの配り方](../../notes/ai-agent-permissions/design/rollout.md)（個人と会社の違い）
 7. 根拠を見る: [GitHub の守り](../../notes/ai-agent-permissions/facts/github-protection.md)・[クラウドの区切り](../../notes/ai-agent-permissions/facts/cloud-boundaries.md)・[エミュレーター](../../notes/ai-agent-permissions/facts/local-emulators.md)・[Copilot](../../notes/ai-agent-permissions/facts/copilot.md)・[Claude Code](../../notes/ai-agent-permissions/facts/claude-code.md)・[共通の隔離](../../notes/ai-agent-permissions/facts/isolation.md)・[CLI の権限と記録](../../notes/ai-agent-permissions/facts/cli-credentials.md)
 
+### AI のトークンを節約しつつ、精度も保ちたい
+
+1. 全体をつかむ: [トークンを節約しつつ精度を保つ使い方](../../notes/ai-coding-practices/README.md)
+2. 今のおすすめ: [Claude Code](../../notes/ai-coding-practices/design/best-practices-claude-code.md)・[Copilot](../../notes/ai-coding-practices/design/best-practices-copilot.md)
+3. 変わり方を見る: [月ごとの早見表](../../notes/ai-coding-practices/facts/timeline-overview.md)
+
 ### AI コーディングツールやモデルを選びたい
 
 1. ツール: [AI コーディングツール比較](../../notes/coding-ai/ai-coding-tools-comparison.md)（Copilot / Grok Build（旧 Cursor） / Claude Code / Antigravity）

@@ -19,6 +19,7 @@
 ```text
 notes/
 ├── ai-agent-permissions/  # AI エージェントの権限と隔離（区切った環境・クラウド・Copilot・Claude Code・配り方）
+├── ai-coding-practices/  # トークンを節約しつつ精度を保つ使い方（月ごとの年表・Claude Code・Copilot）
 ├── ai-era-security/    # AI の時代に注目されるセキュリティ対策（エージェント・ID・AI の攻撃と守り）
 ├── ai-use-cases/       # 生成 AI の活用事例
 ├── aws/                # AWS での実装メモ
@@ -65,6 +66,18 @@ notes/
 - [design/cloud-sandbox.md](ai-agent-permissions/design/cloud-sandbox.md): 考察: AI 専用のクラウド環境の作り方（Bicep・自動の削除・SCP）
 - [design/extra-restrictions.md](ai-agent-permissions/design/extra-restrictions.md): 考察: 読み取り専用の ID・フック・組織の設定を足す場面と限界
 - [design/rollout.md](ai-agent-permissions/design/rollout.md): 考察: 導入の段階・配り方・個人と会社の違い
+
+### ai-coding-practices/ — トークンを節約しつつ精度を保つ使い方
+
+GitHub Copilot と Claude Code の使い方の変化を月ごとに並べ、今のおすすめをまとめたもの。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [ai-coding-practices/README.md](ai-coding-practices/README.md)、出典は [references.md](ai-coding-practices/references.md)。
+
+- [design/best-practices-claude-code.md](ai-coding-practices/design/best-practices-claude-code.md): 考察: Claude Code の今のおすすめと、やめてよい助言
+- [design/best-practices-copilot.md](ai-coding-practices/design/best-practices-copilot.md): 考察: Copilot の今のおすすめと、やめてよい助言
+- [facts/timeline-overview.md](ai-coding-practices/facts/timeline-overview.md): 事実: 2 つのツールを並べた、月ごとの早見表
+- [facts/timeline-claude-code.md](ai-coding-practices/facts/timeline-claude-code.md): 事実: Claude Code の月ごとの年表
+- [facts/timeline-copilot.md](ai-coding-practices/facts/timeline-copilot.md): 事実: GitHub Copilot の月ごとの年表
 
 ### ai-era-security/ — AI の時代のセキュリティ対策
 

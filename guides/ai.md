@@ -22,6 +22,9 @@ AI コーディングツール・モデル・Gemini アプリの設定を、状�
 
 | 状況・条件 | 案 | 文書 |
 |---|---|---|
+| Claude Code の費用と精度を両立したい | 既定の Opus と、確かめる手段 | [Claude Code の今のおすすめ](../notes/ai-coding-practices/design/best-practices-claude-code.md) |
+| Copilot の費用と精度を両立したい | Copilot Fusion と、段階ごとの会話 | [Copilot の今のおすすめ](../notes/ai-coding-practices/design/best-practices-copilot.md) |
+| 前に覚えた使い方が古いか知りたい | 月ごとの変化を見る | [月ごとの早見表](../notes/ai-coding-practices/facts/timeline-overview.md) |
 | Copilot の動きが変わった | 新しいハーネスの違いを見る | [Copilot のハーネス](../notes/coding-ai/github-copilot-harness.md) |
 | 更新の PR がたまる | 調査と修正を AI に、承認は人に | [Dependabot の自動化](../notes/ai-use-cases/生成AIユースケース.md) |
 | AI にテストを書かせる | 期待値は人が決めて守る | [テストのガイド](testing.md) |
@@ -41,6 +44,16 @@ AI コーディングツール・モデル・Gemini アプリの設定を、状�
 
 この分野の文書の一覧です。
 どんなときに読むかは、各文書の冒頭にあります。
+
+### ai-coding-practices
+
+- [トークンを節約しつつ精度を保つ使い方](../notes/ai-coding-practices/README.md)
+- [Claude Code の今のおすすめ](../notes/ai-coding-practices/design/best-practices-claude-code.md)
+- [Copilot の今のおすすめ](../notes/ai-coding-practices/design/best-practices-copilot.md)
+- [月ごとの早見表（Claude Code と Copilot）](../notes/ai-coding-practices/facts/timeline-overview.md)
+- [Claude Code の月ごとの年表](../notes/ai-coding-practices/facts/timeline-claude-code.md)
+- [GitHub Copilot の月ごとの年表](../notes/ai-coding-practices/facts/timeline-copilot.md)
+- [参考文献](../notes/ai-coding-practices/references.md)
 
 ### ai-use-cases
 
