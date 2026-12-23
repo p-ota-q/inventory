@@ -1,5 +1,9 @@
 # 出典
 
+> - **結論**: 脳波デバイスの調べ物と討論の出典の一覧。
+> - **読むとき**: このフォルダーの文書の根拠をたどるとき。
+> - **判断ガイド**: [PC・デバイス](../../guides/devices.md)
+
 脳波でキー入力する自作デバイスの文書で使った出典。
 どれも 2026-12-20 に確かめた。
 
@@ -50,6 +54,8 @@ G2 と R1（国内の価格）:
 - [税関: 少額輸入貨物の免税の判断（カスタムスアンサー 1006）](https://www.customs.go.jp/tetsuzuki/c-answer/imtsukan/1006_jr.htm)
 - [税関: 個人輸入の通関手続（カスタムスアンサー 3002）](https://www.customs.go.jp/tetsuzuki/c-answer/kojin/3002_jr.htm)
 - [財務省: 少額輸入に関する作業部会の報告の概要](https://www.mof.go.jp/about_mof/councils/syogakuyunyuwg/report_gaiyou_20251121.pdf)
+- [財務省: 関税定率法等の一部を改正する法律案（2026-02）](https://www.mof.go.jp/about_mof/bills/221diet/kz20260220g.html)
+- [少額輸入貨物の免税制度の見直しの解説（2026-07）](https://chukyo-kaikei.com/column/column-30033/)
 - [総務省: 技適未取得機器を用いた実験等の特例制度の資料](https://www.soumu.go.jp/main_content/000649124.pdf)
 - [内閣府: 規制改革のワーキング・グループの総務省の資料（2026 年 3 月）](https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2501_04startup/260319/startup12_01.pdf)
 - [香川県: 医療機器の販売・貸与の許可と届出](https://www.pref.kagawa.lg.jp/documents/7311/hyoushi20260601.pdf)
