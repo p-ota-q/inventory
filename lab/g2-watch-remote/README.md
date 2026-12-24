@@ -717,7 +717,8 @@ flowchart LR
    tailscale serve --bg http://127.0.0.1:8791
    ```
 
-3. PC 側の API のタスクを入れ直す（ウィジェットの入り口も、同じプログラムで動く）
+3. PC 側の API のタスクを入れ直す（2026-12-25 に済んだ）。
+   ウィジェットの入り口も、同じプログラムで動く
 
    ```powershell
    cd hub
@@ -725,14 +726,72 @@ flowchart LR
    Start-ScheduledTask -TaskName 'G2 Watch Remote PC API'
    ```
 
-4. `npm run pack` で組み立てる。
+4. `npm run pack` で組み立てる（0.1.6 を 2026-12-25 に上げ、beta にした）。
    Tailscale の HTTPS の名前がわかれば、ウィジェットが入る
-5. スマホの Even アプリ（2.5.0 以上）で、ダッシュボードに足す。
-   知らせは、アプリの設定でオンにし、Display → Notification pop-ups もオンにする
+5. スマホの Even アプリ（2.5.0 以上）で、ダッシュボードに足し、知らせをオンにする。
+   やり方は、下の「実機で確かめる（0.1.6）」に書いた
+
+古い版のサーバーが動いているときは、`Start-ScheduledTask` は何もしない（タスクは二重に起動しない設定）。
+`Stop-ScheduledTask` でも、中の node は残る。
+入れ直したら、8790 番で待つ node を止めてから起動する。
+
+```powershell
+Stop-ScheduledTask -TaskName 'G2 Watch Remote PC API'
+Get-NetTCPConnection -State Listen -LocalPort 8790 | Select-Object -Unique OwningProcess
+Stop-Process -Id <上で出た番号>
+Start-ScheduledTask -TaskName 'G2 Watch Remote PC API'
+```
 
 - やめるときは `tailscale serve --https=443 off`
 - ウィジェットを入れずに組み立てるときは、環境変数 `G2_WIDGET=off`
 - ほかの環境変数: `G2_WIDGET_PORT`（待ち受けの番号）・`G2_WIDGET_TOKEN`（合言葉）・`G2_WIDGET_URL`（取りに行く先）
+
+### 実機で確かめる（0.1.6）
+
+0.1.6 は beta に入れた（2026-12-25）。
+ウィジェットのプレビュー（QR）では知らせが届かないので、入れた版で確かめる。
+資料は [Widgets](https://hub.evenrealities.com/docs/build/widgets) と [Notifications](https://hub.evenrealities.com/docs/build/notifications)。
+
+**はじめる前に**
+
+- PC が起きていて、サインインしている（PC 側の API のタスクが動いている）
+- スマホの Tailscale がつながっている
+- スマホの Even アプリが 2.5.0 以上
+
+**入れて、ダッシュボードに足す**
+
+1. Even アプリの Me → Beta tester から、0.1.6 に入れ替える
+2. 入れたアプリのページを初めて開くと、知らせを許すかを 1 回だけ聞かれる。
+   **Enable** を選ぶ
+3. Even アプリで、ダッシュボードにウィジェットを足す。
+   枠は 5 つで、純正のウィジェットと分け合う（足す画面の道筋は、資料に書いていない）
+4. 知らせの切り替えを確かめる。
+   Settings → General → Notifications → Glasses → Glasses notifications → Sources → Plugins → G2 Watch Remote をオンにする
+5. 同じ Glasses のタブで、Display → Notification pop-ups もオンにする
+
+**ダッシュボードで見ること**
+
+- 1 行目に「Claude Code」と時刻、2 行目に数が出るか
+- 8 行が枠に収まるか（小さい形と、広げた形の両方）
+- 1〜2 分おきに、時刻が進むか
+- Even Terminal で作業を始めると「作業中」、承認を待つと「承認待ち」に変わるか
+
+**知らせで見ること**
+
+1. G2 で G2 Watch Remote を閉じ、ダッシュボードに戻る。
+   G2 でアプリを開いている間は、知らせが届かずに待たされる
+2. Watch か PC から、Even Terminal のセッションに指示を送る
+3. 作業が終わってから 1〜2 分の間に、「Claude Code：（プロジェクト）」のポップアップが出るか
+4. 同じ知らせが、2 回出ないか
+5. 中断したときに「止まりました」と出るか
+
+**出ないとき**
+
+- 時刻が進まない: PC が眠っているか、スマホの Tailscale が切れている。
+  読みに行けないと、Even アプリは間隔を 2 倍・4 倍と延ばす（最大 30 分）
+- 知らせだけ出ない: 上の 4 と 5 の切り替えを見る。
+  終わってから 15 分を過ぎた作業は、知らせない
+- 結果を写真に撮るときは、セッションの題と返事の中身が写らないようにする
 
 ## ブリッジの自動起動
 
@@ -834,7 +893,7 @@ even-terminal claude             # 承認したいセッションは、claude �
 | 0.1.3 | 1 画面の量に「最大」（10 行・全角 27 字）を足し、決まりにする | 上げない（0.1.4 にまとめた） |
 | 0.1.4 | 画面を 2 つに分け、長押しで入れ替える。読む画面の見出しの行をなくす | 上げた（12-20）。実機の結果で 0.1.5 に直す |
 | 0.1.5 | 2 分割をやめる。何ページ目かを右下に出す | 2026-12-21 に上げ、beta にした。G2 のメニューから開けた |
-| 0.1.6 | G2 のダッシュボードのウィジェットと、作業が終わった知らせ | まだ上げていない |
+| 0.1.6 | G2 のダッシュボードのウィジェットと、作業が終わった知らせ | 2026-12-25 に上げ、beta にした。実機はまだ |
 
 ```sh
 cd hub
@@ -848,6 +907,7 @@ G2 のメニューに出るのは、beta と公開の版だけ。
 Private build は出ないので、スマホの Even アプリからしか開けない。
 2026-12-21 に 0.1.5 を beta にし、自分の Even のアカウントをテスターに足した。
 同じ日に、実機で G2 のメニューから開けた。
+2026-12-25 に、beta を 0.1.6 に替えた。
 
 1. 版を beta にする（`evenhub promote`）
 2. 自分の Even のアカウントをテスターに足す（`evenhub testers add`）
@@ -857,7 +917,7 @@ Private build は出ないので、スマホの Even アプリからしか開け
 
 ```sh
 cd hub
-npx evenhub promote 0.1.5 --to beta           # beta の枠は 1 つ。新しい版を上げたら、もう一度 promote する
+npx evenhub promote 0.1.6 --to beta           # beta の枠は 1 つ。新しい版を上げたら、もう一度 promote する
 npx evenhub testers add <Even のアカウントのメール>
 npx evenhub testers                           # Invited → Active になったかを見る
 ```
@@ -1143,6 +1203,16 @@ Wear OS 7.1 のエミュレーターで確かめた（スマホはつないで�
 | tailnet の HTTPS | 正しい証明書で読めた。PC 側の API の道は 401 |
 | 実機のダッシュボード | まだ見ていない |
 
+### 2026-12-25（0.1.6 を上げる前）
+
+| 項目 | 結果 |
+|---|---|
+| パッケージの中身 | 5 つのファイルだけ。通信を許す先は `http://localhost:8787` だけ |
+| 名前と合言葉 | `widget/manifest.json` の取りに行く先 3 か所だけ |
+| ほかの秘密 | PC 側の API の合言葉・IP・メール・GitHub の鍵はなかった |
+| タスクの入れ直し | 8790 番と 8791 番で待ち受けた |
+| tailnet の HTTPS | 行と知らせが返った。合言葉なし・違う合言葉は 401 |
+
 ### 2026-12-21（beta）
 
 本人が招待を承認し、スマホの Me → Beta tester から 0.1.5 を入れた。
@@ -1400,9 +1470,9 @@ echo $(( t/1000000 - (a+b)/2 ))
 - 実機で、0.1.2 から Claude Code・ニュース・GitHub を読めるか、承認・指示を送れるかを確かめる（PC 側の API のタスク・0.1.2 の上げ・ブリッジ 0.2.0 は、2026-12-20 に済んだ）
 - 0.1.5 で、読む画面の右下に出る何ページ目かを実機で確かめる
 - beta で、スマホをロックしたまま、しばらく使い続けられるかを確かめる
-- PR のマージのあと、PC 側の API のタスクを入れ直す（ウィジェットの入り口が動き出す）
-- 0.1.6 を上げて beta にし、ダッシュボードと知らせを実機で確かめる（上げる前に本人に聞く）。
+- 0.1.6 のダッシュボードと知らせを実機で確かめる（手順は「実機で確かめる（0.1.6）」）。
   スマホの Even アプリが 2.5.0 以上かも見る
+- `install-pc-server.ps1` で、動いている古いサーバーを止めてから起動するようにする（コードの直しなので PR にする）
 
 ## 参考
 
