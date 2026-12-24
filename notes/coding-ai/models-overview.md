@@ -4,7 +4,7 @@
 > - **読むとき**: GitHub Copilot で選べるモデルの単価を、会社をまたいで比べるとき。
 > - **判断ガイド**: [AI ツール](../../guides/ai.md)
 
-> 最終更新: 2026年12月11日（2026年4月14日の版を、公式ドキュメントで確かめ直した）  
+> 最終更新: 2026年12月24日（Anthropic の表と、12 月に終わったモデルだけ。ほかは 2026-12-11 の版）  
 > 公式ドキュメント: [GitHub Copilot の対応モデル](https://docs.github.com/en/copilot/reference/ai-models/supported-models) ／ [モデルと料金](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
 
 ## 4 月の版から変わったこと
@@ -41,7 +41,7 @@
 
 ## 料金表に載っているモデル
 
-[モデルと料金](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) に載っているもの（2026-12-10 時点）。
+[モデルと料金](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing) に載っているもの（Anthropic は 2026-12-24、ほかは 2026-12-10 時点）。
 単価は 100 万トークンあたりの米ドルで、入力の短い既定の段階のもの。
 区分は GitHub が付けている軽量・汎用・高性能の 3 つ。
 
@@ -49,16 +49,23 @@
 
 | モデル | 区分 | 入力 | 出力 |
 |--------|------|------|------|
-| Claude Haiku 4.5 | 汎用 | $1.00 | $5.00 |
 | Claude Haiku 5.5 | 軽量 | $0.10 | $0.50 |
 | Claude Sonnet 5 | 汎用 | $2.00 | $10.00 |
 | Claude Sonnet 5.5 | 汎用 | $2.00 | $10.00 |
-| Claude Opus 4.8 | 高性能 | $5.00 | $25.00 |
+| Claude Sonnet 5.6 | 汎用 | $2.00 | $10.00 |
 | Claude Opus 5.5 | 高性能 | $4.00 | $20.00 |
+| Claude Opus 5.6 | 高性能 | $4.00 | $20.00 |
+| Claude Fable 5.1 | 高性能 | $10.00 | $50.00 |
 | Claude Fable 5.2 | 高性能 | $8.00 | $40.00 |
 
-Claude Fable 5・5.1 も載っている（$10 と $50）。
-Haiku 5.5 は、入力が 10 万トークンを超えると単価が上がる。
+Haiku 5.5 は、入力が 10 万トークンを超えると $0.50・$2.50 に上がる。
+Haiku 4.5・Sonnet 4.6・Opus 4.8 も表に残っているが、使えるのは年払いの契約だけ。
+
+Opus 5.6 には、次の条件がある（[対応モデル](https://docs.github.com/en/copilot/reference/ai-models/supported-models)）。
+
+- 選べるのは、Pro+・Max・Business・Enterprise
+- Business と Enterprise では、データを保持しない承認を受けた組織を除き、初めはオフ
+- Copilot Fusion の中で使われるのは、Business と Enterprise だけ
 
 ### OpenAI
 
@@ -116,6 +123,12 @@ Gemini 3.8 Flash の単価は、2026-12-31 までのキャンペーン価格。
 - **2026-09-01**: Claude Opus 4.5・4.6、Claude Sonnet 4.5・4.6、Gemini 3.1 Pro、Raptor mini
 - **2026-10-19**: GPT-5 mini、GPT-5.4、GPT-5.4 mini
 
+12 月に終わったモデル（2026-12-24 に確認）。
+上の表に載っているものも、今は選べない。
+
+- **2026-12-14**: Claude Fable 5、Claude Haiku 4.5、Gemini 3.8 Flash、Gemini 4 Argon、Grok 4.6
+- **2026-12-18**: Kimi K3、MAI-Code-1.1-Flash
+
 4 月の表の Goldeneye は、今の一覧には名前がない。
 
 ## 選び方の目安
@@ -124,8 +137,8 @@ Gemini 3.8 Flash の単価は、2026-12-31 までのキャンペーン価格。
 同じ作業でも、考える量（推論）の多いモデルは出力のトークンが増える。
 
 - **コスト重視**: 軽量のモデル（Claude Haiku 5.5・GPT-6 Luna・MAI Code 2 Flash など）
-- **日常の開発**: 汎用のモデル（Claude Sonnet 5.5・GPT-6.1 Terra・Gemini 4 Hydrogen など）
-- **難しいタスク**: 高性能のモデル（Claude Opus 5.5・GPT-6.2 Sol・Gemini 4 Argon など）
+- **日常の開発**: 汎用のモデル（Claude Sonnet 5.6・GPT-6.1 Terra・Gemini 4 Hydrogen など）
+- **難しいタスク**: 高性能のモデル（Claude Opus 5.6・GPT-6.2 Sol・Gemini 4 Carbon など）
 
 モデルの入れ替わりが速いので、使う前に公式の一覧で確かめる。
 

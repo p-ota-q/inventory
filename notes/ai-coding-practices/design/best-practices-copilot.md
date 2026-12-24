@@ -10,7 +10,7 @@ GitHub Copilot（VS Code と CLI）で、トークンを抑えながら精度を
 > 中身は公式の文書がもとで、順番と優先度はこちらで付けた。
 > こちらの推測には（推測）と書いた。
 > 書いた日: 2026-12-23。
-> 出典の確認日も、すべて同じ日
+> 出典は、2026-12-24 にすべて確かめ直した
 
 ## まとめ
 
@@ -26,17 +26,22 @@ GitHub Copilot（VS Code と CLI）で、トークンを抑えながら精度を
 | 段階 | 向く作業 | 動き |
 |---|---|---|
 | Standard | 日常の作業 | いつもモデル 1 つ |
-| High | 複数のファイルにまたがる作業 | 必要なら別のモデルが見直す |
-| Max | いちばん難しい作業 | 最も強いモデルも使う |
+| High | 難しいバグや、複数のファイルの変更 | 必要なら別のモデルが見直す |
+| Max | いちばん深く考えたい作業 | モデルを足すことが最も多く、費用も最も増えうる |
 
 - High と Max は、Pro+・Max・Business・Enterprise のプランで使える
+- High と Max でも、別のモデルを足すのは、作業に見合うと判断したときだけ
+- Opus 5.6 が使われるのは、Business と Enterprise だけ
 - 使ったモデルの分だけ、それぞれ課金される
 - 会話は、できるだけ同じモデルで続くので、キャッシュが残りやすい
 - 有料プランの 30% 引きは、2026-12-31 まで
 
+公式の文書は、Copilot の自動のモデル選択を既定に勧めている。
+Copilot Fusion はその後継として 2026-10-28 に出たので、ここでは Fusion を既定にした。
+
 割り引きが終わる 1 月に、費用を見直すとよい（推測）。
 
-出典: [About GitHub Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)・[VS Code 1.144](https://code.visualstudio.com/updates/v1_144)
+出典: [About GitHub Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)・[対応モデル](https://docs.github.com/en/copilot/reference/ai-models/supported-models)・[VS Code 1.144](https://code.visualstudio.com/updates/v1_144)
 
 ### 自分で選ぶとき
 
@@ -77,13 +82,16 @@ GitHub Copilot（VS Code と CLI）で、トークンを抑えながら精度を
 
 ### 別の系統のモデルに見せる
 
-- 同じモデルに見直させるより、別の会社のモデルのほうが、違う間違いに気づきやすい（推測）
+- 別の系統のモデルは、同じ見落としをしにくい。
+  Rubber Duck は、初めからセッションと違うモデルを選ぶ
+- 効くのは、計画を立てた後と、複雑な変更の途中。
+  小さな直しには要らない
 - CLI では Rubber Duck に頼む。
   2026-09-21 から、どの系統のモデルで作業していても使える
-- Copilot Fusion の High と Max には、この見直しが初めから入っている。
-  重ねて頼むと、費用が増える（推測）
+- Copilot Fusion の High と Max は、必要と判断したターンで見直しを足す。
+  重ねて頼むと、費用が増えることがある（推測）
 
-出典: [About GitHub Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)・[CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)
+出典: [Rubber duck](https://docs.github.com/en/copilot/concepts/agent-capabilities/choosing-and-delegating-agent-work/getting-a-second-opinion)・[About GitHub Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)・[CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)
 
 ## トークンを減らす
 
@@ -103,7 +111,7 @@ GitHub Copilot（VS Code と CLI）で、トークンを抑えながら精度を
 - `/context` で、文脈の内訳を見る
 - MCP は、使う道具だけを有効にする
 - 指示のファイルは短く保つ。
-  構成の概要・コマンド・よくある失敗を書く
+  使うフレームワーク・ビルドとテストとリンターのコマンド・繰り返しやすい失敗を書く
 
 CLI は、文脈の約 80% で圧縮を始める。
 
@@ -116,11 +124,14 @@ CLI は、文脈の約 80% で圧縮を始める。
 
 - 途中でモデルを変える
 - 推論の量・文脈の大きさ・有効な道具を変える
-- しばらく放っておく（モデルによっては数分）
+- しばらく放っておく（OpenAI のモデルは 24 時間、ほかの多くは 1 時間）
+
+CLI のベストプラクティスには「作業の難しさに合わせて、途中でモデルを変えられる」ともある。
+費用を見るなら、段階が変わるときに新しい会話にして、そこで変える（推測）。
 
 CLI では 2026-12-15 から、対応する新しい GPT なら、推論の量を変えてもキャッシュが残る。
 
-出典: [Optimizing your AI usage](https://docs.github.com/en/copilot/tutorials/optimize-ai-usage)・[CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)
+出典: [Optimizing your AI usage](https://docs.github.com/en/copilot/tutorials/optimize-ai-usage)・[Copilot CLI のベストプラクティス](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-best-practices)・[CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)
 
 ### 上限を決めて、振り返る
 

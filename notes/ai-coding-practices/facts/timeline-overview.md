@@ -9,7 +9,7 @@
 
 > **事実**。
 > 何をその月の代表にするかは、こちらで選んだ。
-> 調べた日: 2026-12-23
+> 調べた日: 2026-12-23（2026-12-24 に再確認）
 
 ## まとめ
 
@@ -22,7 +22,7 @@
 
 | 月 | Claude Code | Copilot |
 |---|---|---|
-| 2026-12 | [Opus 5.6 と advisor の廃止予告](timeline-claude-code.md#2026-12) | [道具をコードから呼ぶ](timeline-copilot.md#2026-12) |
+| 2026-12 | [Opus 5.6 と Sonnet 5.6](timeline-claude-code.md#2026-12) | [道具をコードから呼ぶ](timeline-copilot.md#2026-12) |
 | 2026-11 | [Fable 5.2 と REVIEW.md](timeline-claude-code.md#2026-11) | [Local ハーネスが非推奨](timeline-copilot.md#2026-11) |
 | 2026-10 | [Haiku 5.5 とアイドル圧縮](timeline-claude-code.md#2026-10) | [Copilot Fusion](timeline-copilot.md#2026-10) |
 | 2026-09 | [AGENTS.md 対応と 5.5 世代](timeline-claude-code.md#2026-09) | [HydraFusion](timeline-copilot.md#2026-09) |
@@ -50,6 +50,7 @@
 | 2025-04 | [ToDo とセッションの再開](timeline-claude-code.md#2025-04) | [agent mode が安定版](timeline-copilot.md#2025-04) |
 | 2025-03 | [think と自動圧縮](timeline-claude-code.md#2025-03) | [共通の指示が正式版](timeline-copilot.md#2025-03) |
 | 2025-02 | [Claude Code の公開](timeline-claude-code.md#2025-02) | [agent mode の試験](timeline-copilot.md#2025-02) |
+| 2025-01 | [キャッシュの自動の読み取り](timeline-claude-code.md#2025-01) | — |
 
 ## 2024 年
 
