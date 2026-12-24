@@ -10,7 +10,7 @@ GitHub Copilot（VS Code と CLI）で、トークンを抑えながら精度を
 > 中身は公式の文書がもとで、順番と優先度はこちらで付けた。
 > こちらの推測には（推測）と書いた。
 > 書いた日: 2026-12-23。
-> 出典の確認日も、すべて同じ日
+> 出典は、2026-12-24 にすべて確かめ直した
 
 ## まとめ
 
@@ -26,17 +26,19 @@ GitHub Copilot（VS Code と CLI）で、トークンを抑えながら精度を
 | 段階 | 向く作業 | 動き |
 |---|---|---|
 | Standard | 日常の作業 | いつもモデル 1 つ |
-| High | 複数のファイルにまたがる作業 | 必要なら別のモデルが見直す |
+| High | 難しいバグや、複数のファイルの変更 | 必要なら別のモデルが見直す |
 | Max | いちばん難しい作業 | 最も強いモデルも使う |
 
 - High と Max は、Pro+・Max・Business・Enterprise のプランで使える
+- High と Max でも、多くのターンはモデル 1 つで済ませ、効果が見込めるときだけ見直しを足す
+- Opus 5.6 が使われるのは、Business と Enterprise だけ
 - 使ったモデルの分だけ、それぞれ課金される
 - 会話は、できるだけ同じモデルで続くので、キャッシュが残りやすい
 - 有料プランの 30% 引きは、2026-12-31 まで
 
 割り引きが終わる 1 月に、費用を見直すとよい（推測）。
 
-出典: [About GitHub Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)・[VS Code 1.144](https://code.visualstudio.com/updates/v1_144)
+出典: [About GitHub Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)・[対応モデル](https://docs.github.com/en/copilot/reference/ai-models/supported-models)・[VS Code 1.144](https://code.visualstudio.com/updates/v1_144)
 
 ### 自分で選ぶとき
 
@@ -77,11 +79,12 @@ GitHub Copilot（VS Code と CLI）で、トークンを抑えながら精度を
 
 ### 別の系統のモデルに見せる
 
-- 同じモデルに見直させるより、別の会社のモデルのほうが、違う間違いに気づきやすい（推測）
+- 同じモデルに見直させるより、別の会社のモデルのほうが、違う間違いに気づきやすい（推測）。
+  Copilot Fusion の見直しにも、別の系統のモデルが見るやり方がある
 - CLI では Rubber Duck に頼む。
   2026-09-21 から、どの系統のモデルで作業していても使える
-- Copilot Fusion の High と Max には、この見直しが初めから入っている。
-  重ねて頼むと、費用が増える（推測）
+- Copilot Fusion の High と Max は、必要と判断したターンで見直しを足す。
+  重ねて頼むと、費用が増えることがある（推測）
 
 出典: [About GitHub Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)・[CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)
 
