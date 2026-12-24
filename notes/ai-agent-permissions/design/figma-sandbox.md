@@ -135,6 +135,7 @@ Claude Code で、読むツールだけを残す例。
     "deny": [
       "mcp__figma__use_figma",
       "mcp__figma__create_*",
+      "mcp__figma__edit_*",
       "mcp__figma__update_*",
       "mcp__figma__generate_*",
       "mcp__figma__send_*",
@@ -153,6 +154,9 @@ Claude Code で、読むツールだけを残す例。
   プラグインで入れると `mcp__plugin_…` で始まる名前になる
 - `create_*` は、作業の記録を始める `create_session` も止める。
   要るなら、1 つずつ書く
+- `edit_*` は、スキルを直すツールを止める。
+  公式のツールの一覧に載っていないツールなので、つないだサーバーのツールの一覧も見る
+- `weave_*` は、Weave の結果を読むだけのツールも止める
 - 新しいツールは増え続ける。
   拒否の一覧は、更新のたびに見直す
 
