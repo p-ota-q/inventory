@@ -15,7 +15,8 @@ Claude Code で、トークンを抑えながら精度を保つやり方をま�
 ## まとめ
 
 - **まず入れる 3 つ**: 確かめるコマンドを CLAUDE.md に書く・作業ごとに `/clear`・モデルと effort は既定のまま
-- **足りないと感じたら**: 知識が足りないならモデルを、手を抜いたなら effort を上げる
+- **足りないと感じたら**: まず渡した情報と頼み方を見直す。
+  それでも知識が足りないならモデルを、手を抜いたなら effort を上げる
 - **費用が気になったら**: `/usage` で原因を見てから直す
 - **advisor は使い始めない**: 2027-01-05 に止まる
 
@@ -28,9 +29,17 @@ Claude Code で、トークンを抑えながら精度を保つやり方をま�
 - 見ていない間に進めるなら、`/goal` に終わりの条件を書く
 - 必ず通したい検査は、Stop フックにする
 
-やり直しが減るので、トークンの節約にもなる（推測）。
+公式の費用の文書も、無駄なトークンを避ける習慣の 1 つに挙げている。
 
-出典: [Best practices](https://code.claude.com/docs/en/best-practices)
+出典: [Best practices](https://code.claude.com/docs/en/best-practices)・[Manage costs](https://code.claude.com/docs/en/costs)
+
+### 頼み方を具体的にする
+
+- 直すファイル、起きていること、直った状態を書く
+- ログや画面の画像は、説明せずにそのまま渡す
+- 方向がずれたら、`Esc` ですぐ止める
+
+出典: [Best practices](https://code.claude.com/docs/en/best-practices)・[Manage costs](https://code.claude.com/docs/en/costs)
 
 ### 計画は、必要なときだけ
 
@@ -79,7 +88,7 @@ Claude Code で、トークンを抑えながら精度を保つやり方をま�
 - 材料はそろっていて、試した上で間違えるなら、モデルを上げる
 - ファイルを読み飛ばす、テストを動かさないなら、effort を上げる
 
-出典: [Best practices](https://code.claude.com/docs/en/best-practices)・[Model configuration](https://code.claude.com/docs/en/model-config)・[モデルと effort の選び方](https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code)
+出典: [Best practices](https://code.claude.com/docs/en/best-practices)・[Manage costs](https://code.claude.com/docs/en/costs)・[Model configuration](https://code.claude.com/docs/en/model-config)・[モデルと effort の選び方](https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code)
 
 ## トークンを減らす
 
@@ -145,6 +154,7 @@ Claude Code で、トークンを抑えながら精度を保つやり方をま�
 
 | 前の助言 | 今 |
 |---|---|
+| 文脈の残りを細かく管理する | 圧縮は自動に任せる。作業ごとの `/clear` は続ける |
 | `think hard` と書く | effort を変える。1 回だけなら `ultrathink` |
 | 大文字や IMPORTANT で強調する | ふつうに書く。例外なしの決まりはフックに |
 | 文脈を守るためにサブエージェントを使う | 並列・隔離・レビューのために使う |

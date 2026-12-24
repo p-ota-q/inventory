@@ -51,6 +51,7 @@
 - [Copilot CLI のベストプラクティス](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-best-practices)
 - [About GitHub Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)
 - [対応モデル](https://docs.github.com/en/copilot/reference/ai-models/supported-models)・[モデルと料金](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)
+- [Rubber duck](https://docs.github.com/en/copilot/concepts/agent-capabilities/choosing-and-delegating-agent-work/getting-a-second-opinion)
 - [Managing context](https://docs.github.com/en/copilot/concepts/prompting-and-context/context-management)
 - [What changed with Copilot billing](https://docs.github.com/en/copilot/reference/copilot-billing/request-based-billing-legacy/what-changed-with-billing)
 - [GitHub の changelog（Copilot）](https://github.blog/changelog/label/copilot/)

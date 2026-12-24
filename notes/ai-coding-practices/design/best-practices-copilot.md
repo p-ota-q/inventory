@@ -79,14 +79,16 @@ GitHub Copilot（VS Code と CLI）で、トークンを抑えながら精度を
 
 ### 別の系統のモデルに見せる
 
-- 同じモデルに見直させるより、別の会社のモデルのほうが、違う間違いに気づきやすい（推測）。
-  Copilot Fusion の見直しにも、別の系統のモデルが見るやり方がある
+- 別の系統のモデルは、同じ見落としをしにくい。
+  Rubber Duck は、初めからセッションと違うモデルを選ぶ
+- 効くのは、計画を立てた後と、複雑な変更の途中。
+  小さな直しには要らない
 - CLI では Rubber Duck に頼む。
   2026-09-21 から、どの系統のモデルで作業していても使える
 - Copilot Fusion の High と Max は、必要と判断したターンで見直しを足す。
   重ねて頼むと、費用が増えることがある（推測）
 
-出典: [About GitHub Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)・[CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)
+出典: [Rubber duck](https://docs.github.com/en/copilot/concepts/agent-capabilities/choosing-and-delegating-agent-work/getting-a-second-opinion)・[About GitHub Copilot Fusion](https://docs.github.com/en/copilot/concepts/models/copilot-fusion)・[CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)
 
 ## トークンを減らす
 
@@ -121,9 +123,12 @@ CLI は、文脈の約 80% で圧縮を始める。
 - 推論の量・文脈の大きさ・有効な道具を変える
 - しばらく放っておく（モデルによっては数分）
 
+CLI のベストプラクティスには「作業の難しさに合わせて、途中でモデルを変えられる」ともある。
+費用を見るなら、段階が変わるときに新しい会話にして、そこで変える（推測）。
+
 CLI では 2026-12-15 から、対応する新しい GPT なら、推論の量を変えてもキャッシュが残る。
 
-出典: [Optimizing your AI usage](https://docs.github.com/en/copilot/tutorials/optimize-ai-usage)・[CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)
+出典: [Optimizing your AI usage](https://docs.github.com/en/copilot/tutorials/optimize-ai-usage)・[Copilot CLI のベストプラクティス](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-best-practices)・[CLI の changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)
 
 ### 上限を決めて、振り返る
 
