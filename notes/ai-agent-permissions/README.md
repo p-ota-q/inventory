@@ -6,8 +6,9 @@
 > - **判断ガイド**: [セキュリティ対策](../../guides/security.md)
 
 GitHub Copilot・Claude Code と、`az` や `git` などの CLI を、AI に安全な範囲で使わせる方法を公式の資料で調べた。
+Figma を AI に触らせるときの区切り方も、同じ観点でまとめた。
 
-- 調べた日: 2026-12-23
+- 調べた日: 2026-12-23（Figma は 2026-12-24）
 - 事実（`facts/`）と考察（`design/`）を分けている
 - 版・既定値・プレビューの状態は変わりやすいので、入れる前に公式の情報を見直す
 
@@ -30,9 +31,10 @@ GitHub Copilot・Claude Code と、`az` や `git` などの CLI を、AI に安�
 2. 本番を守る: [GitHub と CI/CD で本番を守る](design/github-guardrails.md)
 3. クラウドまで任せる: [AI 専用のクラウド環境](design/cloud-sandbox.md)
 4. 制限を強める: [制限を足す選択肢](design/extra-restrictions.md)
-5. 広げる: [導入の段階とチームへの配り方](design/rollout.md)
-6. 比べる: [仕組みの比較](design/comparison.md)
-7. 根拠を見る
+5. Figma を任せる: [Figma で AI に任せる範囲](design/figma-sandbox.md)
+6. 広げる: [導入の段階とチームへの配り方](design/rollout.md)
+7. 比べる: [仕組みの比較](design/comparison.md)
+8. 根拠を見る
    - [クラウドで範囲を区切る仕組み](facts/cloud-boundaries.md)
    - [GitHub で本番を守る仕組み](facts/github-protection.md)
    - [ローカルのエミュレーター](facts/local-emulators.md)
@@ -40,7 +42,8 @@ GitHub Copilot・Claude Code と、`az` や `git` などの CLI を、AI に安�
    - [Claude Code を制限する仕組み](facts/claude-code.md)
    - [ツールをまたぐ隔離の仕組み](facts/isolation.md)
    - [CLI に渡す権限と記録](facts/cli-credentials.md)
-8. 出典: [参考文献](references.md)
+   - [Figma を制限する仕組み](facts/figma.md)
+9. 出典: [参考文献](references.md)
 
 関連: [AI エージェントと LLM アプリの守り](../ai-era-security/facts/agent-and-llm-app-defense.md)・[エージェントへの指示とガードレール](../testing/design/agent-instructions.md)
 
@@ -53,5 +56,6 @@ GitHub Copilot・Claude Code と、`az` や `git` などの CLI を、AI に安�
 - Docker Sandboxes の公式の文書（開けなかった）
 - Bicep・自動の削除・SCP の例を、実際の Azure と AWS に適用したときの動き
 - AI エージェントを、コンテナの例の中で動かしたときの動き
+- Figma の権限・ブランチ・管理者の設定を、実際の組織で試したときの動き
 - 設定例のフックを、Claude Code と Copilot の中から呼んだときの動き。
   スクリプト単体では試した

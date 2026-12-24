@@ -79,8 +79,9 @@
 3. 本番を守る: [GitHub と CI/CD で本番を守る](../../notes/ai-agent-permissions/design/github-guardrails.md)（ruleset・必須の検査・environment）
 4. クラウドまで任せる: [AI 専用のクラウド環境](../../notes/ai-agent-permissions/design/cloud-sandbox.md)（Azure Policy・予算・自動の削除）
 5. 制限を足す: [制限を足す選択肢](../../notes/ai-agent-permissions/design/extra-restrictions.md)（読み取り専用の ID・フック・組織の設定）
-6. 広げる: [導入の段階とチームへの配り方](../../notes/ai-agent-permissions/design/rollout.md)（個人と会社の違い）
-7. 根拠を見る: [GitHub の守り](../../notes/ai-agent-permissions/facts/github-protection.md)・[クラウドの区切り](../../notes/ai-agent-permissions/facts/cloud-boundaries.md)・[エミュレーター](../../notes/ai-agent-permissions/facts/local-emulators.md)・[Copilot](../../notes/ai-agent-permissions/facts/copilot.md)・[Claude Code](../../notes/ai-agent-permissions/facts/claude-code.md)・[共通の隔離](../../notes/ai-agent-permissions/facts/isolation.md)・[CLI の権限と記録](../../notes/ai-agent-permissions/facts/cli-credentials.md)
+6. Figma を任せる: [Figma で AI に任せる範囲](../../notes/ai-agent-permissions/design/figma-sandbox.md)（下書き・専用フォルダー・ブランチ）
+7. 広げる: [導入の段階とチームへの配り方](../../notes/ai-agent-permissions/design/rollout.md)（個人と会社の違い）
+8. 根拠を見る: [GitHub の守り](../../notes/ai-agent-permissions/facts/github-protection.md)・[クラウドの区切り](../../notes/ai-agent-permissions/facts/cloud-boundaries.md)・[エミュレーター](../../notes/ai-agent-permissions/facts/local-emulators.md)・[Copilot](../../notes/ai-agent-permissions/facts/copilot.md)・[Claude Code](../../notes/ai-agent-permissions/facts/claude-code.md)・[共通の隔離](../../notes/ai-agent-permissions/facts/isolation.md)・[CLI の権限と記録](../../notes/ai-agent-permissions/facts/cli-credentials.md)・[Figma](../../notes/ai-agent-permissions/facts/figma.md)
 
 ### AI のトークンを節約しつつ、精度も保ちたい
 

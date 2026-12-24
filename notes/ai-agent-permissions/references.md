@@ -9,7 +9,7 @@
 
 ## 調べ方
 
-- どのリンクも、確認日は 2026-12-23
+- どのリンクも、確認日は 2026-12-23（Figma は 2026-12-24）
 - 公式ドキュメントの本文を読んで確かめた。
   例外は、次の「確かめられなかったもの」に書いた
 - 手元の Linux で動かしたもの
@@ -18,7 +18,8 @@
   - Docker のコンテナ: 許可の一覧のプロキシ・権限を外した実行・DB と Azurite への書き込み
   - Bicep の例: 0.50.24 でのビルド
   - 自動の削除のスクリプト: `az` の代わりの仮のコマンド
-- 実際の Azure・AWS・GitHub の組織には、つないで試していない
+  - Figma の `fileKey` を絞るフック: 許可・拒否・壊れた入力
+- 実際の Azure・AWS・GitHub・Figma の組織には、つないで試していない
 
 ## 確かめられなかったもの
 
@@ -67,6 +68,16 @@
 - [Azure の Activity log](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log)
 - [AWS の AssumeRole の権限](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_assumerole.html)
 - [Google Cloud のサービスアカウントの借用](https://docs.cloud.google.com/docs/authentication/use-service-account-impersonation)
+
+## Figma
+
+- [Get started with the Figma MCP server](https://help.figma.com/hc/en-us/articles/32132100833559-Get-started-with-the-Figma-MCP-server)・[Tools and prompts](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/)
+- [Manage OAuth apps and MCP clients](https://help.figma.com/hc/en-us/articles/44716871463319-Manage-OAuth-apps-and-MCP-clients-for-your-organization)
+- [File and folder permissions](https://help.figma.com/hc/en-us/articles/35361119554711-File-and-folder-permissions)・[Guide to branching](https://help.figma.com/hc/en-us/articles/360063144053-Guide-to-branching)
+- [REST API の Scopes](https://developers.figma.com/docs/rest-api/scopes/)・[Plan access tokens](https://developers.figma.com/docs/rest-api/plan-access-tokens/)
+- [How plugins run](https://developers.figma.com/docs/plugins/how-plugins-run/)・[Plugin manifest](https://developers.figma.com/docs/plugins/manifest/)
+- [agent と Make の通信の設定](https://help.figma.com/hc/en-us/articles/39717296726679-Manage-internet-access-for-the-Figma-agent-and-Figma-Make)
+- [Release notes](https://www.figma.com/release-notes/)
 
 ## 共通の仕組み
 

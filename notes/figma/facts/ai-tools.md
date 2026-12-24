@@ -220,6 +220,7 @@ AI エージェント（Claude Code・Cursor・VS Code など）から Figma を
 
 ### 関連
 
+- **権限と区切り方**: AI に書き込みを任せるときの範囲は、[Figma で AI に任せる範囲](../../ai-agent-permissions/design/figma-sandbox.md)にまとめた
 - **Figma skills for MCP**: MCP を使うエージェント向けのスキル（[Figma skills for MCP](https://help.figma.com/hc/en-us/articles/39166810751895-Figma-skills-for-MCP)）
 - **Code Connect と MCP**: コードのコンポーネントと対応づけると、MCP が出すコードで実際のコンポーネントを使う（[Code Connect and MCP](https://help.figma.com/hc/en-us/articles/42495296821911-Code-Connect-and-MCP)）
 - **Specs**: MCP でコーディングエージェントが仕様とつながったデザインを読める（[製品](products.md#figma-specs)）
