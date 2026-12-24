@@ -42,6 +42,7 @@
 | クラウドは触らせたくない | ローカルのエミュレーター | [エミュレーター](../notes/ai-agent-permissions/facts/local-emulators.md) |
 | AI の制限を強めたい | 読み取り専用・規則・フックを足す | [制限を足す選択肢](../notes/ai-agent-permissions/design/extra-restrictions.md) |
 | `az` や `gh` を使わせる | 専用の ID と狭いロール | [CLI に渡す権限](../notes/ai-agent-permissions/facts/cli-credentials.md) |
+| Figma を AI に触らせる | 下書き・専用フォルダー・ブランチ | [Figma で任せる範囲](../notes/ai-agent-permissions/design/figma-sandbox.md) |
 | チームや会社に広げる | 共有と強制を分けて段階で | [導入の段階](../notes/ai-agent-permissions/design/rollout.md) |
 | LLM アプリや MCP を守る | プロンプトインジェクションに備える | [エージェントの守り](../notes/ai-era-security/facts/agent-and-llm-app-defense.md) |
 | AI による攻撃を知りたい | 実例と出典を見る | [AI を使った攻撃](../notes/ai-era-security/facts/ai-powered-attacks.md) |
@@ -67,6 +68,7 @@
 - [AI エージェントの権限と隔離](../notes/ai-agent-permissions/README.md)
 - [AI 専用のクラウド環境](../notes/ai-agent-permissions/design/cloud-sandbox.md)
 - [仕組みの比較](../notes/ai-agent-permissions/design/comparison.md)
+- [Figma で AI に任せる範囲](../notes/ai-agent-permissions/design/figma-sandbox.md)
 - [GitHub と CI/CD で本番を守る](../notes/ai-agent-permissions/design/github-guardrails.md)
 - [制限を足す選択肢](../notes/ai-agent-permissions/design/extra-restrictions.md)
 - [おすすめの構成と設定例](../notes/ai-agent-permissions/design/recommended-setup.md)
@@ -74,6 +76,7 @@
 - [Claude Code を制限する仕組み](../notes/ai-agent-permissions/facts/claude-code.md)
 - [クラウドで範囲を区切る仕組み](../notes/ai-agent-permissions/facts/cloud-boundaries.md)
 - [CLI に渡す権限と記録](../notes/ai-agent-permissions/facts/cli-credentials.md)
+- [Figma を制限する仕組み](../notes/ai-agent-permissions/facts/figma.md)
 - [GitHub Copilot を制限する仕組み](../notes/ai-agent-permissions/facts/copilot.md)
 - [GitHub で本番を守る仕組み](../notes/ai-agent-permissions/facts/github-protection.md)
 - [ローカルのエミュレーター](../notes/ai-agent-permissions/facts/local-emulators.md)
