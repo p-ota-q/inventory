@@ -37,6 +37,7 @@ Claude Code で、トークンを抑えながら精度を保つやり方をま�
 
 - 直すファイル、起きていること、直った状態を書く
 - ログや画面の画像は、説明せずにそのまま渡す
+- 小さく済ませず作り込んでほしいときは、`be ambitious` と書き、何まで含めるかを添える
 - 方向がずれたら、`Esc` ですぐ止める
 
 出典: [Best practices](https://code.claude.com/docs/en/best-practices)・[Manage costs](https://code.claude.com/docs/en/costs)
@@ -98,6 +99,8 @@ Claude Code で、トークンを抑えながら精度を保つやり方をま�
 - 続けるなら、`/compact 残したいこと` を、作業の区切りで使う。
   圧縮も会話の全部を読むので、キャッシュが残っているうちに行う
 - 同じ直しを 2 回失敗したら、`/clear` して、分かったことを入れて頼み直す
+- 進めた方向をまるごと捨てるなら、`/compact` ではなく `/rewind` で前のターンに戻す。
+  キャッシュ済みの部分に戻るので、安く済む
 
 1M のモデルの自動圧縮は、既定で 40 万トークンの設定になっている。
 実際には、36.7 万トークンほどで動く。
@@ -117,7 +120,8 @@ Claude Code で、トークンを抑えながら精度を保つやり方をま�
 | CLAUDE.md を直す | 残る（反映は `/clear` か `/compact` の後） |
 
 - effort を変えても残るのは、Opus 5.5・Sonnet 5.5・Haiku 5.5・Fable 5.1 以降。
-  Bedrock・Google Cloud の Agent Platform などでは、v2.1.347 以降が要る
+  Bedrock・Google Cloud の Agent Platform などでは、v2.1.347 以降が要る。
+  `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` を付けた場合や、HIPAA の構成の組織では切れる
 - MCP サーバーで切れるのは、道具の定義を最初に全部読むとき。
   tool search を切った場合や、対応しないモデルが当たる。
   MCP サーバーを含むプラグインも、同じ扱いになる
@@ -144,7 +148,7 @@ Claude Code で、トークンを抑えながら精度を保つやり方をま�
 - 答えをよくするためだけに、同じ作業を渡さない
 - 単純な役には `model: haiku` を付け、短い要約だけを返させる
 - Explore は、2026-07 から本会話のモデルを使う。
-  上限は Opus で、Fable の会話でも Opus で動く（クラウド経由では Fable のまま）。
+  本会話が Fable のときは、サブスクリプション・Console などでは Opus で動く（Bedrock などクラウド経由では Fable のまま）。
   安くしたいなら、`Explore` という名前で Haiku のサブエージェントを作る
 - agent teams は、計画モードで動かすと、普通の会話の約 7 倍のトークンを使う
 
@@ -162,6 +166,8 @@ Claude Code で、トークンを抑えながら精度を保つやり方をま�
 | 「最後まで続けて」と書く | 確かめる手段か `/goal` を渡す |
 | Claude Code の advisor に相談させる | 強いモデルを 1 つ選ぶ |
 | `opusplan` で分ける | 切り替えでキャッシュが切れる。まず既定の Opus で |
+
+advisor の行は、公式の「やめてよい助言」の表ではなく、advisor の文書の勧め（強いモデルを 1 つ選ぶ）から入れた。
 
 最後の `opusplan` は、廃止されたわけではない。
 公式の「やめてよい助言」にも載っておらず、まず既定の Opus で足りるかを見るのは、こちらの考え（推測）。
