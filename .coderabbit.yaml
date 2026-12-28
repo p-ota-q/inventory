@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://storage.googleapis.com/coderabbit_public_assets/schema.v2.json
+# CodeRabbit（PR を作った AI とは別の AI のレビュー）の設定。
+# ここでの承認が、自動マージの条件になる（.github/workflows/auto-merge.yml）。
+language: ja-JP
+reviews:
+  profile: chill
+  auto_approvals:
+    enabled: true
+    # 重大（major）より上の指摘が残っている間は、承認しない。それより軽い指摘は、参考として出るだけ
+    min_blocking_severity: major
+    # レビューを飛ばしたときに承認しない
+    approve_on_skipped_review: false
+    # PR の作者が、コメントの命令で承認させられないようにする
+    allow_author_approval: false
+  fail_commit_status: true
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    # push の回数で止めない（止まると承認が付かず、マージされない）
+    auto_pause_after_reviewed_commits: 0
+  path_filters:
+    - '!**/package-lock.json'
+  path_instructions:
+    - path: '**'
+      instructions: |
+        このリポジトリは公開されている。鍵・トークン、勤め先・取引先・同僚が分かる名前、個人の連絡先が新しく入っていたら、重大な指摘にする。
+        ただし .claude/skills/autonomous-work/SKILL.md の「持ち主が確かめて、そのままでよいとした書き方」にあるものは指摘しない。
+        動かない・データを失う・安全を損なう問題を優先し、好みの違いは指摘しない。

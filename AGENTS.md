@@ -38,6 +38,15 @@
 勤め先・取引先・同僚が分かることを書かない決まりと、持ち主が確かめてそのままでよいとした書き方の一覧は、[.claude/skills/autonomous-work/SKILL.md](.claude/skills/autonomous-work/SKILL.md#5-公開してよいかの点検) にある。
 PR のレビューでも、この一覧にある書き方は指摘しない。
 
+CI（`public-check`）が、どの PR でも、鍵・トークン・勤め先や取引先の名前などを調べて、見つかれば失敗にする。
+
+## PR のマージ
+
+持ち主の確認は待たない。
+CI が全部通り、別の AI（CodeRabbit）が承認した PR は、`auto-merge.yml` が自動でマージする。
+まだマージしてほしくない PR は、下書きにするか、ラベル `hold` を付ける。
+詳しくは [.claude/skills/autonomous-work/SKILL.md](.claude/skills/autonomous-work/SKILL.md#4-レビューとマージ) にある。
+
 ## Markdown の書き方
 
 - `notes/` の文書は [notes/writing-guide.md](notes/writing-guide.md) に従う（1 行に 1 文・リストの入れ子は 2 段まで・表は 3 列まで など）。`guides/`・`lab/`・`learning/`・`apps/` の文書も、これに合わせる（`articles/` は投稿先の書き方に従う）

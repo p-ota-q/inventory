@@ -75,7 +75,8 @@ jobs:
   publish-dev-build:
     name: 開発ビルドを配布
     needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # workflow_dispatch は、auto-merge.yml がマージのあとに起こすとき（GITHUB_TOKEN のマージでは push が動かない）
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
