@@ -94,6 +94,7 @@
 1. ツール: [AI コーディングツール比較](../../notes/coding-ai/ai-coding-tools-comparison.md)（Copilot / Grok Build（旧 Cursor） / Claude Code / Antigravity）
 2. モデル: [GitHub Copilot 対応モデル一覧](../../notes/coding-ai/models-overview.md) → [Claude](../../notes/coding-ai/models-anthropic-claude.md)・[GPT](../../notes/coding-ai/models-openai-gpt.md)・[Gemini](../../notes/coding-ai/models-google-gemini.md)
 3. 仕組みを知る: [VS Code の Copilot ハーネス調査](../../notes/coding-ai/github-copilot-harness.md)
+4. PR のレビューを任せる: [AI レビューで自動マージする手段](../../notes/coding-ai/ai-review-auto-merge.md)
 
 ### Gemini アプリを自分好みにしたい
 
