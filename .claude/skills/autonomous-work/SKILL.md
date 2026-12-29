@@ -43,10 +43,11 @@ issue やコメントに書く形は [templates.md](templates.md) にある。
 
 ## 3. PR
 
-- いつも下書き（draft）で作る。
+- いつもドラフトで作る。
   Ready for review にするのは、[自分のレビュー](#4-レビューとマージ)が済んでから
 - 題は [Conventional Commits](https://www.conventionalcommits.org/) の形（`type(scope): 説明`）。
   scope はフォルダの名前
+- IT の用語は無理に訳さず、標準の言葉のまま書く（[文と段落](../../../notes/writing-guide.md#1-文と段落)）
 - 本文の頭に「Before:」と「After:」の段落を置き、読む人に見える違いを書く。
   そのあとに、確かめたことと、まだ確かめていないことを書く
 - 本文に `Refs #<issue の番号>` を書く（`Closes` にしない。閉じるのは計画を全部終えたとき）
@@ -54,7 +55,7 @@ issue やコメントに書く形は [templates.md](templates.md) にある。
 
 ## 4. レビューとマージ
 
-- 下書きの間に、差分を自分で読み直してレビューする。
+- ドラフトの間に、差分を自分で読み直してレビューする。
   直すのがよい所は、聞かずに直して push する
 - 自分で見て問題がなくなり、CI も通ったら、Ready for review にする
 - Ready for review にすると、別の AI（Gemini）のレビューが付く（[ai-review.yml](../../../.github/workflows/ai-review.yml)）。

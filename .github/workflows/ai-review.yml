@@ -33,7 +33,7 @@ concurrency:
 jobs:
   review:
     name: AI レビュー
-    # 下書き・fork・Dependabot の PR は見ない（自動でマージしないため。fork と Dependabot にはシークレットも渡らない）
+    # ドラフト・fork・Dependabot の PR は見ない（自動でマージしないため。fork と Dependabot にはシークレットも渡らない）
     if: >-
       !github.event.pull_request.draft
       && github.event.pull_request.head.repo.full_name == github.repository
