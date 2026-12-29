@@ -58,6 +58,8 @@ class CheckLineTest(unittest.TestCase):
         self.assertEqual(kinds('noreply' + '@' + 'anthropic.com'), [])
         self.assertEqual(kinds('1+x' + '@' + 'users.noreply.github.com'), [])
         self.assertEqual(kinds('git' + '@' + 'github.com:o/r.git'), [])
+        self.assertEqual(kinds('Signed-off-by: dependabot[bot] <support' + '@' + 'github.com>'), [])
+        self.assertEqual(kinds('taro' + '@' + 'github.com'), ['メールアドレス'])
         self.assertEqual(kinds('npm i vitest' + '@' + '5.1.2'), [])
 
     def test_tailnet(self) -> None:

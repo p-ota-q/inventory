@@ -8,7 +8,9 @@ name: auto-merge
 #   - 守りの仕組み（下の protectedPaths）を変えていない。変える PR は、手でマージする
 #   - シークレット PRIVATE_WORDS がある（勤め先や取引先の名前の確認が動いている）
 # レビューが失敗した PR（上限・混雑など）は、6 時間おきに、合わせて 5 回までやり直す。
-# PR のイベントではなく時刻で動かすのは、いつも main にあるコードで判定するため（PR の中で条件をゆるめられない）。
+# ai-review.yml が承認したときに起こされ、残りの CI が終わるのを待ってマージする。
+# 時刻での実行は予備（GitHub の都合で、何時間も遅れることがある）。
+# PR のイベントで直接は動かさない。いつも main にあるコードで判定するため（PR の中で条件をゆるめられない）。
 # 急ぐときは、Actions の画面か `gh workflow run auto-merge.yml` で動かす。待っている理由は、実行の Summary に出る。
 
 on:
@@ -32,7 +34,7 @@ jobs:
     name: 条件がそろった PR をマージ
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60 # 残りの CI を 40 分まで待つ
     permissions:
       contents: write # マージ
       pull-requests: write # マージ

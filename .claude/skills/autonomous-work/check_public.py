@@ -44,6 +44,8 @@ ALLOWED_NETWORKS = [
 ALLOWED_PATH_NAMES = {'user', 'username', 'you', 'example', 'runner', 'me', 'name'}
 
 # 書いてよいメールのドメイン（説明用）
+# Dependabot がコミットの署名に使う、公開の窓口
+ALLOWED_EMAILS = {'support@github.com'}  # public-ok
 ALLOWED_EMAIL_DOMAINS = ('example.com', 'example.org', 'example.net', 'example.jp')
 
 IPV4 = re.compile(r'(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w]|\.\d)')
@@ -122,7 +124,7 @@ def check_line(line: str, denylist: list[str]) -> list[tuple[str, str]]:
         local, domain = m.group(1), m.group(2).lower()
         if local.lower() in ('git', 'noreply') or 'noreply' in domain:
             continue
-        if domain.endswith(ALLOWED_EMAIL_DOMAINS):
+        if f'{local}@{domain}'.lower() in ALLOWED_EMAILS or domain.endswith(ALLOWED_EMAIL_DOMAINS):
             continue
         # パッケージの版の指定（name@1.2.3）はメールではない
         if re.fullmatch(r'[\d.]+', domain):
