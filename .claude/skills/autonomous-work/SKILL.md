@@ -43,8 +43,11 @@ issue やコメントに書く形は [templates.md](templates.md) にある。
 
 ## 3. PR
 
+- いつもドラフトで作る。
+  Ready for review にするのは、[自分のレビュー](#4-レビューとマージ)が済んでから
 - 題は [Conventional Commits](https://www.conventionalcommits.org/) の形（`type(scope): 説明`）。
   scope はフォルダの名前
+- IT の用語は無理に訳さず、標準の言葉のまま書く（[文と段落](../../../notes/writing-guide.md#1-文と段落)）
 - 本文の頭に「Before:」と「After:」の段落を置き、読む人に見える違いを書く。
   そのあとに、確かめたことと、まだ確かめていないことを書く
 - 本文に `Refs #<issue の番号>` を書く（`Closes` にしない。閉じるのは計画を全部終えたとき）
@@ -52,13 +55,14 @@ issue やコメントに書く形は [templates.md](templates.md) にある。
 
 ## 4. レビューとマージ
 
-- PR を出したら、差分を自分で読み直してレビューする。
+- ドラフトの間に、差分を自分で読み直してレビューする。
   直すのがよい所は、聞かずに直して push する
-- 別の AI（Gemini）のレビューが付く（[ai-review.yml](../../../.github/workflows/ai-review.yml)）。
+- 自分で見て問題がなくなり、CI も通ったら、Ready for review にする
+- Ready for review にすると、別の AI（Gemini）のレビューが付く（[ai-review.yml](../../../.github/workflows/ai-review.yml)）。
   直すのがよい指摘は直して push する。
   直さないなら、理由を PR の本文に書いて、`ai-review` の実行を Re-run する（本文も読む）
 - レビューが上限や混雑で失敗したときは、時間をおいて自動でやり直す
-- マージは [auto-merge.yml](../../../.github/workflows/auto-merge.yml) がする（約 15 分ごと）。
+- マージは [auto-merge.yml](../../../.github/workflows/auto-merge.yml) がする（承認が付くと動き、残りの CI を待つ）。
   CI が全部通り、AI レビューがいまのコミットを承認した PR を、持ち主の確認を待たずに squash でマージする
 - 待っている理由は、auto-merge の実行の Summary に出る
 - 自動のマージがまだ動いていない間（シークレット `GEMINI_API_KEY` か `PRIVATE_WORDS` が無い）は、

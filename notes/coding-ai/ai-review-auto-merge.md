@@ -373,11 +373,11 @@ cubic は、公開リポジトリだけなら試す価値がある。
 - 月 約 180 回・Flex で約 $6。
   クレジットに収まる見込み
 - 上限額を $10 に設定すれば、超えるのは反映の遅れの分だけで済む
-- Flex が混んで使えないときは、標準の 3.5 Flash-Lite に自動で切り替わる
+- Flex が混んで使えないときは、標準の 3.8 Flash に自動で切り替わる
 
 ### toggle-academy: 無料枠のキー
 
-モデルは `gemini-3.8-flash`、控えは `gemini-3.5-flash-lite` を既定にする。
+モデルは `gemini-3.8-flash`、控えは `gemini-4-hydrogen` を既定にする。
 
 - 追加は $0 で、量が増えても料金は増えない
 - 中身は公開されているので、学習に使われても失うものが少ない
@@ -444,6 +444,9 @@ cubic は、公開リポジトリだけなら試す価値がある。
 - どちらも差分の大きい PR なので、ふだんの PR ではもっと少ないと見込む（推測）。
   20 件ほどたまったら計算し直し、超えそうならモデルを 3.5 Flash-Lite に替える
 - 混雑の 503 は両方で起き、間を空けたやり直しで通った
+- そのあとの #139 では、Hydrogen の Flex が 4 回続けて 503 になり、控えに切り替わった。
+  控えが 3.5 Flash-Lite のときは、出力 88 トークンだけで承認し、読み込みが浅かった。
+  そこで、控えを考えて答えるモデルに替えた
 - 1 回目に、正しい API の書き方を「400 エラーになる」とした誤った指摘が 1 件あった。
   外部の仕様を記憶だけで誤りとしないよう頼み方を直すと、同じ疑問は「参考」にとどまった
 
@@ -455,7 +458,7 @@ cubic は、公開リポジトリだけなら試す価値がある。
 | 変数 | inventory | toggle-academy |
 |---|---|---|
 | `AI_REVIEW_MODEL` | `gemini-4-hydrogen` | `gemini-3.8-flash` |
-| `AI_REVIEW_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | `gemini-3.5-flash-lite` |
+| `AI_REVIEW_FALLBACK_MODEL` | `gemini-3.8-flash` | `gemini-4-hydrogen` |
 | `AI_REVIEW_SERVICE_TIER` | `flex` | `standard` |
 | `AI_REVIEW_DAILY_LIMIT` | 60 | 200 |
 | `AI_REVIEW_MAX_CHARS` | 200000 | 200000 |
@@ -485,7 +488,8 @@ cubic は、公開リポジトリだけなら試す価値がある。
 
 ## 導入の順番
 
-持ち主の操作が要る。
+2026-12-29 に、2 つのリポジトリで済ませた。
+別のリポジトリに入れるときも、この順に進める（1〜4 は持ち主の操作）。
 
 1. AI Studio で API クレジットを受け取り、inventory 専用のプロジェクトとキーを作る。
    前払いの入金（$5 ほど）をして、月の上限額を $10 にする
@@ -494,9 +498,9 @@ cubic は、公開リポジトリだけなら試す価値がある。
 3. それぞれのリポジトリに、シークレット `GEMINI_API_KEY` を登録する。
    inventory には `PRIVATE_WORDS` も要る
 4. 両方のリポジトリで、Settings の Actions にある「Allow GitHub Actions to create and approve pull requests」を有効にする（[GitHub Docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)）
-5. #137 と #226 のレビューを Re-run して、指摘の質と使ったトークンを見る
-6. 2 つの PR を手でマージする。
-   わざとバグを入れた PR で、承認されないことも確かめる
+5. 入れる PR のレビューを Re-run して、指摘の質と使ったトークンを見る
+6. その PR を手でマージする。
+   次の PR で、承認から自動マージまで動くことを確かめる
 
 ## 確かめられなかったこと
 
