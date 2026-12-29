@@ -7,16 +7,17 @@
   - 鍵やトークンの形（AWS・GitHub・Anthropic・Slack・Google・秘密鍵）
   - メールアドレス（example.com などの説明用と、noreply は除く）
   - Tailscale の端末の名前（*.ts.net）
-  - 自分だけの禁止語（.git/info/public-denylist。リポジトリには入らない）
+  - 自分だけの禁止語（.git/info/public-denylist か、環境変数 PRIVATE_WORDS。リポジトリには入らない）
 
 使い方:
   python3 .claude/skills/autonomous-work/check_public.py            # origin/main からの差分（まだ入れていないファイルも）
   python3 .claude/skills/autonomous-work/check_public.py --base main
   python3 .claude/skills/autonomous-work/check_public.py --text 下書き.md  # issue や PR に書く文章
   echo '本文' | python3 .claude/skills/autonomous-work/check_public.py --text -
+  python3 .claude/skills/autonomous-work/check_public.py --ci       # CI 用。見つけた文字と、禁止語の場所を出さない
 
 見つかれば終了コード 1。
-わざと書く行（説明の例など）は、同じ行に `public-ok` と書けば飛ばす。
+わざと書く行（説明の例など）は、同じ行に `public-ok` と書けば飛ばす（禁止語は飛ばさない）。
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -89,14 +91,23 @@ def load_denylist(repo: Path | None) -> list[str]:
                 w = raw.strip()
                 if w and not w.startswith('#'):
                     words.append(w)
+    # GitHub Actions のシークレット。カンマか改行で区切る。1 文字の語は、何にでも当たるので使わない
+    secret = re.split(r'[\n,]', os.environ.get('PRIVATE_WORDS', ''))
+    words.extend(w.strip() for w in secret if len(w.strip()) >= 2)
     return words
+
+
+def fold(text: str) -> str:
+    """全角と半角、大文字と小文字の違いをなくす。"""
+    return unicodedata.normalize('NFKC', text).lower()
 
 
 def check_line(line: str, denylist: list[str]) -> list[tuple[str, str]]:
     """1 行を調べ、（種類, 見つけた文字）の一覧を返す。"""
+    folded = fold(line)
+    found = [('禁止語', mask(w)) for w in denylist if fold(w) in folded]
     if IGNORE_MARK in line:
-        return []
-    found: list[tuple[str, str]] = []
+        return found
     for m in IPV4.finditer(line):
         try:
             ip = ipaddress.ip_address(m.group(0))
@@ -122,10 +133,6 @@ def check_line(line: str, denylist: list[str]) -> list[tuple[str, str]]:
     for kind, pattern in SECRETS:
         for m in pattern.finditer(line):
             found.append((kind, mask(m.group(0))))
-    lower = line.lower()
-    for w in denylist:
-        if w.lower() in lower:
-            found.append(('禁止語', mask(w)))
     return found
 
 
@@ -169,6 +176,11 @@ def check_repo(repo: Path, base: str, denylist: list[str]) -> list[Finding]:
     for path, line_no, content in parse_diff(git(repo, 'diff', '-U0', '--no-color', '--no-ext-diff', merge_base)):
         for kind, value in check_line(content, denylist):
             results.append(Finding(path, line_no, kind, value))
+    # ファイルの名前と、コミットメッセージも公開される
+    names = git(repo, 'diff', '--name-only', '-z', '--diff-filter=d', merge_base).split('\0')
+    results.extend(f for name in names if name for f in check_text('ファイルの名前', name, denylist))
+    log = git(repo, 'log', '--format=%B', f'{merge_base}..HEAD')
+    results.extend(check_text('コミットメッセージ', log, denylist))
     for path in git(repo, 'ls-files', '--others', '--exclude-standard').splitlines():
         file = repo / path
         try:
@@ -183,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='公開してはいけないものが差分や文章に無いかを見る')
     parser.add_argument('--base', help='比べる先（既定は origin/main。無ければ main）')
     parser.add_argument('--text', help='差分の代わりに調べるファイル（- なら標準入力）')
+    parser.add_argument('--ci', action='store_true', help='公開の記録に残らないよう、見つけた文字と、禁止語の場所を出さない')
     args = parser.parse_args(argv)
 
     try:
@@ -211,8 +224,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f'差分を取れなかった: {e.stderr.strip()}', file=sys.stderr)
             return 2
 
-    for r in results:
-        print(r)
+    if args.ci:
+        for r in results:
+            if r.kind != '禁止語':
+                print(f'{r.where}:{r.line}: {r.kind}')
+        if any(r.kind == '禁止語' for r in results):
+            print('禁止語がある。公開の記録に残るので、語と場所は出さない。手元で --ci を付けずに動かして探す')
+    else:
+        for r in results:
+            print(r)
     if results:
         print(f'{len(results)} 件。直すか、わざとなら同じ行に {IGNORE_MARK} と書く', file=sys.stderr)
         return 1

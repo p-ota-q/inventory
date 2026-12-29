@@ -1,0 +1,66 @@
+name: ai-review
+
+# PR を作った AI とは別の AI（Gemini）が差分を読み、まとめのコメントと行ごとの指摘を日本語で付ける。
+# 重大な指摘がなければ、そのコミットを承認する。承認が、自動マージの合図になる（auto-merge.yml）。
+# 中身は .github/scripts/ai-review.ts、見てほしいことは .github/ai-review.md。
+#
+# 要るもの
+#   - シークレット GEMINI_API_KEY（無い間は、警告を出して終わる。承認は付かない）
+#   - Settings → Actions → General の「Allow GitHub Actions to create and approve pull requests」
+# リポジトリ変数で替えられるもの（右は、変数が無いときの値）
+#   - AI_REVIEW_MODEL              gemini-4-hydrogen
+#   - AI_REVIEW_FALLBACK_MODEL     gemini-3.5-flash-lite（主なモデルが使えないとき。none で使わない）
+#   - AI_REVIEW_SERVICE_TIER       flex（待つ代わりに安い枠。standard でふつうの枠）
+#   - AI_REVIEW_DAILY_LIMIT        60（1 日に動かす回数）
+#   - AI_REVIEW_MAX_CHARS          200000（差分の文字数。超えたら読まず、承認もしない）
+#   - AI_REVIEW_MAX_OUTPUT_TOKENS  30000（答えの長さ。考える分を含む）
+#   - AI_REVIEW_MAX_COMMENTS       20（行ごとの指摘の数）
+# 失敗したら（上限・混雑など）、auto-merge.yml が時間をおいてやり直す。すぐにやり直すなら、実行の画面の Re-run。
+# 「直してほしい所があります」に従わないときは、理由を PR の本文に書いて Re-run する（本文も読む）。
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+permissions: {}
+
+concurrency:
+  # 続けて push したら、古いコミットのレビューは止める
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: AI レビュー
+    # 下書き・fork・Dependabot の PR は見ない（自動でマージしないため。fork と Dependabot にはシークレットも渡らない）
+    if: >-
+      !github.event.pull_request.draft
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read # 今日の実行の回数を数える
+      pull-requests: write # コメントと承認
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node .github/scripts/ai-review.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MODEL: ${{ vars.AI_REVIEW_MODEL || 'gemini-4-hydrogen' }}
+          FALLBACK_MODEL: ${{ vars.AI_REVIEW_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
+          SERVICE_TIER: ${{ vars.AI_REVIEW_SERVICE_TIER || 'flex' }}
+          DAILY_LIMIT: ${{ vars.AI_REVIEW_DAILY_LIMIT || '60' }}
+          MAX_CHARS: ${{ vars.AI_REVIEW_MAX_CHARS || '200000' }}
+          MAX_OUTPUT_TOKENS: ${{ vars.AI_REVIEW_MAX_OUTPUT_TOKENS || '30000' }}
+          MAX_COMMENTS: ${{ vars.AI_REVIEW_MAX_COMMENTS || '20' }}
