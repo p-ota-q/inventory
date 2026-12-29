@@ -1,30 +1,32 @@
 # AI レビューで自動マージする手段
 
-> - **結論**: PR-Agent を GitHub Actions で動かし、Gemini API でレビューする。
->   Google AI Pro に付く月 $10 分の API クレジットを使える。
+> - **結論**: 自作の GitHub Actions で差分を Gemini API に渡し、承認まで付ける。
+>   inventory は有料キー、toggle-academy は無料枠のキーにする。
 > - **読むとき**: PR を別の AI にレビューさせ、問題がなければ人を待たずにマージしたいとき。
 > - **判断ガイド**: [AI ツール](../../guides/ai.md)
 
 個人のリポジトリで、PR を作った AI とは別の AI がレビューし、その結果を合図に自動でマージする手段を比べた。
 
 - 確かめた日: 2026-12-28（出典のリンクは、断りがなければこの日に公式のページを読んだもの）
+- 決めた日: 2026-12-29。
+  レビュー役は、OSS の道具ではなく自作にした（[理由](#自作にした理由)）
 - 前提: 個人アカウントの GitHub Free、公開リポジトリが中心、PR は Claude Code が作る
 - 「追加の月額」は、Google AI Pro と Claude Pro を契約している場合の、上乗せの額
 - 金額は税抜きの米ドル
 
 ## まとめ
 
-- **第 1 案**: PR-Agent ＋ Gemini API の有料キー。
-  Google AI Pro の月 $10 分のクレジットを当てる。
-  非公開リポジトリでも使え、PC は要らない
-- **第 2 案**: 同じ仕組みで、キーだけを Gemini API の無料枠にする。
-  公開リポジトリ専用で、PR が多いときの逃げ道になる
+- **選んだ形**: 自作の GitHub Actions ＋ Gemini API。
+  承認の条件を自分で決められ、あとから足したい機能も足しやすい
+- **キーはリポジトリごとに分ける**: inventory は有料キーで、Google AI Pro の月 $10 分のクレジットを当てる。
+  PR の多い toggle-academy は無料枠のキーで、Flash 系のモデルを使う
 - **Pro の「エージェントの枠」は CI に向かない**: `agy` のログインは、GitHub の実行環境に持ち込む公式の手順がない。
   使えるのは枠ではなく、別に付く API クレジットのほう
-- **PR-Agent の承認は、既定のままでは厳しすぎる**: 直近の PR に当てると、条件を通るのは 3 割ほど。
+- **PR-Agent は次点**: 承認の条件が、既定のままでは厳しすぎる。
+  直近の PR に当てると、条件を通るのは 3 割ほど。
   行数の上限を上げると、inventory で 6 割、toggle-academy で 9 割弱になる
 - **CodeRabbit は量が合わない**: スター 10 未満は手動起動になることがあり、1 時間 1〜10 件の上限もある
-- **#137 と #226 は作り直さなくてよい**: 判定の仕組みは残し、レビュー役の名前と設定だけ差し替える
+- **#137 と #226 は作り直さなくてよい**: 判定の仕組みは残し、レビュー役だけを差し替えた
 - **通しでは動かしていない**: 確かめたのは資料とコード、直近の PR での条件の判定まで。
   レビューの質と実際の料金は、導入のときに見る
 
@@ -91,6 +93,8 @@ toggle-academy は始まって 6 日なので、多いほうの数字はぶれ�
 
 | 手段 | 追加の月額（実績時） | 非公開 | 合図 | PC なし |
 |---|---|---|---|---|
+| **自作 ＋ Gemini 有料キー**（inventory） | $0〜31 | ○ | ○ 承認 | ○ |
+| **自作 ＋ Gemini 無料枠**（toggle-academy） | $0 | × | ○ 承認 | ○ |
 | PR-Agent ＋ Gemini 有料キー | $0〜31 | ○ | ○ 承認 | ○ |
 | PR-Agent ＋ Gemini 無料枠 | $0 | × | ○ 承認 | ○ |
 | run-gemini-cli | API の料金 | ○ | △ 自作 | ○ |
@@ -183,14 +187,33 @@ AI の判定と、CI・取り込み先の条件は含まない。
 - 残りは承認が付かずに待つ。
   数が多くて困るなら、下の自作に替える
 
-### 自作のスクリプトにする場合
+### 自作にした理由
 
-判定の条件を自分で決めたいときの、次の手。
+持ち主が、拡張のしやすさも考えて自作に決めた（2026-12-29）。
+PR-Agent と比べると、次の違いがある。
 
-- 差分を Gemini API に 1 回送り、結果を JSON で受けて、承認か「直しを求める」レビューを付ける
-- `auto-merge.ts` と同じ TypeScript で書ける。
-  道具を何も渡さないので、差分に混ざった指示でコマンドが動くこともない
-- 差分の分割・再試行・コメントの重複を防ぐ処理は、自分で保守することになる
+| 見る点 | 自作 | PR-Agent |
+|---|---|---|
+| 承認の条件 | 自分で決める | 決まった条件の組み合わせ |
+| 機能を足す | TypeScript を直す | 設定にあるものだけ |
+| 保守 | 自分でする | コミュニティ |
+
+- **承認の条件を、この使い方に合わせられる**: PR-Agent は、直近の PR に当てると、既定のままで約 7 割、行数の条件を外しても 1〜4 割を承認しない。
+  自作では「重い指摘がない」「全部のファイルを読めた」を条件にし、残りは CI と守るファイルの一覧に任せる
+- **足しやすい**: 見てほしいことは文章のファイル 1 つ、モデルと上限はリポジトリ変数で替えられる。
+  ほかの会社のモデルに替えるときも、API を呼ぶ関数 1 つを直せばよい
+- **道具の乗っ取りを心配しなくてよい**: PR に書き込める権限と API キーを、外の道具に渡さない。
+  npm のパッケージも使わない
+- **AI に道具を渡さない**: 差分を送り、JSON の答えを受けるだけ。
+  差分に混ざった指示でコマンドが動くことがない
+
+引き受けることになったものは、次の 3 つ。
+
+- Gemini API の形が変わったときの直し
+- 指摘の質の調整。
+  PR-Agent が積み重ねてきた頼み方の工夫は使えない
+- 大きな差分の扱い。
+  今は分割せず、上限を超えたら承認しないで止める
 
 ### Gemini API の無料枠
 
@@ -295,7 +318,7 @@ PR が開かれたことをきっかけに、クラウドで動く（[文書](ht
   合否にする部分は自分で足す（[codex-action](https://github.com/openai/codex-action)）
 - ChatGPT のログインを CI に持ち込む手順もあるが、**公開リポジトリでは使わない**よう書かれている（[CI の認証](https://learn.chatgpt.com/docs/auth/ci-cd-auth)）
 
-PR-Agent のモデルを GPT-6 Luna にする手もある。
+レビュー役のモデルを GPT-6 Luna にする手もある。
 月 600 回で約 $3 と安く、Gemini のクレジットが使えなくなったときの控えになる。
 
 ### CodeRabbit
@@ -340,112 +363,85 @@ cubic は、公開リポジトリだけなら試す価値がある。
 
 ## おすすめ
 
-### 第 1 案: Gemini の有料キー
+### inventory: 有料キー
 
-PR-Agent のモデルを `gemini/gemini-4-hydrogen` にし、Google AI Pro の API クレジットを当てる。
+モデルは `gemini-4-hydrogen`、枠は Flex を既定にし、Google AI Pro の API クレジットを当てる。
 
 - 作った AI（Claude）と別の会社のモデルになる
-- レビューしたコミットへの承認が残り、今の自動マージの判定とそのまま合う
-- PC が要らず、公開と非公開の両方で同じ形にできる
-- inventory だけなら、月 約 180 回・Flex で約 $6。
+- レビューしたコミットへの承認が残り、自動マージの判定とそのまま合う
+- PC が要らず、非公開リポジトリにも同じ形で広げられる
+- 月 約 180 回・Flex で約 $6。
   クレジットに収まる見込み
 - 上限額を $10 に設定すれば、超えるのは反映の遅れの分だけで済む
-- Flex が使えなければ、標準の 3.5 Flash-Lite にする。
-  月 180 回で約 $3
+- Flex が混んで使えないときは、標準の 3.5 Flash-Lite に自動で切り替わる
 
-### 第 2 案: Gemini の無料枠
+### toggle-academy: 無料枠のキー
 
-PR の多い toggle-academy は、最初から無料枠のキーにする。
+モデルは `gemini-3.8-flash`、控えは `gemini-3.5-flash-lite` を既定にする。
 
 - 追加は $0 で、量が増えても料金は増えない
 - 中身は公開されているので、学習に使われても失うものが少ない
-- 1 日の上限に当たった PR は承認されずに残る。
-  翌日にレビューをやり直すか、有料キーの 3.5 Flash-Lite に切り替える
+- 1 日の上限に当たった PR は承認されずに残り、6 時間おきに自動でやり直す
 
 無料枠のために、プロジェクトをいくつも作って上限を避けることはしない。
 
 ### 選ばなかった理由
 
+- **PR-Agent**: 承認の条件を自分で決めにくい。
+  自作の保守が重くなったら、次の候補になる
 - **Claude Pro の枠**: 追加 $0 で最も早く入るが、作った AI と同じ会社のモデルになる
 - **PC で `agy`**: Pro の枠を最も活かせるが、PC が止まると止まる
 - **Codex と Copilot**: 今の量では、月 $20 と約 $145 が上乗せになる
 
-## 設定の形
+## 作ったもの
 
-PR-Agent のワークフローの骨組み。
-**まだ動かしていない**ので、名前と値は導入のときに確かめる。
+[inventory の #137](https://github.com/p-ota-q/inventory/pull/137) と [toggle-academy の #226](https://github.com/p-ota-q/toggle-academy/pull/226) に入れた（2026-12-29 の時点で、マージ前）。
+中身は同じで、置き場所と既定のモデルだけが違う。
 
-```yaml
-name: ai-review
-on:
-  pull_request:
-    types: [opened, reopened, ready_for_review, synchronize]
-permissions: {}
-concurrency:
-  group: ai-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-jobs:
-  review:
-    # fork からの PR と下書きは見ない
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository
-      && !github.event.pull_request.draft
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: read
-      checks: read
-      statuses: read
-      issues: write
-      pull-requests: write # コメントと承認
-    steps:
-      - name: ほかの CI が終わるまで待つ
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          sleep 30 # ほかのワークフローが始まるのを待つ
-          for _ in $(seq 60); do
-            left=$(gh api --paginate \
-              "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs" --jq \
-              '.check_runs[] | select(.status != "completed" and .name != "review") | .id')
-            [ -z "$left" ] && exit 0
-            sleep 20
-          done
-          exit 1
-      - uses: the-pr-agent/pr-agent@<コミットの SHA> # v0.51.0
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          GOOGLE_AI_STUDIO__GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          CONFIG__MODEL: gemini/gemini-4-hydrogen
-          CONFIG__FALLBACK_MODELS: '["gemini/gemini-3.5-flash-lite"]'
-          CONFIG__ENABLE_AUTO_APPROVAL: 'true'
-          CONFIG__AI_TIMEOUT: '900'
-          LITELLM__EXTRA_BODY: '{"service_tier": "flex"}'
-          PR_REVIEWER__MAX_CHANGED_LINES: '1000'
-          PR_REVIEWER__REQUIRE_RISK_ASSESSMENT: 'true'
-          PR_REVIEWER__REQUIRE_MERGE_RECOMMENDATION: 'true'
-          PR_REVIEWER__EXTRA_INSTRUCTIONS: 日本語で書く。好みの違いは指摘しない
-          GITHUB_ACTION_CONFIG__AUTO_REVIEW: 'true'
-          GITHUB_ACTION_CONFIG__AUTO_DESCRIBE: 'false'
-          GITHUB_ACTION_CONFIG__AUTO_IMPROVE: 'false'
-          GITHUB_ACTION_CONFIG__HANDLE_PUSH_TRIGGER: 'true'
-          GITHUB_ACTION_CONFIG__PUSH_COMMANDS: '["/review"]'
-```
+| 役割 | inventory | toggle-academy |
+|---|---|---|
+| いつ動くか | `ai-review.yml` | `ai-review.yml` |
+| レビューの本体 | `.github/scripts/ai-review.ts` | `checks/ai-review.ts` |
+| 見てほしいこと | `.github/ai-review.md` | `.github/ai-review.md` |
 
-リポジトリの設定も 1 つ要る。
-Settings の Actions にある「Allow GitHub Actions to create and approve pull requests」を有効にする（[GitHub Docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)）。
-個人のリポジトリでは、既定で無効になっている。
+### 流れ
 
-### 骨組みの補足
+1. PR の差分に行番号を付けて、Gemini API に 1 回送る
+2. まとめと、重さの付いた指摘を JSON で受け取る。
+   形が違う答えや、途中で切れた答えは失敗にする
+3. まとめを 1 つのコメントに書く。
+   次の push では、同じコメントを書き直す
+4. 指摘を、差分の行に付ける。
+   前に付けた行には重ねない
+5. 重い指摘があれば「直しを求める」、なければ**読んだコミットそのもの**を承認する
 
-- 環境変数の名前は、0.51.0 で読み込まれることを手元で確かめた。
-  API は呼んでいない
-- 最初のステップで、ほかの CI の終わりを待つ。
-  待たないと「CI がまだ」と判定され、承認が付かない
-- 新しい push が来ると、待っている古いレビューは止まる。
-  続けて push したときの料金も減る
-- Flex は待つことがあるので、AI の待ち時間を 15 分に延ばした
+承認するかどうかは、AI の「承認してよい」という言葉ではなく、指摘の重さからコードが決める。
+
+### 承認しないとき
+
+- 「重大」か「直してほしい」の指摘がある
+- GitHub が中身を返さないファイル（大きすぎるもの・文字ではないもの）がある
+- 差分が上限の文字数を超えた。
+  この場合は AI も呼ばない
+- API の失敗と、1 日の回数の上限。
+  自動マージの側が、時間をおいて 5 回までやり直す
+
+版の一覧（`package-lock.json` など）と画像は、見ていないとコメントに書いたうえで、承認は止めない。
+
+### 替えられる値
+
+リポジトリ変数で替える。
+変数がなければ、下の値になる。
+
+| 変数 | inventory | toggle-academy |
+|---|---|---|
+| `AI_REVIEW_MODEL` | `gemini-4-hydrogen` | `gemini-3.8-flash` |
+| `AI_REVIEW_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | `gemini-3.5-flash-lite` |
+| `AI_REVIEW_SERVICE_TIER` | `flex` | `standard` |
+| `AI_REVIEW_DAILY_LIMIT` | 60 | 200 |
+| `AI_REVIEW_MAX_CHARS` | 200000 | 200000 |
+| `AI_REVIEW_MAX_OUTPUT_TOKENS` | 30000 | 30000 |
+| `AI_REVIEW_MAX_COMMENTS` | 20 | 20 |
 
 ### 守りの注意
 
@@ -455,40 +451,8 @@ Settings の Actions にある「Allow GitHub Actions to create and approve pull
   `.github/` を変える PR を自動でマージしない決まりが、ここを守る
 - **キーの範囲**: fork からの PR では動かさない。
   レビュー用のプロジェクトとキーは、ほかの用途と分ける
-- **リポジトリの設定ファイル**: `.pr_agent.toml` は既定のブランチから読まれ、承認の有効化や行数の上限は書けない。
-  それでも、マージされれば次の PR から効くので、守るファイルの一覧に足す
-
-## 今の PR の差し替え方
-
-対象は [inventory の #137](https://github.com/p-ota-q/inventory/pull/137) と [toggle-academy の #226](https://github.com/p-ota-q/toggle-academy/pull/226)。
-どちらも CodeRabbit の承認を条件にしている（2026-12-28 の時点で、マージ前）。
-この文書では変更していない。
-
-### そのまま残すもの
-
-- `auto-merge.yml` と `auto-merge.ts` の判定。
-  名前が合う相手の、**今のコミットへの承認**を見る作りなので、レビュー役を選ばない
-- `public-check` などの必須の CI、`hold` ラベル、守るファイルの一覧
-
-### 変えるもの
-
-1. `auto-merge.yml` の `reviewer` を、`coderabbitai[bot]` から `github-actions[bot]` にする
-2. `ai-review.yml` を足し、`required` にもその名前を足す。
-   レビューが失敗した PR や、まだ動いている PR をマージしないため
-3. `.coderabbit.yaml` を消す。
-   公開してはいけない情報を重く見る指示は、PR-Agent の追加の指示へ移す
-4. `protectedPaths` の `.coderabbit.yaml` を `.pr_agent.toml` に替える
-5. 文書の CodeRabbit の説明と `@coderabbitai review` の案内を、`/review` に直す。
-   #137 は自律作業のスキル、#226 は `docs/review.md` など
-6. 判定のテストに、レビュー役の名前の変更を反映する
-
-### 気をつけること
-
-- 承認の条件に外れた PR と「要確認」の PR は、承認が付かずに待つ。
-  割合は[上の表](#pr-agent-が承認する条件)のとおり。
-  作ったセッションが指摘を直して push するか、理由を書いて手でマージする
-- `CodeRabbit` のアプリを入れていれば外す。
-  残すと、直しを求めるレビューがマージを止める
+- **レビュー役そのものを変える PR**: `.github/` と本体のスクリプトは、守るファイルの一覧に入れた。
+  自分をゆるめる変更は、自動ではマージされない
 
 ### 非公開リポジトリに広げるとき
 
@@ -502,20 +466,24 @@ Settings の Actions にある「Allow GitHub Actions to create and approve pull
 
 ## 導入の順番
 
-1. AI Studio で API クレジットを受け取り、レビュー専用のプロジェクトとキーを作る。
-   月の上限額を $10 にする
-2. 無料枠のキーの 1 日の上限を、AI Studio の画面で確かめる
-3. 承認を無効にしたまま、`ai-review` だけを inventory に入れる。
-   20 件ほどで、指摘の質・使ったトークン・Flex が通るかを見る
-4. わざとバグを入れた PR で、承認されないことを確かめる
-5. 承認を有効にし、`auto-merge` を試しの実行（`dry_run`）で動かす
-6. 問題がなければ自動マージを有効にし、toggle-academy へ広げる
+持ち主の操作が要る。
+
+1. AI Studio で API クレジットを受け取り、inventory 専用のプロジェクトとキーを作る。
+   前払いの入金（$5 ほど）をして、月の上限額を $10 にする
+2. 請求先を付けない別のプロジェクトで、toggle-academy 専用のキーを作る。
+   1 日の上限も、画面で見ておく
+3. それぞれのリポジトリに、シークレット `GEMINI_API_KEY` を登録する。
+   inventory には `PRIVATE_WORDS` も要る
+4. 両方のリポジトリで、Settings の Actions にある「Allow GitHub Actions to create and approve pull requests」を有効にする（[GitHub Docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)）
+5. #137 と #226 のレビューを Re-run して、指摘の質と使ったトークンを見る
+6. 2 つの PR を手でマージする。
+   わざとバグを入れた PR で、承認されないことも確かめる
 
 ## 確かめられなかったこと
 
 - Gemini API の無料枠の、Hydrogen などの 1 日の上限（AI Studio の画面でしか見られない）
-- PR-Agent から Gemini の Flex を本当に使えるか。
-  設定が使っているライブラリに渡る所までは確かめた
+- 自作のレビューが、本物の Gemini API と Flex で動くか。
+  API の定義に合わせて書き、にせの API での通しのテストまでした
 - AI の判定まで含めて、何割の PR に承認が付くか
 - 1 回のレビューの実際のトークンの量と、日本語の PR での指摘の質
 - Antigravity の Pro の枠で、1 日に何回レビューできるか
