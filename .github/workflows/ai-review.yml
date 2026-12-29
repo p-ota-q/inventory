@@ -9,7 +9,8 @@ name: ai-review
 #   - Settings → Actions → General の「Allow GitHub Actions to create and approve pull requests」
 # リポジトリ変数で替えられるもの（右は、変数が無いときの値）
 #   - AI_REVIEW_MODEL              gemini-4-hydrogen
-#   - AI_REVIEW_FALLBACK_MODEL     gemini-3.5-flash-lite（主なモデルが使えないとき。none で使わない）
+#   - AI_REVIEW_FALLBACK_MODEL     gemini-3.8-flash（主なモデルが使えないとき。none で使わない）
+#     軽いモデル（3.5 Flash-Lite など）は、ほとんど考えずに承認することがあったので、控えにしない
 #   - AI_REVIEW_SERVICE_TIER       flex（待つ代わりに安い枠。standard でふつうの枠）
 #   - AI_REVIEW_DAILY_LIMIT        60（1 日に動かす回数）
 #   - AI_REVIEW_MAX_CHARS          200000（差分の文字数。超えたら読まず、承認もしない）
@@ -58,7 +59,7 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           MODEL: ${{ vars.AI_REVIEW_MODEL || 'gemini-4-hydrogen' }}
-          FALLBACK_MODEL: ${{ vars.AI_REVIEW_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
+          FALLBACK_MODEL: ${{ vars.AI_REVIEW_FALLBACK_MODEL || 'gemini-3.8-flash' }}
           SERVICE_TIER: ${{ vars.AI_REVIEW_SERVICE_TIER || 'flex' }}
           DAILY_LIMIT: ${{ vars.AI_REVIEW_DAILY_LIMIT || '60' }}
           MAX_CHARS: ${{ vars.AI_REVIEW_MAX_CHARS || '200000' }}
