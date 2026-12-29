@@ -77,7 +77,9 @@ class CheckLineTest(unittest.TestCase):
 
     def test_denylist_and_ignore(self) -> None:
         self.assertEqual(kinds('Acme 社の案件', ['acme']), ['禁止語'])
-        self.assertEqual(kinds('Acme 社の案件 public-ok', ['acme']), [])
+        # 禁止語は、public-ok を書いても飛ばさない。全角と半角も同じに扱う
+        self.assertEqual(kinds('Acme 社の案件 public-ok', ['acme']), ['禁止語'])
+        self.assertEqual(kinds('ＡＣＭＥ 社の案件', ['acme']), ['禁止語'])
         self.assertEqual(kinds(ip(10, 1, 1, 1) + ' public-ok'), [])
 
 
@@ -129,6 +131,32 @@ class RepoTest(unittest.TestCase):
                 [(r.where, r.line, r.kind) for r in results],
                 [('a.md', 2, 'IP アドレス'), ('new.md', 1, '禁止語')],
             )
+
+            # ファイルの名前と、コミットメッセージも見る
+            (repo / 'new.md').rename(repo / 'acme.md')
+            run('add', '.')
+            run('commit', '-qm', 'acme のメモ')
+            self.assertEqual(
+                [r.where for r in cp.check_repo(repo, 'main', ['acme'])],
+                ['a.md', 'acme.md', 'ファイルの名前', 'コミットメッセージ'],
+            )
+
+
+class CiTest(unittest.TestCase):
+    def test_secret_words_are_not_shown(self) -> None:
+        out = subprocess.run(
+            [sys.executable, str(Path(cp.__file__)), '--ci', '--text', '-'],
+            input='Acme の話\nserver ' + ip(10, 2, 3, 4) + '\n',
+            env={**os.environ, 'PRIVATE_WORDS': 'x, acme ,'},
+            capture_output=True, text=True, encoding='utf-8',
+        )
+        shown = out.stdout + out.stderr
+        self.assertEqual(out.returncode, 1)
+        self.assertIn('禁止語がある', shown)
+        self.assertIn('-:2: IP アドレス', shown)
+        self.assertNotIn('acme', shown.lower())
+        self.assertNotIn('-:1', shown)
+        self.assertNotIn(ip(10, 2, 3, 4), shown)
 
 
 if __name__ == '__main__':
