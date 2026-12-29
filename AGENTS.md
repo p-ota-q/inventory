@@ -43,7 +43,7 @@ CI（`public-check`）が、どの PR でも、鍵・トークン・勤め先や
 ## PR のマージ
 
 持ち主の確認は待たない。
-CI が全部通り、別の AI（CodeRabbit）が承認した PR は、`auto-merge.yml` が自動でマージする。
+CI が全部通り、別の AI（`ai-review.yml` の Gemini）が承認した PR は、`auto-merge.yml` が自動でマージする。
 まだマージしてほしくない PR は、下書きにするか、ラベル `hold` を付ける。
 詳しくは [.claude/skills/autonomous-work/SKILL.md](.claude/skills/autonomous-work/SKILL.md#4-レビューとマージ) にある。
 

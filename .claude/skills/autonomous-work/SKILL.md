@@ -54,13 +54,14 @@ issue やコメントに書く形は [templates.md](templates.md) にある。
 
 - PR を出したら、差分を自分で読み直してレビューする。
   直すのがよい所は、聞かずに直して push する
-- 別の AI（CodeRabbit）のレビューが付く。
-  直すのがよい指摘は直して push し、直さない指摘には理由を返信する
-- レビューが始まらない・回数の上限で止まったときは、`@coderabbitai review` とコメントする
+- 別の AI（Gemini）のレビューが付く（[ai-review.yml](../../../.github/workflows/ai-review.yml)）。
+  直すのがよい指摘は直して push する。
+  直さないなら、理由を PR の本文に書いて、`ai-review` の実行を Re-run する（本文も読む）
+- レビューが上限や混雑で失敗したときは、時間をおいて自動でやり直す
 - マージは [auto-merge.yml](../../../.github/workflows/auto-merge.yml) がする（約 15 分ごと）。
-  CI が全部通り、CodeRabbit がいまのコミットを承認した PR を、持ち主の確認を待たずに squash でマージする
+  CI が全部通り、AI レビューがいまのコミットを承認した PR を、持ち主の確認を待たずに squash でマージする
 - 待っている理由は、auto-merge の実行の Summary に出る
-- 自動のマージがまだ動いていない間（CodeRabbit が入っていない・`PRIVATE_WORDS` が無い）は、
+- 自動のマージがまだ動いていない間（シークレット `GEMINI_API_KEY` か `PRIVATE_WORDS` が無い）は、
   これまでどおり、CI が全部通った**危なくない変更**を自分でマージする
 - 次のものは、ラベル `hold` を付けて自動のマージを止め、理由を PR にコメントする:
   - ワークフローの権限・シークレット・配信の仕組みを広げる変更

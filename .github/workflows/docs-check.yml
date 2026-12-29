@@ -3,7 +3,7 @@ name: docs-check
 # どのブランチでも push のたびに、サイト全体（ドキュメントサイトを含む）を組み立てて、次を確かめる。
 #   - 組み立てのスクリプトのテスト（site/docs/test_*.py・lab/python/repo-dashboard/test_dashboard.py）と、
 #     自律作業のスキルの公開前の点検（.claude/skills/autonomous-work/test_check_public.py）と、
-#     PR の自動マージの条件（.github/scripts/auto-merge.test.ts）
+#     PR の AI レビューと自動マージ（.github/scripts/*.test.ts）
 #   - 文書のリンク切れ（ファイル・見出し）。GitHub で見てもサイトで見ても壊れるものを失敗にする
 #   - notes/・lab/・learning/・apps/ が書き方の目安（notes/writing-guide.md）から外れていないか。外れていれば失敗にする（コードの行の長さは数えるだけ）
 #     guides/（判断ガイド）も同じ。articles/ は投稿先の書き方に従うので調べない。サイトに載せないファイル（docs.json の exclude）も調べない
@@ -44,7 +44,7 @@ jobs:
           python3 -m unittest discover -s site/docs -p 'test_*.py' -v
           python3 -m unittest discover -s lab/python/repo-dashboard -p 'test_*.py' -v
           python3 -m unittest discover -s .claude/skills/autonomous-work -p 'test_*.py' -v
-          node --test .github/scripts/auto-merge.test.ts
+          node --test .github/scripts/*.test.ts
       - name: サイトを組み立てて、リンク切れを調べる
         run: python3 site/build.py --out _site --strict
         env:
