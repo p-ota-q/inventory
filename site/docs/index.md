@@ -35,6 +35,7 @@
 - [SPA のトークンの置き場所](../../notes/web-security/spa-token-storage.md) — XSS 以外の漏れ方も含めて
 - [セキュリティガイド](../../lab/AppService_AcceccToken/docs/security-guide.md)・[アクセストークンの扱い方の比較](../../lab/AppService_AcceccToken/docs/implementation-comparison.md)（Easy Auth の検証から）
 - [構成まで含めたセキュリティ検査](../../notes/security-scanning/README.md) — IaC・依存・鍵・CI の設定を見る OSS の選び方と、[動かせる形](../../lab/config-scan/README.md)
+- [ペネトレーションテストの OSS](../../notes/pentest-oss/README.md) — 手を動かして穴を探す練習。[手元だけで動くラボ](../../lab/pentest-lab/README.md) もある
 
 ### 侵入を早く見つけたい・AI の時代の対策を知りたい
 

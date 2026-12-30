@@ -28,6 +28,7 @@
 | すぐに動かしたい | `scan.sh` で 6 つを順に実行 | [config-scan](../lab/config-scan/README.md) |
 | 道具を比べたい | 見る範囲とライセンスで選ぶ | [検査の道具](../notes/security-scanning/facts/tools.md) |
 | 道具そのものが心配 | SHA やダイジェストで固定 | [供給網の事件](../notes/security-scanning/facts/supply-chain-incidents.md) |
+| 手を動かして攻め方を学ぶ | 手元の Juice Shop に ZAP から | [学ぶ順](../notes/pentest-oss/design/learning-path.md) |
 | 開発の流れに組み込む | 速い検査は PR、重い検査は夜間 | [セキュリティテスト](../notes/testing/design/security-testing.md) |
 
 ## AI の時代の対策とおとり
@@ -107,6 +108,16 @@
 - [多層防御とは](../notes/defense-in-depth/facts/definition-and-layers.md)
 - [ゼロトラストと多層防御](../notes/defense-in-depth/facts/zero-trust.md)
 - [参考文献](../notes/defense-in-depth/references.md)
+
+### pentest-lab
+
+- [ペネトレーションテストの練習用ラボ](../lab/pentest-lab/README.md)
+
+### pentest-oss
+
+- [ペネトレーションテストの OSS](../notes/pentest-oss/README.md)
+- [学ぶ順と使い方](../notes/pentest-oss/design/learning-path.md)
+- [道具と練習用アプリ](../notes/pentest-oss/facts/tools.md)
 
 ### security-scanning
 
