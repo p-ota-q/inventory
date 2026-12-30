@@ -121,6 +121,12 @@
 1. 選ぶ: [おすすめの 3 つ](../../notes/wearable-ai/design/recommendations.md)（Claude Duet の通知と返信・Muse の公式対応・Claude Code）
 2. 比べる: [公式の対応と料金](../../notes/wearable-ai/facts/official-support.md)・[個人開発の事例](../../notes/wearable-ai/facts/personal-projects.md)
 
+### 複数の AI で仕事を引き継ぎたい
+
+1. 置き場を決める: [おすすめと試す手順](../../notes/ai-handoff/design/recommendation.md)（Google ドライブ・Obsidian を試すときの構成）
+2. 書き方をそろえる: [引き継ぎメモの型](../../notes/ai-handoff/design/handoff-format.md)（テンプレートと AI への指示）
+3. 根拠を見る: [各 AI が読み書きできる範囲](../../notes/ai-handoff/facts/ai-access.md)・[置き場の候補の比較](../../notes/ai-handoff/facts/storage-options.md)
+
 ### デザインを AI で動くプロトタイプにしたい
 
 1. 事例を知る: [上流工程の工夫の事例](../../notes/upstream-prototyping/facts/company-cases.md)（国内・海外）

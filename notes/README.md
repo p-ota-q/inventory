@@ -21,6 +21,7 @@ notes/
 ├── ai-agent-permissions/  # AI エージェントの権限と隔離（区切った環境・クラウド・Copilot・Claude Code・Figma・配り方）
 ├── ai-coding-practices/  # トークンを節約しつつ精度を保つ使い方（月ごとの年表・Claude Code・Copilot）
 ├── ai-era-security/    # AI の時代に注目されるセキュリティ対策（エージェント・ID・AI の攻撃と守り）
+├── ai-handoff/         # AI どうしの共通メモの置き場（Google ドライブ・Obsidian・Notion の比較・メモの型）
 ├── ai-use-cases/       # 生成 AI の活用事例
 ├── aws/                # AWS での実装メモ
 ├── azure/              # Azure での実装メモ
@@ -93,6 +94,17 @@ GitHub Copilot と Claude Code の使い方の変化を月ごとに並べ、今�
 - [facts/ai-powered-attacks.md](ai-era-security/facts/ai-powered-attacks.md): 事実: AI エージェントによる攻撃・ディープフェイク・パッケージの幻覚
 - [facts/ai-for-defense.md](ai-era-security/facts/ai-for-defense.md): 事実: AI の SOC・AI で穴を探す・AI 向けのおとり・モデルの署名と ML-BOM・C2PA
 - [design/priorities.md](ai-era-security/design/priorities.md): 考察: 対策ごとの成熟度と使いどころ・始める順番
+
+### ai-handoff/ — AI どうしの共通メモの置き場
+
+Claude Duet・Muse・Gemini のように、会社の違う AI がメモで仕事を引き継ぐ方法の調べ物。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [ai-handoff/README.md](ai-handoff/README.md)。
+
+- [facts/ai-access.md](ai-handoff/facts/ai-access.md): 事実: 各 AI がドライブのファイルを読み書きできる範囲
+- [facts/storage-options.md](ai-handoff/facts/storage-options.md): 事実: 置き場の候補の比較（ドライブ・Obsidian・Notion・GitHub・Keep）
+- [design/recommendation.md](ai-handoff/design/recommendation.md): 考察: おすすめと試す手順・個人のメモ・Obsidian の構成
+- [design/handoff-format.md](ai-handoff/design/handoff-format.md): 考察: 引き継ぎメモの型・AI への指示・AI が増えたとき
 
 ### ai-use-cases/ — 生成 AI の活用事例
 

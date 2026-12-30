@@ -7,6 +7,7 @@
 - **ツールは 1 つにまとめない**: 役割は分けたまま、つなぐ層と入口を足す
 - **先に約束を決める**: 正の置き場所と、チケットのキーを通す約束から始める
 - **一人なら軽い形にする**: サーバーの要らない静的なページで足りる
+- **AI どうしのメモは Google Docs に置く**: 1 用件に 1 ファイルで、本体を直す担当は 1 つにする
 
 ## 情報を見つけやすくする
 
@@ -27,6 +28,15 @@
 | 多くの人で分析する | Metabase か Superset | [ダッシュボードの OSS](../notes/dashboard-oss/comparison.md) |
 | このリポジトリの様子を見る | 自作の静的なページ | [リポジトリの様子](../lab/python/repo-dashboard/README.md) |
 
+## AI どうしで引き継ぐ
+
+| 状況・条件 | 案 | 文書 |
+|---|---|---|
+| 複数の AI でメモを共有したい | ドライブに Google Docs | [おすすめと試す手順](../notes/ai-handoff/design/recommendation.md) |
+| 引き継ぎメモの書き方に迷う | 上に今の状態、下に記録 | [引き継ぎメモの型](../notes/ai-handoff/design/handoff-format.md) |
+| Obsidian や Notion と比べたい | 使う AI から届くかで選ぶ | [候補の比較](../notes/ai-handoff/facts/storage-options.md) |
+| AI がドライブに書けるか知りたい | Muse の書き込みは要確認 | [各 AI の範囲](../notes/ai-handoff/facts/ai-access.md) |
+
 ## 文書を書く
 
 | 状況・条件 | 案 | 文書 |
@@ -43,6 +53,14 @@
 ### repo-dashboard
 
 - [リポジトリの様子](../lab/python/repo-dashboard/README.md)
+
+### ai-handoff
+
+- [AI どうしの共通メモの置き場](../notes/ai-handoff/README.md)
+- [引き継ぎメモの型](../notes/ai-handoff/design/handoff-format.md)
+- [おすすめと試す手順](../notes/ai-handoff/design/recommendation.md)
+- [各 AI が読み書きできる範囲](../notes/ai-handoff/facts/ai-access.md)
+- [置き場の候補の比較](../notes/ai-handoff/facts/storage-options.md)
 
 ### cross-tool-knowledge
 
