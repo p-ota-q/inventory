@@ -118,7 +118,7 @@
 
 ### G2 やウォッチから AI と話したい
 
-1. 選ぶ: [おすすめの 3 つ](../../notes/wearable-ai/design/recommendations.md)（Claude Duet の通知と返信・Muse の公式対応・Claude Code）
+1. 選ぶ: [おすすめの 3 つ](../../notes/wearable-ai/design/recommendations.md)（Claude Duet の通知と返信・Muse の公式対応・Claude Code）、[ウォッチから Even AI を呼ぶボタン](../../notes/wearable-ai/design/watch-button.md)
 2. 比べる: [公式の対応と料金](../../notes/wearable-ai/facts/official-support.md)・[個人開発の事例](../../notes/wearable-ai/facts/personal-projects.md)
 
 ### 複数の AI で仕事を引き継ぎたい

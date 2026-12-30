@@ -20,6 +20,8 @@ Even G2（スマートグラス）と Pixel Watch（Wear OS）から、Claude・
   Wear OS の公式アプリもある
 - **Claude Code の事例が一番多い**: ただし、ほぼ全部が自分の PC で動かし続けるプログラムが要る
 - **API キーで作ったアプリは別の会話になる**: Claude アプリや Duet の会話・記憶とはつながらない
+- **ウォッチから Even AI は起動できない**: 公式の API がない。
+  G2 にも R1 にも触らないなら「Hey Even」が一番近い
 
 ## おすすめ
 
@@ -36,7 +38,9 @@ Even G2（スマートグラス）と Pixel Watch（Wear OS）から、Claude・
 
 - [公式の対応と料金](facts/official-support.md): 事実: 4 つのサービスの G2・Wear OS 対応、Muse の今の状況、料金、規約
 - [個人開発の事例](facts/personal-projects.md): 事実: 会話の共有のしかた・声の入力・中継サーバーの有無
+- [Even AI を外から起動できるか](facts/even-ai-trigger.md): 事実: 公式の起動方法・SDK・R1 のふりをする機器・Wear OS の事例
 - [おすすめの 3 つ](design/recommendations.md): 考察: 条件に近い順のおすすめと、試す順番
+- [ウォッチから Even AI を呼ぶボタン](design/watch-button.md): 考察: G2 Watch リモコンに足すならどう作るか
 
 ## 確かめられていないこと
 
