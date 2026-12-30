@@ -7,6 +7,7 @@ Windows PC の設定と、スマホ・時計・スマートグラスの使い方
 - **外から PC を使う**: Tailscale でつなぎ、画面は RDP、Claude は Remote Control
 - **キーボードの配列**: 既定を US にし、内蔵だけを JIS に上書きする
 - **時計で操作する**: アプリを開くだけならタイル、G2 の操作ならリモコン
+- **G2 や時計から AI と話す**: Claude Duet は通知と返信、Muse は公式の対応を使う
 - **自作の生体信号デバイス**: 作って学ぶことが目的で、最初の試作は眼電位 1ch
 
 ## 状況から選ぶ
@@ -19,6 +20,8 @@ Windows PC の設定と、スマホ・時計・スマートグラスの使い方
 | 時計でアプリをすぐ開く | 1 枚のタイルに並べる | [watch-app-tiles](../apps/watch-app-tiles/README.md) |
 | 時計のアプリの配り方に迷う | 自分用は CI の APK を使う | [状態と配り方](../apps/watch-app-tiles/docs/status-and-distribution.md) |
 | 時計から G2 を操作する | G2 Watch リモコン | [G2 Watch リモコン](../lab/g2-watch-remote/README.md) |
+| G2 や時計で Duet の会話を続ける | 通知と返信を使う | [おすすめの 3 つ](../notes/wearable-ai/design/recommendations.md) |
+| G2 や時計で使える AI を比べる | 両方に公式対応は Muse だけ | [公式の対応と料金](../notes/wearable-ai/facts/official-support.md) |
 | 作ったときのつまずきを見る | 日ごとの記録を読む | [開発メモ](../lab/g2-watch-remote/docs/devlog.md) |
 | 脳波や生体信号のデバイスを自作する | 眼電位 1ch から段ごとに | [討論の最終結論](../notes/eeg-wearable/conclusion.md) |
 | 自作の機材と費用を見る | BioAmp EXG Pill と XIAO ESP32S3 | [機材と価格](../notes/eeg-wearable/facts/hardware-and-prices.md) |
@@ -62,6 +65,13 @@ Windows PC の設定と、スマホ・時計・スマートグラスの使い方
 
 - [G2 Watch リモコン（技術検証）](../lab/g2-watch-remote/README.md)
 - [開発メモ（ブログ用の記録）](../lab/g2-watch-remote/docs/devlog.md)
+
+### wearable-ai
+
+- [G2 とウォッチから AI と会話を続ける](../notes/wearable-ai/README.md)
+- [公式の対応と料金](../notes/wearable-ai/facts/official-support.md)
+- [個人開発の事例](../notes/wearable-ai/facts/personal-projects.md)
+- [おすすめの 3 つ](../notes/wearable-ai/design/recommendations.md)
 
 ### windows
 
