@@ -1,9 +1,13 @@
 # テストシナリオの材料（技法・Figma・AI のツール）
 
+> - **結論**: テスト設計の技法・Figma・動いているアプリ・仕様の 4 つから、シナリオの材料を取れる。
+> - **読むとき**: テストのシナリオの材料を、どこからどう取り出せるか調べるとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 > **事実のまとめ**。
 > シナリオを作るのに使える技法と、デザインや既存アプリから情報を取り出す手段を並べる。
 > 作り方の流れの考察は [design/scenario-workflow.md](../design/scenario-workflow.md) に分ける。
-> 調べた日: 2026-12-03
+> 調べた日: 2026-12-03（Figma MCP の回数の上限とツールは 2026-12-17 に更新）
 
 ## まとめ
 
@@ -56,7 +60,10 @@ ISTQB のシラバスなどで説明される代表的な技法。
 - **Claude Code への追加**: `claude mcp add --transport http figma https://mcp.figma.com/mcp` のあと、`/mcp` で認証
 - **使えるプラン**: Starter・Professional・Education・Organization・Government・Enterprise。
   View・Collab の席と Starter は**月 20 回まで**
-- **回数の上限（Full・Dev の席）**: Professional 1 日 200 回・1 分 10 回、Organization 1 日 200 回・1 分 15 回、Enterprise 1 日 600 回・1 分 20 回
+- **回数の上限（2026-12-17 に確認）**: Full の席は 1 日 5,000 回（Professional）・7,500 回（Organization）・10,000 回（Enterprise）。
+  Dev の席は 1 日 200 回（Professional・Organization）・600 回（Enterprise）。
+  1 分あたりの上限は、公式の FAQ に書かれていない。
+  この文書の 12-03 版は「Full・Dev とも 1 日 200〜600 回」としていた（[詳しく](../../spec-to-e2e/facts/figma-confluence-access.md#回数の上限)）
 
 読み取りに使う主なツール:
 
@@ -68,6 +75,8 @@ ISTQB のシラバスなどで説明される代表的な技法。
 - `get_code_connect_map`: Figma のコンポーネントとコードのコンポーネントの対応（Code Connect）
 - `get_comments`: コメントのスレッド（リモートのみ）
 - `search_design_system`: ライブラリのコンポーネント・変数・スタイルを探す（リモートのみ）
+- `get_figjam`: FigJam の図の XML とノードの画像
+- `get_interaction_context`: プロトタイプの遷移（2026-12-17 に追記。公式ページには未掲載で、サーバーのツールの一覧と Figma の公式リポジトリのスキルで確かめた）
 
 - 書き込み系（`use_figma`・`generate_figma_design` など）もある。
   多くはリモートのみ
@@ -144,7 +153,7 @@ Playwright Test Agents の planner。
   - 出典: [Böckeler](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)
 - **sprint contract**
   - 内容: 作業の単位ごとに、コードを書く前に「完了とは何か」を作る役と評価する役で合意する
-  - 出典: [Anthropic](https://www.anthropic.com/engineering/harness-design-long-running-apps)
+  - 出典: [Anthropic](https://www.anthropic.com/research/harness-design-long-running-apps)
 - **customer tests**
   - 内容: 利用者の視点の振る舞いのテスト。
     AI が本番コードを書くなら、主にこれに頼るべきという主張

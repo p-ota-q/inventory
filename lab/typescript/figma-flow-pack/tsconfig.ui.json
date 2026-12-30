@@ -1,0 +1,27 @@
+{
+  "//": "画面（ui.ts）と再生の部品（viewer.ts）と、そのテスト用。DOM の型を使う",
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "ES2020",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/ui.ts",
+    "src/viewer.ts",
+    "test/ui.test.ts",
+    "test/viewer.test.ts"
+  ]
+}

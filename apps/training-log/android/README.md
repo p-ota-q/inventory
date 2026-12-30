@@ -1,5 +1,9 @@
 # training-log（Android）
 
+> - **結論**: Kotlin と SQLite で端末の中だけで動き、計算の処理は画面から分けて単体テストで守る。
+> - **読むとき**: 筋トレ記録アプリの Android 版を動かすときや、構成とテストを確かめるとき。
+> - **判断ガイド**: [アプリと記事](../../../guides/works.md)
+
 筋トレ記録アプリ（仮称 training-log）の Android 版です。
 Kotlin + Jetpack Compose + SQLite（SQLDelight）で、サーバーを持たず、端末の中だけで動きます。
 

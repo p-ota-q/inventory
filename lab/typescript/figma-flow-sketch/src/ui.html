@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 12px;
+    font: 12px/1.5 Inter, 'Noto Sans JP', system-ui, sans-serif;
+    color: var(--figma-color-text, #222);
+    background: var(--figma-color-bg, #fff);
+  }
+  h2 { font-size: 13px; margin: 4px 0 8px; }
+  section + section { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--figma-color-border, #ddd); }
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    font: 12px/1.5 ui-monospace, Menlo, monospace;
+    color: inherit;
+    background: var(--figma-color-bg-secondary, #f5f5f5);
+    border: 1px solid var(--figma-color-border, #ccc);
+    border-radius: 4px;
+    padding: 6px;
+    resize: vertical;
+  }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit;
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--figma-color-border, #ccc);
+    background: var(--figma-color-bg, #fff);
+    color: inherit;
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--figma-color-bg-brand, #0d99ff);
+    color: var(--figma-color-text-onbrand, #fff);
+    border-color: transparent;
+  }
+  select { font: inherit; color: inherit; background: inherit; }
+  .muted { color: var(--figma-color-text-secondary, #777); }
+  .issues { margin: 6px 0 0; padding-left: 18px; color: var(--figma-color-text-danger, #c00); }
+  .notes { margin: 6px 0 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<section>
+  <h2>流れの文字から画面を作る</h2>
+  <textarea id="input" rows="11" spellcheck="false"></textarea>
+  <div id="summary" class="muted"></div>
+  <ul id="issues" class="issues"></ul>
+  <div class="row">
+    <label>大きさ
+      <select id="preset">
+        <option value="mobile">スマホ（375×812）</option>
+        <option value="tablet">タブレット（768×1024）</option>
+        <option value="desktop">PC（1440×900）</option>
+      </select>
+    </label>
+    <button id="generate" class="primary">画面を作る</button>
+  </div>
+</section>
+<section>
+  <h2>今のページのつながりを書き出す</h2>
+  <div class="row">
+    <button id="export">書き出す</button>
+    <label><input type="radio" name="format" value="text" checked>この書き方</label>
+    <label><input type="radio" name="format" value="mermaid">Mermaid</label>
+    <label><input type="radio" name="format" value="json">JSON</label>
+  </div>
+  <textarea id="output" rows="10" readonly spellcheck="false"></textarea>
+  <ul id="notes" class="notes muted"></ul>
+  <div class="row">
+    <button id="copy">コピー</button>
+    <button id="save">ファイルに保存</button>
+    <button id="reuse">上の欄に入れる</button>
+  </div>
+</section>
+<!-- SCRIPT -->
+</body>
+</html>

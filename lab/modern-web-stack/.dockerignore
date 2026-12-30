@@ -1,0 +1,11 @@
+# TypeScript のイメージ（bff・web）のビルドに要らないもの
+**/node_modules
+**/dist
+**/*.test.ts
+**/test-results
+**/playwright-report
+backend
+docs
+e2e
+.github
+*.md

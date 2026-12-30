@@ -1,0 +1,130 @@
+name: link-check
+
+# 文書の外部リンク（http・https）が切れていないかを、週 1 回 lychee で調べる。
+#   - 調べるのは README.md・notes/・articles/・lab/・learning/・apps/ の Markdown。設定は .github/lychee.toml
+#   - リポジトリの中のリンク（ファイル・見出し）は docs-check が push のたびに調べるので、ここでは調べない
+#   - 報告だけで、リンク切れがあっても失敗にしない。lychee そのものが動かなかったときだけ失敗にする
+#   - 結果は、実行の Summary と成果物（link-check-report）に置く。
+#     週 1 回と手で動かすときは、ラベル link-check の issue 1 つに上書きする（毎回 issue を増やさない）。
+#     リンク切れが 0 件になったら、その issue を閉じる
+#   - PR では、この設定を変えたときだけ試しに動かす（issue は書かない）
+
+on:
+  schedule:
+    # 毎週月曜 10:00（日本時間）。config-scan（09:00）と時間をずらす
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/link-check.yml'
+      - '.github/lychee.toml'
+
+permissions: {}
+
+concurrency:
+  group: link-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      exit-code: ${{ steps.lychee.outputs.exit_code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # トークンは github.com のリンクを調べるときに、問い合わせの上限に早くかからないように使う（読むだけ）
+      - name: リンクを調べる
+        id: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          fail: false
+          output: ${{ runner.temp }}/lychee/report.md
+          args: >-
+            --config .github/lychee.toml
+            --no-progress
+            'README.md'
+            'notes/**/*.md'
+            'articles/**/*.md'
+            'lab/**/*.md'
+            'learning/**/*.md'
+            'apps/**/*.md'
+
+      # lychee の終わりの番号: 0 は切れなし、2 はリンク切れあり。それ以外は lychee が動かなかった
+      - name: lychee が動いたかを確かめる
+        env:
+          EXIT_CODE: ${{ steps.lychee.outputs.exit_code }}
+        run: |
+          echo "lychee の終わりの番号: $EXIT_CODE"
+          case "$EXIT_CODE" in
+            0|2) ;;
+            *) echo "::error::lychee が動かなかった（設定や入力を見直す）"; exit 1 ;;
+          esac
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: link-check-report
+          path: ${{ runner.temp }}/lychee/report.md
+          retention-days: 14
+
+  # issue を書く権限は、外のコードを動かさないこのジョブにだけ渡す
+  report:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: link-check-report
+          path: ${{ runner.temp }}/lychee
+
+      - name: 結果を issue にまとめる
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EXIT_CODE: ${{ needs.check.outputs.exit-code }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          report="$RUNNER_TEMP/lychee/report.md"
+          body="$RUNNER_TEMP/issue.md"
+          title='週 1 回のリンク切れチェックの結果'
+          number="$(gh issue list --label link-check --state open --limit 1 --json number --jq '.[0].number // empty')"
+
+          if [ "$EXIT_CODE" = 0 ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "リンク切れは 0 件になった。実行: $RUN_URL"
+            fi
+            echo "リンク切れは 0 件。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          {
+            echo "週 1 回のリンク切れチェック（link-check）が見つけた、外部リンクの切れ。毎回この issue を上書きする。"
+            echo
+            echo "- 実行: $RUN_URL"
+            echo "- 誤検知（ボット対策・ログインが要る所）は \`.github/lychee.toml\` の \`exclude\` に足す"
+            echo "- 本物の切れは、一次情報で移った先を確かめてから直す"
+            echo
+            # issue の本文は 65536 文字まで。長いときは切って、続きは成果物を見てもらう
+            head -c 60000 "$report"
+            if [ "$(wc -c < "$report")" -gt 60000 ]; then
+              echo
+              echo "（長いので途中で切った。全部は実行の成果物 link-check-report にある）"
+            fi
+          } > "$body"
+
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file "$body"
+          else
+            gh issue create --title "$title" --label link-check --body-file "$body"
+          fi

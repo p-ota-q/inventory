@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
-import { apiMiddleware, ApiError, isLoopback, Router, tokenMatches } from './http.ts';
+import { apiMiddleware, ApiError, isLoopback, isLoopbackOrTailnet, Router, tokenMatches } from './http.ts';
 
 describe('Router', () => {
   const router = new Router()
@@ -33,6 +33,18 @@ describe('合言葉', () => {
     expect(isLoopback('127.0.0.1')).toBe(true);
     expect(isLoopback('::ffff:127.0.0.1')).toBe(true);
     expect(isLoopback('100.64.0.1')).toBe(false);
+  });
+
+  it('Tailscale のアドレスと PC の中だけを通し、家の LAN は通さない', () => {
+    expect(isLoopbackOrTailnet('127.0.0.1')).toBe(true);
+    expect(isLoopbackOrTailnet('100.64.0.1')).toBe(true);
+    expect(isLoopbackOrTailnet('::ffff:100.127.255.254')).toBe(true);
+    expect(isLoopbackOrTailnet('fd7a:115c:a1e0::1')).toBe(true);
+    expect(isLoopbackOrTailnet('100.63.0.1')).toBe(false);
+    expect(isLoopbackOrTailnet('100.128.0.1')).toBe(false);
+    expect(isLoopbackOrTailnet('192.168.1.10')).toBe(false);
+    expect(isLoopbackOrTailnet('::ffff:192.168.1.10')).toBe(false);
+    expect(isLoopbackOrTailnet(undefined)).toBe(false);
   });
 });
 

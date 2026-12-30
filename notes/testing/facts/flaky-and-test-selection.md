@@ -1,5 +1,9 @@
 # flaky の原因・テストの選択・トレースを使ったテスト
 
+> - **結論**: 不安定の原因は、分離の不足・非同期・外のサービス・時刻・資源の漏れの 5 つ。
+> - **読むとき**: 不安定なテストの原因と、回すテストを選ぶ仕組みの出典が要るとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 > **事実のまとめ**。
 > テストが増えたときに「信頼できるまま、速く回す」ための事実を並べる。
 > flaky のコストは [costs-and-human-factors.md](costs-and-human-factors.md#flaky-なテストのコスト)、flaky の運用の決まりは [CI の設計](../design/ci-pipeline.md#6-flaky-の扱い) にある。
@@ -56,7 +60,9 @@ flaky なテストを「テストの組全体をだめにする、たちの悪�
 
 ## 2. Playwright の機能
 
-- `retries`: リトライで通ったテストは「flaky」と報告される
+- `retries`: リトライで通ったテストは「flaky」と報告される。
+  v1.66 から、エラーの文ごとに回数を変える規則の並びも渡せる
+- `retryStrategy: 'deferred'`（v1.66〜）: リトライを、まだ動いていないテストの後に回す
 - `--repeat-each <N>`: 各テストを N 回動かす。
   不安定さを探す
 - `--fail-on-flaky-tests`: flaky と判定されたテストがあれば失敗にする（既定は off）
@@ -66,7 +72,7 @@ flaky なテストを「テストの組全体をだめにする、たちの悪�
   Git のときだけ
 - `--shard <current/all>`: テストを分けて、その一部だけ動かす（例: `3/5`）
 
-出典: [Playwright: Command line](https://playwright.dev/docs/test-cli)、[Playwright: Retries](https://playwright.dev/docs/test-retries)
+出典: [Playwright: Command line](https://playwright.dev/docs/test-cli)、[Playwright: リリースノートの原稿](https://github.com/microsoft/playwright/blob/main/docs/src/release-notes-js.md)、[Playwright: Retries](https://playwright.dev/docs/test-retries)
 
 - `--only-changed` は、変えたテストファイルに加えて、変えたファイル（例: 共通の `utils.ts`）を読み込んでいるテストファイルも動かす（Playwright チームの記事、2024-08-21）。
   テストのコードから import でたどれない変更、たとえば **E2E が HTTP 越しに叩くサーバー側のコード**の変更は、たどれないと考えるのが安全（記事は、どこまでたどるかを書いていない）

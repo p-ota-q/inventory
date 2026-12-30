@@ -1,0 +1,18 @@
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9e9ec; color: #222; font: 14px/1.5 system-ui, 'Noto Sans JP', sans-serif; }
+nav {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  padding: 8px 12px; background: #fff; border-bottom: 1px solid #ccc;
+}
+nav button, nav select { font: inherit; padding: 4px 10px; max-width: 12em; }
+nav label { white-space: nowrap; }
+#stage { position: relative; max-width: 100%; margin: 0 auto; }
+.screen { position: relative; width: 100%; }
+.screen img { display: block; width: 100%; height: 100%; user-select: none; }
+.overlay { position: absolute; }
+.backdrop { position: absolute; inset: 0; }
+.hotspot { position: absolute; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
+.hotspot:focus-visible { outline: 3px solid #0d99ff; }
+.hints .hotspot, .flash .hotspot { background: rgba(13, 153, 255, 0.25); outline: 1px solid #0d99ff; }

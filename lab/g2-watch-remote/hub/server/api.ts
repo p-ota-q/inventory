@@ -1,4 +1,6 @@
 import { EvenTerminalClient, withDeadline, type LiveState } from './claude/even-terminal.ts';
+import { win32 } from 'node:path';
+import { SessionReopener } from './claude/reopen.ts';
 import { checkSessionId, ClaudeSessions, SESSION_PAGE_SIZE } from './claude/sessions.ts';
 import { formatToolInput } from './claude/transcript.ts';
 import { DocsService } from './docs.ts';
@@ -29,6 +31,7 @@ import { NewsService } from './news.ts';
  * | POST /claude/sessions/:id/question | 質問に答える（`{"answer":"...","toolUseId"?:"..."}`） |
  * | POST /claude/sessions/:id/interrupt | 中断する |
  * | POST /claude/sessions/:id/prompt | 指示を送る（`{"text":"..."}`。Even Terminal で動いているセッションだけ。作業中なら順番待ち） |
+ * | POST /claude/sessions/:id/reopen | いつものセッションを、PC の新しい窓で Even Terminal の下に開き直す（ほかで開いていたら 409） |
  */
 
 export interface ApiServices {
@@ -37,6 +40,7 @@ export interface ApiServices {
   github: GitHubService;
   sessions: ClaudeSessions;
   evenTerminal: EvenTerminalClient;
+  reopener: SessionReopener;
 }
 
 export function createServices(options: { fetchFn?: FetchFn; githubToken?: TokenProvider; projectsDir?: string } = {}): ApiServices {
@@ -46,6 +50,7 @@ export function createServices(options: { fetchFn?: FetchFn; githubToken?: Token
     github: new GitHubService(options.githubToken, options.fetchFn),
     sessions: new ClaudeSessions(options.projectsDir),
     evenTerminal: new EvenTerminalClient(undefined, options.fetchFn),
+    reopener: new SessionReopener(),
   };
 }
 
@@ -103,7 +108,7 @@ function bodyField(body: unknown, name: string): string {
 }
 
 export function createRouter(services: ApiServices): Router {
-  const { news, docs, github, sessions, evenTerminal } = services;
+  const { news, docs, github, sessions, evenTerminal, reopener } = services;
   return new Router()
     .get('/health', async () => ({ ok: true }))
     .get('/news/feeds', async () => news.list())
@@ -164,5 +169,15 @@ export function createRouter(services: ApiServices): Router {
       await evenTerminal.prompt(id, text);
       // 作業中・承認待ちなら、Even Terminal の順番待ちに入る
       return { ok: true as const, queued: live.state !== 'idle' };
+    })
+    .post('/claude/sessions/:id/reopen', async ({ params }) => {
+      const id = checkSessionId(params.id);
+      const live = await evenTerminal.live(id);
+      if (!live.connected) throw new ApiError(502, 'Even Terminal につながりません');
+      // もう Even Terminal で動いている（開き直した直後も含む）
+      if (live.managed) return { ok: true as const, launched: false, reason: 'managed' as const };
+      const cwd = await sessions.cwdOf(id);
+      if (!cwd) throw new ApiError(409, '作業フォルダが分からない');
+      return { ok: true as const, ...(await reopener.reopen({ sessionId: id, cwd, title: `${win32.basename(cwd)} (G2)` })) };
     });
 }

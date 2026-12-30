@@ -1,0 +1,59 @@
+name: public-check
+
+# 公開してはいけないもの（鍵・トークン・勤め先や取引先の名前・個人のメールアドレス・手元のパスなど）が
+# PR に入っていないかを見る。どの PR でも必ず動き、見つかれば失敗にする。
+#   - 変わった行・ファイルの名前・コミットメッセージ・PR の題と本文: .claude/skills/autonomous-work/check_public.py
+#   - 鍵とトークン: gitleaks。PR のコミットを 1 つずつ見るので、足してから消したものも見つける
+# 勤め先や取引先の名前は、シークレット PRIVATE_WORDS（カンマか改行で区切る）に入れる。
+# 語そのものも、見つかった場所も、記録には出さない。登録するまでは、その確認だけを飛ばし、自動のマージも止まる（auto-merge.yml）。
+
+on:
+  pull_request:
+    # edited: 題や本文を直したときも見る
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 公開してよいか
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          # 取り込んだ形（merge commit）ではなく、PR のブランチそのものを見る
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: 変わった行・ファイルの名前・コミットメッセージ・題と本文
+        if: ${{ !cancelled() }}
+        env:
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if [ -z "$PRIVATE_WORDS" ]; then
+            echo '::warning::シークレット PRIVATE_WORDS が無いので、勤め先や取引先の名前は確かめていない'
+          fi
+          # 点検のスクリプトは、行き先のブランチのものを使う（古いブランチでも動き、PR の中で点検をゆるめられない）
+          check="$RUNNER_TEMP/check_public.py"
+          git show "origin/$BASE_REF:.claude/skills/autonomous-work/check_public.py" > "$check"
+          status=0
+          python3 "$check" --ci --base "origin/$BASE_REF" || status=1
+          printf '%s\n' "$HEAD_REF" "$TITLE" "$BODY" | python3 "$check" --ci --text - || status=1
+          exit "$status"
+      - name: 鍵とトークン（gitleaks）
+        if: ${{ !cancelled() }}
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "${SHA256}  ${RUNNER_TEMP}/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git . --log-opts="origin/$BASE_REF..HEAD" --redact --no-banner

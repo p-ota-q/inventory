@@ -1,0 +1,20 @@
+{
+  "name": "flow-syntax",
+  "version": "0.1.0",
+  "private": true,
+  "description": "画面の流れの書き方（figma-flow-sketch と flow-proto で共通）を読み書きする関数",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

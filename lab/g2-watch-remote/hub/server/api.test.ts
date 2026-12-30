@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createRouter, PROMPT_MAX_CHARS, type ApiServices } from './api.ts';
 import { EvenTerminalClient } from './claude/even-terminal.ts';
+import { SessionReopener, type ReopenRequest } from './claude/reopen.ts';
 import { ClaudeSessions } from './claude/sessions.ts';
 import { DocsService } from './docs.ts';
 import { GitHubService } from './github.ts';
@@ -35,9 +36,12 @@ describe('Claude Code の API', () => {
 
   /** Even Terminal に届いた POST（道と中身） */
   let posted: { path: string; body: unknown }[];
+  /** 開き直しで開いた窓 */
+  let launched: ReopenRequest[];
 
   function services(now: number, status: { code: number; state?: string } = { code: 200, state: 'awaiting' }): ApiServices {
     posted = [];
+    launched = [];
     const fetchFn: typeof fetch = async (input, init) => {
       const url = String(input);
       if (init?.method === 'POST') {
@@ -66,6 +70,13 @@ describe('Claude Code の API', () => {
       github: new GitHubService(async () => null, fetchFn),
       sessions: new ClaudeSessions(dir),
       evenTerminal: new EvenTerminalClient(() => ({ baseUrl: 'http://127.0.0.1:3456', token: 't' }), fetchFn, () => now),
+      reopener: new SessionReopener(
+        async (request) => {
+          launched.push(request);
+        },
+        async () => new Set(),
+        () => now,
+      ),
     };
   }
 
@@ -115,6 +126,32 @@ describe('Claude Code の API', () => {
       await expect(post(router, { text: 'あ'.repeat(PROMPT_MAX_CHARS + 1) })).rejects.toMatchObject({ status: 400 });
       await expect(post(router, {})).rejects.toMatchObject({ status: 400 });
       expect(posted).toEqual([]);
+    });
+  });
+
+  describe('Even Terminal で開き直す', () => {
+    const OTHER = '33333333-3333-4333-8333-333333333333';
+    const reopen = (router: ReturnType<typeof createRouter>, id: string) =>
+      router.dispatch({ method: 'POST', path: `/claude/sessions/${id}/reopen`, query: new URLSearchParams(), body: {} });
+
+    it('Even Terminal が知らないセッションを、会話の記録の作業フォルダで開き直す', async () => {
+      // 作業フォルダが実際にあるセッション
+      const line = { type: 'user', cwd: dir, timestamp: '2026-12-11T00:00:00Z', message: { content: '続き' } };
+      writeFileSync(join(dir, 'C--dev-app', `${OTHER}.jsonl`), `${JSON.stringify(line)}\n`);
+      await expect(reopen(createRouter(services(TOOL_AT, { code: 404 })), OTHER)).resolves.toEqual({ ok: true, launched: true });
+      expect(launched).toEqual([{ sessionId: OTHER, cwd: dir, title: `${dir.split(/[\\/]/).pop()} (G2)` }]);
+    });
+
+    it('もう Even Terminal で動いていれば開かない。Even Terminal がなければ断る', async () => {
+      await expect(reopen(createRouter(services(TOOL_AT, { code: 200, state: 'idle' })), ID)).resolves.toEqual({ ok: true, launched: false, reason: 'managed' });
+      await expect(reopen(createRouter(services(TOOL_AT, { code: 401 })), ID)).rejects.toMatchObject({ status: 502 });
+      expect(launched).toEqual([]);
+    });
+
+    it('作業フォルダがないセッションは断る', async () => {
+      // 記録の作業フォルダ（C:\\dev\\app）は、この PC にない
+      await expect(reopen(createRouter(services(TOOL_AT, { code: 404 })), ID)).rejects.toMatchObject({ status: 409 });
+      expect(launched).toEqual([]);
     });
   });
 

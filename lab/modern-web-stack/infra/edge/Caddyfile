@@ -1,0 +1,47 @@
+# エッジ（クラウドでは CloudFront / Front Door の役）。
+# 画面（SPA の静的ファイル）と BFF を同じオリジンにまとめ、セキュリティのヘッダーを付ける。
+# BFF とバックエンドは、ここからしか届かない（compose のネットワークで分けてある）。
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	encode zstd gzip
+
+	# 画面の API とログインは BFF へ。追跡用の ID をここで付け、BFF → バックエンドへ引き継ぐ
+	@bff path /api/* /auth/*
+	handle @bff {
+		reverse_proxy bff:3000 {
+			header_up X-Request-Id {http.request.uuid}
+		}
+	}
+
+	# それ以外は SPA。知らないパスは index.html を返し、画面の中で道を決める
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/*
+		header @pages Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		# インラインのスクリプトを許さない。読み込めるのは同じオリジンのものだけ
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		# HTTPS で配るクラウドでは Strict-Transport-Security も付ける（手元は http なので付けない）
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

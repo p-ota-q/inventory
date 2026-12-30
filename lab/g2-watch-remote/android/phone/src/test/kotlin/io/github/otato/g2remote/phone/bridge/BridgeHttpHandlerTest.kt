@@ -15,7 +15,7 @@ class BridgeHttpHandlerTest {
     @Test
     fun リクエストの1行目を読む() {
         assertEquals(
-            HttpRequest("GET", "/events", mapOf("after" to "3", "wait" to "20000")),
+            HttpRequest("GET", "/events", mapOf("after" to "3", "wait" to "20000"), "after=3&wait=20000"),
             HttpRequest.parseRequestLine("GET /events?after=3&wait=20000 HTTP/1.1"),
         )
         assertEquals(HttpRequest("GET", "/health", emptyMap()), HttpRequest.parseRequestLine("GET /health HTTP/1.1"))

@@ -1,5 +1,9 @@
 # AppService Easy Auth デモアプリ
 
+> - **結論**: SessionStorage・Ref・毎回取得の 3 方式を、画面で切り替えて比べられるデモアプリ。
+> - **読むとき**: デモを手元で動かすときや、App Service に置くとき。
+> - **判断ガイド**: [認証・ログイン](../../../guides/auth.md)
+
 Azure AppService の Easy Auth を使ったアクセストークン管理の検証用 Vue3 + Vite アプリです。
 
 ## 特徴
@@ -47,19 +51,19 @@ npm run dev
 ### Dockerfile の作成
 
 ```dockerfile
-FROM node:18 AS build
+FROM node:26 AS build
 WORKDIR /app
 
 # ライブラリをビルド
 COPY lib/auth-axios lib/auth-axios
 WORKDIR /app/lib/auth-axios
-RUN npm ci && npm run build
+RUN npm install && npm run build
 
 # アプリをビルド
 WORKDIR /app
 COPY app app
 WORKDIR /app/app
-RUN npm ci && npm run build
+RUN npm install && npm run build
 
 # Nginx で配信
 FROM nginx:alpine
@@ -80,7 +84,7 @@ docker tag appservice-auth-demo <your-acr-name>.azurecr.io/appservice-auth-demo:
 docker push <your-acr-name>.azurecr.io/appservice-auth-demo:latest
 
 # App Service にデプロイ
-az webapp create --resource-group <rg-name> --plan <plan-name> --name <app-name> --deployment-container-image-name <your-acr-name>.azurecr.io/appservice-auth-demo:latest
+az webapp create --resource-group <rg-name> --plan <plan-name> --name <app-name> --container-image-name <your-acr-name>.azurecr.io/appservice-auth-demo:latest
 ```
 
 ### Easy Auth の有効化
@@ -97,6 +101,9 @@ Azure Portal で以下を設定：
 - ローカル開発環境では /.auth/me が利用できないため、モックサーバーの使用を推奨
 - 内部APIと外部APIのエンドポイントは実際の環境に合わせて `App.vue` で調整してください
 - CSP が設定されているため、インラインスクリプトは実行できません
+- `package-lock.json` を置いていないため、Dockerfile では `npm ci` ではなく `npm install` を使います
+- アプリの `npm run build` は、今の `package.json` のままだと `vue-tsc` 1.8 のエラーで止まります（2026-12-23 に確認）。
+  `vue-tsc` を 2 系に上げると通ります
 
 ## トラブルシューティング
 

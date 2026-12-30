@@ -1,5 +1,10 @@
 # テスト（AI エージェント時代のテスト設計）
 
+> - **結論**: 問いは「どの層を何割」から「期待値を誰が決め、何で守るか」に変わった。
+> - **読むとき**: AI にコードとテストを書かせる開発で、テストの決め方の全体をつかむとき。
+>   はじめに読む。
+> - **判断ガイド**: [テスト](../../guides/testing.md)
+
 AI エージェントにコードとテストを書かせる時代の、テストの考え方・E2E・認証・環境・CI・シナリオの作り方と、AI 機能の評価・セキュリティ・性能とアクセシビリティ・テストの運用をまとめたフォルダー。
 **事実（facts/）と考察（design/）を分けている**。
 
@@ -22,8 +27,15 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   - E2E にするのは「**E2E でしか確かめられないつなぎ目**」かつ「**重要な流れ**（入口・目的・お金・戻せない・権限の境界）」だけ。
     1 つの流れにつき正常 1 ＋ 代表の失敗 0〜1。
     業務ルールの正しさは受け入れテスト、分岐の網羅は AI のユニットテストへ
+  - トークンをメモリだけに置く SPA は `storageState` が効かない。
+    使い捨てのユーザーを作り、各テストから「画面で登録 → 管理用 API で確認 → 画面でログイン」のフィクスチャ 1 本を通す
+  - CI の runner に Cognito の管理用 API を持たせないなら、片付けは「自分のトークンで `DeleteUser`」と「AWS の中の夜のジョブ」で回る。
+    確認は、テスト用のプールだけの自動確認・受信箱・テスト用の口・ローカルの代わりから、本番との近さと引き換えに選ぶ。
+    DB はトランザクションで戻せないので、持ち主（使い捨てのユーザー・テナント）で区切り、テストの前と夜に消す
   - 会員登録・初期設定は入口なので E2E にするが、流れごとに 1 本だけ。
     メールは「送るか（統合）・中身（メーラーのテスト）・届いて使えるか（E2E 1 本）」に分け、受信箱はローカルが Mailpit、認証基盤のメールはステージングで読む
+  - Cognito のメールを予約済みのドメインのまま読むなら、カスタム送信者で送り先を VPC の Mailpit に切り替える。
+    Runner は AWS の権限なしで、Mailpit の API から登録用の URL を取り出す
   - FE と BE のリポジトリが分かれているなら、PR の E2E は既存の動線だけ。
     新機能は契約とモックで進め、両方がそろってから統合環境で E2E
   - テストは開発チームが持ち、期待値は PO とリファインメントで決める。
@@ -52,9 +64,13 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | AI が書いたテストの PR をレビューする | [AI が書いたテストのレビュー](design/reviewing-ai-tests.md) | [テストの品質を測る技法](facts/test-quality-techniques.md) |
 | ログインのある画面・API をテストする | [認証のテスト設計](design/auth-test-design.md) | [認証のある E2E](facts/e2e-authentication.md) |
 | 会員登録・メール・初期設定をテストする | [会員登録・初期設定・メールのテスト](design/signup-onboarding-email-tests.md) | [事実](facts/signup-and-email-testing.md) |
+| Cognito のメールのリンクを E2E で読む | [Cognito のメールのリンク](design/cognito-email-link-e2e.md) | [事実](facts/signup-and-email-testing.md#カスタムメッセージとカスタム送信者) |
+| トークンをメモリに置く SPA を E2E にする | [トークンをメモリに置く SPA の E2E](design/memory-token-e2e.md) | [認証のテスト設計](design/auth-test-design.md) |
+| テストユーザー・メール・DB のデータを作って消す | [E2E の状態づくりと後片付け](design/test-state-and-cleanup.md) | [事実](facts/test-state-and-cleanup.md) |
 | CI とテスト環境を組む | [CI の設計](design/ci-pipeline.md) | [テスト環境の選択肢](facts/test-environments.md) |
 | FE と BE のリポジトリが分かれている | [分かれたリポジトリの E2E](design/split-repos-e2e.md) | [事実](facts/split-repositories.md) |
 | 要件や Figma からシナリオを作る | [シナリオの作り方](design/scenario-workflow.md) | [シナリオの材料](facts/scenario-sources.md) |
+| Figma・Confluence から機能ごとのまとめとシナリオを作る仕組みを組む | [spec-to-e2e](../spec-to-e2e/README.md) | [ファイル一式](../spec-to-e2e/design/starter-kit.md) |
 | **アプリに LLM・エージェントの機能を入れる** | [AI 機能のテスト設計](design/llm-feature-testing.md) | [AI 機能の評価（evals）](facts/llm-evals.md) |
 | **脆弱性を直す・セキュリティの検査を CI に入れる** | [セキュリティテストの設計](design/security-testing.md) | [セキュリティテストの事実](facts/security-testing.md) |
 | **応答の遅さ・負荷・アクセシビリティを確かめる** | [性能とアクセシビリティのテスト設計](design/nonfunctional-tests.md) | [事実](facts/performance-and-accessibility.md) |
@@ -94,6 +110,10 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 - [signup-and-email-testing.md](facts/signup-and-email-testing.md): 会員登録・初期設定・メールのテスト。
   Cypress と Playwright の勧め、メールの確かめ方 3 つ、Rails のメーラーのテスト、Mailpit・LocalStack・受信箱のサービス・SES の受信
   SES のシミュレーターとサンドボックス、Cognito の確認コード・トリガー・メールの上限・パスワードのリセット、Entra External ID、CAPTCHA のテスト用キー、テスト用のアドレス
+- [test-state-and-cleanup.md](facts/test-state-and-cleanup.md): E2E の状態づくりと後片付け。
+  予約済みのドメインに送ったとき（Null MX・SES のバウンス率と抑制リスト）、IAM を評価しない Cognito の操作と `DeleteUser`、タグで絞る IAM、Cognito の上限
+  EventBridge Scheduler・GitLab のスケジュールと動的な環境、cognito-local・LocalStack、Mailosaur の API キーと料金
+  Cypress・Rails・DatabaseCleaner・PostgreSQL の片付け
 - [scenario-sources.md](facts/scenario-sources.md): シナリオの材料（テスト設計の技法・Example Mapping・Figma MCP・REST API・Plugin API・Playwright の planner・仕様駆動開発）
 - [costs-and-human-factors.md](facts/costs-and-human-factors.md): テストのコストと人の側面。
   GitHub Actions・Azure Pipelines・CodeBuild・Firebase Test Lab・Playwright Workspaces の料金、保守と flaky のコスト、トークン
@@ -124,6 +144,13 @@ AI エージェントにコードとテストを書かせる時代の、テス�
   認証の 5 段階・構成ごとのやり方・MSAL の sessionStorage・役割 × API の表・テスト用アカウント・エージェントと資格情報・トレースから漏れる・ランナーを分ける
 - [signup-onboarding-email-tests.md](design/signup-onboarding-email-tests.md): 会員登録・初期設定・メールのテスト設計。
   E2E でやるか・メールの 3 つの確かめ方・受信箱の選び方・確認コードの通し方・初期設定の状態の作り方・パスワードの変更と退会・使い捨てのユーザー・落とし穴
+- [cognito-email-link-e2e.md](design/cognito-email-link-e2e.md): Cognito のメールのリンクを E2E で読む。
+  登録のメールを読む 16 の案（カスタム送信者と VPC の Mailpit・SES の受信と読み取り API・受信箱のサービス・ローカルの代わり・メールを通さない）の比較・URL の取り出し方・パスキーにしたとき・段階
+  SMS の認証コード（CustomSMSSender で Mailpit へ回す案・予約された電話番号・シミュレーターの番号・ほかのサービスのテスト用の番号）
+- [memory-token-e2e.md](design/memory-token-e2e.md): トークンをメモリに置く SPA の E2E（Cognito のメール＋パスワード・Playwright・GitLab CI）。
+  フィクスチャでのログイン・使い捨てのユーザー・宛先・確認後のトリガー・CI の権限・トレース・増えたときの順番・パスキー
+- [test-state-and-cleanup.md](design/test-state-and-cleanup.md): E2E の状態づくりと後片付け。
+  runner に管理用 API を持たせない 6 つの案（夜の片付け・使い捨て環境・自動確認・受信箱・テスト用の口・ローカルの代わり）の比較と規模ごとのおすすめ・宛先・DB の片付け
 - [scenario-workflow.md](design/scenario-workflow.md): シナリオの作り方（Example Mapping の下書き・Figma の遷移から状態遷移・バリアントから状態・人の承認・対応表）
 - [reviewing-ai-tests.md](design/reviewing-ai-tests.md): AI が書いたテストのレビュー（見る順番・赤信号・質問のテンプレート・わざと壊す・チェックリスト）
 - [agent-instructions.md](design/agent-instructions.md): エージェントへの指示とガードレール。

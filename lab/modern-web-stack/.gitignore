@@ -1,0 +1,7 @@
+# 別のリポジトリに切り出したときにも効くよう、ここにも書いておく
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.env.local

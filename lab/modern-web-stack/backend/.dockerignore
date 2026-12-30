@@ -1,0 +1,4 @@
+# ビルドに要らないもの
+*_test.go
+Dockerfile
+.dockerignore

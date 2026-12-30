@@ -37,9 +37,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -48,7 +48,7 @@ jobs:
       - run: pip install -r pipeline/requirements.txt
 
       - name: Restore page cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/idol-tracker/work/cache
           key: pages-${{ github.run_id }}
@@ -81,7 +81,7 @@ jobs:
           echo "BRANCH=collect/${IN_SLUG:-all}-$(date +%Y%m%d%H%M)" >> "$GITHUB_ENV"
 
       - name: Open pull request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           branch: ${{ env.BRANCH }}
           commit-message: "chore(apps/idol-tracker): 収集結果 ${{ inputs.name || '全員を更新' }}"

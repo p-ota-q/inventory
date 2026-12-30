@@ -1,5 +1,9 @@
 # 解決策の一覧（ツールを分けたまま、情報を見つけやすくする）
 
+> - **結論**: 「見つからない」を探す・たどる・俯瞰する・気づくの 4 つに分けると、効く手段を選べる。
+> - **読むとき**: 情報を見つけやすくする案を並べて、どれにするか比べるとき。
+> - **判断ガイド**: [情報の整理と共有](../../../guides/knowledge.md)
+
 > **考察（推測を含む）**。
 > 根拠の事実は [facts/](../facts/) にある。
 > ここでは、事実をもとにした筆者の整理と案を書く。
@@ -95,7 +99,7 @@ flowchart LR
 - **8. 既製の横断検索・業務 AI**
   - 内容: **すでに契約している基盤に乗る**のが近道。
     Atlassian 中心なら Rovo、Microsoft 365 なら Copilot、Google Workspace なら Gemini Enterprise、
-    AWS なら Amazon Q／Quick、Slack 中心なら Slack の検索、基盤に寄せたくないなら Glean
+    AWS なら AWS Quick、Slack 中心なら Slack の検索、基盤に寄せたくないなら Glean
   - コスト: 中
 - **9. OSS を自分でホストする**
   - 内容: データを外に出せないときは Onyx など。
@@ -155,7 +159,7 @@ flowchart LR
     リードタイムなどは見えるが、情報の散らばりそのものは測らない
   - コスト: 中
 - **21. 開発者ポータル**
-  - 内容: Backstage・Port・Compass。
+  - 内容: Backstage・Port・Cortex・DX など（Atlassian Compass は 2027-12-31 に終わる）。
     サービスが多い組織向け。
     小さなチームなら #3 の玄関ページで足りる
   - コスト: 中〜大

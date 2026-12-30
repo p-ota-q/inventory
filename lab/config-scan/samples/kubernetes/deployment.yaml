@@ -1,0 +1,27 @@
+# わざと危なく書いた見本。クラスターに適用しないこと。
+# 検査の道具が何を見つけるかを確かめるためだけに置いている。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: config-scan-sample
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: config-scan-sample
+  template:
+    metadata:
+      labels:
+        app: config-scan-sample
+    spec:
+      # ノードのネットワークをそのまま使う
+      hostNetwork: true
+      containers:
+        - name: app
+          # 版を決めていない
+          image: nginx:latest
+          # 特権で動かす・root で動かす・資源の上限が無い
+          securityContext:
+            privileged: true
+            allowPrivilegeEscalation: true
+            runAsUser: 0

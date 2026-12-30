@@ -1,9 +1,14 @@
 # 事実: プランと料金（個人・チーム・会社）
 
+> - **結論**: 画面をデザインする人は Full の席が要り、Professional の年払いで月 $16。
+>   見るだけなら無料（2026-12-23 の時点）。
+> - **読むとき**: Figma のプランと席を選ぶときや、無料プランの制限を確かめるとき。
+> - **判断ガイド**: [デザインと上流工程](../../../guides/design.md)
+
 > **事実のまとめ**。
 > Figma のプラン・席（シート）の種類・料金・無料プランの制限・プランごとの違いを、出典つきで並べる。
 > どれを選ぶかの考察はここに書かない。
-> 調べた日: 2026-12-11。
+> 調べた日: 2026-12-11（ヘルプの記事と料金ページは 2026-12-23 に確かめ直した）。
 > 料金は変わるので、契約の前に [料金ページ](https://www.figma.com/pricing/) で確かめる
 
 ## まとめ
@@ -22,7 +27,7 @@
   | Organization | $55 | $25 | $5 | 年払いのみ |
   | Enterprise | $90 | $35 | $5 | 年払いのみ |
 
-- **Professional の月払いは高くなる**: Full の席は年払いで月 $16、月払いで月 $20（Figma の社員のフォーラムの回答。Dev・Collab の月払いの値段は公式で確かめられなかった）
+- **Professional の月払いは高くなる**: 月払いでは Full $20・Dev $15・Collab $5（年払いは月あたり $16・$12・$3）
 - **円で払える**: 2023 年 4 月から、新しい有料プランは日本円（JPY）で払える。
   **円の金額は公式ページで確かめられなかった**（二次情報では Professional の Full が年払いで月 ¥2,400・月払いで月 ¥3,000）
 - **席ごとに AI クレジットが付く**（Full は Professional 3,000・Organization 3,500・Enterprise 4,250／月。ほかの席は 500／月）。
@@ -76,11 +81,12 @@
 
 - 出典: [Plans & Pricing](https://www.figma.com/pricing/)、[Compare and manage seats in Figma](https://help.figma.com/hc/en-us/articles/360039960434-Compare-and-manage-seats-in-Figma)
 - Make・agent は、Full 以外の席でも**下書き（Drafts）の中だけ**で試せる（[AI 機能とクレジット](ai-tools.md)）
-- 有料の席の申請は、**管理者が先に承認する**のが既定。
+- 有料の席の申請は、先に買った空きの席があるときだけ自動で承認し、なければ**管理者が承認する**のが既定（[Guide to billing at Figma](https://help.figma.com/hc/en-us/articles/29717597009431-Guide-to-billing-at-Figma)）。
   承認を待つ間、申請した席の機能を最大 3 日使える（[Updates to our pricing, seats, and billing experience](https://www.figma.com/blog/billing-experience-update-2025/)）
 - 年払いの途中で席を足すと、その席は**月払いの値段で別に請求**される（[Manage billing on the Professional plan](https://help.figma.com/hc/en-us/articles/360041061034-Manage-billing-on-the-Professional-plan)）
-- Organization・Enterprise は、割り当てた席がそのまま更新に入る。
-  次の期間に減らすなら、先に View の席に移す（[Compare and manage seats in Figma](https://help.figma.com/hc/en-us/articles/360039960434-Compare-and-manage-seats-in-Figma)）
+- 請求は、割り当てていない席も含めた、買った席の数にかかる。
+  人を View の席に移しても、買った席の数は減らない。
+  年払いの席は、更新の前に管理画面で数を減らす（Figma で直接買った場合は 30 日前から。注文書で契約した場合は 30〜60 日前に担当者に連絡する）（[Compare and manage seats in Figma](https://help.figma.com/hc/en-us/articles/360039960434-Compare-and-manage-seats-in-Figma)）
 
 ---
 
@@ -91,24 +97,23 @@
 | プラン | Full | Dev | Collab | View | 払い方 |
 |---|---|---|---|---|---|
 | Starter | 無料 | — | — | — | — |
-| Professional | $16／月 | $12／月 | $3／月 | 無料 | 年払い・月払い |
+| Professional | $16／月 | $12／月 | $3／月 | 無料 | 年払い |
+| Professional | $20／月 | $15／月 | $5／月 | 無料 | 月払い |
 | Organization | $55／月 | $25／月 | $5／月 | 無料 | 年払い |
 | Enterprise | $90／月 | $35／月 | $5／月 | 無料 | 年払い |
 
 - 出典: [Plans & Pricing](https://www.figma.com/pricing/)、[Professional plan](https://www.figma.com/professional/)、[Figma Organization](https://www.figma.com/organization/)
 - 料金ページの $16 は、年払いを月あたりに割った値。
-  月払いの Full の席は $20。
+  表示を Monthly に切り替えると月払いの値段が出る（2026-12-23 に確認）。
   Figma の社員の回答: [Why does the Professional plan price change at checkout?](https://forum.figma.com/report-a-problem-6/why-does-the-professional-plan-price-change-at-checkout-57528)、
   [Full Seat Offers at $16 but I am being charged $20](https://forum.figma.com/report-a-problem-6/full-seat-offers-at-16-but-i-am-being-charged-20-57530)。
   購入画面では年払いを「20% お得」と表示する
-- 二次情報では、Professional の月払いは Dev $15・Collab $5 とされる（[Figma Pricing in 2026（usecarly）](https://www.usecarly.com/blog/figma-pricing/)）。
-  **公式では確かめられなかった**
 
 ### 日本円
 
 - 2023 年 4 月から、新しい Professional・Organization・Enterprise は **GBP・CAD・EUR・JPY・USD** で払える。
   Organization・Enterprise は、営業を通じて通貨を変えられる（[Supported billing currencies](https://help.figma.com/hc/en-us/articles/13496718847255-Supported-billing-currencies)）
-- 円の金額は、**公式のページでは確かめられなかった**（このセッションから figma.com を直接開けず、検索の抜粋にも出なかった）
+- 円の金額は、**公式のページでは確かめられなかった**（日本語の料金ページも、2026-12-23 に開くと米ドルで表示された）
   - 二次情報: Professional の Full が年払いで月 ¥2,400・月払いで月 ¥3,000（[Figma の料金とシートの違い（CG メソッド）](https://cg-method.com/figma/figma-pricing-seats/)、[Figma の料金【2026 年 12 月最新】（kasoudesign）](https://kasoudesign.com/knowledge/figma-pricing-personal/)）
   - 2024〜2025 年の記事には古い金額（ビジネス ¥8,300 など）が残っている。
     記事の日付に注意
@@ -135,7 +140,7 @@
 
 ## 4. Starter（無料）の制限
 
-- **ファイル**: 1 つのフォルダーの中に、Design と Sites を合わせて 3 つ・FigJam 3 つ・Slides 3 つ。
+- **ファイル**: 1 つのフォルダーの中に、Design と Sites（2027-02-01 に終了）を合わせて 3 つ・FigJam 3 つ・Slides 3 つ。
   Buzz は今のところ無制限
 - **下書き**: 無制限（フォルダーに入れていないファイル）
 - **ページ**: 1 ファイル 3 ページまで（FigJam は 1 ページという資料もあり、確かめられなかった）
@@ -207,9 +212,9 @@ Organization と Enterprise:
 - **申し込み**: 学校のメールで `figma.com/education/apply` から。
   SheerID で確認する。
   高校は学校が発行したアドレスが必須
-- **期間**: 2 年（ブートキャンプは 6 か月）。
+- **期間**: 学生は 1 年、教員は 2 年（ブートキャンプの学生は 6 か月。K-12 は学校の管理者が決める）。
   在籍していれば申し込み直せる
-- **AI・Make・Sites**: 大学とブートキャンプだけ。
+- **AI・Make**: 大学とブートキャンプだけ。
   K-12・高校は使えない
 - **13 歳未満**: 学校が Figma の学校向けの規約に署名する必要がある
 

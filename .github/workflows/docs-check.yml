@@ -1,10 +1,14 @@
 name: docs-check
 
 # どのブランチでも push のたびに、サイト全体（ドキュメントサイトを含む）を組み立てて、次を確かめる。
-#   - 組み立てのスクリプトのテスト（site/docs/test_build.py）
+#   - 組み立てのスクリプトのテスト（site/docs/test_*.py・lab/python/repo-dashboard/test_dashboard.py）と、
+#     自律作業のスキルの公開前の点検（.claude/skills/autonomous-work/test_check_public.py）と、
+#     PR の AI レビューと自動マージ（.github/scripts/*.test.ts）
 #   - 文書のリンク切れ（ファイル・見出し）。GitHub で見てもサイトで見ても壊れるものを失敗にする
 #   - notes/・lab/・learning/・apps/ が書き方の目安（notes/writing-guide.md）から外れていないか。外れていれば失敗にする（コードの行の長さは数えるだけ）
-#     articles/ は投稿先の書き方に従うので調べない。サイトに載せないファイル（docs.json の exclude）も調べない
+#     guides/（判断ガイド）も同じ。articles/ は投稿先の書き方に従うので調べない。サイトに載せないファイル（docs.json の exclude）も調べない
+#   - サイトに載る文書が、どれかの判断ガイド（guides/）からリンクされ、冒頭に「結論・読むとき・判断ガイド」の案内があるか
+#     （site/docs/guide_check.py。新しい文書を足す PR で、ガイドへのリンクの足し忘れを見つけるため）
 # 配信は pages.yml がする。ここは確かめるだけで、何も書き換えない。
 
 on:
@@ -13,6 +17,9 @@ on:
 
 permissions:
   contents: read
+  # リポジトリの様子（/status/）を組み立てるときに、公開の課題と PR を読む
+  issues: read
+  pull-requests: read
 
 concurrency:
   group: docs-check-${{ github.ref }}
@@ -23,17 +30,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: site/docs/package-lock.json
       - name: 組み立てのスクリプトのテスト
-        run: python3 -m unittest discover -s site/docs -p 'test_*.py' -v
+        run: |
+          python3 -m unittest discover -s site/docs -p 'test_*.py' -v
+          python3 -m unittest discover -s lab/python/repo-dashboard -p 'test_*.py' -v
+          python3 -m unittest discover -s .claude/skills/autonomous-work -p 'test_*.py' -v
+          node --test .github/scripts/*.test.ts
       - name: サイトを組み立てて、リンク切れを調べる
         run: python3 site/build.py --out _site --strict
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: 書き方の目安から外れている所を調べる
-        run: python3 site/docs/style_check.py --summary --strict notes lab learning apps
+        run: python3 site/docs/style_check.py --summary --strict guides notes lab learning apps
+      - name: 判断ガイドへのリンクと、文書の冒頭の案内を調べる
+        run: python3 site/docs/guide_check.py

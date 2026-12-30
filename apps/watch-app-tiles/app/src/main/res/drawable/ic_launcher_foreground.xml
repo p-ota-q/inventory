@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- アプリのアイコン: タイルに並ぶアプリ（上に 3 つ、下に 2 つ）を、くすんだ色の丸で表す -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#A8C7FA"
+        android:pathData="M36,46m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+    <path
+        android:fillColor="#B7D8C8"
+        android:pathData="M54,46m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+    <path
+        android:fillColor="#F2C9A0"
+        android:pathData="M72,46m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+    <path
+        android:fillColor="#D7C4E8"
+        android:pathData="M45,64m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+    <path
+        android:fillColor="#E3E7EA"
+        android:pathData="M63,64m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+</vector>

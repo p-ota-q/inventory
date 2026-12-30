@@ -36,7 +36,7 @@
             </intent-filter>
         </activity>
 
-        <!-- タイル「G2 に話す」: 押すとリモコンを開いて、すぐ音声入力になる -->
+        <!-- タイル「G2 に指示」: 「話す」「打つ」を押すとリモコンを開いて、すぐ音声入力・キーボードになる -->
         <service
             android:name=".VoiceTileService"
             android:exported="true"

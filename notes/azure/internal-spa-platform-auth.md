@@ -1,5 +1,9 @@
 # 社内共通 UI ライブラリへの認証の組み込み
 
+> - **結論**: 認証は Easy Auth・nginx のベースイメージ・APIM の設定で済ませ、各チームのコードにトークンを見せない。
+> - **読むとき**: 複数チームに配る共通の UI ライブラリやテンプレートに、認証を組み込むとき。
+> - **判断ガイド**: [認証・ログイン](../../guides/auth.md)
+
 Easy Auth ＋ APIM ＋ AKS
 
 ## 概要
@@ -152,7 +156,7 @@ API ごとに次のようなポリシーを置く。
 
 ```dockerfile
 # 各チームの Dockerfile（テンプレートに入れて配布する）
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -387,6 +391,8 @@ export default defineConfig({
   全リクエストが Easy Auth を通るので、リクエスト数を減らす効果が大きい
 - **利用者情報はページごとに 1 回だけ取得する**
 
+共有のプランで 1 つのアプリが資源を使いすぎ、ほかが遅くなる形は、Azure が Noisy Neighbor というアンチパターンにまとめている（[ARC-16](../cloud-antipatterns/facts/architecture.md#arc-16-noisy-neighbor)）。
+
 ## 運用の流れ
 
 - **新しいアプリを作る**: 基盤側の払い出しでアプリ登録・Easy Auth・`API_HOST` が入り、チームはテンプレートから作るだけ
@@ -520,11 +526,10 @@ Node や .NET のサーバーがログインし、HttpOnly クッキーのセッ
 ## 確認が必要な点
 
 - [Easy Auth の中継の「確認が必要な点」](easy-auth-token-relay.md#確認が必要な点)
-- `validate-azure-ad-token` の `required-claims` で、`scp` のような空白区切りのクレームを `separator` で扱えるか
+- `validate-azure-ad-token` の `separator` に空白を指定して、`scp` のような空白区切りのクレームを扱えるか（属性はあるが、ドキュメントの例は `,` だけ）
 - 開発環境で Azure CLI のトークンを使う方式が、社内のポリシー上許されるか
 - Front Door で複数のアプリを同じホスト名のパスにまとめていないか（まとめていると、localStorage と Easy Auth のクッキーがアプリ間で共有される）
 - Easy Auth のセッションクッキーの属性（`SameSite`、`__Host-` 接頭辞）が、RFC 10017 の BFF の推奨とどこまで合うか
-- Easy Auth のセッションの猶予期間（既定 72 時間）を、業務に要る長さまで縮められるか
 
 ## 参考
 

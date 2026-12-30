@@ -165,6 +165,15 @@ export class ClaudeSessions {
     return { sessions: await Promise.all(files.map((file) => this.summarize(file))), total: all.length };
   }
 
+  /** セッションの作業フォルダ（記録の最初の方にある cwd）。分からなければ null */
+  async cwdOf(idParam: string): Promise<string | null> {
+    const path = await this.pathOf(checkSessionId(idParam));
+    const { size } = await stat(path);
+    const hints: TitleHints = {};
+    for (const line of splitLines(await readRange(path, 0, Math.min(HEAD_BYTES, size))).lines) collectTitleHints(line, hints);
+    return hints.cwd ?? null;
+  }
+
   private async pathOf(id: string): Promise<string> {
     const known = this.paths.get(id);
     if (known) return known;

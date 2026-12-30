@@ -1,0 +1,81 @@
+name: flow-proto check
+
+# lab/typescript/flow-proto（流れの文字から 1 ファイルのプロトタイプを作る CLI と Claude Code のプラグイン）を確かめる。
+#   check: 型・単体テストと、見本から HTML と一覧（gallery）を作れること
+#   e2e:   作った HTML を本物のブラウザー（Chromium）で開き、CSP に止められずに動くこと・全部の画面に移れること
+# アクションはコミットの SHA で固定する（タグの付け替えで中身が変わらないように）。版はコメントに書く。
+
+on:
+  pull_request:
+    paths:
+      - "lab/typescript/flow-proto/**"
+      # 流れの読み書きの共通部品
+      - "lab/typescript/flow-syntax/**"
+      - ".github/workflows/flow-proto-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lab/typescript/flow-proto/**"
+      # 流れの読み書きの共通部品
+      - "lab/typescript/flow-syntax/**"
+      - ".github/workflows/flow-proto-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flow-proto-check-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: lab/typescript/flow-proto
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab/typescript/flow-proto/package-lock.json
+      - run: npm ci
+      - name: 型を調べる
+        run: npm run typecheck
+      - name: 単体テスト
+        run: npm test
+      - name: 見本を調べて HTML と一覧を作る（ビルドなしで Node が動かせること）
+        run: |
+          for f in examples/*.flow.md; do node src/cli.ts check "$f" --strict; done
+          node src/cli.ts build examples/lending.flow.md -o "$RUNNER_TEMP/lending.html"
+          node src/cli.ts gallery examples -o "$RUNNER_TEMP/gallery" --strict
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab/typescript/flow-proto/package-lock.json
+      - run: npm ci
+      - name: Chromium を入れる（版は package-lock.json の Playwright に合わせて決まる）
+        run: npx playwright install --with-deps chromium
+      - name: 本物のブラウザーで確かめる
+        run: npm run e2e
+      - name: 結果（各画面のスマホの画面写真を含む）を残す
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flow-proto-e2e-report
+          path: lab/typescript/flow-proto/playwright-report/
+          retention-days: 14

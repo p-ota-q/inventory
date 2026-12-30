@@ -1,0 +1,124 @@
+# AWS へのデプロイの見本（動かしていない）。説明は docs/design/cicd.md と docs/design/aws.md
+#
+# - 長く使える鍵は置かない。GitHub の OIDC で、環境ごとの IAM ロールを借りる
+# - イメージは 1 回だけ作り、同じダイジェストをステージング → 本番へ進める
+# - 本番は GitHub の Environment の「承認者」で止める
+# - 順番: DB のマイグレーション（足すだけの変更）→ API → BFF → SPA
+name: deploy-aws
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-northeast-1
+  PNPM_VERSION: '12.30.1'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: build
+    permissions:
+      contents: read
+      id-token: write # GitHub の OIDC で AWS のロールを借りる
+      attestations: write # イメージの来歴（どのコミットから作ったか）を残す
+    outputs:
+      api: ${{ steps.out.outputs.api }}
+      bff: ${{ steps.out.outputs.bff }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_BUILD_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - id: api
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          platforms: linux/arm64 # Fargate の Graviton（x86 より 2 割ほど安い）
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/taskboard-api:${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+      - id: bff
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: bff/Dockerfile
+          platforms: linux/arm64
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/taskboard-bff:${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.ecr.outputs.registry }}/taskboard-api
+          subject-digest: ${{ steps.api.outputs.digest }}
+          push-to-registry: true
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.ecr.outputs.registry }}/taskboard-bff
+          subject-digest: ${{ steps.bff.outputs.digest }}
+          push-to-registry: true
+      - id: out
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          API_DIGEST: ${{ steps.api.outputs.digest }}
+          BFF_DIGEST: ${{ steps.bff.outputs.digest }}
+        run: |
+          echo "api=$REGISTRY/taskboard-api@$API_DIGEST" >> "$GITHUB_OUTPUT"
+          echo "bff=$REGISTRY/taskboard-bff@$BFF_DIGEST" >> "$GITHUB_OUTPUT"
+
+      # SPA は静的なファイル。環境で変わる値を持たない（API は同じオリジンの /api）ので、1 回だけ作る
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          # 出すものを作るジョブでは、ほかのジョブと共有するキャッシュを使わない（キャッシュの汚染を避ける）
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @taskboard/web build && find web/dist -name '*.map' -delete
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 30
+
+  staging:
+    needs: build
+    uses: ./.github/workflows/deploy-aws-env.yml
+    with:
+      environment: staging
+      api-image: ${{ needs.build.outputs.api }}
+      bff-image: ${{ needs.build.outputs.bff }}
+    permissions:
+      contents: read
+      id-token: write
+
+  production:
+    needs: [build, staging]
+    uses: ./.github/workflows/deploy-aws-env.yml
+    with:
+      environment: production # Environment の設定で、承認者を必須にしておく
+      api-image: ${{ needs.build.outputs.api }}
+      bff-image: ${{ needs.build.outputs.bff }}
+    permissions:
+      contents: read
+      id-token: write

@@ -40,7 +40,7 @@ import {
 } from './data';
 import { PROMPT_MAX_CHARS } from './dictation';
 import type { AppState, MenuItem, MenuNode, PageRef, VoiceDraft } from './menu';
-import { dateTime, LINE_UNITS, maxTop, PAGE_BODY_LINES, pagesOf, truncate, wrapText } from './text';
+import { alignRight, dateTime, docPagesOf, layoutKey, LINE_UNITS, MAX_LINES, maxTop, pageStep, truncate, wrapText } from './text';
 
 /**
  * PC から読んだデータから、メニューの項目と、読む画面（ページ）の中身を作る。
@@ -68,7 +68,7 @@ function placeholder(state: AppState, key: string): string {
 
 // ── キー ─────────────────────────────────────────
 
-const CLAUDE_PREFIXES = ['cc:session:', 'cc:approve:', 'cc:question:', 'cc:turns:', 'cc:interrupt:', 'cc:read:', 'cc:pending:'];
+const CLAUDE_PREFIXES = ['cc:session:', 'cc:approve:', 'cc:question:', 'cc:turns:', 'cc:interrupt:', 'cc:reopen:', 'cc:read:', 'cc:pending:'];
 
 /** Claude の画面の source から、セッションの番号を取り出す（質問の `#` から後ろは、答えた分） */
 function claudeSessionId(source: string): string | null {
@@ -251,8 +251,12 @@ function sessionMenu(id: string, data: SessionData): MenuItem[] {
     });
   }
   const prompts = data.entries.filter((entry) => entry.kind === 'user').length;
+  items.push({ kind: 'page', label: '最新を読む', page: 'doc', param: `cc:read:${id}`, follow: true });
+  // いつものセッション（読むだけ）は、Even Terminal で開き直すと指示を送れる（見つけやすいよう、上の方に置く）
+  if (live.connected && !live.managed) {
+    items.push({ kind: 'menu', label: 'Even Terminal で開き直す', menu: { title: '開き直す', items: [], source: `cc:reopen:${id}` } });
+  }
   items.push(
-    { kind: 'page', label: '最新を読む', page: 'doc', param: `cc:read:${id}`, follow: true },
     { kind: 'menu', label: `指示から選ぶ（${prompts}）`, menu: { title: '指示の一覧', items: [], source: `cc:turns:${id}` } },
     { kind: 'page', label: '最初から読む', page: 'doc', param: `cc:read:${id}`, anchor: 0 },
   );
@@ -260,6 +264,10 @@ function sessionMenu(id: string, data: SessionData): MenuItem[] {
     items.push({ kind: 'menu', label: '中断する', menu: { title: '中断', items: [], source: `cc:interrupt:${id}` } });
   }
   return items;
+}
+
+function reopenItem(id: string, label: string, popAfter?: number): MenuItem {
+  return { kind: 'action', label, action: { type: 'reopen', sessionId: id }, popAfter };
 }
 
 /** 指示の一覧（新しい順）。選ぶと、その指示から読む */
@@ -295,6 +303,10 @@ function claudeItems(source: string, state: AppState): MenuItem[] | null {
   }
   if (source.startsWith('cc:interrupt:')) {
     return [{ kind: 'action', label: '中断する（作業を止める）', action: { type: 'interrupt', sessionId: id }, popAfter: 1 }];
+  }
+  if (source.startsWith('cc:reopen:')) {
+    if (data.live.managed) return [{ kind: 'label', label: '（もう開いている。指示を送れる）' }];
+    return [reopenItem(id, '開き直す（PC に窓が開く）', 1)];
   }
   return [];
 }
@@ -368,10 +380,16 @@ function promptTargets(state: AppState): SessionInfo[] {
   return (valueOf<SessionList>(state, SESSIONS_KEY)?.sessions ?? []).filter((session) => session.live?.connected && session.live.managed);
 }
 
-/** 送り先: 見ていたセッションに送れるならそれ、送れるセッションが 1 つだけならそれ */
+/**
+ * 送り先: 見ていたセッションに送れるならそれ。見ていないときは、送れるセッションが 1 つだけならそれ。
+ * 見ていたセッションが送れない（読むだけ）ときは、ほかへは回さない（見ていた会話と違う所に送らないように。開き直せば送れる）
+ */
 function voiceTarget(state: AppState, voice: VoiceDraft): SessionInfo | null {
   const targets = promptTargets(state);
-  return targets.find((session) => session.id === voice.sessionId) ?? (targets.length === 1 ? targets[0] : null);
+  const viewed = targets.find((session) => session.id === voice.sessionId);
+  if (viewed) return viewed;
+  if (voice.sessionId !== null && sessionInfo(state, voice.sessionId)) return null;
+  return targets.length === 1 ? targets[0] : null;
 }
 
 function voiceItems(source: string, state: AppState): MenuItem[] {
@@ -392,6 +410,11 @@ function voiceItems(source: string, state: AppState): MenuItem[] {
   const target = voiceTarget(state, voice);
   const items: MenuItem[] = [];
   if (target) items.push(prompt(target, `送る: ${target.project || target.title}`, 1));
+  // 見ていたセッションが読むだけなら、開き直せば送れる（開き直したあと、この画面に「送る」が出る）
+  const viewed = voice.sessionId ? sessionInfo(state, voice.sessionId) : null;
+  if (!target && viewed?.live?.connected && !viewed.live.managed) {
+    items.push(reopenItem(viewed.id, `開き直す: ${viewed.project || viewed.title}`));
+  }
   items.push(
     { kind: 'menu', label: target ? 'ほかのセッションに送る' : '送り先を選ぶ', menu: { title: '送り先', items: [], source: VOICE_TARGETS_SOURCE } },
     { kind: 'page', label: '全文を読む', page: 'doc', param: VOICE_TEXT_PAGE },
@@ -689,6 +712,9 @@ export function sourceHeader(menu: MenuNode, state: AppState, maxLines = 3): str
     const multi = current?.multiSelect ? '（1 つ選ぶ）' : '';
     return fit(`${current?.question ?? ''}${multi}`);
   }
+  if (source.startsWith('cc:reopen:')) {
+    return ['PC の新しい窓で Even Terminal の下に', '開き直すと、指示を送れる', 'ほかの窓で開いていると断る'];
+  }
   if (source.startsWith('cc:session:') && data) {
     const last = data.entries[data.entries.length - 1];
     return last ? [truncate(`直近: ${last.text}`, LINE_UNITS)] : [];
@@ -721,10 +747,12 @@ function cached(value: object, build: () => Doc, view = ''): Doc {
     views = new Map();
     docCache.set(value, views);
   }
-  const hit = views.get(view);
+  // 1 画面の量（行の幅）が変わったら、折り返しを作り直す
+  const key = `${layoutKey()}|${view}`;
+  const hit = views.get(key);
   if (hit) return hit;
   const doc = build();
-  views.set(view, doc);
+  views.set(key, doc);
   return doc;
 }
 
@@ -790,11 +818,17 @@ function fileDoc(file: FileData): Doc {
   return { title: name, lines, lineNumbers, ready: true };
 }
 
-/** 会話の 1 件を行にする。指示は見出しを付け、ツールは 1 行に縮める */
+/** 指示（自分が書いた側）の左の空き（半角 1、全角 2）。返事と見分けやすいよう、右に寄せて幅も狭くする */
+const USER_INDENT_UNITS = 8;
+
+/** 会話の 1 件を行にする。指示は見出しを付けて右に寄せ、ツールは 1 行に縮める */
 function entryLines(entry: Entry): string[] {
   switch (entry.kind) {
-    case 'user':
-      return [`【指示${entry.at === null ? '' : ` ${dateTime(entry.at)}`}】`, ...wrapText(entry.text)];
+    case 'user': {
+      // 日時は括弧の外に出す（「】」は字が左に寄っていて、行の終わりに置くと右の端がそろって見えない）
+      const head = `【指示】${entry.at === null ? '' : ` ${dateTime(entry.at)}`}`;
+      return [alignRight(head), ...wrapText(entry.text, LINE_UNITS - USER_INDENT_UNITS).map((line) => alignRight(line))];
+    }
     case 'assistant':
       return wrapText(entry.text);
     case 'tool':
@@ -806,12 +840,34 @@ function entryLines(entry: Entry): string[] {
   }
 }
 
-function transcriptDoc(title: string, data: SessionData): Doc {
+/**
+ * 1 件の行の空行を整える。
+ * - 空行あり: 段落の区切り（続く空行は 1 つにまとめる）を残す。前後の空行は捨てる
+ * - 空行なし: 空行を全部捨てる（1 画面に多く出す）
+ */
+function tidyLines(lines: string[], spacing: boolean): string[] {
+  const blank = (line: string) => line.trim() === '';
+  if (!spacing) return lines.filter((line, index) => index === 0 || !blank(line));
+  const result: string[] = [];
+  for (const line of lines) {
+    if (blank(line) && (result.length === 0 || blank(result[result.length - 1]))) continue;
+    result.push(blank(line) ? '' : line);
+  }
+  while (result.length > 1 && blank(result[result.length - 1])) result.pop();
+  return result;
+}
+
+/** 会話の画面。spacing: 指示と返事の間・段落の間に空行を入れる（設定の「会話の空行」） */
+function transcriptDoc(title: string, data: SessionData, spacing: boolean): Doc {
   const lines: string[] = [];
   const anchors: number[] = [];
+  let previous: Entry['kind'] | null = null;
   for (const entry of data.entries) {
+    // 指示と返事（ツールを含む）が入れ替わる所に、1 行空ける
+    if (spacing && previous !== null && (previous === 'user') !== (entry.kind === 'user')) lines.push('');
     anchors.push(lines.length);
-    lines.push(...entryLines(entry).filter((line, index) => index === 0 || line.length > 0));
+    lines.push(...tidyLines(entryLines(entry), spacing));
+    previous = entry.kind;
   }
   if (lines.length === 0) lines.push('（まだ何もない）');
   return { title, lines, anchors, ready: true };
@@ -841,7 +897,8 @@ export function docOf(page: PageRef, state: AppState): Doc {
   if (value === undefined) return { title: title || '読み込み中', lines: [placeholder(state, key)], ready: false };
   if (sessionId !== null) {
     // 名前は一覧から取るので、データと名前の両方が同じときだけ使い回す
-    const doc = cached(value, () => transcriptDoc(title, value as SessionData));
+    const spacing = state.display.spacing;
+    const doc = cached(value, () => transcriptDoc(title, value as SessionData, spacing), `spacing:${spacing}`);
     return doc.title === title ? doc : { ...doc, title };
   }
   if (key.startsWith('article:')) return cached(value, () => articleDoc(value as ArticleData));
@@ -857,15 +914,37 @@ export function docOf(page: PageRef, state: AppState): Doc {
 }
 
 /**
- * 長い文の見出し。コードは画面に出ている行番号、それ以外は何ページ目か（おおよそ）を付ける
+ * 長い文の見出し。コードは画面に出ている行番号、それ以外は何ページ目か（おおよそ）を付ける。
+ * 画面に出すのは、短くて見出しと一緒に収まる文と、読み込み中だけ（render.ts の renderDoc）
  */
 export function docPageTitle(doc: Doc, top: number): string {
-  const numbers = doc.lineNumbers?.slice(top, top + PAGE_BODY_LINES);
+  const numbers = doc.lineNumbers?.slice(top, top + MAX_LINES);
   if (numbers && numbers.length > 0) return `${doc.title} ${numbers[0]}-${numbers[numbers.length - 1]}行`;
-  const count = pagesOf(doc.lines.length);
+  const count = docPagesOf(doc.lines.length);
   if (count <= 1) return doc.title;
-  const shown = top >= maxTop(doc.lines.length) ? count : Math.floor(top / PAGE_BODY_LINES) + 1;
-  return `${doc.title}（${shown}/${count}）`;
+  return `${doc.title}（${docPageNumber(top, maxTop(doc.lines.length), count)}/${count}）`;
+}
+
+/**
+ * 右下に出す、何ページ目かの印（例:（2/17））。コードは画面に出ている行番号（例:（12-21行））。
+ * 1 画面に収まる文は null
+ */
+export function docPosition(doc: Doc, top: number): string | null {
+  const numbers = doc.lineNumbers?.slice(top, top + MAX_LINES);
+  if (numbers && numbers.length > 0) return `（${numbers[0]}-${numbers[numbers.length - 1]}行）`;
+  const count = docPagesOf(doc.lines.length);
+  if (count <= 1) return null;
+  return `（${docPageNumber(top, maxTop(doc.lines.length), count)}/${count}）`;
+}
+
+/**
+ * 何ページ目か。1 は一番上だけ、最後は一番下だけにする。
+ * 「最新を読む」や「指示から選ぶ」で開くと、ページの区切りの途中から始まるので、間のページは近い数にする
+ */
+function docPageNumber(top: number, lastTop: number, count: number): number {
+  if (top <= 0) return 1;
+  if (top >= lastTop) return count;
+  return Math.min(count - 1, Math.max(2, Math.round(top / pageStep()) + 1));
 }
 
 /**

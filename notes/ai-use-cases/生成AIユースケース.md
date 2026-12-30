@@ -1,5 +1,9 @@
 # Copilot による Dependabot 対応の自動化
 
+> - **結論**: CI が失敗した更新 PR の調査と修正を AI に任せ、対応が週約 8 時間から約 30 分に減った。
+> - **読むとき**: Dependabot の PR がたまるときや、Copilot のカスタム Agent と Skill の使い方の例が要るとき。
+> - **判断ガイド**: [AI ツール](../../guides/ai.md)
+
 社内業務システムのモダナイズを担当するチームで、GitHub Copilot をカスタマイズし、Dependabot の更新提案（PR）への対応を AI に任せた取り組みの記録。
 
 ## 概要
@@ -96,7 +100,8 @@ AI に「Dependabot 対応の専門家」という役割を与え、以下を一
 
 ## 今後の展望
 
-- 他部署への展開（GitHub Copilot 導入済みであれば、Agent / Skill を共有するだけで追加費用なしで利用可能）
+- 他部署への展開（GitHub Copilot 導入済みであれば、Agent / Skill を共有するだけで使える）。
+  ただし 2026-06-01 から Copilot は使ったトークンの量で AI Credits を消費する課金になったので、毎月の割り当てを超えた分は費用がかかる（[GitHub Copilot 対応 AI モデル一覧](../coding-ai/models-overview.md)）
 - Dependabot 以外の定型作業への応用（新規プロジェクトの初期設定、コードフォーマット修正、不要コードの定期削除など）
 - Agent / Skill を組織内で共有・改善しあう文化づくり
 

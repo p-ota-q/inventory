@@ -67,6 +67,7 @@ class BridgeService : Service(), MessageClient.OnMessageReceivedListener, Messag
             notifications = Bridge.notifications::snapshot,
             token = { settings.token },
             dictations = Bridge.dictations,
+            pc = { settings.pc },
         )
         val newServer = LoopbackHttpServer(RemoteProtocol.BRIDGE_PORT, handler, scope)
         try {

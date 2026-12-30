@@ -2,12 +2,15 @@ package io.github.otato.g2remote.wear
 
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -49,6 +53,9 @@ private const val ROTARY_STEP_PX = 60f
 /** 押した場所を明るくしておく時間（ミリ秒） */
 private const val PRESS_FLASH_MILLIS = 150L
 
+/** 音声入力をやめたあと、「キーボードで打つ」を出しておく時間（ミリ秒） */
+private const val KEYBOARD_OFFER_MILLIS = 6_000L
+
 /**
  * リモコンの画面。
  *
@@ -56,6 +63,7 @@ private const val PRESS_FLASH_MILLIS = 150L
  * - 画面は真ん中・上・下・左・右の 5 つに大きく分け、見ずに押せるようにする（[PadZone]）
  * - リューズ → 上下（時計回りで上。2026-12-08、実機で本人の好みに合わせた）
  * - 画面の長押し → 音声入力（[onVoice]）。話した文は G2 に出て、そこで確かめて送る
+ * - 音声入力をやめたとき・聞き取れなかったとき → 下に「キーボードで打つ」を少しの間だけ出す（[onKeyboard]）
  *
  * ジェスチャーの受け取りは、常時表示（アンビエント）の間も外さない（画面の中身だけを切り替える）。
  * 外すと、手首を上げた直後や起動直後に、手首の回転がシステムの「戻る」に回り、アプリが閉じてしまった。
@@ -66,8 +74,12 @@ fun RemoteScreen(
     ambient: Boolean,
     /** 話した文の結果。あれば、一番下の行に出す */
     notice: String?,
+    /** 「キーボードで打つ」を出すか */
+    offerKeyboard: Boolean,
     onVoice: () -> Unit,
+    onKeyboard: () -> Unit,
     onClearNotice: () -> Unit,
+    onEndKeyboardOffer: () -> Unit,
     onExit: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -77,7 +89,16 @@ fun RemoteScreen(
         lastSent = input
         lastResult = null
         onClearNotice()
+        onEndKeyboardOffer()
         scope.launch { lastResult = sender.send(input) }
+    }
+
+    // 「キーボードで打つ」は少しの間だけ出す（ずっと出すと、下を押すときのじゃまになる）
+    LaunchedEffect(offerKeyboard) {
+        if (offerKeyboard) {
+            delay(KEYBOARD_OFFER_MILLIS)
+            onEndKeyboardOffer()
+        }
     }
 
     // システムの「戻る」の受け取り。来かたで分ける（2026-12-09、右へのスワイプでも閉じられなくなっていたため）。
@@ -94,7 +115,14 @@ fun RemoteScreen(
             if (ambient) {
                 AmbientContent()
             } else {
-                Pad(send = send, onVoice = onVoice, status = notice ?: statusText(lastSent, lastResult))
+                Pad(
+                    send = send,
+                    onVoice = onVoice,
+                    // 「キーボードで打つ」を出す間は、下の文を隠してボタンを下に寄せる（真ん中の「決定」にかからないように）。
+                    // 「聞き取れませんでした」などの結果は、ボタンが消えてから出る
+                    status = if (offerKeyboard) null else notice ?: statusText(lastSent, lastResult),
+                    onKeyboard = if (offerKeyboard) onKeyboard else null,
+                )
             }
         }
     }
@@ -153,9 +181,10 @@ private fun GestureSurface(send: (RemoteInput) -> Unit, content: @Composable () 
 /**
  * 5 つに分けた操作の画面。どこを押したかは振動でもわかるようにする（真ん中だけ強め）。
  * どこでも長押しすると、音声入力を開く。
+ * [onKeyboard] があるときは、下の「▼」の代わりに「キーボードで打つ」を出す（そのボタンの上だけ、下の操作より優先）。
  */
 @Composable
-private fun Pad(send: (RemoteInput) -> Unit, onVoice: () -> Unit, status: String) {
+private fun Pad(send: (RemoteInput) -> Unit, onVoice: () -> Unit, status: String?, onKeyboard: (() -> Unit)?) {
     val haptics = LocalHapticFeedback.current
     var pressed by remember { mutableStateOf<PadZone?>(null) }
     LaunchedEffect(pressed) {
@@ -237,14 +266,41 @@ private fun Pad(send: (RemoteInput) -> Unit, onVoice: () -> Unit, status: String
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp),
         ) {
-            Text(PadZone.DOWN.label, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = status,
-                style = MaterialTheme.typography.labelSmall,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (onKeyboard != null) {
+                KeyboardButton(onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    onKeyboard()
+                })
+            } else {
+                Text(PadZone.DOWN.label, style = MaterialTheme.typography.titleMedium)
+            }
+            if (status != null) {
+                Text(
+                    text = status,
+                    style = MaterialTheme.typography.labelSmall,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
+    }
+}
+
+/** 「キーボードで打つ」のボタン。下の扇形の中に収まる大きさにする */
+@Composable
+private fun KeyboardButton(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(percent = 50))
+            .background(MaterialTheme.colorScheme.primary)
+            .clickable(onClickLabel = "キーボードで打つ", onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    ) {
+        Text(
+            text = "キーボードで打つ",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onPrimary,
+        )
     }
 }
 

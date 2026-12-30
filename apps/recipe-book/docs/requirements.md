@@ -1,5 +1,9 @@
 # 要件定義書（v0.3）
 
+> - **結論**: MVP は自分用の Android で、AI 連携は使ってみてから次の段階で進める。
+> - **読むとき**: レシピ帳の機能の範囲・データの形・未決のことを確かめるとき。
+> - **判断ガイド**: [アプリと記事](../../../guides/works.md)
+
 > 仮称: **recipe-book**（育てるレシピ帳。アプリ名は未定。ディレクトリ名も名称決定後に変更する）
 > 作成日: 2026-11-23 / 更新日: 2026-11-23
 > ステータス: MVP の範囲は確定し、実装に入る。
@@ -691,8 +695,9 @@ AI の機能は変わりやすいので、段階 2・段階 3 の前と公開前
     条件: Android 16 以上の端末。
     Google Play のデベロッパーアカウントと、Play に登録したアプリ（公開前でも、テスターに登録した自分の Gmail アカウントなら使える）。
     プレビューへの申し込み。
-    AppFunctions のライブラリは試験的なプレビュー。
-    日本・日本語で使えるか、個人の開発者が参加できるかは書かれていない
+    AppFunctions のライブラリは 2026-11-18 に 1.0.0（安定版）が出たが、公式の説明では、AppFunctions はまだ試験的なプレビュー（2026-12-23 に確認）。
+    使える国と言語は、Play のストアの掲載の設定で決まるとある。
+    日本・日本語の Gemini で使えるか、個人の開発者が参加できるかは書かれていない
   - 判断: **段階 3 で作る**（④）。
     参加と提供国を確かめてから（R-08）
 - **Connected Apps ＋ クラウドの MCP サーバー**
@@ -716,6 +721,8 @@ AI の機能は変わりやすいので、段階 2・段階 3 の前と公開前
 
 - [Google Connected Apps（Google for Developers）](https://developers.google.com/connected-apps)
 - [AppFunctions（Android Developers）](https://developer.android.com/ai/appfunctions)
+- [AppFunctions のリリースノート（Android Developers、2026-12-23 確認）](https://developer.android.com/jetpack/androidx/releases/appfunctions)
+- [Create and manage Connected Apps（Android Developers、2026-12-23 確認）](https://developer.android.com/ai/appfunctions/create-manage-connected-apps)
 - [Google adding more Connected Apps to Gemini & Search with new dev platform（9to5Google, 2026-10-28）](https://9to5google.com/2026/10/28/gemini-google-connected-apps-platform/)
 - [About the transition from Gems to skills（Google Workspace ヘルプ）](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/about-the-transition-to-skills)
 - [Gemini skills add file support and sharing ahead of Gems deprecation（9to5Google, 2026-11-16）](https://9to5google.com/2026/11/16/gemini-skills-files-sharing/)
@@ -858,7 +865,7 @@ AI の機能は変わりやすいので、段階 2・段階 3 の前と公開前
 - **ドライブへの書き出し（段階 2）**: 2 つの案を R-02・R-04 で比べて決める。
   ①Google の認可と Drive API（このアプリが作ったファイルだけを触れる権限）で、Google ドキュメントとして書き出す。
   ②Android の保存先の選択でドライブを選び、テキストファイルとして上書きする（Google の認可が要らない）
-- **Gemini からの操作（段階 3）**: Jetpack の AppFunctions（`androidx.appfunctions`。2026-11 時点で 1.0.0-rc01、試験的なプレビュー）。
+- **Gemini からの操作（段階 3）**: Jetpack の AppFunctions（`androidx.appfunctions`。2026-12-23 の時点の安定版は 1.0.0。仕組みそのものは試験的なプレビュー）。
   操作をアノテーション付きの関数として書く。
   ビルドには compileSdk 37 以上・AGP 9.1 以上が要る（training-log はすでに満たしている）。
   Gemini につなぐには、Google Play のデベロッパーアカウントと Play のアプリ、Google の Connected Console での登録が要る。
@@ -921,7 +928,7 @@ AI の機能は変わりやすいので、段階 2・段階 3 の前と公開前
 - **R-08**
   - 内容: Google の Connected Apps のプレビューに、個人の開発者として参加できるか（申し込みの条件・審査）。
     日本・日本語の Gemini で、つながっているアプリが使えるようになる時期。
-    AppFunctions のライブラリが正式版になる時期
+    AppFunctions がプレビューを終える時期（ライブラリの 1.0.0 は 2026-11-18 に出た）
   - いつまでに: 段階 3 の前。
     早めに申し込む
 - **R-09**

@@ -1,0 +1,13 @@
+{
+  "name": "@taskboard/codegen",
+  "private": true,
+  "type": "module",
+  "description": "契約（OpenAPI）から BFF の型を作る。openapi-typescript は TypeScript の JS API を使うので、JS API のある TypeScript 5 をここだけで使う",
+  "scripts": {
+    "gen:api": "openapi-typescript ../../contracts/openapi.yaml -o ../../bff/src/backend/schema.gen.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}

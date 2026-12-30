@@ -1,5 +1,9 @@
 # テストの品質を測る・補う技法
 
+> - **結論**: カバレッジは抜けを見つける道具で、テストの良さはミューテーションテストなどで測る。
+> - **読むとき**: AI が書いたテストの質を測る技法を調べるとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 > **事実のまとめ**。
 > AI が書いたテストを確かめるのに使える技法を、出典つきで並べる。
 > 使い方の考察は [design/reviewing-ai-tests.md](../design/reviewing-ai-tests.md) に分ける。
@@ -96,7 +100,7 @@
 - 既知の正しい実装や、別の方法で出した答えと比べる（差分テスト）
 - Anthropic の C コンパイラの例: GCC を「正しいとわかっているコンパイラ」として、カーネルのファイルの一部を GCC で、残りを Claude のコンパイラでビルドして比べた。
   「検証役がほぼ完璧でないと、Claude は違う問題を解く」
-- 出典: [Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/engineering/building-c-compiler)
+- 出典: [Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/research/building-c-compiler)
 
 ---
 
@@ -118,7 +122,7 @@
   - 出典: [Böckeler 2025](https://martinfowler.com/articles/pushing-ai-autonomy.html)
 - **作る役と評価する役を分ける**
   - 内容: 自分の仕事の採点は甘くなるので、別のエージェントに評価させる
-  - 出典: [Anthropic 2026](https://www.anthropic.com/engineering/harness-design-long-running-apps)
+  - 出典: [Anthropic 2026](https://www.anthropic.com/research/harness-design-long-running-apps)
 - **Claude Code の hooks**
   - 内容: ツールの実行前（PreToolUse）や終了時（Stop）に自分のスクリプトを動かせる。
     Stop フックが終了コード 2 を返すと、Claude は作業に戻される

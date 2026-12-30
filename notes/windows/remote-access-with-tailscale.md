@@ -1,5 +1,9 @@
 # 据え置き PC にスマホ・ノート PC からリモート接続する
 
+> - **結論**: 端末どうしは Tailscale、画面は RDP、Claude のセッションは Remote Control でつなぐ。
+> - **読むとき**: 据え置きの Windows PC を、スマホやノート PC から外でも使いたいとき。
+> - **判断ガイド**: [PC・デバイス](../../guides/devices.md)
+
 Tailscale + RDP + Remote Control
 
 ## 概要
@@ -14,14 +18,15 @@ Tailscale + RDP + Remote Control
   `claude remote-control` を常駐させてあるので、スマホから新しいセッションも始められる
 
 > このリポジトリは公開されているため、Tailscale の IP アドレス、tailnet 名、アカウントのメールアドレスはここに書かない。
+> 端末の名前とフォルダの場所も、`<据え置き PC の名前>` や `C:\path\to\inventory` のように置き換えている。
 > 必要なときは Tailscale の管理画面（Machines）か、各端末で `tailscale status` を実行して確認する。
 
 ```mermaid
 flowchart LR
   subgraph tailnet["Tailscale（自分の端末だけのネットワーク）"]
-    host["ota-note-asus<br/>据え置き PC<br/>Windows 11 Pro"]
-    surface["ota-surface<br/>持ち運び用ノート PC"]
-    phone["pixel-9a<br/>スマホ"]
+    host["据え置き PC<br/>Windows 11 Pro"]
+    surface["持ち運び用ノート PC"]
+    phone["スマホ"]
   end
   claude["claude.ai<br/>Remote Control"]
 
@@ -35,19 +40,19 @@ flowchart LR
 ## 端末と現在の状態
 
 - **据え置き PC（ASUS Vivobook 16、Windows 11 Pro）**
-  - Tailscale 上の名前: `ota-note-asus`
+  - Tailscale 上の名前: `<据え置き PC の名前>`
   - 役割: 接続される側
   - 状態: Tailscale（無人モード）、RDP 有効（Tailscale からのみ）、再起動のあと自動でサインインしてすぐロック
 - **持ち運び用ノート PC（Surface）**
-  - Tailscale 上の名前: `ota-surface`
+  - Tailscale 上の名前: `<ノート PC の名前>`
   - 役割: 接続する側
   - 状態: Tailscale 導入済み
 - **スマホ（Pixel 9a）**
-  - Tailscale 上の名前: `pixel-9a`
+  - Tailscale 上の名前: `<スマホの名前>`
   - 役割: 接続する側
   - 状態: Tailscale 導入済み（使うときだけ VPN をオンにする）
 
-MagicDNS が有効なので、tailnet の中では IP アドレスの代わりに `ota-note-asus` のような名前で接続できる。
+MagicDNS が有効なので、tailnet の中では IP アドレスの代わりに `<据え置き PC の名前>` のような名前で接続できる。
 
 ## 据え置き PC 側の設定
 
@@ -99,7 +104,7 @@ powercfg /q SCHEME_CURRENT SUB_SLEEP
    $ts = 'C:\Program Files\Tailscale\tailscale.exe'
    & $ts status                  # 端末の一覧と接続状態
    & $ts debug prefs             # "ForceDaemon": true なら無人モード
-   & $ts ping -c 3 ota-surface   # 別の端末に届くか
+   & $ts ping -c 3 <ノート PC の名前>   # 別の端末に届くか
    ```
 
 ### 3. Windows 11 Pro へのアップグレード
@@ -166,7 +171,7 @@ Get-NetFirewallRule -Name 'RemoteDesktop*' | ForEach-Object {
 `claude remote-control` の常駐
 
 デスクトップアプリの設定だけでは、PC で始めたセッションを続けることしかできない。
-スマホから**新しい**セッションを始めるために、CLI の `claude remote-control` をサインイン時に自動で起動して、`C:\dev\inv` で待ち受けさせている。
+スマホから**新しい**セッションを始めるために、CLI の `claude remote-control` をサインイン時に自動で起動して、`C:\path\to\inventory` で待ち受けさせている。
 待ち受けている間は、スマホの Claude アプリ（Code）にこのフォルダが出て、そこから新しいセッションを始められる。
 処理は据え置き PC の上で動く。
 
@@ -174,7 +179,7 @@ Get-NetFirewallRule -Name 'RemoteDesktop*' | ForEach-Object {
 flowchart LR
   logon["Windows にサインイン"] -->|"30 秒後"| task["タスク スケジューラ<br/>Claude Remote Control (inv)"]
   task --> start["start-claude-remote-control.ps1<br/>（最小化したウィンドウ）"]
-  start --> rc["claude remote-control<br/>C:\dev\inv で待ち受け"]
+  start --> rc["claude remote-control<br/>リポジトリのフォルダで待ち受け"]
   rc -->|"終了した、または接続が 5 分ない<br/>→ 30 秒後に起動し直す"| start
   phone["スマホの Claude アプリ"] -->|"新しいセッション"| rc
 ```
@@ -202,37 +207,46 @@ flowchart LR
    claude auth login
    ```
 
-2. タスクを登録して、すぐに起動する
+2. 待ち受けるフォルダを、ユーザーの環境変数 `CLAUDE_RC_WORKDIR` に入れておく。
+   スクリプトは `-WorkDir` を省くとこの値を使う（フォルダの場所をリポジトリに書かないため）。
+   設定したあとに開いたターミナルから読める
 
    ```powershell
-   pwsh -File C:\dev\inv\scripts\windows\register-claude-remote-control.ps1
+   [Environment]::SetEnvironmentVariable('CLAUDE_RC_WORKDIR', 'C:\path\to\inventory', 'User')
+   ```
+
+3. 新しく開いたターミナルで、タスクを登録して、すぐに起動する。
+   タスクにはフォルダの場所がそのまま書き込まれるので、環境変数を変えたら登録し直す
+
+   ```powershell
+   pwsh -File C:\path\to\inventory\scripts\windows\register-claude-remote-control.ps1
    Start-ScheduledTask -TaskName 'Claude Remote Control (inv)'
    ```
 
-3. タスクバーの「Claude Remote Control - C:\dev\inv」のウィンドウを開き、`Enable Remote Control? (y/n)` に `y` と Enter で答える。
+4. タスクバーの「Claude Remote Control - C:\path\to\inventory」のウィンドウを開き、`Enable Remote Control? (y/n)` に `y` と Enter で答える。
    **答えるまでサーバーに登録されず、スマホに出てこない**（アプリには「`claude remote-control` を実行して」と表示される）。
    ウィンドウは最小化で起動するため、この確認が出ていることに気づきにくい。
    答えは `~/.claude.json` に保存される（`remoteDialogSeen`）ので、聞かれるのは最初の 1 回だけ（2026-11-11 に回答済み）
-4. ウィンドウに `✔ Connected · inventory · main` と出ればつながっている。
-   スマホの Claude アプリの Code に、`ota-note-asus-...` という名前のセッションが出る
+5. ウィンドウに `✔ Connected · inventory · main` と出ればつながっている。
+   スマホの Claude アプリの Code に、`<据え置き PC の名前>-...` という名前のセッションが出る
 
 ほかのフォルダでも待ち受けたいときは、フォルダごとにタスクを登録する（1 フォルダにつき 1 プロセス）。
 初めてのフォルダは、先に一度 `claude` を起動して「信頼する」を選んでおく。
 
 ```powershell
-pwsh -File C:\dev\inv\scripts\windows\register-claude-remote-control.ps1 -WorkDir C:\dev\isucon2026 -TaskName 'Claude Remote Control (isucon2026)'
+pwsh -File C:\path\to\inventory\scripts\windows\register-claude-remote-control.ps1 -WorkDir C:\path\to\other-repo -TaskName 'Claude Remote Control (other-repo)'
 ```
 
-> 親フォルダの `C:\dev` で待ち受ければ全リポジトリを 1 つで扱えるが、そのセッションでは各リポジトリの `.claude` の設定（isucon2026 のガードなど）や、`C:\dev\inv` のメモリが読み込まれない。
+> 親フォルダで待ち受ければ全リポジトリを 1 つで扱えるが、そのセッションでは各リポジトリの `.claude` の設定（isucon2026 のガードなど）や、`C:\path\to\inventory` のメモリが読み込まれない。
 > そのため、リポジトリごとに待ち受けている。
 
 止める・確認する:
 
 ```powershell
 Get-ScheduledTask -TaskName 'Claude Remote Control (inv)'        # State が Running なら動いている
-pwsh -File C:\dev\inv\scripts\windows\start-claude-remote-control.ps1 -Stop   # 止める（全フォルダ分。次のサインインでまた起動する）
+pwsh -File C:\path\to\inventory\scripts\windows\start-claude-remote-control.ps1 -Stop   # 止める（全フォルダ分。次のサインインでまた起動する）
 Start-ScheduledTask -TaskName 'Claude Remote Control (inv)'      # もう一度起動する
-pwsh -File C:\dev\inv\scripts\windows\register-claude-remote-control.ps1 -Unregister   # 自動起動をやめる
+pwsh -File C:\path\to\inventory\scripts\windows\register-claude-remote-control.ps1 -Unregister   # 自動起動をやめる
 Get-Content "$env:LOCALAPPDATA\ClaudeRemoteControl\launcher.log" -Tail 20
 ```
 
@@ -258,10 +272,12 @@ Get-Content "$env:LOCALAPPDATA\ClaudeRemoteControl\launcher.log" -Tail 20
   待ち受けはサインインの 30 秒後に自動で起動するので、4 時間以内にサインインすれば何もしなくてよい。
   4 時間を過ぎると戻らず、新しいセッションだけになる
 - **4 時間を過ぎたセッション**：会話の記録は PC に残っているので、`resume-claude-session.ps1` で開き直す（下の「止まったセッションを開き直す」）。
-  待ち受けで始めたセッションは、`ota-note-asus-...` とは別の新しいセッションとしてアプリに出る
+  待ち受けで始めたセッションは、`<据え置き PC の名前>-...` とは別の新しいセッションとしてアプリに出る
 - **デスクトップアプリのセッション**：アプリを起動してセッションを開き直すと、同じ claude.ai のセッションにつながり直す。
   PC の前にいないときは、`resume-claude-session.ps1` でも同じセッションに戻せる。
   アプリのスタートアップはオフ（2026-12-09 に確認）なので、自動でサインインしてもアプリは起動しない（「あとでやること」を参照）
+- **ターミナルの claude**：待ち受けとは別のプロセスなので、待ち受けが戻っても戻らない。
+  下の「動いていたセッションを自動で開き直す」のタスクが開き直す（`resume-claude-session.ps1` で開き直したものを含む）
 
 #### 止まったセッションを開き直す
 
@@ -269,17 +285,19 @@ Get-Content "$env:LOCALAPPDATA\ClaudeRemoteControl\launcher.log" -Tail 20
 
 ```powershell
 # 最近の会話の記録（更新日時・ID・フォルダ・最初の依頼）
-pwsh -File C:\dev\inv\scripts\windows\resume-claude-session.ps1 -List
+pwsh -File C:\path\to\inventory\scripts\windows\resume-claude-session.ps1 -List
 
 # ID を指定して開き直す。名前はアプリに出るセッション名
-pwsh -File C:\dev\inv\scripts\windows\resume-claude-session.ps1 -SessionId <ID> -Name 'G2 Watch リモコン（再開）'
+pwsh -File C:\path\to\inventory\scripts\windows\resume-claude-session.ps1 -SessionId <ID> -Name 'G2 Watch リモコン（再開）'
 ```
 
 - `claude --resume <ID> --remote-control <名前>` を、記録に残っている作業フォルダで、タスク スケジューラ経由で最小化したウィンドウで起動する。
   Claude のセッションの中から直接起動すると、そのセッションが終わるときに一緒に止まることがある（ジョブ オブジェクトに入っている）ため
 - `claude remote-control --session-id <ID>` で元のセッションにつなぎ直す方法もあるが、同じフォルダで待ち受けが動いていると「already served」で断られるので使っていない
 - Claude は前の会話を読み込んだ状態で始まる。
-  ただしアプリには「PC の Claude Code が古いので前のメッセージは表示しない」と出て、前のメッセージは見えない
+  会話の記録に Remote Control のセッション（`bridge-session` の行）があれば、アプリの元のセッションに戻る
+- 元のセッションに戻るときは URL も同じで、新しいセッションは増えない（2026-12-11・12-14 に 7 件で確認）。
+  記録にない古い会話は新しいセッションとして出て、前のメッセージは表示されない
 - 閉じるときは、タスクバーの「Claude Resume - ...」のウィンドウを閉じる
 
 **起動時の確認で止まる**（2026-12-09 に実際に起きた）。
@@ -326,10 +344,85 @@ pwsh -File C:\dev\inv\scripts\windows\resume-claude-session.ps1 -SessionId <ID> 
   - 何が起きたか: Windows Update（12 月のセキュリティ更新 KB5135566）の再起動が 2 回続いた。
     自動でサインインせず、9:45 に RDP で入るまで約 4 時間 45 分止まっていた
   - セッション: 4 時間を過ぎたので戻らなかった
+- **2026-12-10 19:06**
+  - 何が起きたか: CLI のサインインが切れた（前日に「12/10 までに切れる」と警告が出ていた）。
+    開き直したセッションは「OAuth token unavailable」で切れ、送っても動かなくなった。
+    12/11 12:18 の更新の再起動のあとは、待ち受けが exit code 1 で 30 秒ごとに落ち続けた
+  - セッション: `claude auth login` のあと、開き直して戻した
+- **2026-12-13 2:30**
+  - 何が起きたか: Windows Update（KB5143899）の再起動。
+    自動サインインが未設定で、12/14 22:12 にサインインするまで約 44 時間止まっていた
+  - セッション: 開き直して戻した。
+    このあと自動サインインを設定した
 
 更新のあとの自動サインイン（Windows の「更新後にサインイン情報を使って自動で設定を完了する」と思われる）は、11/12 の 1 回しか働かなかった。
 理由は分かっていない。
-確実に戻るよう、下の「6.」で再起動のたびに自動でサインインするようにした（2026-12-09）。
+確実に戻るよう、下の「6.」で再起動のたびに自動でサインインするようにした（2026-12-09 に決め、12-14 に設定）。
+
+「セッションが切れた」ときは、まず次の 2 つを見る。
+
+```powershell
+# loggedIn が false なら、CLI のサインインが切れている。
+# claude auth login でサインインし直す（ブラウザーで本人が行う）
+claude auth status
+# 「起動:」と「終了: exit code 1」が 30 秒ごとに並ぶなら、待ち受けが起動できていない
+Get-Content "$env:LOCALAPPDATA\ClaudeRemoteControl\launcher.log" -Tail 10
+```
+
+待ち受けは、プロセスとサーバーとの接続しか見ていない。
+サインインが切れても、接続が残っている間は気づかない。
+
+#### 動いていたセッションを自動で開き直す
+
+再起動の前に動いていたターミナルのセッションを、サインインしたときに開き直す（2026-12-14）。
+タスク「Keep Claude sessions」が、サインインしたときと 5 分ごとに `keep-claude-sessions.ps1` を動かす。
+どちらも、サインインしている間だけ動く。
+
+```mermaid
+flowchart TD
+  every["5 分ごと"] --> rec["動いているセッションを<br/>sessions.json に記録"]
+  boot["再起動 → サインイン"] --> check{"記録は前の起動のもの？"}
+  check -->|"はい"| net["api.anthropic.com に<br/>つながるまで待つ"]
+  net --> resume["記録にあって動いていないものを<br/>開き直す"]
+  resume --> rec
+  check -->|"いいえ"| rec
+```
+
+- **記録するもの**: ターミナルの対話型の claude だけ。
+  claude がプロセスごとに書く `~/.claude/sessions/<PID>.json` から読む
+- **記録しないもの**: デスクトップアプリと、待ち受けが開いたセッション。
+  上の「PC が再起動したときのセッション」のとおり、別の方法で戻る
+- **作業の途中だったもの**: 開き直すが、続きは自動では始めない。
+  ログに「作業の途中だった」と残るので、アプリから「続けて」と送る
+- **戻したくないもの**: 再起動の前に閉じておく（「Claude Resume - ...」のウィンドウ）。
+  閉じてから 5 分以内だと記録に残っていて、戻ることがある
+- **失敗したとき**: 5 分後にもう一度試し、3 回でやめる。
+  結果は `launcher.log` に「開き直し:」で残る
+
+タスクは、`%LOCALAPPDATA%\ClaudeRemoteControl\scripts` にコピーしたスクリプトを動かす。
+リポジトリのフォルダは複数のセッションで共有していて、ブランチが切り替わることがあるため。
+スクリプトを直したら、登録をもう一度実行してコピーし直す。
+
+```powershell
+Set-Location C:\path\to\inventory\scripts\windows
+# 登録（管理者権限は不要）。いま動いているセッションをすぐ記録する
+pwsh -File .\register-keep-claude-sessions.ps1
+# 動いているセッションと、開き直す予定を表示する（開き直さない）
+pwsh -File "$env:LOCALAPPDATA\ClaudeRemoteControl\scripts\keep-claude-sessions.ps1" -DryRun
+# 削除
+pwsh -File .\register-keep-claude-sessions.ps1 -Unregister
+```
+
+試したこと（2026-12-14）:
+
+- 前の起動の記録を作って動かすと、動いていないものだけを約 10 秒で開き直した。
+  元のセッションに同じ URL で戻り、動いているものは飛ばした
+- 同じ起動の中でもう一度動かしても、開き直さなかった。
+  閉じたセッションは記録から消え、戻らなかった
+- サインインのトリガーに繰り返しを付けると、次にサインインするまで繰り返しが始まらなかった。
+  サインインのトリガーと、5 分ごとの時刻のトリガーを別々に置いた
+- 起動時刻を日時の文字列で記録すると、`ConvertFrom-Json` が `DateTime` に変えてしまう。
+  毎回「再起動のあと初めて」と判定したので、数字だけの `bootId` で比べるようにした
 
 #### スマホへの通知
 
@@ -356,6 +449,7 @@ flowchart LR
   auto -->|"すぐ"| lock["Lock after autologon<br/>画面をロック"]
   auto -->|"30 秒後"| rc["Claude Remote Control (inv)<br/>待ち受けを起動"]
   rc --> back["止まる前のセッションが戻る<br/>（止まってから 4 時間以内）"]
+  auto -->|"すぐ"| keep["Keep Claude sessions<br/>ターミナルのセッションを開き直す"]
 ```
 
 - **自動でサインインする（採用）**
@@ -376,8 +470,8 @@ flowchart LR
    **自動サインインより先に登録しておく**
 
    ```powershell
-   pwsh -File C:\dev\inv\scripts\windows\register-lock-after-autologon.ps1
-   pwsh -File C:\dev\inv\scripts\windows\lock-after-autologon.ps1 -DryRun   # 判定だけ確かめる。RDP の中なら「ロックしない」と出る
+   pwsh -File C:\path\to\inventory\scripts\windows\register-lock-after-autologon.ps1
+   pwsh -File C:\path\to\inventory\scripts\windows\lock-after-autologon.ps1 -DryRun   # 判定だけ確かめる。RDP の中なら「ロックしない」と出る
    ```
 
 2. `Win + R` → `netplwiz` を開き、「ユーザーがこのコンピューターを使うには、ユーザー名とパスワードの入力が必要」のチェックを外して「OK」。
@@ -406,11 +500,15 @@ Get-Content "$env:LOCALAPPDATA\ClaudeRemoteControl\launcher.log" -Tail 5
 
 注意:
 
-- 起動してから画面がロックされるまでの数秒間は、本体の画面が開いたままになる。
-  蓋を閉じて家に置いているので許容している
+- サインインしてから画面がロックされるまでの間は、本体の画面が開いたままになる。
+  2026-12-14 に確かめたときは、起動の 20 秒後にサインインし、その 22 秒後にロックされた
+- 蓋を閉じて家に置いているので、この間が開いているのは許容している
+- BitLocker は起動のときに TPM で自動で解錠される。
+  そのため盗まれたときに守るのは、自動サインインがなくてもサインイン画面（自動サインインではロック画面）になる
+- 保存されるのは Microsoft アカウントのパスワードなので、Microsoft アカウントの 2 段階認証をオンにしておく
 - Microsoft アカウントのパスワードを変えたら、netplwiz でもう一度設定する。
   古いパスワードのままだと自動サインインに失敗する
-- 元に戻すとき: netplwiz でチェックを付け直し、`pwsh -File C:\dev\inv\scripts\windows\register-lock-after-autologon.ps1 -Unregister`
+- 元に戻すとき: netplwiz でチェックを付け直し、`register-lock-after-autologon.ps1` を `-Unregister` を付けて実行する
 
 #### 検討した別案: サインイン中は自動で再起動しない
 
@@ -448,7 +546,7 @@ Set-ItemProperty -Path $au -Name NoAutoRebootWithLoggedOnUsers -Value 1 -Type DW
 | やりたいこと | ノート PC から | スマホから |
 |---|---|---|
 | Claude のセッションを続ける | Claude アプリ / claude.ai/code | Claude アプリ |
-| Claude の新しいセッションを始める（`C:\dev\inv`） | Claude アプリ / claude.ai/code | Claude アプリ |
+| Claude の新しいセッションを始める（`C:\path\to\inventory`） | Claude アプリ / claude.ai/code | Claude アプリ |
 | PC の画面を操作する | リモート デスクトップ接続 / Windows App | Windows App |
 
 スマホで Claude を使うだけなら、リモートデスクトップより Claude アプリ（Remote Control）のほうがずっと操作しやすい。
@@ -457,7 +555,7 @@ Set-ItemProperty -Path $au -Name NoAutoRebootWithLoggedOnUsers -Value 1 -Type DW
 
 1. Tailscale がつながっていることを確認する
 2. `Win + R` → `mstsc` で「リモート デスクトップ接続」を開く
-3. コンピューターに `ota-note-asus` と入れて「接続」
+3. コンピューターに `<据え置き PC の名前>` と入れて「接続」
 4. ユーザー名は `MicrosoftAccount\<Microsoft アカウントのメールアドレス>`、パスワードは Microsoft アカウントのパスワード
 5. 初回は「リモート コンピューターの ID を識別できません」と出る。
    自己署名の証明書のためで、Tailscale 経由なら「このコンピューターへの接続について今後確認しない」にチェックして「はい」でよい
@@ -468,7 +566,7 @@ Microsoft Store の「Windows App」を使っても同じように接続でき�
 
 1. Tailscale アプリで VPN をオンにする
 2. Google Play で Microsoft の「Windows App」を入れる
-3. 「+」→「PC を追加」で、PC 名に `ota-note-asus`、ユーザー アカウントに Microsoft アカウントのメールアドレスとパスワードを登録する
+3. 「+」→「PC を追加」で、PC 名に `<据え置き PC の名前>`、ユーザー アカウントに Microsoft アカウントのメールアドレスとパスワードを登録する
 4. 追加した PC をタップして接続する（初回の証明書の確認は「接続」でよい）
 
 スマホでは、タッチ操作とマウス ポインター操作を画面上部のバーで切り替えられる。
@@ -535,17 +633,19 @@ Windows 11 Home は標準のリモートデスクトップ（RDP）で接続さ�
 - [x] Windows 11 Pro にアップグレードする
 - [x] RDP を有効にし、Tailscale 経由だけで接続できるようにする
 - [ ] Surface とスマホから RDP で接続できるか確かめる
-- [ ] Tailscale 管理画面の Machines で `ota-note-asus` の「…」→ **Disable key expiry**（初期設定では約 180 日でログインし直しが必要になり、外から接続できなくなるため）
+- [ ] Tailscale 管理画面の Machines で `<据え置き PC の名前>` の「…」→ **Disable key expiry**（初期設定では約 180 日でログインし直しが必要になり、外から接続できなくなるため）
 - [ ] 「設定 → アプリ → スタートアップ」で Claude をオンにする（再起動後に自動で起動させる。2026-12-09 時点でオフ）
 - [x] `claude remote-control` をサインイン時に自動で起動するタスクを登録する（2026-11-11）
 - [x] `claude auth login` で CLI にサインインする（2026-11-11）
-- [x] スマホの Claude アプリに、待ち受けのセッション（`ota-note-asus-...`）が出ることを確かめる（2026-11-11）
+- [x] スマホの Claude アプリに、待ち受けのセッション（`<据え置き PC の名前>-...`）が出ることを確かめる（2026-11-11）
 - [x] PC を再起動し、サインイン後に待ち受けが自動で起動してつながるか確かめる（2026-11-12、11-14 の Windows Update の再起動で確認）
 - [x] 「更新後にサインイン情報を使って自動で設定を完了する」に頼るのをやめ、上の「6.」の自動サインインにする（11/12 の 1 回しか働かなかったため。2026-12-09）
 - [x] 「設定 → Windows Update → 詳細オプション」でアクティブ時間を設定する（8 時〜2 時。2026-11-14 に確認）
 - [x] 再起動の直後に画面をロックするタスク「Lock after autologon」を登録する（2026-12-09）
-- [ ] netplwiz で自動サインインを設定する（上の「6.」）
-- [ ] 再起動して、自動でサインインしてロックされ、待ち受けとセッションが戻るか確かめる
+- [x] netplwiz で自動サインインを設定する（上の「6.」。2026-12-14）
+- [x] 再起動して、自動でサインインしてロックされ、待ち受けが戻るか確かめる（2026-12-14）
+- [x] 再起動の前に動いていたターミナルのセッションを、サインインしたときに開き直すタスク「Keep Claude sessions」を登録する（2026-12-14）
+- [ ] 次の Windows Update の再起動のあと、「Keep Claude sessions」がセッションを開き直したか `launcher.log` で確かめる
 
 ## うまくつながらないとき
 

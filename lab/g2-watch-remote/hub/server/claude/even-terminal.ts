@@ -184,6 +184,33 @@ export function pendingFrom(messages: readonly Record<string, unknown>[]): Pendi
   return permission ?? question;
 }
 
+/** 作業の 1 回分の終わり（Even Terminal の `result` のイベント） */
+export interface TurnResult {
+  /** Even Terminal のイベントの番号（Even Terminal を起動し直すと、1 から数え直す） */
+  messageId: number;
+  /** 最後まで終わったか（中断・エラーなら false） */
+  success: boolean;
+  /** 終わったときの Claude の返事（中断・エラーなら、その理由） */
+  text: string;
+  /** かかった時間（ミリ秒）。起動し直したあとも、ほかの回と見分けるのに使う */
+  durationMs: number;
+}
+
+/** イベントの並びから、最後の作業の終わりを探す。まだ一度も終わっていなければ null */
+export function lastResultFrom(messages: readonly Record<string, unknown>[]): TurnResult | null {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i];
+    if (message.type !== 'result') continue;
+    return {
+      messageId: Number(message.id) || 0,
+      success: message.success === true,
+      text: str(message.text),
+      durationMs: Number(message.durationMs) || 0,
+    };
+  }
+  return null;
+}
+
 /** 待ち始めた時刻を [requestedAt] に入れ、期限を計算する */
 export function withDeadline(pending: PendingAction, requestedAt: number): PendingAction {
   const timeout = pending.kind === 'permission' ? PERMISSION_TIMEOUT_MS : QUESTION_TIMEOUT_MS;
@@ -245,6 +272,14 @@ export class EvenTerminalClient {
       if (pending) pending = withDeadline(pending, this.seen(sessionId, pending));
     }
     return { connected: true, managed: true, state: state ?? 'unknown', pending };
+  }
+
+  /** セッションの最後の作業の終わり（Even Terminal に届かない・まだ終わっていなければ null） */
+  async lastResult(sessionId: string): Promise<TurnResult | null> {
+    const messages = await this.call(`/messages?sessionId=${encodeURIComponent(sessionId)}&after=0`);
+    if (!messages?.ok) return null;
+    const body = (await messages.json()) as { messages?: Record<string, unknown>[] };
+    return lastResultFrom(body.messages ?? []);
   }
 
   private async post(path: string, body: unknown): Promise<{ ok: true }> {

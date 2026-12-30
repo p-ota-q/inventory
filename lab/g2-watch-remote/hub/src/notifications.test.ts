@@ -74,9 +74,9 @@ describe('NotificationsClient', () => {
 });
 
 describe('文の折り返し', () => {
-  it('全角は 2、半角は 1 と数えて、決まった幅で折り返す', () => {
+  it('画面での幅で数えて、決まった幅で折り返す', () => {
     expect(wrapText('あいうえお', 4)).toEqual(['あい', 'うえ', 'お']);
-    expect(wrapText('abcdef', 4)).toEqual(['abcd', 'ef']);
+    expect(wrapText('abcdef', 4)).toEqual(['abc', 'def']);
     expect(wrapText('1行目\n2行目', LINE_UNITS)).toEqual(['1行目', '2行目']);
   });
 

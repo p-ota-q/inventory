@@ -1,0 +1,11 @@
+# contracts/openapi.yaml から、Go の型とサーバーの骨組みを作る。
+#   go tool oapi-codegen -config oapi-codegen.yaml ../contracts/openapi.yaml
+# 標準の net/http（Go 1.22 からのパターンつきルーティング）と、型のついた strict server を使う。
+package: httpapi
+output: internal/httpapi/api.gen.go
+generate:
+  models: true
+  std-http-server: true
+  strict-server: true
+output-options:
+  skip-prune: false

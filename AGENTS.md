@@ -3,10 +3,15 @@
 ## 一般
 
 - コード生成やコメント、ドキュメントは日本語で記述してください。
+- IT の用語を無理に日本語にしないでください。
+  ドラフト・オープン・マージのように、カタカナや英語のまま使うのが標準の言葉は、そのまま使います（ドラフトを「下書き」、PR のオープンを「公開」と訳さない）。
+  直訳で意味が伝わりにくくなる書き方も避けます。
+  PR・issue・コミットメッセージ・チャットの返答も同じです。
 - このリポジトリは個人開発用のモノレポです。
 
 ## リポジトリ構造
 
+- `guides/` — 判断ガイド。状況から案と文書を選ぶための、文書全体の入口（分野ごとに 1 枚）
 - `apps/` — 公開レベルの完成度を持つアプリ（就活・ポートフォリオ等）
 - `lab/` — 技術検証・実験コード（typescript / python / go）
 - `learning/` — 資格学習（Azure）・英語学習用のコード・メモ
@@ -17,18 +22,48 @@
 
 ## ドキュメントサイト
 
-`notes/`・`articles/`・`lab/`・`apps/`・`learning/` の Markdown は、`main` に push すると GitHub Pages のドキュメントサイト（`/inventory/docs/`）に自動で載る。詳しくは `site/README.md`。
+`guides/`・`notes/`・`articles/`・`lab/`・`apps/`・`learning/` の Markdown は、`main` に push すると GitHub Pages のドキュメントサイト（`/inventory/docs/`）に自動で載る。詳しくは `site/README.md`。
 
 - タイトル（最初の `#` 見出し）・最終更新日・サイドバー・フォルダの一覧ページ・最近の更新は自動で作るので、サイト用に手で作ったり書き足したりしない
 - リンクは、リンク先のファイルへの相対パスで書く（見出しは `file.md#見出し`）。GitHub とサイトの両方で動く
 - GitHub でだけ見せたい案内は `<!-- github-only -->` と `<!-- /github-only -->` で囲む
 - 「やりたいことから探す」（`site/docs/index.md`）だけは手で書く。新しいテーマの文書を足したら、合う項目があれば足す
+- 新しい文書を足したら、合う分野の判断ガイド（`guides/*.md`）にリンクを足し、文書の冒頭に「結論・読むとき・判断ガイド」を書く（形は [notes/writing-guide.md](notes/writing-guide.md#9-文書の形)）。結論が変わる直しをしたら、冒頭とガイドの表も直す
+- 足し忘れは CI（`docs-check`）が見つける。手元では `python3 site/docs/guide_check.py`
 - リンク切れは CI（`docs-check`）が見つける。手元では `python3 site/build.py --out /tmp/pages/inventory --strict`
+
+## 自律作業
+
+ラベル `autonomous` の issue を進めるときは、スキル `.claude/skills/autonomous-work/SKILL.md` の決まりに従う（issue に計画と進み具合を書く・PR に `Refs #番号`・公開してはいけないことを書かない）。
+
+## 公開リポジトリの点検
+
+このリポジトリは公開されている。
+勤め先・取引先・同僚が分かることを書かない決まりと、持ち主が確かめてそのままでよいとした書き方の一覧は、[.claude/skills/autonomous-work/SKILL.md](.claude/skills/autonomous-work/SKILL.md#5-公開してよいかの点検) にある。
+PR のレビューでも、この一覧にある書き方は指摘しない。
+
+CI（`public-check`）が、どの PR でも、鍵・トークン・勤め先や取引先の名前などを調べて、見つかれば失敗にする。
+
+## PR の出し方
+
+PR は、いつもドラフトで作る。
+
+1. ドラフトで作り、差分を自分で読み直してレビューする。
+   直すのがよい所は直して push し、CI も通す
+2. 問題がなくなったら、Ready for review にする。
+   ここで初めて、別の AI のレビューが動く（ドラフトの間は動かないので、レビューの回数と費用が減る）
+
+## PR のマージ
+
+持ち主の確認は待たない。
+CI が全部通り、別の AI（`ai-review.yml` の Gemini）が承認した PR は、`auto-merge.yml` が自動でマージする。
+まだマージしてほしくない PR は、ドラフトにするか、ラベル `hold` を付ける。
+詳しくは [.claude/skills/autonomous-work/SKILL.md](.claude/skills/autonomous-work/SKILL.md#4-レビューとマージ) にある。
 
 ## Markdown の書き方
 
-- `notes/` の文書は [notes/writing-guide.md](notes/writing-guide.md) に従う（1 行に 1 文・リストの入れ子は 2 段まで・表は 3 列まで など）。`lab/`・`learning/`・`apps/` の文書も、これに合わせる（`articles/` は投稿先の書き方に従う）
-- 書いたり直したりした Markdown は `python3 site/docs/style_check.py <ファイル>` で確かめる。`notes/`・`lab/`・`learning/`・`apps/` は CI（`docs-check`）でも調べ、外れていれば失敗になる
+- `notes/` の文書は [notes/writing-guide.md](notes/writing-guide.md) に従う（1 行に 1 文・リストの入れ子は 2 段まで・表は 3 列まで など）。`guides/`・`lab/`・`learning/`・`apps/` の文書も、これに合わせる（`articles/` は投稿先の書き方に従う）
+- 書いたり直したりした Markdown は `python3 site/docs/style_check.py <ファイル>` で確かめる。`guides/`・`notes/`・`lab/`・`learning/`・`apps/` は CI（`docs-check`）でも調べ、外れていれば失敗になる
 
 ## コーディングスタイル
 

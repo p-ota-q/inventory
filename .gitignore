@@ -56,3 +56,6 @@ htmlcov/
 
 # GitHub Pages のビルド結果（site/build.py）
 _site/
+
+# 構成のセキュリティ検査の結果（lab/config-scan）
+config-scan-out/

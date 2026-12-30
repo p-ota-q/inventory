@@ -13,6 +13,13 @@
       "nav": false
     },
     {
+      "slug": "status",
+      "build": ["{python}", "lab/python/repo-dashboard/dashboard.py", "--out", "{out}"],
+      "title": "リポジトリの様子",
+      "description": "確認待ちの PR、自動で進めている作業の進み具合、数の推移、この 7 日のふりかえり、見直しどきの文書を 1 枚で見られます。",
+      "category": "ドキュメント"
+    },
+    {
       "slug": "zt-shiftleft-lecture",
       "src": "learning/azure/zt-shiftleft-lecture",
       "title": "ゼロトラストとシフトレフト",
@@ -25,6 +32,18 @@
       "title": "推し年表",
       "description": "アイドルのプロフィールと活動記録を、出典つきの表と年表で見るための個人用サイト。",
       "category": "アプリ"
+    },
+    {
+      "slug": "flow-proto",
+      "build": [
+        "node", "lab/typescript/flow-proto/src/cli.ts", "gallery", "lab/typescript/flow-proto/examples", "-o", "{out}",
+        "--source-base", "https://github.com/p-ota-q/inventory/blob/main/lab/typescript/flow-proto/examples/",
+        "--home", "../"
+      ],
+      "title": "flow-proto の見本",
+      "description": "画面の流れを書いた Markdown から作った、ボタンで画面を移れるワイヤーのプロトタイプ。スマホでも触れます。",
+      "category": "道具の見本",
+      "nav": false
     }
   ]
 }

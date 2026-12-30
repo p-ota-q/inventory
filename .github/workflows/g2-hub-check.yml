@@ -1,0 +1,49 @@
+name: g2-hub check
+
+# lab/g2-watch-remote/hub（G2 のハブ。画面側と PC 側の API）の型・単体テスト・ビルドを確かめる。
+# Dependabot の更新 PR（jsdom など）も、ここで確かめてから取り込む。
+# アクションはコミットの SHA で固定する（タグの付け替えで中身が変わらないように）。版はコメントに書く。
+# npm ci は --ignore-scripts で動かし、依存のインストール時のスクリプトを走らせない。
+
+on:
+  pull_request:
+    paths:
+      - "lab/g2-watch-remote/hub/**"
+      - ".github/workflows/g2-hub-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lab/g2-watch-remote/hub/**"
+      - ".github/workflows/g2-hub-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g2-hub-check-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: lab/g2-watch-remote/hub
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab/g2-watch-remote/hub/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: 型を調べる
+        run: npm run typecheck
+      - name: 単体テスト
+        run: npm test
+      - name: ビルド
+        run: npx vite build

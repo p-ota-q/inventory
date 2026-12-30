@@ -1,0 +1,167 @@
+# Taskboard を手元で動かす。
+#   docker compose up --build
+#   → http://localhost:8080 を開く（alice / bob / carol、パスワードは password）
+#   docker compose watch
+#   → コードを保存すると、そのサービスだけ作り直して入れ替える（開発のとき）
+#
+# ネットワークは、クラウドのサブネットの分け方に合わせて切ってある（docs/design/network.md）。
+#   public  : 外（ブラウザ）から入れるのは edge と keycloak だけ
+#   web     : edge → bff
+#   app     : bff → api
+#   idp     : bff・api → keycloak（トークンの交換と公開鍵の取得）
+#   session : bff → valkey
+#   data    : api・migrate → postgres
+# public 以外は internal（外への通信もできない）。BFF・API・DB には、ブラウザから直接は届かない。
+#
+# ここにあるパスワードと秘密の値は、手元で試すためだけのもの。クラウドでは秘密の保管庫から渡す。
+
+name: taskboard
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+networks:
+  public: {}
+  web: { internal: true }
+  app: { internal: true }
+  idp: { internal: true }
+  session: { internal: true }
+  data: { internal: true }
+
+volumes:
+  pgdata: {}
+
+services:
+  # エッジ（CloudFront / Front Door の役）。SPA を配り、/api と /auth を BFF に回す
+  edge:
+    build: { context: ., dockerfile: web/Dockerfile }
+    image: taskboard-edge:local
+    develop:
+      watch:
+        - { action: rebuild, path: ./web/src }
+        - { action: rebuild, path: ./web/index.html }
+        - { action: rebuild, path: ./packages/shared/src }
+        - { action: rebuild, path: ./infra/edge }
+    ports: ["127.0.0.1:8080:8080"]
+    networks: [public, web]
+    depends_on:
+      bff: { condition: service_healthy }
+    <<: *hardening
+    tmpfs: [/data, /config]
+
+  # BFF（Hono）。ログインとセッション、画面向けの API
+  bff:
+    build: { context: ., dockerfile: bff/Dockerfile }
+    image: taskboard-bff:local
+    develop:
+      watch:
+        - { action: rebuild, path: ./bff/src }
+        - { action: rebuild, path: ./packages/shared/src }
+    environment:
+      PUBLIC_ORIGIN: http://localhost:8080
+      BACKEND_URL: http://api:8080
+      VALKEY_URL: redis://valkey:6379
+      # iss はブラウザから見える URL。コンテナからは keycloak:8080 で discovery を読む
+      OIDC_ISSUER: http://localhost:8180/realms/taskboard
+      OIDC_DISCOVERY_URL: http://keycloak:8080/realms/taskboard/.well-known/openid-configuration
+      OIDC_CLIENT_ID: taskboard-bff
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-taskboard-bff-local-only}
+      OIDC_SCOPES: openid profile email taskboard
+      OIDC_ALLOW_HTTP: "true"
+      SESSION_SECRET: ${SESSION_SECRET:-local-only-session-secret}
+      COOKIE_SECURE: "true"
+    networks: [web, app, idp, session]
+    depends_on:
+      api: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+    <<: *hardening
+
+  # バックエンド（Go）。業務のルールと認可、DB の読み書き
+  api:
+    build: ./backend
+    image: taskboard-api:local
+    develop:
+      watch:
+        - { action: rebuild, path: ./backend, ignore: [Dockerfile, .dockerignore] }
+    environment:
+      DATABASE_URL: postgres://taskboard_app:app-local@postgres:5432/taskboard?sslmode=disable
+      OIDC_ISSUER: http://localhost:8180/realms/taskboard
+      OIDC_JWKS_URL: http://keycloak:8080/realms/taskboard/protocol/openid-connect/certs
+      OIDC_AUDIENCE: taskboard-api
+      OIDC_CLIENT_IDS: taskboard-bff
+      OIDC_REQUIRED_SCOPE: taskboard
+      OIDC_ROLES_CLAIM: roles
+      ADMIN_ROLE: taskboard-admin
+    networks: [app, idp, data]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      keycloak: { condition: service_healthy }
+    <<: *hardening
+
+  # マイグレーション。api と同じイメージを、権限の強い DB ユーザーで 1 回だけ動かす
+  migrate:
+    image: taskboard-api:local
+    pull_policy: never
+    command: ["migrate"]
+    environment:
+      MIGRATION_DATABASE_URL: postgres://taskboard_migrator:migrator-local@postgres:5432/taskboard?sslmode=disable
+    networks: [data]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    healthcheck: { disable: true }
+    <<: *hardening
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres-local
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "taskboard"]
+      interval: 5s
+      retries: 20
+
+  # セッションの置き場（ElastiCache for Valkey / Azure Managed Redis の役）
+  valkey:
+    image: valkey/valkey:9-alpine
+    # セッションは消えてもログインし直せばよいので、ディスクに書かない
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    networks: [session]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  # IdP（Cognito / Entra ID の役）。手元では Keycloak で代える
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # トークンの iss とブラウザ向けの URL。コンテナからの呼び出しには、呼ばれた名前で答える
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports: ["127.0.0.1:8180:8080"]
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+    networks: [public, idp]
+    healthcheck:
+      # イメージに curl が無いので、bash の /dev/tcp で管理用ポートの /health/ready を見る
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 10s
+      start_period: 30s
+      retries: 30

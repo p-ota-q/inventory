@@ -1,4 +1,4 @@
-"""site/docs/build.py のテスト（Node や Git が無くても動く部分）。
+"""site/docs/build.py のテスト（Node が無くても動く部分）。
 
 実行（リポジトリ直下で）:
     python3 -m unittest discover -s site/docs -p 'test_*.py' -v
@@ -6,10 +6,13 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -171,6 +174,39 @@ class RenderTest(unittest.TestCase):
         rendered = build.render(doc, CONFIG)
         self.assertNotIn('自動', rendered)
         self.assertIn('title: 手書き\ntags: [a]\n---', rendered)
+
+
+class LastUpdatedTest(unittest.TestCase):
+    """冒頭の案内を足しただけのコミットを、最終更新日に数えない。"""
+
+    INTRO = '> - **結論**: 使う。\n>   続き。\n> - **読むとき**: 選ぶとき。\n> - **判断ガイド**: [認証](../guides/auth.md)\n'
+
+    def test_intro_only_commit_is_not_counted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'notes').mkdir()
+
+            def commit(day: str, **texts: str) -> None:
+                for name, text in texts.items():
+                    (root / 'notes' / f'{name}.md').write_text(text, encoding='utf-8')
+                env = {**os.environ, 'GIT_AUTHOR_DATE': f'{day}T12:00:00Z', 'GIT_COMMITTER_DATE': f'{day}T12:00:00Z'}
+                user = ('-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false')
+                for args in (('add', '.'), (*user, 'commit', '-qm', 'x')):
+                    subprocess.run(['git', *args], cwd=root, check=True, env=env)
+
+            subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
+            quote = '> **考察**。\n> - 元の引用\n'
+            commit('2026-12-01', same=f'# A\n\n{quote}\n本文\n', body='# B\n\n本文\n', quote=f'# C\n\n{quote}', empty='')
+            commit(
+                '2026-12-05', same=f'# A\n\n{self.INTRO}\n{quote}\n本文\n', body=f'# B\n\n{self.INTRO}\n直した本文\n',
+                quote='# C\n\n' + quote.replace('元の', '直した'), empty=self.INTRO,
+            )
+            with mock.patch.object(build, 'REPO_ROOT', root):
+                dates = build.last_updated(['notes'])
+        self.assertEqual(dates['notes/same.md'], '2026-12-01')
+        self.assertEqual(dates['notes/body.md'], '2026-12-05')
+        self.assertEqual(dates['notes/quote.md'], '2026-12-05')
+        self.assertIn('notes/empty.md', dates)  # 本文が変わったコミットがなくても日付は付く
 
 
 class BuilderTest(unittest.TestCase):

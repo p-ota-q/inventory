@@ -1,5 +1,9 @@
 # AI 開発時代の E2E の範囲
 
+> - **結論**: つなぎ目で、かつ重要な流れだけを E2E にし、1 つの流れは正常 1 本と代表の失敗 1 本までにする。
+> - **読むとき**: 何を E2E にし、何を下の層のテストに任せるか迷うとき。
+> - **判断ガイド**: [テスト](../../../guides/testing.md)
+
 何を E2E にし、何をユニットテストに任せるか。
 
 > **考察（推測を含む）**。
@@ -28,6 +32,9 @@
 - **分岐の網羅は 2 つに分けて下の層へ**
   - 業務ルールの**正しさ**（PO が決めた例）→ **受け入れテスト**（API・UI 部品。人が決めた期待値を持ち、AI に変えさせない）
   - 実装の分岐が**壊れていないか**の網 → **AI が書くユニットテスト**（量は気にせず、質はミューテーションで測る）
+- **ここでの「受け入れテスト」は、自動で動かす結合テスト**: API はテスト用の DB（コンテナ）につなぎ、外部と IdP はモック。
+  UI 部品は API をモックにして描画・操作する。
+  本番での E2E でも、人が手で触る UAT でもない（2 章・3 章）
 - **AI の時代に変わったこと**
   - E2E を**書く**手間は下がったが、**保つ・動かす・待つ**は下がらない。
     本数を増やす理由にはならない
@@ -36,7 +43,13 @@
 
 ![E2E にするかどうかの判断](../images/e2e-scope-matrix.svg)
 
-関連: [テスト設計](test-strategy.md)、[シナリオの作り方](scenario-workflow.md)、[コスト・学習・保守・認知負荷](cost-and-cognitive-load.md)、[会員登録・初期設定・メールのテスト](signup-onboarding-email-tests.md)
+関連:
+
+- [テスト設計](test-strategy.md)
+- [シナリオの作り方](scenario-workflow.md)
+- [コスト・学習・保守・認知負荷](cost-and-cognitive-load.md)
+- [会員登録・初期設定・メールのテスト](signup-onboarding-email-tests.md)
+- [トークンをメモリに置く SPA の E2E](memory-token-e2e.md)（画面が会員登録・ログイン・ホームだけのときの例）
 
 ---
 
@@ -54,7 +67,120 @@
 
 ---
 
-## 2. 3 つの層の役割
+## 2. テストの種類と粒度
+
+このページのテストは、2 つの軸で呼び分ける。
+
+- **粒度**: どこまでを本物で動かし、どこをテストダブル（モック・スタブ）にするか。
+  単体・結合・全体の 3 段
+- **期待値の持ち主**: PO が決めた例を期待値にするか、AI が実装と一緒に決めるか
+
+「受け入れテスト」は期待値の持ち主での呼び名で、粒度の名前ではない。
+このページで単に「受け入れテスト」と書いたら、**結合の粒度で自動で動かすもの**（API・UI 部品）を指す。
+本番での E2E でも、人が手で触る UAT でもない。
+
+何に対する受け入れかというと、**1 つのストーリー（機能）が、PO の受け入れ条件と例の表のとおりに振る舞うか**に対する受け入れ。
+開発の途中で自動で確かめるもので、リリースしてよいかを最後に決めるテストではない。
+
+### 一覧
+
+| 種類 | 動かし方 | 粒度 | 期待値 | いつ |
+|---|---|---|---|---|
+| E2E | 自動 | 全体 | PO の受け入れ基準 | MR・main の後 |
+| 受け入れ（API） | 自動 | 結合 | PO の例の表 | MR |
+| 受け入れ（UI 部品） | 自動 | 結合 | PO の例の表 | MR |
+| 内部の結合テスト | 自動 | 結合 | AI | MR |
+| ユニット | 自動 | 単体 | AI | 保存・MR |
+| エージェントの確認 | 手動（AI） | 全体 | 受け入れ基準を見て | 変更のたび |
+| 人の確認（UAT） | 手動（人） | 全体 | PO・利用者 | スプリントレビュー |
+
+- 自動のものは、ファイルに残して CI で毎回動かす
+- 手動の 2 つは、その時だけの確認。
+  ファイルに残さず、テストの本数にも数えない
+
+### 何を動かし、何をモックにするか
+
+どのテストも、本番の環境や本番のデータは使わない。
+下の表の「コンテナ」は、テストのたびに Testcontainers か Docker Compose で立てる、テスト用の API と DB のこと。
+
+| 種類 | 画面 | API・DB | 外部・IdP |
+|---|---|---|---|
+| E2E | 実際のブラウザ | コンテナかステージング | モックかテスト用 |
+| 受け入れ（API） | なし | コンテナ | モック |
+| 受け入れ（UI 部品） | 部品だけ | モック | なし |
+| 内部の結合テスト | なし・部品 | コンテナ | モック |
+| ユニット | なし | なし | なし |
+
+- **E2E**: アプリ・DB・モックの IdP を Docker Compose で立て（MR）、main の後はステージングで動かす。
+  本番では動かさない（本番で同じシナリオを定期的に動かすのは合成監視で、別の扱い）
+- **受け入れ（API）**: テスト用に起動したアプリの API を、テスト用の DB につないで呼ぶ。
+  外部の API と IdP はモックにする
+- **受け入れ（UI 部品）**: 画面の部品だけを描画して操作する。
+  API はモックにする
+- **ユニット**: 関数や部品を 1 つずつ、DB もネットワークも使わずに確かめる
+
+### 言葉の関係
+
+- **結合テスト ＝ 統合テスト**: このフォルダーでは同じ意味（[用語集](../facts/glossary.md)の「統合テスト」）。
+  複数の単位を、テスト用に立てた DB などと組み合わせて確かめる粒度の名前
+- **受け入れテスト（API・UI 部品）は、結合テストの一種**: 粒度・道具・環境は内部の結合テストと同じ。
+  違うのは、期待値が PO の例の表であることと、置き場所（`tests/acceptance/`。エージェントは変えない）
+- **UI 部品の受け入れテストは、コンポーネントテストの形**: 用語集の「コンポーネントテスト」と同じく、部品を描画し、外をテストダブルにする
+- **E2E も、広い意味では受け入れテスト**: [テスト設計](test-strategy.md)では「受け入れ（E2E・画面）」と呼ぶ。
+  期待値を人が持つ点は同じで、粒度が違う
+- **UAT（ユーザー受け入れテスト）とは別**: UAT は、人が手で触って受け入れを決めること。
+  この設計では、スプリントレビューでの PO の確認や実機の確認がそれに当たる
+- **「統合環境」とも別**: FE と BE をそろえてデプロイした環境の名前（[分かれたリポジトリの E2E](split-repos-e2e.md)）。
+  統合テストは、その環境が無くても動く
+
+### 一般での 2 つの意味
+
+「受け入れテスト」は、一般の記事でも 2 つの意味で使われる。
+
+| 意味 | いつ・何を | 誰が |
+|---|---|---|
+| リリースの受け入れ | リリース前に、全体が要件を満たすか | 利用者・発注者（手動が多い） |
+| ストーリーの受け入れ | 開発中に、受け入れ条件の例どおりか | PO が例を決め、自動で回す |
+
+- このページは 2 つ目の意味。
+  1 つ目は、この設計ではスプリントレビューや UAT に当たる
+- 2 つ目の意味の受け入れテストは、**粒度を決めない**。
+  E2E でも API でもユニットでも書ける
+- Fowler も、業務の側から見たテストは E2E でもコンポーネントの単位でも作れ、コンポーネントの単位のほうが速く保守しやすいと書いている
+
+参考:
+
+- [Martin Fowler「BusinessFacingTest」](https://martinfowler.com/bliki/BusinessFacingTest.html)
+- [James Shore「Customer Tests」](https://www.jamesshore.com/v2/books/aoad1/customer_tests)（著者は今、自動化よりも例を一緒に作る過程を重んじると注記している）
+- [東口和暉「実践ATDD」](https://speakerdeck.com/hgsgtk/atdd-by-genba-example)（2021 年のスライド）
+- [クラスメソッド「スクラムの受け入れ条件と対応させてTurnipで自動テストを書く」](https://dev.classmethod.jp/articles/turnip-acceptance-testing-2/)（2015 年で、道具は古い）
+
+### 例をどの層に置くか
+
+受け入れ基準の例は、E2E にもユニットにも置ける。
+重複と迷いを防ぐため、**1 つの例は 1 つの層にだけ置く**。
+置く層は、例の表の「層」の列に、リファインメントのときに書く（[テンプレート](templates.md)の ②）。
+
+上から順に見て、最初に当てはまった層に置く。
+
+1. **重要な流れのつながりか** → E2E（正常 1 本と代表の失敗だけ）
+2. **画面の出し分け・文言か** → UI 部品
+3. **API から見える業務ルールか**（料金・期限・権限・入力の規則）→ API
+4. **組み合わせが多い、純粋な計算か**（API で全部流すと遅い）→ ユニット
+
+- 迷ったら API に置く。
+  API は利用者から見える入口なので、中の作りを直しても期待値が変わらない
+- ユニットに置くのは、料金の計算のように、入口が決まった関数だけ。
+  中の小さな関数に置くと、作りを直すたびにテストを書きかえることになり、PO の例を守れない
+- どの層に置いても、PO の例のテストは `tests/acceptance/` に置き、エージェントに期待値を変えさせない
+
+重複の扱い:
+
+- **PO の例は 1 か所だけ**: 同じ例を E2E と API の両方には書かない
+- **AI のユニットテストとの重なりは気にしない**: 同じルールを別の値で確かめても、役割が違う（例は正しさの証拠、ユニットは実装の網）
+- **AI に例の値を写させない**: 例の表の値をユニットテストに写すと、本当の重複になる
+
+### 層の役割
 
 - **E2E**
   - 何の証拠か: 重要な流れが、**つながって**端から端まで動く
@@ -66,6 +192,11 @@
   - 期待値の出どころ: 受け入れ基準の**例の表**（PO）
   - 書く人: AI（人が承認。期待値の変更は守る）
   - 量: 例の数だけ
+- **内部の結合テスト**
+  - 何の証拠か: 部品どうし・DB とのつながりが**壊れていない**（SQL・トランザクション・トークンの扱い）
+  - 期待値の出どころ: 実装と一緒に AI が決める
+  - 書く人: AI
+  - 量: 要るだけ
 - **ユニットテスト**
   - 何の証拠か: 実装が**壊れていない**（回帰の網）
   - 期待値の出どころ: 実装と一緒に AI が決める
@@ -84,7 +215,215 @@
 
 ---
 
-## 3. 判断軸 1：E2E でしか確かめられない「つなぎ目」か
+## 3. 受け入れテストの形
+
+API と UI 部品の受け入れテストを、どう書いて動かすかの例。
+道具は、このフォルダーのほかの文書に合わせた一般的な選び方（Vitest・supertest・MSW・Testing Library・Testcontainers）で、例にすぎない。
+別の言語や道具でも、形は同じ。
+
+### 受け入れ基準の例の表
+
+期待値は `specs/` の例の表に PO が書く（[テンプレート](templates.md)の ②）。
+テストは、この表の 1 行を 1 ケースとして流す。
+
+```markdown
+### R-03-2: 取り消しは開始の 24 時間前まで
+| ID | 開始まで（時間） | 結果 | 層 |
+|---|---|---|---|
+| E-03-2-a | 25 | 取り消せる | API |
+| E-03-2-b | 24 | 取り消せる | API |
+| E-03-2-c | 23 | 取り消せない | API |
+```
+
+### API の受け入れテスト
+
+- **起動**: テストのプロセスの中でアプリを作り、supertest で HTTP を投げる。
+  Compose で立てた API の URL に投げてもよい
+- **DB**: Testcontainers か Compose で起動したテスト用の PostgreSQL。
+  テストごとに中身を空にし、要るデータは API かリポジトリの関数で入れる
+- **外部の API**: MSW でモックにする（決済・メールの送信など）
+- **IdP**: テスト用の鍵で署名したトークンを付ける（[認証のテスト設計](auth-test-design.md)）
+- **期待値**: 例の表をそのまま読む。
+  テストの中で PO の言葉（「取り消せない」）を API の値（409）に読みかえる
+
+```ts
+// tests/acceptance/api/cancel-deadline.test.ts
+import { beforeEach, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { createApp } from '../../../src/app';
+import { resetDb, seedReservation } from '../support/db';
+import { tokenFor } from '../support/auth';
+import { loadExamples } from '../support/specs';
+
+// specs/S-03.md の R-03-2 の表。1 行が 1 ケース
+const examples = loadExamples('specs/S-03.md', 'R-03-2', 'API');
+const status: Record<string, number> = {
+  取り消せる: 200,
+  取り消せない: 409,
+};
+
+describe('R-03-2: 取り消しは開始の 24 時間前まで', () => {
+  const app = createApp();
+  beforeEach(() => resetDb());
+
+  it.each(examples)('$ID', async (ex) => {
+    const hours = Number(ex['開始まで（時間）']);
+    const r = await seedReservation({ startsInHours: hours });
+
+    const res = await request(app)
+      .post(`/api/reservations/${r.id}/cancel`)
+      .set('Authorization', `Bearer ${tokenFor(r.userId)}`);
+
+    expect(res.status).toBe(status[ex['結果']]);
+  });
+});
+```
+
+例の表を読む関数は、小さな自作のもので足りる。
+表が見つからない・行が 0 件のときは失敗にし、表の行を消してもテストが黙って通らないようにする。
+
+```ts
+// tests/acceptance/support/specs.ts
+import { readFileSync } from 'node:fs';
+
+type Example = Record<string, string>;
+
+// ルールの見出し（### R-03-2: …）の下の表を読む
+export function loadExamples(
+  file: string,
+  rule: string,
+  layer: string,
+): Example[] {
+  const md = readFileSync(file, 'utf8');
+  const section = md.split(/^### /m).find((s) => s.startsWith(`${rule}:`));
+  const rows = (section ?? '').split('\n').filter((l) => l.startsWith('|'));
+  const cells = (l: string) => l.split('|').slice(1, -1).map((c) => c.trim());
+  const [head = [], , ...body] = rows.map(cells);
+  const list = body
+    .map((r) => Object.fromEntries(head.map((h, i) => [h, r[i]])))
+    .filter((ex) => ex['層'] === layer);
+  if (list.length === 0) throw new Error(`${file} の ${rule} に例が無い`);
+  return list;
+}
+```
+
+外部の API のモックは、受け入れテストの全部で共通にする。
+知らない外への要求は失敗にして、本物に出ていかないようにする。
+
+```ts
+// tests/acceptance/support/msw.ts
+import { setupServer } from 'msw/node';
+import { http, HttpResponse } from 'msw';
+
+export const server = setupServer(
+  http.post('https://payments.example.com/refunds', () =>
+    HttpResponse.json({ status: 'accepted' }),
+  ),
+);
+```
+
+```ts
+// tests/acceptance/support/setup.ts（Vitest の setupFiles に入れる）
+import { afterAll, afterEach, beforeAll } from 'vitest';
+import { server } from './msw';
+
+beforeAll(() =>
+  server.listen({
+    onUnhandledRequest(req, print) {
+      // supertest がテストの中のアプリに投げる要求は通す
+      if (new URL(req.url).hostname === '127.0.0.1') return;
+      print.error();
+    },
+  }),
+);
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+```
+
+### UI 部品の受け入れテスト
+
+- **描画**: Testing Library で部品を描画し、利用者と同じく文字やボタンの名前で探して操作する
+- **画面の環境**: Vitest の jsdom。
+  本物のブラウザで動かしたいなら、Vitest の Browser Mode
+- **API**: MSW でモックにする。
+  API の正しさは API の受け入れテストが持つので、ここでは「API がこう返したら、画面はこう出す」だけを確かめる
+- **期待値**: PO が決めた表示の例（空・エラー・文言）
+
+```markdown
+### R-05-1: 予約の一覧の出し分け
+| ID | API の返事 | 画面に出るもの | 層 |
+|---|---|---|---|
+| E-05-1-a | 0 件 | 「予約はまだありません」 | UI |
+| E-05-1-b | 500 | 再読み込みで取り直せる | UI |
+```
+
+```tsx
+// @vitest-environment jsdom
+// tests/acceptance/ui/reservation-list.test.tsx
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { server } from '../support/msw';
+import { ReservationList } from '../../../src/reservations/ReservationList';
+
+// 部品が呼ぶ URL（テストでは API の置き場所をこれにする）
+const LIST = 'http://localhost:3000/api/reservations';
+const court = { id: 'r1', title: 'テニスコート A' };
+
+describe('R-05-1: 予約の一覧の出し分け', () => {
+  it('E-05-1-a: 0 件なら「予約はまだありません」', async () => {
+    server.use(http.get(LIST, () => HttpResponse.json([])));
+    render(<ReservationList />);
+
+    expect(await screen.findByText('予約はまだありません')).toBeVisible();
+  });
+
+  it('E-05-1-b: 500 なら、再読み込みで取り直せる', async () => {
+    server.use(
+      http.get(LIST, () => new HttpResponse(null, { status: 500 }), {
+        once: true,
+      }),
+      http.get(LIST, () => HttpResponse.json([court])),
+    );
+    render(<ReservationList />);
+
+    const reload = await screen.findByRole('button', { name: '再読み込み' });
+    await userEvent.click(reload);
+    expect(await screen.findByText('テニスコート A')).toBeVisible();
+  });
+});
+```
+
+- `toBeVisible` は `@testing-library/jest-dom` を setupFiles で読み込んで使う
+- 見た目（色・配置）はここでは確かめない。
+  見た目の回帰か、スプリントレビューで見る
+
+### 動かし方
+
+```bash
+# ユニット（ソースの隣）。保存のたび
+npx vitest src/
+
+# 内部の結合テスト（Testcontainers で DB を起動）
+npm run test:integration
+
+# 受け入れテスト（API・UI 部品）
+#   中身は vitest run tests/acceptance/
+npm run test:acceptance
+
+# E2E のスモーク（アプリ・DB・モックの IdP を Compose で立てる）
+docker compose -f compose.e2e.yml up -d --wait
+npx playwright test --grep @smoke
+```
+
+- 受け入れテストは、MR ごとの速い検査で、ユニット・内部の結合テストと一緒に動かす（[CI の設計](ci-pipeline.md)）
+- E2E は別のジョブ。
+  MR ではスモークだけ、main の後と夜間に全部
+
+---
+
+## 4. 判断軸 1：E2E でしか確かめられない「つなぎ目」か
 
 ### つなぎ目に当たるもの（E2E の候補）
 
@@ -100,7 +439,7 @@
 
 ---
 
-## 4. 判断軸 2：「主要な動線」（重要な流れ）を決める
+## 5. 判断軸 2：「主要な動線」（重要な流れ）を決める
 
 ### 5 つの条件
 
@@ -133,7 +472,7 @@
 
 ---
 
-## 5. 1 つの重要な流れで、何を確かめるか
+## 6. 1 つの重要な流れで、何を確かめるか
 
 - **正常の 1 本**: 端から端まで通し、**最後の結果**（一覧に出る、確認の画面が出る）を確かめる。
   途中の画面の項目を全部は見ない
@@ -144,6 +483,8 @@
 - **ついでに確かめる**: 同じテストの中で、アクセシビリティの自動検査を 1 回
 - **データ**: テストの前に API で作る。
   画面で作らない
+- **ログインする利用者**: 画面が少ないうちは、画面から登録してログインするフィクスチャ 1 本で作ってよい。
+  増えたら API で作る（[トークンをメモリに置く SPA の E2E](memory-token-e2e.md#10-増えたときの順番)）
 
 目安:
 
@@ -153,7 +494,7 @@
 
 ---
 
-## 6. 何をどこで確かめるか（判断表）
+## 7. 何をどこで確かめるか（判断表）
 
 - **重要な流れが端から端まで動く**
   - E2E: **○**（正常 1）
@@ -178,13 +519,13 @@
   - 受け入れテスト（API・UI 部品）: **○ モックで失敗を返す**
 - **メール**
   - E2E: 届いてコード・リンクが使えるか（重要な流れで 1〜3 本）
-  - 受け入れテスト（API・UI 部品）: 送るべきときに予約したか（統合）
+  - 受け入れテスト（API・UI 部品）: 送るべきときに予約したか
   - ユニット（AI）: テンプレート（メーラーのテスト）
   - その他: プレビューを人が見る（[メールのテスト](signup-onboarding-email-tests.md)）
 - **DB の整合性・トランザクション**
-  - 受け入れテスト（API・UI 部品）: **○ 本物の DB の統合テスト**
+  - 内部の結合テスト（AI）: **○ テスト用の DB（コンテナ）で**
 - **トークンの期限切れ・更新**
-  - 受け入れテスト（API・UI 部品）: **○ モックの IdP**
+  - 内部の結合テスト（AI）: **○ モックの IdP**
 - **スマホのレイアウト**
   - E2E: 主な画面で見た目の回帰
   - その他: **実機の確認**（スプリントレビュー）
@@ -196,7 +537,7 @@
 
 ---
 
-## 7. 例：会員制の予約アプリ
+## 8. 例：会員制の予約アプリ
 
 - **ログイン → ホーム**
   - 条件: 入口
@@ -247,7 +588,7 @@
 
 ---
 
-## 8. 削る判断
+## 9. 削る判断
 
 E2E が上限や時間の予算を超えたら、足す前に削る。
 
@@ -263,7 +604,7 @@ E2E が上限や時間の予算を超えたら、足す前に削る。
 
 ---
 
-## 9. AI エージェントで気をつけること
+## 10. AI エージェントで気をつけること
 
 - **「網羅して」と頼むと、AI は E2E を量産する**: CLAUDE.md に「E2E は重要な流れ（`critical: true`）だけ。1 つの流れにつき正常 1 ＋ 代表の失敗 0〜1。分岐は受け入れテストとユニットへ」と書く
 - **Playwright Test Agents の planner は、見つけた流れを全部計画に入れがち**: 計画を、この文書の 2 つの判断軸でふるいにかけてから generator に渡す
@@ -276,7 +617,11 @@ E2E が上限や時間の予算を超えたら、足す前に削る。
 <!-- CLAUDE.md に書く例 -->
 ## テストの層
 - E2E（e2e/）: specs/ で critical: true の流れだけ。1 つの流れにつき正常 1 本と代表の失敗 0〜1 本。分岐・境界値・組み合わせは書かない
-- 受け入れテスト（API・UI 部品）: specs/ の例の表を、そのまま期待値にする。期待値を変えない
+- 受け入れテスト（tests/acceptance/）: API と UI 部品を、結合の粒度で自動で動かす
+  - API: テスト用の DB につなぐ。外部の API と IdP はモック
+  - UI 部品: API をモックにして描画・操作する
+  - specs/ の例の表を、そのまま期待値にする。期待値を変えない
+  - 1 つの例は、表の「層」の列の 1 か所にだけ書く
 - ユニットテスト: 実装の分岐を網羅してよい。期待値を実装の出力から作らない
 - 画面を確かめたいだけなら、E2E を足さずにブラウザで確認し、スクリーンショットを報告する
 ```

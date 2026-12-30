@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -39,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,29 +53,71 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.otato.g2remote.phone.bridge.Bridge
 import io.github.otato.g2remote.phone.bridge.BridgeStatus
+import io.github.otato.g2remote.phone.bridge.HttpPcTransport
 import io.github.otato.g2remote.phone.bridge.InputOrigin
+import io.github.otato.g2remote.phone.bridge.PcConfig
+import io.github.otato.g2remote.phone.bridge.PcLink
 import io.github.otato.g2remote.protocol.RemoteInput
 import io.github.otato.g2remote.protocol.RemoteProtocol
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.io.IOException
 
 class MainActivity : ComponentActivity() {
+    /** リンクで届いた、覚えるかを聞いている PC */
+    private val pendingPc = mutableStateOf<PcConfig?>(null)
+    private val pcLinkError = mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val settings = BridgeSettings(applicationContext)
+        if (savedInstanceState == null) openPcLink(intent)
         setContent {
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val status by Bridge.status.collectAsStateWithLifecycle()
-                    BridgeScreen(status, settings)
+                    BridgeScreen(
+                        status,
+                        settings,
+                        PcLinkState(pendingPc.value, pcLinkError.value, ::readPcLink) {
+                            pendingPc.value = null
+                            pcLinkError.value = null
+                        },
+                    )
                 }
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openPcLink(intent)
+    }
+
+    /** `g2remote://pc?...` で開かれたら、覚えるかを画面で聞く（ほかのアプリから開かれても、黙って保存しない） */
+    private fun openPcLink(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        readPcLink(intent.dataString.orEmpty())
+    }
+
+    private fun readPcLink(text: String) {
+        val config = PcLink.parse(text)
+        pendingPc.value = config
+        pcLinkError.value = if (config == null) "リンクの形が違います（行き先は Tailscale のアドレスだけ使えます）" else null
+    }
 }
 
+/** PC を覚えさせるリンクの状態と、それへの操作 */
+private class PcLinkState(
+    val pending: PcConfig?,
+    val error: String?,
+    val read: (String) -> Unit,
+    val done: () -> Unit,
+)
+
 @Composable
-private fun BridgeScreen(status: BridgeStatus, settings: BridgeSettings) {
+private fun BridgeScreen(status: BridgeStatus, settings: BridgeSettings, pcLink: PcLinkState) {
     val context = LocalContext.current
     val now by produceState(System.currentTimeMillis()) {
         while (true) {
@@ -153,6 +198,8 @@ private fun BridgeScreen(status: BridgeStatus, settings: BridgeSettings) {
             }
         }
 
+        PcSection(settings, pcLink)
+
         Section("G2 アプリとの合言葉") {
             Text("G2 のアプリが通知と、Watch で話した指示を読むのに使います。G2 アプリのスマホ側の画面に、1 回だけ貼り付けてください。")
             Text(settings.token, style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)
@@ -186,6 +233,88 @@ private fun BridgeScreen(status: BridgeStatus, settings: BridgeSettings) {
             }) { Text("アプリ情報を開く") }
         }
     }
+}
+
+/**
+ * 取り次ぎ先の PC。Even Hub に上げた G2 のアプリは、このブリッジを通して PC 側の API を読む。
+ * PC の合言葉は画面に出さない
+ */
+@Composable
+private fun PcSection(settings: BridgeSettings, link: PcLinkState) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var current by remember { mutableStateOf(settings.pc) }
+    var check by remember { mutableStateOf<String?>(null) }
+    Section("PC（Claude Code・ニュース・GitHub）") {
+        Text(current?.let { "PC: ${it.baseUrl}" } ?: "PC: 未設定")
+        Text(
+            "Even Hub に上げた G2 のアプリは、このブリッジを通して PC を読みます。" +
+                "PC で npm run pc:link を動かし、出たリンクをこのスマホで開くか、コピーして下のボタンを押します。" +
+                "行き先は Tailscale のアドレスだけ使えます。",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        // リンクで開かれたとき、この欄は画面の下にあって見えないので、確かめるのはダイアログで出す
+        link.pending?.let { pending ->
+            AlertDialog(
+                onDismissRequest = link.done,
+                title = { Text("この PC を覚えますか？") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(pending.baseUrl, fontFamily = FontFamily.Monospace)
+                        Text("覚えると、G2 のアプリはこのブリッジを通して、この PC の Claude Code・ニュース・GitHub を読みます。")
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        settings.pc = pending
+                        current = pending
+                        check = null
+                        link.done()
+                    }) { Text("覚える") }
+                },
+                dismissButton = { TextButton(onClick = link.done) { Text("やめる") } },
+            )
+        }
+        link.error?.let { error ->
+            AlertDialog(
+                onDismissRequest = link.done,
+                title = { Text("PC を覚えられません") },
+                text = { Text(error) },
+                confirmButton = { TextButton(onClick = link.done) { Text("閉じる") } },
+            )
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = {
+                val text = context.getSystemService(ClipboardManager::class.java)
+                    .primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+                link.read(text.orEmpty())
+            }) { Text("コピーしたリンクから") }
+            current?.let { pc ->
+                OutlinedButton(onClick = {
+                    check = "確かめています…"
+                    scope.launch { check = checkPc(pc) }
+                }) { Text("つながるか確かめる") }
+                OutlinedButton(onClick = {
+                    settings.pc = null
+                    current = null
+                    check = null
+                }) { Text("忘れる") }
+            }
+        }
+        check?.let { Text(it) }
+    }
+}
+
+/** PC 側の API の /api/health を読んで、つながるかを確かめる */
+private suspend fun checkPc(pc: PcConfig): String = try {
+    val reply = HttpPcTransport().send(pc, "GET", "/api/health", null)
+    when (reply.status) {
+        200 -> "つながりました"
+        401 -> "PC の合言葉が違います（PC で npm run pc:link を動かし直す）"
+        else -> "PC の答えが違います（${reply.status}）"
+    }
+} catch (e: IOException) {
+    "つながりません（Tailscale と、PC 側の API が動いているかを確かめる）: ${e.message}"
 }
 
 @Composable

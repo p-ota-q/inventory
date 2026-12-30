@@ -166,11 +166,18 @@ def list_repo_files() -> set[str]:
     return {p for p in out.split('\0') if p and (REPO_ROOT / p).is_file()}
 
 
+# 冒頭の案内（「> - **結論**: …」と、その続きの「>   …」）と空行のほかに、変わった行があるコミットだけに当たる。
+# 案内を足しただけの文書まで「最近の更新」に並べないため。lab/python/repo-dashboard/dashboard.py にも同じものがある
+BODY_CHANGED = r'^([^>]|>$|>[^ ]|> [^- ]|> -[^ ]|> - [^*])'
+
+
 def last_updated(paths: list[str]) -> dict[str, str]:
-    """ファイルごとの最後のコミットの日付（YYYY-MM-DD）。"""
+    """ファイルごとの、本文が最後に変わったコミットの日付（YYYY-MM-DD）。"""
     if git('rev-parse', '--is-shallow-repository').strip() == 'true':
         warn('履歴が浅い clone なので、最終更新日が正しくない文書があります（CI では fetch-depth: 0 にする）')
-    out = git('log', '--format=%x1e%cs', '--name-only', '--no-renames', '--', *paths)
+    log = ('log', '--format=%x1e%cs', '--name-only', '--no-renames')
+    # 後ろに足した 2 回目は、本文が変わったコミットが見つからない文書（空のファイルなど）のため
+    out = git(*log, '-G', BODY_CHANGED, '--', *paths) + git(*log, '--', *paths)
     dates: dict[str, str] = {}
     for record in out.split('\x1e'):
         lines = [line for line in record.split('\n') if line]
