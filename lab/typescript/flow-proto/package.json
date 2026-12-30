@@ -20,7 +20,7 @@
     "sync-syntax": "node scripts/sync-flow-syntax.ts"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
     "happy-dom": "^21.0.4",
     "typescript": "^5.9.3",
