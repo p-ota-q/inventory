@@ -64,6 +64,8 @@ issue やコメントに書く形は [templates.md](templates.md) にある。
 - レビューが上限や混雑で失敗したときは、時間をおいて自動でやり直す
 - マージは [auto-merge.yml](../../../.github/workflows/auto-merge.yml) がする（承認が付くと動き、残りの CI を待つ）。
   CI が全部通り、AI レビューがいまのコミットを承認した PR を、持ち主の確認を待たずに squash でマージする
+- Dependabot の PR は、パッケージのパッチ版の更新だけなら、AI のレビューなしで、CI が通れば自動でマージする。
+  マイナー版以上と、アクションの更新は、手でマージする
 - 待っている理由は、auto-merge の実行の Summary に出る
 - 自動のマージがまだ動いていない間（シークレット `GEMINI_API_KEY` か `PRIVATE_WORDS` が無い）は、
   これまでどおり、CI が全部通った**危なくない変更**を自分でマージする

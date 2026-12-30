@@ -22,7 +22,7 @@ GitHub Pages（`https://p-ota-q.github.io/inventory/`）に配信するサイト
 | `main` に push | `pages.yml` | サイト全体を組み立てて配信する。どのフォルダの変更でも必ず組み立て直すので、対象のフォルダを書き足す作業はない |
 | 毎朝 6 時（日本時間） | `pages.yml` | 組み立て直して配信する。リポジトリの様子（`/status/`）の課題と PR を新しくするため |
 | どのブランチでも push | `docs-check.yml` | 組み立てのテストと、文書のリンク切れ（ファイル・見出し）の検査、`guides/`・`notes/`・`lab/`・`learning/`・`apps/` の書き方の検査、判断ガイド（`guides/`）へのリンクと冒頭の案内の検査。壊れていれば失敗にする（配信は止めない） |
-| 月に 1 回 | Dependabot（`.github/dependabot.yml`） | `docs/` の npm パッケージを上げる PR を作る。docs-check が通れば取り込んでよい |
+| 月に 1 回 | Dependabot（`.github/dependabot.yml`） | `docs/` の npm パッケージを上げる PR を作る。パッチ版だけなら、CI が通れば自動でマージされる |
 
 ## ページを追加する
 

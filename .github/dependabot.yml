@@ -1,7 +1,9 @@
 version: 2
 
 # 依存と、ワークフローで SHA に固定したアクションの更新 PR を、Dependabot に出してもらう。
-#   - 種類ごとに、まとめて 1 本の PR にする（groups）
+#   - 種類ごとに、まとめて PR にする（groups）。パッケージは、パッチ版と、マイナー版以上の 2 本に分ける
+#     パッチ版だけの PR は、CI が通れば auto-merge.yml が自動でマージする。混ざっていると、パッチ版も待たされるため
+#   - アクションの更新は 1 本のまま。ワークフローを変えるので、パッチ版でも手でマージする
 #   - 出て 7 日たたない版は入れない（cooldown）。乗っ取られた版がすぐ消されることが多いため
 #     （notes/security-scanning/facts/supply-chain-incidents.md）
 #   - PR のブランチでも docs-check・config-scan などが動くので、通れば取り込んでよい
@@ -34,8 +36,12 @@ updates:
     commit-message:
       prefix: "chore(site/docs)"
     groups:
+      docs-site-patch:
+        patterns: ["*"]
+        update-types: ["patch"]
       docs-site:
         patterns: ["*"]
+        update-types: ["minor", "major"]
 
   # lab/ のうち、ロックファイルを持つ npm のもの。lab/ にロックファイルのある npm のものを足したら、ここにも足す
   - package-ecosystem: npm
@@ -66,8 +72,12 @@ updates:
     commit-message:
       prefix: "chore(lab)"
     groups:
+      lab-npm-patch:
+        patterns: ["*"]
+        update-types: ["patch"]
       lab-npm:
         patterns: ["*"]
+        update-types: ["minor", "major"]
 
   # idol-tracker の収集の Python パッケージ
   - package-ecosystem: pip
@@ -82,5 +92,9 @@ updates:
     commit-message:
       prefix: "chore(apps/idol-tracker)"
     groups:
+      idol-tracker-pip-patch:
+        patterns: ["*"]
+        update-types: ["patch"]
       idol-tracker-pip:
         patterns: ["*"]
+        update-types: ["minor", "major"]

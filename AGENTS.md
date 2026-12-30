@@ -58,6 +58,8 @@ PR は、いつもドラフトで作る。
 持ち主の確認は待たない。
 CI が全部通り、別の AI（`ai-review.yml` の Gemini）が承認した PR は、`auto-merge.yml` が自動でマージする。
 まだマージしてほしくない PR は、ドラフトにするか、ラベル `hold` を付ける。
+Dependabot の PR は、パッチ版の更新だけなら、CI が通れば自動でマージする（AI のレビューは付かない）。
+マイナー版以上は、手でマージする。
 詳しくは [.claude/skills/autonomous-work/SKILL.md](.claude/skills/autonomous-work/SKILL.md#4-レビューとマージ) にある。
 
 ## Markdown の書き方

@@ -7,6 +7,11 @@ name: auto-merge
 #   - 別の AI のレビュー（ai-review.yml）が、いまのコミットを承認している。重大な指摘があれば承認されない
 #   - 守りの仕組み（下の protectedPaths）を変えていない。変える PR は、手でマージする
 #   - シークレット PRIVATE_WORDS がある（勤め先や取引先の名前の確認が動いている）
+# Dependabot の PR は、次のときだけ、AI のレビューなしでマージする（判定は .github/scripts/patch-update.ts）。
+#   - 直接使っているパッケージの更新が、全部パッチ版（3 つ目の数字）だけ。題や本文ではなく、ファイルの中身で確かめる
+#   - 変えたのが package.json・package-lock.json・requirements.txt だけで、コミットが全部 Dependabot の署名つき
+#   - patchUpdates の required と、動いたほかの CI が全部通っている
+# マイナー版以上と、アクション（.github/ の中）の更新は、これまでどおり手でマージする。
 # レビューが失敗した PR（上限・混雑など）は、6 時間おきに、合わせて 5 回までやり直す。
 # ai-review.yml が承認したときに起こされ、残りの CI が終わるのを待ってマージする。
 # 時刻での実行は予備（GitHub の都合で、何時間も遅れることがある）。
@@ -61,6 +66,7 @@ jobs:
               "required": ["docs-check.yml", "public-check.yml", "ai-review.yml"],
               "protectedPaths": [".github/", ".gitleaksignore", ".claude/skills/autonomous-work/", "scripts/"],
               "holdLabel": "hold",
+              "patchUpdates": { "author": "dependabot[bot]", "required": ["docs-check.yml", "public-check.yml"] },
               "retry": { "workflow": "ai-review.yml", "hours": 6, "attempts": 5 },
               "after": [
                 { "workflow": "pages.yml" },
