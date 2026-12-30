@@ -372,7 +372,9 @@ Even G2 と Pixel Watch から、スマホや PC と同じ AI の会話を続け
 
 - [facts/official-support.md](wearable-ai/facts/official-support.md): 事実: 公式の対応と料金（Claude・Muse・Gemini・ChatGPT・規約）
 - [facts/personal-projects.md](wearable-ai/facts/personal-projects.md): 事実: 個人開発の事例（会話の共有のしかた・声の入力・中継サーバーの有無）
+- [facts/even-ai-trigger.md](wearable-ai/facts/even-ai-trigger.md): 事実: Even AI を外から起動できるか（公式の方法・SDK・事例）
 - [design/recommendations.md](wearable-ai/design/recommendations.md): 考察: 条件に近い順のおすすめと、試す順番
+- [design/watch-button.md](wearable-ai/design/watch-button.md): 考察: ウォッチから Even AI を呼ぶボタンの代わりと作り方
 
 ### web-security/ — Web セキュリティ・認証の基礎
 
