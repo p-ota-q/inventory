@@ -116,6 +116,11 @@
 
 - [据え置き PC にスマホ・ノート PC からリモート接続する](../../notes/windows/remote-access-with-tailscale.md)（Tailscale・RDP・Remote Control）
 
+### G2 やウォッチから AI と話したい
+
+1. 選ぶ: [おすすめの 3 つ](../../notes/wearable-ai/design/recommendations.md)（Claude Duet の通知と返信・Muse の公式対応・Claude Code）
+2. 比べる: [公式の対応と料金](../../notes/wearable-ai/facts/official-support.md)・[個人開発の事例](../../notes/wearable-ai/facts/personal-projects.md)
+
 ### デザインを AI で動くプロトタイプにしたい
 
 1. 事例を知る: [上流工程の工夫の事例](../../notes/upstream-prototyping/facts/company-cases.md)（国内・海外）

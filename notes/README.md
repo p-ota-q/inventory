@@ -42,6 +42,7 @@ notes/
 ├── spec-to-e2e/        # デザイン・仕様から機能ごとのまとめと E2E シナリオを作る仕組み（Figma・Confluence・Claude Code）
 ├── testing/            # テストの考え方・E2E・CI（AI エージェント時代）
 ├── upstream-prototyping/  # AI 時代の上流工程とプロトタイプ（事例・得意先との会議・案）
+├── wearable-ai/        # G2 とウォッチから AI と会話を続ける（公式の対応・個人開発の事例・おすすめ）
 ├── web-security/       # Web セキュリティ・認証の基礎
 └── windows/            # Windows の設定・運用メモ
 ```
@@ -350,6 +351,16 @@ Figma・FigJam・Confluence のデザイン・仕様・設計を AI エージェ
 - [facts/in-house-tools.md](upstream-prototyping/facts/in-house-tools.md): 事実: 自作のプロトタイプの環境（Reddit・Zalando・GOV.UK）と Make kit
 - [facts/tools-and-context.md](upstream-prototyping/facts/tools-and-context.md): 事実: 道具・文脈の渡し方（Figma MCP・Code Connect・Code to Canvas・Storybook MCP）・共有と管理の仕組み
 - [references.md](upstream-prototyping/references.md): 参考文献
+
+### wearable-ai/ — G2 とウォッチから AI と会話を続ける
+
+Even G2 と Pixel Watch から、スマホや PC と同じ AI の会話を続ける方法の調べ物。
+事実（`facts/`）と考察（`design/`）を分けている。
+入口は [wearable-ai/README.md](wearable-ai/README.md)。
+
+- [facts/official-support.md](wearable-ai/facts/official-support.md): 事実: 公式の対応と料金（Claude・Muse・Gemini・ChatGPT・規約）
+- [facts/personal-projects.md](wearable-ai/facts/personal-projects.md): 事実: 個人開発の事例（会話の共有のしかた・声の入力・中継サーバーの有無）
+- [design/recommendations.md](wearable-ai/design/recommendations.md): 考察: 条件に近い順のおすすめと、試す順番
 
 ### web-security/ — Web セキュリティ・認証の基礎
 
