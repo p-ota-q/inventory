@@ -8,7 +8,7 @@ When('{届け先}に届いた確認コードを入力する', async ({ screens, 
   await screens.enterCode(code);
 });
 
-Then('{文言}と表示される', async ({ screens }, message: string) => {
+Then('{文言}というエラーが表示される', async ({ screens }, message: string) => {
   await screens.expectError(message);
 });
 

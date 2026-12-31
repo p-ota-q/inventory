@@ -14,6 +14,7 @@ export class Inbox {
   /**
    * 届くまで待ってから、いちばん新しいコードを返す。
    * 宛先をテストごとに変えているので、並列に動かしても、ほかのテストのコードは混ざらない。
+   * 同じ宛先に 2 通目を送る流れ（コードの再送など）を足すときは、前のコードを読まないよう、届いた数も見る。
    */
   async waitForCode(channel: Message['channel'], to: string): Promise<string> {
     let code: string | undefined;
