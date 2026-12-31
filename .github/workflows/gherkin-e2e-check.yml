@@ -1,0 +1,64 @@
+name: gherkin-e2e check
+
+# lab/typescript/gherkin-e2e（日本語の Gherkin を playwright-bdd で動かす見本）を確かめる。
+#   - 型と、.feature の文に手順のコードがそろっていること・使っていない手順が残っていないこと
+#   - デモの画面を本物のブラウザー（Chromium）で動かし、シナリオが通ること
+# アクションはコミットの SHA で固定する（タグの付け替えで中身が変わらないように）。版はコメントに書く。
+
+on:
+  pull_request:
+    paths:
+      - "lab/typescript/gherkin-e2e/**"
+      - ".github/workflows/gherkin-e2e-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lab/typescript/gherkin-e2e/**"
+      - ".github/workflows/gherkin-e2e-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gherkin-e2e-check-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: lab/typescript/gherkin-e2e
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab/typescript/gherkin-e2e/package-lock.json
+      - run: npm ci
+      - name: 型を調べる
+        run: npm run typecheck
+      - name: .feature からテストを作る（手順のない文があれば、ここで止まる）
+        run: npx bddgen
+      - name: 使っていない手順が残っていないか
+        # 見つかっても終了コードは 0 なので、出た数で判定する
+        run: |
+          npx bddgen export --unused-steps | tee "$RUNNER_TEMP/unused.txt"
+          grep -qF 'Unused steps (0)' "$RUNNER_TEMP/unused.txt"
+      - name: Chromium を入れる（版は package-lock.json の Playwright に合わせて決まる）
+        run: npx playwright install --with-deps chromium
+      - name: シナリオを動かす
+        run: npm run e2e
+      - name: レポートを残す（落ちたときはトレースも入る）
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gherkin-e2e-report
+          path: lab/typescript/gherkin-e2e/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14

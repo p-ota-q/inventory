@@ -312,7 +312,8 @@ flowchart TB
 
 - このフォルダーのほかの文書（テスト名に ID）と合わせるなら A。
   ずれは、`test.step` の文と `.feature` の文をスクリプトで突き合わせて見つける
-- PO がシナリオを「動く仕様」として持ちたいなら B
+- PO がシナリオを「動く仕様」として持ちたいなら B。
+  動く見本は [gherkin-e2e](../../../lab/typescript/gherkin-e2e/README.md)（playwright-bdd）
 
 ### A の例
 

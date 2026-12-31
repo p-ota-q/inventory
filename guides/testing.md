@@ -39,6 +39,7 @@
 | 会員登録やメールがある | 流れごとに 1 本だけ通す | [会員登録とメール](../notes/testing/design/signup-onboarding-email-tests.md) |
 | Cognito のメールや SMS を読む | 送り先を Mailpit に切り替える | [Cognito のメール](../notes/testing/design/cognito-email-link-e2e.md) |
 | テストのデータが残る | 自分で削除し、夜にも片付ける | [状態づくりと片付け](../notes/testing/design/test-state-and-cleanup.md) |
+| シナリオを読める仕様として動かす | 日本語の Gherkin と playwright-bdd | [gherkin-e2e](../lab/typescript/gherkin-e2e/README.md) |
 | リポジトリが分かれている | 自分の PR × 相手の main | [分かれたリポジトリ](../notes/testing/design/split-repos-e2e.md) |
 
 ## CI で回す・広げる
@@ -95,3 +96,7 @@
 - [テスト環境の選択肢](../notes/testing/facts/test-environments.md)
 - [テストの品質を測る・補う技法](../notes/testing/facts/test-quality-techniques.md)
 - [E2E の状態づくりと後片付け（事実）](../notes/testing/facts/test-state-and-cleanup.md)
+
+### gherkin-e2e
+
+- [gherkin-e2e](../lab/typescript/gherkin-e2e/README.md)

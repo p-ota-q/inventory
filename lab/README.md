@@ -6,3 +6,4 @@ TypeScript、Python、Goなど言語ごとにサブディレクトリを分け�
 `modern-web-stack/` は、React・Hono の BFF・Go の API で作った試しのアプリで、`docker compose up` で動きます。
 認証・ネットワーク・AWS と Azure への移行と月額・CI/CD の設計の文書も入っています。
 `pentest-lab/` は、手元だけで動かすペネトレーションテストの練習用ラボです。
+`typescript/gherkin-e2e/` は、日本語の Gherkin で書いた E2E のシナリオを playwright-bdd で動かす見本です。

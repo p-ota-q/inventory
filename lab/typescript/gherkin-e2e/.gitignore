@@ -1,0 +1,5 @@
+node_modules/
+# bddgen が .feature から作るテスト
+.features-gen/
+test-results/
+playwright-report/

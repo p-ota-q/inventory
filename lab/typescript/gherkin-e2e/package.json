@@ -1,0 +1,26 @@
+{
+  "name": "gherkin-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "日本語の Gherkin で書いた E2E のシナリオを、playwright-bdd で動かす見本",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "demo": "node demo/start.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "gen": "bddgen",
+    "watch": "bddgen --watch",
+    "steps": "bddgen export",
+    "steps:unused": "bddgen export --unused-steps",
+    "e2e": "bddgen && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "playwright-bdd": "^10.0.0",
+    "typescript": "^7.1.2"
+  }
+}
