@@ -25,7 +25,7 @@
 - **リポジトリをまたいだ CI**: GitHub Actions の `repository_dispatch` で、別のリポジトリのワークフローを API から起動できる
 - **モノレポ**: Google は単一のリポジトリで運用し、その利点とトレードオフを論文にしている
 
-関連: [テストの品質を測る技法（契約テスト）](test-quality-techniques.md#契約テスト)、[E2E の実装方法](e2e-tools-and-architectures.md)
+関連: [契約テストの道具と考え方](contract-testing-tools.md)、[E2E の実装方法](e2e-tools-and-architectures.md)
 
 ---
 
@@ -90,7 +90,7 @@ sequenceDiagram
 ## 2. API のモック
 
 - **Prism（Stoplight）**
-  - 内容: OpenAPI（2・3）と Postman Collection から、モックの API サーバーを作る。
+  - 内容: OpenAPI（2.0・3.0・3.1）と Postman Collection から、モックの API サーバーを作る。
     既定は仕様の例を返す（静的）。
     `-d` で例を動的に生成。
     不正なリクエストを検証して知らせる。

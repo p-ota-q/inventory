@@ -37,7 +37,12 @@
 
 ![FE と BE の版の組み合わせ](../images/version-matrix.svg)
 
-関連: [CI の設計](ci-pipeline.md)、[テスト設計](test-strategy.md)、[シナリオの作り方](scenario-workflow.md)
+関連:
+
+- [契約テストの進め方](contract-testing.md)
+- [CI の設計](ci-pipeline.md)
+- [テスト設計](test-strategy.md)
+- [シナリオの作り方](scenario-workflow.md)
 
 ---
 
@@ -244,13 +249,15 @@ jobs:
 
 ## 7. 契約の扱い
 
+OpenAPI を先に書くチームの、契約テストの入れ方と CI の例は [契約テストの進め方](contract-testing.md) にある。
+
 - **契約を 1 か所に**: OpenAPI を BE のリポジトリ（または専用のリポジトリ・パッケージ）に置き、FE は版を指定して取り込む
 - **契約の変更は人が承認**: 受け入れテストと同じく CODEOWNERS で守る。
   変更は「足すだけ」から始める（expand）
 - **壊れる変更を機械で見つける**: OpenAPI の差分から、壊れる変更（フィールドの削除・型の変更・必須の追加）を CI で検出する（oasdiff などの道具がある）
 - **両側から生成**: FE は型・クライアント・モックを、BE は型・雛形を契約から生成する。
   手で書き写さない
-- **実装と契約のずれ**: BE のテストで、実際の応答が契約どおりかを確かめる（Pact の検証、Schemathesis、Prism の検証プロキシなど）
+- **実装と契約のずれ**: BE のテストで、実際の応答が契約どおりかを確かめる（API のテストでの照合、Pact の検証、Schemathesis など）
 
 ---
 

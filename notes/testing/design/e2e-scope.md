@@ -315,7 +315,7 @@ export function loadExamples(
 ```ts
 // tests/acceptance/support/msw.ts
 import { setupServer } from 'msw/node';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 
 export const server = setupServer(
   http.post('https://payments.example.com/refunds', () =>
@@ -327,14 +327,21 @@ export const server = setupServer(
 ```ts
 // tests/acceptance/support/setup.ts（Vitest の setupFiles に入れる）
 import { afterAll, afterEach, beforeAll } from 'vitest';
+import { HttpNetworkFrame } from 'msw/experimental';
 import { server } from './msw';
 
 beforeAll(() =>
   server.listen({
-    onUnhandledRequest(req, print) {
+    // MSW 3 の名前。2 までは onUnhandledRequest
+    onUnhandledFrame({ frame, defaults }) {
       // supertest がテストの中のアプリに投げる要求は通す
-      if (new URL(req.url).hostname === '127.0.0.1') return;
-      print.error();
+      if (
+        frame instanceof HttpNetworkFrame &&
+        new URL(frame.data.request.url).hostname === '127.0.0.1'
+      ) {
+        return;
+      }
+      defaults.error();
     },
   }),
 );
@@ -365,7 +372,7 @@ afterAll(() => server.close());
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw/http';
 import { server } from '../support/msw';
 import { ReservationList } from '../../../src/reservations/ReservationList';
 
@@ -432,7 +439,7 @@ npx playwright test --grep @smoke
 - **層とシステムをまたぐ**: ブラウザ → 配信（CDN）→ API → DB → 外部サービス・IdP を通る一連の操作
 - **ブラウザでしか起きない**: 画面の遷移とルーティング、ログインのリダイレクト、トークンの保存、クッキー、ファイルの選択、スマホの表示とキーボード
 - **配信と設定**: CDN のパスの振り分け、CORS、環境変数、IdP の設定、デプロイの結果
-- **画面とサーバーの約束**: 画面が送る値とサーバーが受け取る形のずれ（契約テストがあれば、そちらでも見られる）
+- **画面とサーバーの約束**: 画面が送る値とサーバーが受け取る形のずれ（形のずれは [契約テスト](contract-testing.md) が先に見つける）
 
 ### つなぎ目に当たらないもの（下の層へ）
 

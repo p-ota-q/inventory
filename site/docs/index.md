@@ -63,6 +63,7 @@
 - テストユーザーやデータの作り方と消し方: [E2E の状態づくりと後片付け](../../notes/testing/design/test-state-and-cleanup.md)（CI に管理用 API を持たせない案・DB の片付け）
 - シナリオを日本語の Gherkin で書いて動かす: [gherkin-e2e](../../lab/typescript/gherkin-e2e/README.md)（playwright-bdd の見本。会員登録・ログイン・パスワードの再設定・予定の追加や絞り込み）
 - CI で回す: [CI とテスト環境の設計](../../notes/testing/design/ci-pipeline.md)
+- 画面と API のずれを E2E の前に見つける: [契約テストの進め方](../../notes/testing/design/contract-testing.md)（はじめての人向け。OpenAPI との照らし方・未実装の API・設計の変更）
 - フロントとバックのリポジトリが別: [分かれたリポジトリの E2E](../../notes/testing/design/split-repos-e2e.md)
 
 ### アプリに AI（LLM・エージェント）の機能を入れて、品質を確かめたい

@@ -88,7 +88,7 @@ flowchart TB
   並列化
 - **統合**: Testcontainers で DB・キャッシュ・キュー。
   エミュレーター（Azurite・Cosmos DB など）
-- **契約**: Pact か OpenAPI との突き合わせ
+- **契約**: OpenAPI との突き合わせか Pact（選び方は [契約テストの進め方](contract-testing.md)）
 - **テストの完全性の検査**: 下の 5 節
 - **変更部分のミューテーション**: Stryker の増分モードなど。
   時間がかかるなら閾値を緩め、夜間に全体を回す
