@@ -39,7 +39,7 @@ E2E のテストユーザー・確認メール・DB のデータを、どう作�
 - **予約済みのドメイン**（`example.com`・`.test`）は、DNS の上では届かない（Null MX・NXDOMAIN）。
   SES がバウンス率に数えるかは公式に書かれていないので、**数える前提で、メールを送る環境では使わない**
 
-関連: [トークンをメモリに置く SPA の E2E](memory-token-e2e.md)、[会員登録・初期設定・メールのテスト](signup-onboarding-email-tests.md)、[認証のテスト設計](auth-test-design.md#7-ランナーを分ける)、[CI の設計（テストデータ）](ci-pipeline.md#4-テストデータ)
+関連: [トークンをメモリに置く SPA の E2E](memory-token-e2e.md)、[Rails と Aurora の片付けを ECS で回す例](signup-e2e-on-aws.md#6-片付け)、[会員登録・初期設定・メールのテスト](signup-onboarding-email-tests.md)、[認証のテスト設計](auth-test-design.md#7-ランナーを分ける)、[CI の設計（テストデータ）](ci-pipeline.md#4-テストデータ)
 
 ---
 

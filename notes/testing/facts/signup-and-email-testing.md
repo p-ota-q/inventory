@@ -399,7 +399,8 @@ sequenceDiagram
   - `UpdateUserAttribute`・`VerifyUserAttribute`
   - `Authentication`: メールの MFA とメールの OTP
   - `AccountTakeOverNotification`: 乗っ取りの通知
-- SMS には別のトリガー（`CustomSMSSender`）がある
+- SMS には別のトリガー（`CustomSMSSender`）がある。
+  カスタムメッセージと一緒に付けたときの動き・番号の重複・SES の受信の料金は [会員登録の E2E に使う AWS の部品（事実）](aws-signup-e2e-services.md)
 
 **`clientMetadata`**
 

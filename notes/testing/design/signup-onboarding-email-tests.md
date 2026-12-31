@@ -193,6 +193,8 @@ flowchart TB
   カスタム送信者で VPC の Mailpit へ送る形や、S3 の権限なしで読む形を比べている
 - 企業で外部のサービスを使いにくいなら、自分のドメインの受信にする。
   SES の受信は東京リージョンでも使える
+- **SMS の認証コードもある登録**を、開発環境で最後まで通す作り方は [会員登録の E2E を実際の AWS で通す](signup-e2e-on-aws.md)。
+  受信ルール・権限・片付け・費用もそこにまとめた
 
 ### Compose に Mailpit を足す
 
@@ -243,7 +245,10 @@ const s3 = new S3Client({});
 const BUCKET = process.env.E2E_INBOX_BUCKET!;
 const PREFIX = process.env.E2E_INBOX_PREFIX ?? 'inbox/';
 
-export async function waitForMailTextInS3(to: string, since: Date, timeoutMs = 90_000): Promise<string> {
+// contains: 同じ宛先に何通も届くとき、本文に含まれる文字で選ぶ
+export async function waitForMailTextInS3(
+  to: string, since: Date, contains = '', timeoutMs = 90_000,
+): Promise<string> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const list = await s3.send(new ListObjectsV2Command({ Bucket: BUCKET, Prefix: PREFIX }));
@@ -254,7 +259,8 @@ export async function waitForMailTextInS3(to: string, since: Date, timeoutMs = 9
       const res = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: obj.Key! }));
       const mail = await simpleParser(await res.Body!.transformToString());
       const recipients = [mail.to].flat().map((a) => a?.text ?? '');
-      if (recipients.some((t) => t.includes(to))) return mail.text ?? '';
+      const text = mail.text ?? '';
+      if (recipients.some((t) => t.includes(to)) && text.includes(contains)) return text;
     }
     await new Promise((r) => setTimeout(r, 3_000));
   }

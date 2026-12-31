@@ -331,6 +331,8 @@ Figma・FigJam・Confluence のデザイン・仕様・設計を AI エージェ
 事実（`facts/`）と考察（`design/`）を分けている。
 入口は [testing/README.md](testing/README.md)。
 
+- [design/e2e-playbook.md](testing/design/e2e-playbook.md): 考察: E2E テストの進め方（分け方・書き方・シナリオの持ち方・データ・作るもの・費用・段階）
+- [design/signup-e2e-on-aws.md](testing/design/signup-e2e-on-aws.md): 考察: 会員登録の E2E を実際の AWS で通す（SES の受信・SMS のコード・片付け）
 - [design/e2e-scope.md](testing/design/e2e-scope.md): 考察: AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の判断基準）
 - [design/test-strategy.md](testing/design/test-strategy.md): 考察: AI エージェント時代のテスト設計（期待値を誰が決め、何で守るか・層ごとの役割・E2E をどこまで増やすか）
 - [design/ci-pipeline.md](testing/design/ci-pipeline.md): 考察: CI とテスト環境の設計（6 段階・Compose / Testcontainers / エミュレーター / クラウドの選び方・テストの完全性の検査）
@@ -351,6 +353,7 @@ Figma・FigJam・Confluence のデザイン・仕様・設計を AI エージェ
 - [facts/e2e-authentication.md](testing/facts/e2e-authentication.md): 事実: 認証・認可のある E2E
 - [facts/test-environments.md](testing/facts/test-environments.md): 事実: テスト環境の選択肢
 - [facts/test-quality-techniques.md](testing/facts/test-quality-techniques.md): 事実: テストの品質を測る技法
+- [facts/aws-signup-e2e-services.md](testing/facts/aws-signup-e2e-services.md): 事実: 会員登録の E2E に使う AWS の部品（Cognito のトリガー・SES の受信・AWS Emulator・料金）
 - [facts/signup-and-email-testing.md](testing/facts/signup-and-email-testing.md): 事実: 会員登録・初期設定・メールのテスト（Mailpit・SES・Cognito・CAPTCHA のテスト用キー）
 - [facts/test-state-and-cleanup.md](testing/facts/test-state-and-cleanup.md): 事実: E2E の状態づくりと後片付け（予約済みのドメイン・管理用 API を使わない操作・夜のジョブ・DB の片付け）
 - [facts/scenario-sources.md](testing/facts/scenario-sources.md): 事実: シナリオの材料（技法・Figma・AI のツール）
