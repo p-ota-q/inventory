@@ -1,8 +1,4 @@
-import { Given, When } from '../support/fixtures.ts';
-
-Given('携帯電話番号を登録した会員である', async ({ registerPerson }) => {
-  await registerPerson();
-});
+import { When } from '../support/fixtures.ts';
 
 When('正しいパスワードでログインする', async ({ screens, person }) => {
   await screens.login(person.email, person.password);

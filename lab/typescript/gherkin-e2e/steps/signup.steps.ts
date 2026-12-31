@@ -17,9 +17,7 @@ When(
 );
 
 When('届いたものと違う確認コードを入力する', async ({ screens, inbox, person }) => {
-  const code = await inbox.waitForCode('mail', person.email);
-  const wrong = String((Number(code) + 1) % 1_000_000).padStart(6, '0');
-  await screens.enterCode(wrong);
+  await screens.enterCode(await inbox.waitForWrongCode('mail', person.email));
 });
 
 Then('会員登録が終わったと表示される', async ({ screens }) => {

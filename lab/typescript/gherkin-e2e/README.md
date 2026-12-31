@@ -5,11 +5,12 @@
 > - **判断ガイド**: [テスト](../../../guides/testing.md)
 
 E2E のシナリオを日本語の Gherkin で持ち、[playwright-bdd](https://vitalets.github.io/playwright-bdd/) で動かす見本。
-題材は、架空のアプリ「デモ予定帳」の会員登録とログイン。
+題材は、架空のアプリ「デモ予定帳」の会員登録・ログイン・パスワードの再設定と、予定の管理。
 
 ## まとめ
 
-- **シナリオは 4 本**: 会員登録とログインに、正常 1 本と代表的な失敗 1 本ずつ
+- **流れごとに 2 本まで**: 正常 1 本と、代表的な失敗 1 本に絞る。
+  [流れの一覧](#流れの一覧)から、近いものを手本にする
 - **3 層に分ける**: シナリオ（`features/`）→ 手順のコード（`steps/`）→ 画面の触り方（`support/`）。
   画面の作りが変わっても、シナリオは変えない
 - **コードは本物を送らずに受け取る**: メールと SMS の送り先を手元の受信箱に替え、テストはそこから読む
@@ -34,14 +35,26 @@ npx playwright show-report        # 結果を見る
 ## 中身
 
 ```text
-features/   シナリオ（signup.feature・login.feature）。人が読んで承認する
+features/   シナリオ。流れごとに 1 ファイル。人が読んで承認する
 steps/      手順のコード。シナリオの 1 文と support/ をつなぐ
-support/    画面の触り方・受信箱の読み方・使い捨ての人・フィクスチャ
+support/    画面の触り方・受信箱の読み方・前提の作り方・フィクスチャ
 demo/       デモの画面（app.ts）と、メールと SMS の受信箱（inbox.ts）
 ```
 
 `.features-gen/` は `bddgen` が作るテスト。
 git に入れず、手でも直さない。
+
+### 流れの一覧
+
+| 流れ | 見どころ |
+|---|---|
+| [会員登録](features/signup.feature) | メールのコードを受け取る |
+| [ログイン](features/login.feature) | SMS のコードを受け取る |
+| [パスワードの再設定](features/password-reset.feature) | 同じ宛先に届く 2 通目のコード |
+| [ログインが要る画面](features/access.feature) | 開こうとした画面に進む |
+| [予定の追加](features/schedule-add.feature) | 入力を表（DataTable）で渡す |
+| [予定の変更と削除](features/schedule-change.feature) | 画面を通さない前提・ほかの会員 |
+| [予定の絞り込み](features/schedule-filter.feature) | 値を変えて回す |
 
 ---
 
@@ -67,6 +80,17 @@ git に入れず、手でも直さない。
 - 入力の規則の細かい組み合わせは書かない。
   単体テストや API のテストに任せる（[E2E の範囲](../../../notes/testing/design/e2e-scope.md)）
 
+### 形の使い分け
+
+- **背景**: ファイルの全部のシナリオに要る前提だけを入れる。
+  1 本でも要らないものがあれば、シナリオに書く
+- **表**: 1 つの操作で決める値が多いときに使う。
+  見出しは、利用者に見える言葉にする
+- **シナリオアウトライン**: 手順が同じで、値だけが違うときに使う。
+  行の数だけブラウザーが動くので、代表の 2〜3 行にする
+- **アウトラインの名前**: `<種類>` のように列の名前を入れる。
+  入れないと、テストの名前が `Example #1` になり、行を足すと番号がずれる
+
 キーワードの一覧は[シナリオの書き方の形式](../../../notes/spec-to-e2e/facts/scenario-formats.md)にある。
 
 ## 2. playwright-bdd の書き方
@@ -87,6 +111,17 @@ When('正しいパスワードでログインする', async ({ screens, person }
 - `test` は `playwright-bdd` から import して広げる。
   書き出すファイル（`support/fixtures.ts`）を、設定の `steps` にも入れる。
   入れないと `Can't guess test instance` で止まる
+
+### 前提は画面を通さずに作る
+
+- 「会員としてログインしている」や「予定がある」は、[画面と同じ送り先を呼んで](support/setup.ts)作る。
+  速く、ほかの流れの画面が壊れても巻き込まれない
+- ログインの状態は、`context.setStorageState()` でブラウザーに渡す（Playwright 1.59 から）
+- シナリオごとに新しい会員を作るので、予定は混ざらず、並列に動かせる。
+  片付けは、デモの画面を止めれば消えるので書いていない
+- DB に残るアプリでは、片付けも要る（[E2E の状態づくりと後片付け](../../../notes/testing/design/test-state-and-cleanup.md)）
+
+### 設定
 
 [設定](playwright.config.ts)で、既定から変えたもの:
 
@@ -117,7 +152,7 @@ v10 には、言いかえを 1 文で書ける BDD Expressions もある。
 - **主語と文末をそろえる**: 主語は利用者にして省く。
   前提は「〜である・〜ている」、もしは「〜する」、ならばは「〜される・〜である」
 - **1 つのことを 1 つの言葉で**: 「会員登録」と「サインアップ」、「確認コード」と「認証コード」を混ぜない
-- **値だけが違う文は 1 つにする**: `{届け先}に届いた確認コードを入力する` は、会員登録とログインの両方で使う
+- **値だけが違う文は 1 つにする**: `{届け先}に届いた確認コードを入力する` は、会員登録・ログイン・再設定で使う
 - **何でもできる文にしない**: `{string}を押す` のような文は、シナリオを画面の操作に戻してしまう
 - **使わない文を残さない**: `npm run steps:unused` で見つける。
   CI でも、残っていれば失敗にする
@@ -138,7 +173,7 @@ v10 には、言いかえを 1 文で書ける BDD Expressions もある。
 features/login.feature を動かす手順のコードを書いてください。
 - features/ は変えない。変えないと書けないなら、止まって理由を伝える
 - 先に npm run steps を見て、いまある文を使う
-- 画面の触り方は support/screens.ts にだけ書く。getByRole と getByLabel を使う
+- 画面の触り方は support/ の screens.ts と schedule-screens.ts にだけ書く。getByRole と getByLabel を使う
 - 固定の時間で待たない
 - npm run typecheck と npm run e2e が通るまで直す
 ```
@@ -147,7 +182,7 @@ features/login.feature を動かす手順のコードを書いてください。
   変えるのは仕様が変わったときで、人が決める
 - 頼むだけでなく、編集の禁止や CODEOWNERS でも守る（[エージェントへの指示](../../../notes/testing/design/agent-instructions.md)）
 - できたテストは、アプリをわざと壊して落ちるかを確かめる。
-  この見本では、確認コードの照合・パスワードの照合・ホームの保護を 1 つずつ外して、失敗のシナリオが落ちることを見た
+  この見本では、コードの照合・ほかの会員の予定の保護・絞り込みなどを 1 つずつ外し、対応するシナリオが落ちることを見た
 - playwright-bdd には[公式のスキル](https://vitalets.github.io/playwright-bdd/#/getting-started/agent-skill)もある。
   先に `.feature` の承認を取ってから実装に進む作りで、分担の考え方は同じ
 
@@ -164,6 +199,7 @@ flowchart TB
   アプリには「テストのときはコードを返す」のような裏口を作らない
 - 宛先はシナリオごとに新しくする。
   並列に動かしても、ほかのシナリオのコードを読まない
+- 同じ宛先に 2 通目が届く流れでは、読み終えた数を覚えて、前のコードを読まない（[inbox.ts](support/inbox.ts)）
 - 届くまでは `expect.poll` で待つ。
   固定の秒数で待たない
 - メールの宛先は、説明用のドメイン（`example.com`）にする
@@ -218,6 +254,7 @@ flowchart TB
 ## 出典
 
 - [playwright-bdd v10 のリリースノート](https://vitalets.github.io/playwright-bdd/#/release-notes/v10)
+- [playwright-bdd の DataTable](https://vitalets.github.io/playwright-bdd/#/writing-steps/data-tables)・[アウトラインの名前](https://vitalets.github.io/playwright-bdd/#/writing-features/customize-examples-title)・[認証](https://vitalets.github.io/playwright-bdd/#/guides/authentication)
 - [playwright-bdd の設定の一覧](https://vitalets.github.io/playwright-bdd/#/configuration/options)
 - [Playwright のリリースノート](https://playwright.dev/docs/release-notes)
 - [Playwright Test Agents](https://playwright.dev/docs/test-agents)
