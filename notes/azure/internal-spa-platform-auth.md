@@ -357,7 +357,7 @@ export function installAuthGuard(router: Router): void {
 
 - `X-CSRF` ヘッダーを nginx で必須にしているので、ライブラリを通さない素の `fetch` や Axios は 403 になる。
   結果的にライブラリ経由の呼び出しを強制できる
-- APIM には API の OpenAPI 定義があるので、`openapi-typescript` などで型を生成してクライアントに付けられる。
+- APIM には API の OpenAPI 定義があるので、Orval や Hey API などで型を生成してクライアントに付けられる。
   REST に慣れていないエンジニアには、補完が効くだけでもかなり楽になる
 - ライブラリの部品（表のセル、ツールチップ、通知など）は HTML の文字列を受け取らない設計にする。
   必要なら内部で DOMPurify を通す。

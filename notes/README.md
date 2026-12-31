@@ -332,6 +332,7 @@ Figma・FigJam・Confluence のデザイン・仕様・設計を AI エージェ
 入口は [testing/README.md](testing/README.md)。
 
 - [design/e2e-playbook.md](testing/design/e2e-playbook.md): 考察: E2E テストの進め方（分け方・書き方・シナリオの持ち方・データ・作るもの・費用・段階）
+- [design/contract-testing.md](testing/design/contract-testing.md): 考察: 契約テストの進め方（OpenAPI を契約にして、設計の差分・画面のモック・API の応答を照らす）
 - [design/signup-e2e-on-aws.md](testing/design/signup-e2e-on-aws.md): 考察: 会員登録の E2E を実際の AWS で通す（SES の受信・SMS のコード・片付け）
 - [design/e2e-scope.md](testing/design/e2e-scope.md): 考察: AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の判断基準）
 - [design/test-strategy.md](testing/design/test-strategy.md): 考察: AI エージェント時代のテスト設計（期待値を誰が決め、何で守るか・層ごとの役割・E2E をどこまで増やすか）
@@ -358,6 +359,7 @@ Figma・FigJam・Confluence のデザイン・仕様・設計を AI エージェ
 - [facts/test-state-and-cleanup.md](testing/facts/test-state-and-cleanup.md): 事実: E2E の状態づくりと後片付け（予約済みのドメイン・管理用 API を使わない操作・夜のジョブ・DB の片付け）
 - [facts/scenario-sources.md](testing/facts/scenario-sources.md): 事実: シナリオの材料（技法・Figma・AI のツール）
 - [facts/costs-and-human-factors.md](testing/facts/costs-and-human-factors.md): 事実: テストのコストと人の側面（CI の料金・保守・flaky・認知負荷・学習）
+- [facts/contract-testing-tools.md](testing/facts/contract-testing-tools.md): 事実: 契約テストの定義と道具（Pact・oasdiff・Orval・MSW・openapi_first・Schemathesis）
 - [facts/split-repositories.md](testing/facts/split-repositories.md): 事実: リポジトリが分かれているときに使える仕組み（契約テスト・モック・フラグ・互換性・CI の連携）
 - [facts/team-and-enterprise.md](testing/facts/team-and-enterprise.md): 事実: チーム・企業での開発に関わる条件（ライセンス・ネットワーク・セキュリティ・規制・スクラム）
 - [facts/glossary.md](testing/facts/glossary.md): 用語集

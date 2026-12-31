@@ -19,6 +19,14 @@
 | チームや企業で回す | 完了の定義にテストを入れる | [チームの視点](../notes/testing/design/team-and-enterprise-review.md) |
 | 費用や待ち時間が気になる | 不安定なテストと保守から減らす | [コストと認知負荷](../notes/testing/design/cost-and-cognitive-load.md) |
 
+## 画面と API をそろえる
+
+| 状況・条件 | 案 | 文書 |
+|---|---|---|
+| OpenAPI を先に書いている | 設計・画面・API の 3 か所で照らす | [契約テスト](../notes/testing/design/contract-testing.md) |
+| 未実装の API がある | draft の印と、設計から作るモック | [設計が動くとき](../notes/testing/design/contract-testing.md#6-設計が動くときの回し方) |
+| 道具の今の状態を知りたい | 更新が止まったものを避ける | [契約テストの道具](../notes/testing/facts/contract-testing-tools.md) |
+
 ## AI と一緒に書く
 
 | 状況・条件 | 案 | 文書 |
@@ -68,6 +76,7 @@
 - [Cognito のメールのリンクを E2E で読む](../notes/testing/design/cognito-email-link-e2e.md)
 - [コスト・学習・保守・認知負荷から見たテスト設計](../notes/testing/design/cost-and-cognitive-load.md)
 - [E2E テストの進め方](../notes/testing/design/e2e-playbook.md)
+- [契約テストの進め方](../notes/testing/design/contract-testing.md)
 - [会員登録の E2E を実際の AWS で通す](../notes/testing/design/signup-e2e-on-aws.md)
 - [AI 開発時代の E2E の範囲](../notes/testing/design/e2e-scope.md)
 - [AI 機能（LLM・エージェント）のテスト設計](../notes/testing/design/llm-feature-testing.md)
@@ -96,6 +105,7 @@
 - [セキュリティテスト（シフトレフト・シフトライト）](../notes/testing/facts/security-testing.md)
 - [会員登録の E2E に使う AWS の部品（事実）](../notes/testing/facts/aws-signup-e2e-services.md)
 - [会員登録・初期設定・メールのテスト（事実）](../notes/testing/facts/signup-and-email-testing.md)
+- [契約テストの道具と考え方（事実）](../notes/testing/facts/contract-testing-tools.md)
 - [リポジトリが分かれているときに使える仕組み](../notes/testing/facts/split-repositories.md)
 - [チーム・企業での開発に関わる事実](../notes/testing/facts/team-and-enterprise.md)
 - [テスト環境の選択肢](../notes/testing/facts/test-environments.md)

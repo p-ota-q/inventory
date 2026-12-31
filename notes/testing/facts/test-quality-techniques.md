@@ -80,10 +80,10 @@
 
 ## 契約テスト
 
-- サービスの利用側（consumer）が期待する要求と応答を「契約」として記録し、提供側（provider）がそれを満たすかを検証する（consumer-driven contract）
+- つながるアプリを別々に確かめ、やりとりが共通の約束（契約）に合うかを見る
+- 使う側（consumer）のテストから契約を作る形（[Pact](https://docs.pact.io/)、[Spring Cloud Contract](https://spring.io/projects/spring-cloud-contract) など）と、OpenAPI などの設計を契約にする形がある
 - 全サービスを同時にデプロイしなくても互換性を確かめられる
-- 代表的なツール: [Pact](https://docs.pact.io/)（JVM・JavaScript・Python・Go・.NET・Ruby など）、[Spring Cloud Contract](https://spring.io/projects/spring-cloud-contract)
-- OpenAPI などの仕様から、実装が仕様に従っているかを確かめるツールもある（例: [Schemathesis](https://schemathesis.readthedocs.io/)。仕様から入力を生成するプロパティベースの手法）
+- 定義の出典と道具の状態は [契約テストの道具と考え方](contract-testing-tools.md) にまとめている
 
 ---
 

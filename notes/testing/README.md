@@ -40,6 +40,8 @@ AI エージェントにコードとテストを書かせる時代の、テス�
     Runner は AWS の権限なしで、Mailpit の API から登録用の URL を取り出す
   - FE と BE のリポジトリが分かれているなら、PR の E2E は既存の動線だけ。
     新機能は契約とモックで進め、両方がそろってから統合環境で E2E
+  - 画面と API の形のずれは、E2E の前に契約テストで見つける。
+    OpenAPI を先に書くなら、設計の差分・画面のモック・API の応答の 3 か所を CI で照らす
   - テストは開発チームが持ち、期待値は PO とリファインメントで決める。
     完了の定義にテストを入れ、スプリントレビューで動くものを見せる
   - 企業では、社内のネットワークとライセンス、セキュリティを先に確認する
@@ -72,6 +74,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | トークンをメモリに置く SPA を E2E にする | [トークンをメモリに置く SPA の E2E](design/memory-token-e2e.md) | [認証のテスト設計](design/auth-test-design.md) |
 | テストユーザー・メール・DB のデータを作って消す | [E2E の状態づくりと後片付け](design/test-state-and-cleanup.md) | [事実](facts/test-state-and-cleanup.md) |
 | CI とテスト環境を組む | [CI の設計](design/ci-pipeline.md) | [テスト環境の選択肢](facts/test-environments.md) |
+| **画面と API のずれを、つなぐ前に見つける** | [契約テストの進め方](design/contract-testing.md) | [事実](facts/contract-testing-tools.md) |
 | FE と BE のリポジトリが分かれている | [分かれたリポジトリの E2E](design/split-repos-e2e.md) | [事実](facts/split-repositories.md) |
 | 要件や Figma からシナリオを作る | [シナリオの作り方](design/scenario-workflow.md) | [シナリオの材料](facts/scenario-sources.md) |
 | Figma・Confluence から機能ごとのまとめとシナリオを作る仕組みを組む | [spec-to-e2e](../spec-to-e2e/README.md) | [ファイル一式](../spec-to-e2e/design/starter-kit.md) |
@@ -88,6 +91,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 ## 読む順番
 
 E2E だけを急いで決めるなら、[E2E テストの進め方](design/e2e-playbook.md) から読む。
+契約テストが初めてなら、[契約テストの進め方](design/contract-testing.md) だけで読める。
 
 1. 全体をつかむ: [テスト設計（考察）](design/test-strategy.md) → [E2E の範囲（何を E2E にするか）](design/e2e-scope.md)
 2. 根拠を見る: [従来のテスト戦略](facts/classic-test-strategies.md) → [AI エージェント時代のテスト](facts/ai-agent-era-testing.md)
@@ -125,6 +129,8 @@ E2E だけを急いで決めるなら、[E2E テストの進め方](design/e2e-p
 - [costs-and-human-factors.md](facts/costs-and-human-factors.md): テストのコストと人の側面。
   GitHub Actions・Azure Pipelines・CodeBuild・Firebase Test Lab・Playwright Workspaces の料金、保守と flaky のコスト、トークン
   DevEx と Team Topologies の認知負荷、AI と学習の研究
+- [contract-testing-tools.md](facts/contract-testing-tools.md): 契約テストの道具と考え方。
+  Pact の定義、OpenAPI を契約テストに使う条件、oasdiff・Redocly・Orval・MSW 3・openapi_first・Schemathesis・Prism、更新が止まった道具
 - [split-repositories.md](facts/split-repositories.md): リポジトリが分かれているときに使える仕組み。
   Pact の pending・WIP・can-i-deploy、Prism・MSW・HAR のモック、フィーチャーフラグのテスト、expand と contract、repository_dispatch
 - [team-and-enterprise.md](facts/team-and-enterprise.md): チーム・企業での開発に関わる事実。
@@ -145,6 +151,8 @@ E2E だけを急いで決めるなら、[E2E テストの進め方](design/e2e-p
 
 - [e2e-playbook.md](design/e2e-playbook.md): E2E テストの進め方。
   分け方・中身の作り方・シナリオの持ち方 3 案・テストデータ・作るもの・費用・段階・決めること
+- [contract-testing.md](design/contract-testing.md): 契約テストの進め方。
+  契約テストとは・ほかのテストとの違い・Pact と OpenAPI の比べ方・3 つの検査・未実装の API と設計の変更・費用・段階
 - [signup-e2e-on-aws.md](design/signup-e2e-on-aws.md): 会員登録の E2E を実際の AWS で通す（SES の受信・SMS のコード・片付け・本番に入れない検査）
 - [e2e-scope.md](design/e2e-scope.md): AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の 5 つの条件と判定の問い・1 つの流れで何を確かめるか・判断表・例・削る判断）
 - [test-strategy.md](design/test-strategy.md): AI エージェント時代のテスト設計（何が変わったか・原則・層ごとの役割・E2E をどこまで増やすか・アーキテクチャ別の配分・始め方・弱いところ）
@@ -193,7 +201,7 @@ E2E だけを急いで決めるなら、[E2E テストの進め方](design/e2e-p
 
 ## 調べた範囲と限界
 
-- 調べた日: 2026-12-03（AI 機能の評価・セキュリティ・性能とアクセシビリティ・テストの運用は 2026-12-11）。
+- 調べた日: 2026-12-03（AI 機能の評価・セキュリティ・性能とアクセシビリティ・テストの運用は 2026-12-11、契約テストは 2026-12-31）。
   AI のツール（MCP・CLI・Agents）は変化が速いので、使う前に公式ドキュメントで確かめる
 - 二次情報しか見つからなかったものは、本文にそう書いた
 - 「AI の時代には E2E を増やすべき」と明言する有力な一次情報は見つからなかった。
