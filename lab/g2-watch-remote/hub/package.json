@@ -19,15 +19,15 @@
     "@evenrealities/even_hub_sdk": "^0.0.16"
   },
   "devDependencies": {
-    "@evenrealities/evenhub-cli": "^0.3.1",
+    "@evenrealities/evenhub-cli": "^0.3.2",
     "@evenrealities/evenhub-simulator": "^0.9.5",
     "@mozilla/readability": "^0.6.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.20.8",
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "jsdom": "^31.3.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
