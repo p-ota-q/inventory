@@ -293,13 +293,30 @@ test('会員登録: 案内メールと SMS のコードで登録できる', asyn
 });
 ```
 
-- `waitForInviteUrl` は、メールの本文からリンクを取り出し、**行き先が開発環境のホストか**を確かめてから返す
+リンクを取り出すヘルパーは、**行き先が開発環境のホストか**を確かめてから返します。
+
+```ts
+// e2e/support/invite-url.ts
+import { waitForMailTextInS3 } from './s3-inbox';
+
+export async function waitForInviteUrl(
+  to: string, since: Date,
+): Promise<string> {
+  const text = await waitForMailTextInS3(to, since, 'https://');
+  const url = new URL(text.match(/https:\/\/[^\s<>\])"]+/)![0]);
+  if (url.origin !== new URL(process.env.E2E_BASE_URL!).origin) {
+    throw new Error(`行き先が開発環境ではない: ${url.origin}`);
+  }
+  return url.href;
+}
+```
+
 - 同じ宛先に 2 通届くので、`waitForMailTextInS3` に「本文に含まれる文字」の引数を足す。
   足さないと、完了メールを待つ所で案内メールを拾う
 - 番号は `workerIndex` ではなく `parallelIndex` で選ぶ。
   `workerIndex` は、ワーカーが作り直されるたびに増える
 - MR のパイプラインが同時に動くと、同じ番号を取り合う。
-  GitLab の `resource_group` で、この E2E だけ 1 つずつ動かす
+  GitLab の [`resource_group`](https://docs.gitlab.com/ci/resource_groups/) で、この E2E だけ 1 つずつ動かす
 
 **代表の失敗は 1 本だけ**にします。
 「間違ったコードを入れると、登録が進まず、入れ直せる」が候補です。
@@ -358,6 +375,7 @@ flowchart TB
 
 - Runner は、GitLab の OIDC で短い間だけのロールを借りる。
   許すのは、バケットの `s3:ListBucket`・`s3:GetObject` と、表の `dynamodb:Query` だけ
+- ロールの信頼ポリシーで、使えるプロジェクトとブランチを `sub` の条件で絞る（[GitLab の手順](https://docs.gitlab.com/ci/cloud_services/aws/)）
 - 片付けのジョブは、環境の名前が本番なら何もせずに失敗させる
 
 ---
