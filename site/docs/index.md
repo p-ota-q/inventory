@@ -59,7 +59,7 @@
 - Cognito のメールのリンクを E2E で読む: [Cognito のメールのリンクを E2E で読む](../../notes/testing/design/cognito-email-link-e2e.md)（予約済みのドメインのまま・Runner に権限なし・パスキーにしたとき・SMS の認証コード）
 - トークンをメモリだけに置く SPA: [トークンをメモリに置く SPA の E2E](../../notes/testing/design/memory-token-e2e.md)（フィクスチャでのログイン・使い捨てのユーザー・CI の権限）
 - テストユーザーやデータの作り方と消し方: [E2E の状態づくりと後片付け](../../notes/testing/design/test-state-and-cleanup.md)（CI に管理用 API を持たせない案・DB の片付け）
-- シナリオを日本語の Gherkin で書いて動かす: [gherkin-e2e](../../lab/typescript/gherkin-e2e/README.md)（playwright-bdd の見本。会員登録とログイン）
+- シナリオを日本語の Gherkin で書いて動かす: [gherkin-e2e](../../lab/typescript/gherkin-e2e/README.md)（playwright-bdd の見本。会員登録・ログイン・パスワードの再設定・予定の追加や絞り込み）
 - CI で回す: [CI とテスト環境の設計](../../notes/testing/design/ci-pipeline.md)
 - フロントとバックのリポジトリが別: [分かれたリポジトリの E2E](../../notes/testing/design/split-repos-e2e.md)
 

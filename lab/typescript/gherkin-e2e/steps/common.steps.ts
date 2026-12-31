@@ -1,7 +1,15 @@
 // 2 つ以上の機能で使うステップ
 
 import type { Message } from '../demo/inbox.ts';
-import { Then, When } from '../support/fixtures.ts';
+import { Given, Then, When } from '../support/fixtures.ts';
+
+Given('携帯電話番号を登録した会員である', async ({ registerPerson }) => {
+  await registerPerson();
+});
+
+Given('会員としてログインしている', async ({ signIn }) => {
+  await signIn();
+});
 
 When('{届け先}に届いた確認コードを入力する', async ({ screens, inbox, person }, channel: Message['channel']) => {
   const code = await inbox.waitForCode(channel, channel === 'mail' ? person.email : person.phone);
