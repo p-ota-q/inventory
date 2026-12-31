@@ -311,11 +311,12 @@ module.exports = {
 テストでは、作られたモックを並べ、必要な所だけ差し替えます。
 
 ```ts
+import { afterAll, afterEach, beforeAll, test } from 'vitest';
 import { setupServer } from 'msw/node';
 import type { Schedule } from '../src/gen/api';
 import {
   getListSchedulesMockHandler,
-  getScheduleAPIMock, // 全部の API のモック
+  getScheduleAPIMock, // 全部のモック。名前は設計の info.title から付く
 } from '../src/gen/api.msw';
 
 const server = setupServer(...getScheduleAPIMock());
@@ -366,6 +367,7 @@ OpenapiFirst::Test.setup do |test|
   end
   # 未実装の API は、足りないと数えない
   test.skip_coverage { |path, method| DRAFTS.include?([path, method]) }
+  # 今ある API では、今の値（例: 40）から始める
   test.minimum_coverage = 100
 end
 
