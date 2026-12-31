@@ -128,7 +128,7 @@ v10 には、言いかえを 1 文で書ける BDD Expressions もある。
 
 | 作るもの | 書く | 決める |
 |---|---|---|
-| `features/` | AI が下書き | 人が承認する |
+| `features/` | AI がドラフト | 人が承認する |
 | `steps/` と `support/` | AI | 人が差分を見る |
 | `.features-gen/` | `bddgen` | 見ない |
 
@@ -167,7 +167,7 @@ flowchart TB
 - 届くまでは `expect.poll` で待つ。
   固定の秒数で待たない
 - メールの宛先は、説明用のドメイン（`example.com`）にする
-- 自分のアプリに入れるなら、メールは Mailpit のような SMTP の受け口に、SMS は送信の API の偽物に替える。
+- 自分のアプリに入れるなら、メールは Mailpit のような SMTP の受け口に、SMS は送信の API のモックに替える。
   本当に届くかは、別に少ない本数で確かめる（[会員登録とメール](../../../notes/testing/design/signup-onboarding-email-tests.md)）
 
 `demo/` は E2E の相手をするための最小の作りで、認証の手本ではない。
