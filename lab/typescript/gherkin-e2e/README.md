@@ -230,6 +230,7 @@ flowchart TB
 
 [Playwright Test Agents](https://playwright.dev/docs/test-agents) は、planner がアプリを触って `specs/*.md` に計画を書き、generator がテストにする。
 どちらも人が読める文書だが、役割が違う。
+どちらも使わず、日本語のテスト名だけで持つ案との比べ方は [シナリオの持ち方](../../../notes/testing/design/e2e-playbook.md#4-シナリオの持ち方) にある。
 
 | 観点 | `.feature`（この見本） | `specs/*.md` |
 |---|---|---|

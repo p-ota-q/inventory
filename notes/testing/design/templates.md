@@ -44,7 +44,7 @@
 | ユニット | Vitest | メモリ内 | 保存・PR |
 | 統合 | Vitest ＋ Testcontainers | PostgreSQL のコンテナ | PR |
 | 受け入れ（API） | Vitest | Docker Compose | PR |
-| 受け入れ（E2E） | Playwright | Compose（PR）・ステージング（main 後） | PR は @smoke、main 後は全部 |
+| 受け入れ（E2E） | Playwright | Compose か実際のクラウド（PR）・ステージング（main 後） | PR は @smoke、main 後は全部 |
 | 見た目 | Playwright の toHaveScreenshot | Docker で固定 | PR |
 | 監視 | Playwright（E2E を流用） | 本番 | 15 分ごと |
 

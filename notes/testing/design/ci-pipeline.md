@@ -25,7 +25,8 @@
 - **実環境か、Compose か、エミュレーターかへの答え: 二段構えにする**
   - PR では、コンテナ（Docker Compose・Testcontainers）とエミュレーターで**速く何度でも**回す
   - main 後に、本物の IdP とマネージドサービスを使う**実環境に近いステージング**で確かめる
-  - マネージドサービスへの依存が強い構成（AWS のサーバーレスなど）は、PR でも**クラウドの一時環境**を使う（IAM・クォータはローカルで確かめられない）
+  - マネージドサービスへの依存が強い構成（AWS のサーバーレスなど）は、PR でも**クラウドの一時環境**を使う（IAM・クォータはローカルで確かめられない）。
+    PR ごとの環境を作る力がまだ無いチームは、E2E を main の後だけにして、共有の開発環境で回す（[E2E テストの進め方](e2e-playbook.md)）
 - **環境は「何を確かめたいか」で選ぶ**: ロジック → メモリ内、SQL → Testcontainers、画面の流れ → Docker Compose、IAM・マネージドサービスの設定 → クラウドの一時環境、IdP の設定 → ステージング
 - **AI の時代に足すもの**
   - **テストの完全性の検査**: テストの削除・スキップ・期待値の変更を検出し、人の承認（ラベル）が無ければ落とす
@@ -187,7 +188,8 @@ Docker Compose・Testcontainers・エミュレーター・クラウドを比べ�
   - PR: Testcontainers（統合）＋ Compose（E2E）
   - main 後: ステージング
 - **AWS のサーバーレス（Lambda・API Gateway・DynamoDB・Cognito）**
-  - PR: ロジックはユニット、統合と E2E は **PR ごとのスタック**（CDK・SAM）
+  - PR: ロジックはユニット、統合と E2E は **PR ごとのスタック**（CDK・SAM）。
+    呼び出しと分岐の速い確認には、公式の [AWS Emulator](../facts/aws-signup-e2e-services.md#6-aws-emulator) も使える
   - main 後: ステージング
 - **Azure（App Service・Functions・Cosmos DB）**
   - PR: エミュレーター（Cosmos DB vNext・Azurite・Service Bus）＋ Compose か Aspire

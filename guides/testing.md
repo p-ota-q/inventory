@@ -33,11 +33,13 @@
 
 | 状況・条件 | 案 | 文書 |
 |---|---|---|
+| 進め方をまとめて決めたい | 実際の AWS で、流れごとに 1〜2 本 | [E2E の進め方](../notes/testing/design/e2e-playbook.md) |
 | 道具を選ぶ | Web は Playwright を軸にする | [E2E の道具](../notes/testing/facts/e2e-tools-and-architectures.md) |
 | ログインや役割がある | 本物の IdP は少しだけ | [認証のテスト設計](../notes/testing/design/auth-test-design.md) |
 | トークンがメモリだけ | 登録からのフィクスチャ 1 本 | [メモリのトークン](../notes/testing/design/memory-token-e2e.md) |
 | 会員登録やメールがある | 流れごとに 1 本だけ通す | [会員登録とメール](../notes/testing/design/signup-onboarding-email-tests.md) |
-| Cognito のメールや SMS を読む | 送り先を Mailpit に切り替える | [Cognito のメール](../notes/testing/design/cognito-email-link-e2e.md) |
+| 登録のメールと SMS を実環境で読む | SES の受信と、SMS の横取り | [会員登録の E2E](../notes/testing/design/signup-e2e-on-aws.md) |
+| 予約済みドメインのまま読む | 送り先を Mailpit に切り替える | [Cognito のメール](../notes/testing/design/cognito-email-link-e2e.md) |
 | テストのデータが残る | 自分で削除し、夜にも片付ける | [状態づくりと片付け](../notes/testing/design/test-state-and-cleanup.md) |
 | シナリオを読める仕様として動かす | 日本語の Gherkin と playwright-bdd | [gherkin-e2e](../lab/typescript/gherkin-e2e/README.md) |
 | リポジトリが分かれている | 自分の PR × 相手の main | [分かれたリポジトリ](../notes/testing/design/split-repos-e2e.md) |
@@ -65,6 +67,8 @@
 - [AI エージェント時代の CI とテスト環境の設計](../notes/testing/design/ci-pipeline.md)
 - [Cognito のメールのリンクを E2E で読む](../notes/testing/design/cognito-email-link-e2e.md)
 - [コスト・学習・保守・認知負荷から見たテスト設計](../notes/testing/design/cost-and-cognitive-load.md)
+- [E2E テストの進め方](../notes/testing/design/e2e-playbook.md)
+- [会員登録の E2E を実際の AWS で通す](../notes/testing/design/signup-e2e-on-aws.md)
 - [AI 開発時代の E2E の範囲](../notes/testing/design/e2e-scope.md)
 - [AI 機能（LLM・エージェント）のテスト設計](../notes/testing/design/llm-feature-testing.md)
 - [トークンをメモリに置く SPA の E2E](../notes/testing/design/memory-token-e2e.md)
@@ -90,6 +94,7 @@
 - [性能とアクセシビリティのテスト](../notes/testing/facts/performance-and-accessibility.md)
 - [テストシナリオの材料（技法・Figma・AI のツール）](../notes/testing/facts/scenario-sources.md)
 - [セキュリティテスト（シフトレフト・シフトライト）](../notes/testing/facts/security-testing.md)
+- [会員登録の E2E に使う AWS の部品（事実）](../notes/testing/facts/aws-signup-e2e-services.md)
 - [会員登録・初期設定・メールのテスト（事実）](../notes/testing/facts/signup-and-email-testing.md)
 - [リポジトリが分かれているときに使える仕組み](../notes/testing/facts/split-repositories.md)
 - [チーム・企業での開発に関わる事実](../notes/testing/facts/team-and-enterprise.md)

@@ -9,7 +9,7 @@
 > **事実のまとめ**。
 > ツールとクラウドの公式ドキュメントにある内容を並べる。
 > どれを選ぶかの考察は [design/ci-pipeline.md](../design/ci-pipeline.md) に分ける。
-> 調べた日: 2026-12-03
+> 調べた日: 2026-12-03（AWS Emulator は 2026-12-31）
 
 ## まとめ
 
@@ -17,7 +17,8 @@
 - **コンテナ**: Docker Compose で環境ごと立てるか、Testcontainers でテストのコードから DB などを起動する（Java・.NET・Go・Node.js・Python・Rust など）
 - **AWS**: 公式はクラウド上のテストを中心に勧め、エミュレーターは控えめに。
   IAM・クォータはモックやエミュレーターでは確かめられない。
-  LocalStack は **2026-03 からアカウントのトークンが必須**
+  LocalStack は **2026-03 からアカウントのトークンが必須**。
+  2026-11 に、公式の **AWS Emulator** が出た（無料）
 - **Azure**: Azurite（Storage）、Cosmos DB の Linux エミュレーター（vNext、2026-06 に GA）、Service Bus のエミュレーターなど、公式のエミュレーターが増えている。
   .NET Aspire はアプリ全体をテストから起動できる
 - **一時的な環境**: Azure Static Web Apps などは PR ごとにプレビュー環境を作り、PR を閉じると消す
@@ -47,6 +48,12 @@
 
 ### AWS
 
+- [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html)
+  - 内容: AWS 公式（2026-11-11〜）。
+    多くのサービスの API を手元や CI で動かす。
+    無料で、アカウントは要らない
+  - 注意: IAM などのポリシーは AWS と同じには評価しない。
+    まだ無い操作は 501 を返す（[詳しく](aws-signup-e2e-services.md#6-aws-emulator)）
 - [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.html)
   - 内容: AWS 公式。
     DynamoDB をローカルで動かす
