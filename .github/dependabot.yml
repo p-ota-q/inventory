@@ -50,6 +50,7 @@ updates:
       - /lab/typescript/figma-flow-pack
       - /lab/typescript/figma-flow-sketch
       - /lab/typescript/flow-proto
+      - /lab/typescript/gherkin-e2e
       - /lab/g2-watch-remote/hub
     schedule:
       interval: weekly
