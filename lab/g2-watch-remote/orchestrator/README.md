@@ -306,7 +306,8 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 - **agent の置き場**: 作業フォルダーからリポジトリのルートまで上って、`.claude/agents` を探す
 - **`initialPrompt`**: メインのセッションで動かすとき、最初の指示として自動で送られる
 - **`claude --cloud "<依頼>"`**: いまのフォルダーのリポジトリの GitHub の remote と、いまのブランチから立てる。
-  ブランチは push 済みであること
+  ブランチは push 済みであること。
+  ブランチを指す指定はなく、detached HEAD（ブランチのない状態）のときの動きは、資料に書かれていない
 - **`claude -p "<指示>" --cloud <ID>`**: 指示を足して、すぐ終わる。
   `--output-format json` で、`ok`・`session_id`・`url` が返る
 - **クラウドのセッションの一覧と、閉じること**: CLI にはない（Web の画面だけ）
@@ -341,6 +342,9 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 - G2 の Terminal Mode と G2 Watch リモコンから、実機で話しかける・承認する
 - 本物の `claude --cloud` でセッションを立て、記録が残るか。
   指示を足せるか
+- 専用のワークツリーは detached HEAD（origin/main のコミット）にしている。
+  ここから `claude --cloud` が main で立つか。
+  立たなければ、ワークツリーにブランチを作る形に直す
 - Even Terminal 0.20 で動くか
 
 ## 参考
