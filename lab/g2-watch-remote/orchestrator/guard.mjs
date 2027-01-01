@@ -40,9 +40,10 @@ export const REASONS = {
   send: '外への送信は止めています。読むだけなら WebFetch を使ってください。',
   money: 'お金が動く（課金の）操作は止めています。',
   secret: '秘密の情報（鍵・トークン・認証の設定・環境変数）の読み取りは止めています。',
-  write: 'ファイルへの書き出しは止めています。オーケストレーターはファイルを書きません。',
+  write: 'ファイルへの書き出しは止めています。オーケストレーターはファイルを書きません。直す作業はセッションに任せてください。',
   interp: 'ほかのシェルやスクリプトを通した実行は止めています（止めている操作を回り道しないため）。',
-  draft: 'PR はドラフトで作る決まりです。--draft を付けてください。',
+  delegate:
+    'オーケストレーターは、自分では直しません（コミット・push・ブランチの切り替え・PR を作る・Ready for review・PR の書き換え）。直す作業は、claude --cloud で立てたセッションに任せてください。',
   cloudDirty:
     'このフォルダーには、コミットしていない変更があります。Windows の claude --cloud は変更ごと上げることがあるので、きれいなフォルダーで立ててください。',
   cloudNotRepo: 'claude --cloud は、git のリポジトリの中で動かしてください。',
@@ -608,34 +609,6 @@ function hasShortFlag(args, letter) {
   return args.some((a) => /^-[A-Za-z]+$/.test(a) && a.slice(1).includes(letter));
 }
 
-/**
- * 指定をほどいて、使われた短い指定の字と長い指定の名前を返す。
- * 値を取る指定のあとは、その語の残り（-tfix）かつぎの語（--title -d）を値とみなし、指定として数えない
- */
-function parseOptions(args, { short = '', long = [] } = {}) {
-  const letters = new Set();
-  const longs = new Set();
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i];
-    if (a === '--') break;
-    if (a.startsWith('--')) {
-      const name = a.includes('=') ? a.slice(0, a.indexOf('=')) : a;
-      longs.add(name);
-      if (!a.includes('=') && long.includes(name)) i++;
-      continue;
-    }
-    if (!/^-./.test(a)) continue;
-    for (let j = 1; j < a.length; j++) {
-      letters.add(a[j]);
-      if (short.includes(a[j])) {
-        if (j === a.length - 1) i++;
-        break;
-      }
-    }
-  }
-  return { letters, longs };
-}
-
 function positional(args, withValue = []) {
   const out = [];
   for (let i = 0; i < args.length; i++) {
@@ -732,9 +705,11 @@ function classifyGit(args, ctx) {
     case 'help':
       result = ALLOW;
       break;
-    case 'push':
-      result = classifyPush(rest, dir, ctx);
-      break;
+    case 'push': {
+      // main・強制・削除は、その理由で止める。それ以外の push も、セッションに任せる
+      const push = classifyPush(rest, dir, ctx);
+      return push.verdict === 'deny' ? push : deny('delegate');
+    }
     case 'clean':
     case 'rm':
     case 'gc':
@@ -828,6 +803,9 @@ function classifyGit(args, ctx) {
         result = UNKNOWN;
       }
   }
+  // 読むだけでない操作（コミット・ブランチの切り替え・作る・書き換える）は、セッションに任せる。
+  // fetch は手元の作業を変えないので、いつもの承認のまま
+  if (result.verdict === 'unknown' && sub !== 'fetch') return deny('delegate');
   if (result.verdict === 'allow' && (g.configs.length || g.odd)) return UNKNOWN;
   return result;
 }
@@ -967,47 +945,23 @@ function classifyGh(args, ctx) {
       return classifyGhApi(rest.slice(1));
     case 'pr':
       switch (sub) {
+        case undefined:
+        case '--help':
         case 'list':
         case 'view':
         case 'diff':
         case 'checks':
         case 'status':
-        case 'ready':
           return ALLOW;
-        case 'create': {
-          const { letters, longs } = parseOptions(more, {
-            short: 'tbBHFramlpTR',
-            long: ['--title', '--body', '--body-file', '--base', '--head', '--reviewer', '--assignee', '--label',
-              '--milestone', '--project', '--template', '--repo', '--recover'],
-          });
-          if (!longs.has('--draft') && !letters.has('d')) return deny('draft');
-          // --draft=false・-d=false は、ドラフトにしない
-          if (more.some((a) => /^--draft=/.test(a) && !/^--draft=true$/i.test(a))) return deny('draft');
-          if (more.some((a) => /^-[^-][^=]*=/.test(a))) return UNKNOWN;
-          // --body-file（-F）は、手元のファイルの中身を公開の PR に載せるので、承認に回す
-          if (['--web', '--reviewer', '--body-file'].some((name) => longs.has(name)) || ['w', 'r', 'F'].some((c) => letters.has(c))) {
-            return UNKNOWN;
-          }
-          return ALLOW;
-        }
         case 'comment':
           return deny('comment');
-        case 'edit': {
-          // 値（'- 変更点' のような箇条書きの本文）を指定と読み違えないよう、ほどいてから見る
-          const { letters, longs } = parseOptions(more, {
-            short: 'tbFBR',
-            long: ['--title', '--body', '--body-file', '--base', '--repo', '--add-label', '--remove-label', '--add-assignee',
-              '--remove-assignee', '--add-project', '--remove-project', '--add-reviewer', '--remove-reviewer', '--milestone'],
-          });
+        case 'edit':
           // hold は自動のマージを止める持ち主のブレーキなので、外さない
           if (more.some((a, i) => (a === '--remove-label' && /(^|,)\s*hold\s*(,|$)/i.test(more[i + 1] ?? ''))
             || /^--remove-label=(.*,)?\s*hold\s*(,|$)/i.test(a))) {
             return deny('hold');
           }
-          const okLong = ['--title', '--body', '--repo', '--add-label', '--remove-label'];
-          const okShort = ['t', 'b', 'R'];
-          return [...longs].every((name) => okLong.includes(name)) && [...letters].every((c) => okShort.includes(c)) ? ALLOW : UNKNOWN;
-        }
+          return deny('delegate');
         case 'merge':
           return classifyPrMerge(more, repo, ctx);
         case 'review':
@@ -1015,7 +969,8 @@ function classifyGh(args, ctx) {
         case 'close':
           return deny('prClose');
         default:
-          return UNKNOWN;
+          // create・ready・checkout・update-branch・revert など、PR を作る・変える操作は、セッションに任せる
+          return deny('delegate');
       }
     case 'run':
       if (sub === 'delete') return deny('delete');
