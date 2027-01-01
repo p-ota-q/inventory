@@ -9,10 +9,12 @@
      オーケストレーターはここで claude --cloud を動かすので、いつも「コミットしていない変更がない main」にしておく
      （Windows の claude --cloud は、変更ごと上げることがあるため）。
      ほかのセッションが本体のフォルダーのブランチを切り替えても、オーケストレーターは変わらない
-  3. Even Terminal が動いているか（127.0.0.1:<Port> に HTTP で届くか）を確かめる
+  3. Even Terminal が動いているか（127.0.0.1:<Port>/health）を確かめる
   4. ワークツリーの lab\g2-watch-remote\orchestrator で、次を動かす。
        even-terminal claude --agent orchestrator --add-dir <リポジトリの親> -n orchestrator
      Even Terminal の下で動くので、G2 の Terminal Mode と G2 Watch Remote から、読む・承認する・話しかけることができる。
+     even-terminal claude は、動いている Even Terminal に Claude Code の CLI をつなぐ（provider は claude と決まる）。
+     0.20 で既定の provider が codex になっていても、オーケストレーターは Claude Code で動く
      権限とフック（guard.mjs）は、このフォルダーの .claude\settings.json にある。
      --settings で渡さないのは、G2 からの開き直しや再起動のあとの開き直し（claude --resume だけ）でも効くようにするため
 
@@ -149,12 +151,15 @@ if (-not (Test-Path -LiteralPath (Join-Path $orchDir '.claude\agents\orchestrato
 }
 
 # Even Terminal（オーケストレーターの出入り口）が動いているか。
-# 0.10 には /health がなく 404 になるので、HTTP の答えが返れば動いているとみなす
+# 0.20 は /health に 200 で答える。0.10 には /health がなく 404 になるので、それも動いているとみなす
 try {
-  $null = Invoke-WebRequest -Uri "http://127.0.0.1:$Port/" -TimeoutSec 3 -SkipHttpErrorCheck
+  $health = Invoke-WebRequest -Uri "http://127.0.0.1:$Port/health" -TimeoutSec 3 -SkipHttpErrorCheck
 } catch {
-  Write-Error "Even Terminal が動いていません（127.0.0.1:$Port）。先に Even Terminal を起動してください（例: even-terminal --tailscale）"
+  Write-Error "Even Terminal が動いていません（127.0.0.1:$Port）。先に Even Terminal を起動してください（例: even-terminal --tailscale --provider claude）"
   exit 1
+}
+if ($health.StatusCode -ne 200 -and $health.StatusCode -ne 404) {
+  Write-Warning "Even Terminal の /health の答えが予想と違います（HTTP $($health.StatusCode)）。そのまま続けます（くわしくは hub で npm run check:et）"
 }
 if ($Port -ne 3456) { $env:EVEN_TERMINAL_PORT = "$Port" }
 
