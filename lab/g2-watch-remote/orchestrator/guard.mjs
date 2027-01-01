@@ -71,6 +71,8 @@ export function parseShell(src) {
   let words = [];
   let redirects = [];
   let word = null;
+  // 語の中のクォートしていない { （""{/etc/passwd,x} のような、{…,…}・{a..b} の展開を見つけるため）
+  let braceOpen = false;
   let pendingRedirect = null;
   const heredocs = [];
   let i = 0;
@@ -80,6 +82,7 @@ export function parseShell(src) {
     word = (word ?? '') + text;
   };
   const endWord = () => {
+    braceOpen = false;
     if (word === null) return;
     if (pendingRedirect) {
       redirects.push({ op: pendingRedirect, target: word });
@@ -314,6 +317,8 @@ export function parseShell(src) {
       i++;
       continue;
     }
+    if (c === '{') braceOpen = true;
+    else if (braceOpen && (c === ',' || (c === '.' && src[i + 1] === '.'))) complex = true;
     add(c);
     i++;
   }
@@ -403,6 +408,8 @@ function outsidePaths(words) {
  */
 function withinReadRoots(result, words, ctx) {
   if (result.verdict !== 'allow') return result;
+  // .s* のように、点で始まる名前に当たるパターンは、秘密のファイル（.env など）にも当たりうる
+  if (words.some((w) => /(^|[\\/])\.[^\\/]*[*?[]/.test(pathPart(w)))) return UNKNOWN;
   const roots = readRoots(ctx);
   const inside = (p) => roots.some((root) => isInside(root, nativePath(p, ctx), ctx));
   if (!inside(ctx.cwd)) return UNKNOWN;
@@ -527,6 +534,19 @@ function classifyReadOnly(prog, args, ctx) {
       break;
     case 'rg':
       if (hasFlag(args, '--pre', '--hostname-bin')) return deny('interp');
+      // rg はふだん、隠しファイルと .gitignore で外したファイルを読まない。それを読む指定は承認に回す
+      if (hasFlag(args, '--hidden', '--unrestricted', '--no-ignore', '--no-ignore-vcs', '--no-ignore-dot', '--no-ignore-files')
+        || args.some((a) => /^-[A-Za-z.]*[u.]/.test(a) && !a.startsWith('--'))) {
+        return UNKNOWN;
+      }
+      break;
+    case 'grep':
+    case 'egrep':
+    case 'fgrep':
+      // grep -r は、隠しファイルや .gitignore で外したファイル（.env など）まで読む。git grep か rg を使う
+      if (hasFlag(args, '--recursive', '--dereference-recursive', '--directories') || args.some((a) => /^-[A-Za-z]*[rRd]/.test(a))) {
+        return UNKNOWN;
+      }
       break;
     case 'jq':
       // env・$ENV は、環境変数を全部出す
@@ -793,7 +813,7 @@ function classifyGit(args, ctx) {
     default:
       if (GIT_READ.has(sub)) {
         if (rest.some((a) => a.startsWith('--output') || a === '-o')) return deny('write');
-        if (rest.some((a) => a.startsWith('-O') || a === '--ext-diff' || a.startsWith('--open-files-in-pager'))) {
+        if (rest.some((a) => a.startsWith('-O') || a === '--ext-diff' || a.startsWith('--open-files-in-pager') || a === '--no-exclude-standard')) {
           return UNKNOWN;
         }
         result = ALLOW;
@@ -1140,6 +1160,15 @@ function classifyXargs(args, ctx) {
   return inner.verdict === 'deny' ? inner : UNKNOWN;
 }
 
+/** cd の行き先（-L・-P・-- を飛ばす）。決まらないとき（引数なし・cd -・2 つ以上）は null */
+function cdTarget(args) {
+  let rest = args;
+  while (rest.length && /^-[LPe@]+$/.test(rest[0])) rest = rest.slice(1);
+  if (rest[0] === '--') rest = rest.slice(1);
+  if (rest.length !== 1 || rest[0].startsWith('-')) return null;
+  return rest[0];
+}
+
 /**
  * 1 つのコマンドの判定。
  * 通すものでも、< で渡すファイルが読んでよい場所の外のときと、前に環境変数を付けたときは、承認に回す
@@ -1174,11 +1203,9 @@ function classifyCommandCore(command, ctx) {
   }
   if (prog === 'cd') {
     // 引数なし・cd - は、ホームや前のフォルダーに行く。行き先が読んでよい場所の外なら、承認に回す
-    let rest = args;
-    while (rest.length && /^-[LPe@]+$/.test(rest[0])) rest = rest.slice(1);
-    if (rest[0] === '--') rest = rest.slice(1);
-    if (rest.length !== 1 || rest[0].startsWith('-')) return UNKNOWN;
-    ctx.cwd = nativePath(rest[0], ctx);
+    const target = cdTarget(args);
+    if (target === null) return UNKNOWN;
+    ctx.cwd = nativePath(target, ctx);
     return withinReadRoots(ALLOW, [], ctx);
   }
   if (DELETE_PROGRAMS.has(prog)) return deny('delete');
@@ -1265,7 +1292,7 @@ export function ledgerEntry(input, now = new Date()) {
   let form = null;
   for (const command of commands) {
     const { words } = unwrap(command.words);
-    if (base(words[0] ?? '') === 'cd') ctx.cwd = nativePath(words[1] ?? '~', ctx);
+    if (base(words[0] ?? '') === 'cd') ctx.cwd = nativePath(cdTarget(words.slice(1)) ?? '~', ctx);
     form = cloudForm(words) ?? form;
   }
   const cwd = ctx.cwd;

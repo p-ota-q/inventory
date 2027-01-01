@@ -1413,7 +1413,7 @@ Even アプリのカスタムエージェント（Hey Even の接続先）は Mu
 
 ### 確かめ方
 
-- `node --test` の 244 件が通った
+- `node --test` の 261 件が通った
 - 本物の Claude Code（`-p`、haiku）で、agent とフックを動かした。
   最初のまとめで PC のセッションと PR を読み、マージ・秘密のファイル・main への push は止まった
 - `claude --resume` だけで開き直しても、agent とフックが戻るのを確かめた
@@ -1454,3 +1454,6 @@ Even アプリのカスタムエージェント（Hey Even の接続先）は Mu
   調べると、`GIT_EXTERNAL_DIFF=<コマンド> git diff` のように、前に付けた環境変数でコマンドを動かせる穴もあった。
   `git grep -O<コマンド>`・`sort --compress-program`・`rg --hostname-bin` のコマンドの実行と、`jq -n env` の環境変数の読み取りも見つけた。
   どれも承認に回すか、止めるようにした
+- 8 回目のレビューで、`cat ""{/etc/passwd,x}` のような、語の途中の `{…,…}` の展開を見落としていると指摘された。
+  自分でも探し直し、リポジトリの親の中でも `grep -r KEY= ..` で各リポジトリの隠しファイルまで読めると気づいた。
+  再帰の `grep`・`rg --hidden`・点で始まる名前のパターンは承認に回し、探すのは `git grep` か `rg` にした

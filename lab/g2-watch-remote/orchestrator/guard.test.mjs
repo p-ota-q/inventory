@@ -80,7 +80,7 @@ describe('承認なしで通すもの', () => {
     "gh pr edit 12 -t 'fix: y' -b '- x'",
     'gh pr edit 12 -R p/inventory --add-label hold',
     "gh pr create --draft --title x --body '- 変更点'",
-    'grep -rn --include=*.ts --exclude-dir=node_modules/x TODO .',
+    'rg -n --glob=*.ts --glob=!node_modules/x TODO .',
     'gh pr ready 12',
     "gh pr edit 12 --title 'fix: y' --body 'z'",
     'gh search prs --author @me --state open',
@@ -94,12 +94,15 @@ describe('承認なしで通すもの', () => {
     'git diff origin/main...HEAD --stat',
     'git push -u origin feature/orchestrator',
     'cat ~/.g2-orchestrator/cloud-sessions.jsonl',
-    'grep -rn TODO /work/other-repo/src',
+    'git grep -n TODO',
+    'rg -n TODO /work/other-repo/src',
     'git -C /work/other-repo status -sb',
     'ls ../../..',
     'cat < README.md',
     "jq '.env, .key' package.json",
     "date '+%Y-%m-%d'",
+    'git show stash@{0}',
+    "git log --format='{%h,%s}' -3",
     "gh pr create --draft=true --title x --body 'y'",
     'cd -P /work/other-repo && ls',
     "sed -n '1,40p' README.md status.mjs",
@@ -107,7 +110,7 @@ describe('承認なしで通すもの', () => {
     "cd /work/other-repo && claude --cloud 'README を直す' -n 'readme'",
     'cat README.md | head -50',
     "sed -n '1,40p' README.md",
-    'grep -rn "process.env" src',
+    'rg -n "process.env" src',
     'find . -name "*.md" -maxdepth 2',
     'npm view @evenrealities/even-terminal version',
     'sleep 30',
@@ -300,6 +303,19 @@ describe('いつもの承認に回すもの', () => {
     'env PAGER=less git log',
     'git grep -Ovim foo',
     'date -f /etc/passwd',
+    'cat ""{/etc/passwd,/etc/hosts}',
+    'grep -r KEY= ..',
+    'grep -rn TODO .',
+    'grep --recursive KEY .',
+    'rg --hidden KEY',
+    'rg -uu KEY',
+    'rg -. KEY',
+    'cat ../*/.s*',
+    'cat .s*',
+    'git grep --untracked --no-exclude-standard KEY',
+    "cat ''{/etc/passwd,x}",
+    'cat x{/../../../../etc/passwd,}',
+    'ls ""{a..c}',
     'date --file=/etc/passwd',
     "gh pr create -d=false --title x --body 'y'",
     'cd ~other',
@@ -395,6 +411,16 @@ describe('クラウドのセッションの記録', () => {
       tool_response: { stdout: '{"ok":false,"session_id":"session_01XYZ","error":"archived"}', stderr: '' },
     });
     assert.equal(entry.ok, false);
+  });
+
+  it('cd -P で移ったときも、移った先のリポジトリの名前を残す', () => {
+    const entry = ledgerEntry({
+      tool_name: 'Bash',
+      cwd: '/work/inv',
+      tool_input: { command: "cd -P /work/other-repo && claude --cloud 'テストを足す'" },
+      tool_response: { stdout: 'session_01B', stderr: '' },
+    });
+    assert.equal(entry.repo, 'other-repo');
   });
 
   it('ほかのコマンドは記録しない', () => {
