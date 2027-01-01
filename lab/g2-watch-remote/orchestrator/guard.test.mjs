@@ -178,6 +178,8 @@ describe('止めるもの', () => {
     ['tree -o tree.txt', 'write'],
     ['iconv -f utf-8 -t sjis -o out.txt in.txt', 'write'],
     ['rg --pre cat token', 'interp'],
+    ['(rm x)', 'delete'],
+    ['(env)', 'secret'],
     ["env -S 'cat /etc/passwd'", 'interp'],
     ['sort --compress-program=sh x.txt', 'interp'],
     ['rg --hostname-bin=sh x', 'interp'],

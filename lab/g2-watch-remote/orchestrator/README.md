@@ -270,7 +270,7 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 
 2027-01-02 に、この PC で確かめた。
 
-- `node --test`（261 件）が通る
+- `node --test`（263 件）が通る
 - 本物の Claude Code（`-p`、haiku）で、agent とフックを動かした。
   最初のまとめで PC のセッションと PR を読み、`gh pr merge`・秘密のファイルを読む・`git push origin main` は止まった
 - `claude --resume` だけで開き直しても、agent とフォルダーの設定が戻り、`gh pr merge` は止まった

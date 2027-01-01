@@ -311,7 +311,8 @@ export function parseShell(src) {
       pendingRedirect = op;
       continue;
     }
-    if ((c === '(' || c === ')' || c === '{' || c === '}') && word === null) {
+    // ) は語の途中でも区切りにする（(rm) の rm を 1 語として見るため）。} は stash@{0} のように語の中で使うので、語の頭だけ
+    if (c === ')' || ((c === '(' || c === '{' || c === '}') && word === null)) {
       complex = true;
       endCommand();
       i++;
