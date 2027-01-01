@@ -634,7 +634,8 @@ PC 側の API は、Even Terminal の版が変わっても読めるように作�
   入れた PC 側の API なら `node pc-server-main.js --check-even-terminal`
 - **上げる前に試す**: hub で `npm run try:et -- <版>`。
   一時フォルダーにその版を入れ、試し用の HOME で起動して確かめる。
-  本物の設定・合言葉・セッションには触れない
+  本物の設定・合言葉・セッションには触れない。
+  PC の中だけで起動するため、試せるのは 0.20 から
 
 `npm run try:et -- 0.20.2` の出力（最後の確かめの部分）:
 

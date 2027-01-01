@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkEvenTerminal, installedVersion, versionNotice } from './even-terminal-check.ts';
+import { answerLevel, checkEvenTerminal, installedVersion, versionNotice } from './even-terminal-check.ts';
 import {
   errorCode,
   errorMessage,
@@ -283,5 +283,68 @@ describe('確かめ（check:et）で分かる困りごと', () => {
     expect(result.ok).toBe(false);
     expect(result.lines.map((line) => line.level)).toContain('error');
     expect(result.lines[0]).toMatchObject({ level: 'warn', text: expect.stringContaining('0.30.0 はまだ確かめていない') });
+  });
+});
+
+describe('版が変わって答えの形が変わったとき', () => {
+  it('/api/providers の形が違っても、確かめは落ちずに続く', async () => {
+    const fake = new FakeEvenTerminal({ version: '0.20.2' });
+    fake.writeLayout(dir);
+    for (const providers of [{ claude: {} }, [null], ['claude', 'codex']]) {
+      const changed: typeof fake.fetch = async (input, init) => {
+        if (String(input).endsWith('/api/providers')) return new Response(JSON.stringify({ providers }));
+        return fake.fetch(input, init);
+      };
+      const result = await checkEvenTerminal({ locate: () => locateEvenTerminal({ dir, env: {}, alive }), fetchFn: changed, version: () => '0.20.2' });
+      expect(result.ok).toBe(true);
+      expect(result.lines.at(-1)?.text).toBe('承認の答えの形を受け付ける');
+    }
+  });
+
+  it('確かめの途中で投げても、だめの行にして返す（PC 側の API を落とさない）', async () => {
+    const result = await checkEvenTerminal({
+      locate: () => {
+        throw new Error('記録が読めない');
+      },
+      version: () => '0.20.2',
+    });
+    expect(result.ok).toBe(false);
+    expect(result.lines.at(-1)).toMatchObject({ level: 'error', text: expect.stringContaining('記録が読めない') });
+  });
+
+  it('承認の答えの断り方で、形を受け付けたかを見分ける', () => {
+    expect(answerLevel(404, 'Claude session not loaded')[0]).toBe('ok');
+    expect(answerLevel(409, 'No matching pending Claude request')[0]).toBe('ok');
+    expect(answerLevel(400, 'Permission decision was not offered or no permission request is pending')[0]).toBe('ok');
+    expect(answerLevel(400, 'Unsupported provider "claude"')[0]).toBe('error');
+    expect(answerLevel(400, 'requestId must be a string')[0]).toBe('warn');
+    expect(answerLevel(500, null)[0]).toBe('error');
+  });
+
+  it('1 つのセッションだけの断り（500）では、全体のつながりを切れたにしない', async () => {
+    const fake = new FakeEvenTerminal({ version: '0.20.2' });
+    fake.writeLayout(dir);
+    fake.addSession(SESSION);
+    const broken = '22222222-2222-4222-8222-222222222222';
+    const flaky: typeof fake.fetch = async (input, init) => {
+      if (String(input).includes(broken)) return new Response(JSON.stringify({ error: 'boom' }), { status: 500 });
+      return fake.fetch(input, init);
+    };
+    const client = new EvenTerminalClient(new EvenTerminalLocator(() => locateEvenTerminal({ dir, env: {}, alive })), flaky);
+    const changes: boolean[] = [];
+    client.onChange = (health) => changes.push(health.connected);
+    await Promise.all([client.live(SESSION), client.live(broken), client.live(SESSION)]);
+    expect(await client.live(broken)).toMatchObject({ connected: false });
+    expect(client.status()).toEqual({ connected: true, problem: null });
+    expect(changes).toEqual([true]);
+  });
+
+  it('問い合わせの形を断られた（400）ときは、理由を全体の困りごとにする', async () => {
+    const fake = new FakeEvenTerminal({ version: '0.20.2' });
+    fake.writeLayout(dir);
+    const rejecting: typeof fake.fetch = async () => new Response(JSON.stringify({ error: 'Unsupported provider "claude"' }), { status: 400 });
+    const client = new EvenTerminalClient(new EvenTerminalLocator(() => locateEvenTerminal({ dir, env: {}, alive })), rejecting);
+    expect(await client.live(SESSION)).toMatchObject({ connected: false });
+    expect(client.status().problem).toContain('Unsupported provider');
   });
 });

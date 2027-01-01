@@ -147,7 +147,6 @@ export class EvenTerminalClient {
   private readonly locator: { get(): EvenTerminalConfig; invalidate(): void };
   private health: EvenTerminalHealth = { connected: false, problem: null };
   /** いちばん最近の呼び出しが届かなかった理由 */
-  private failure = '';
   /** つながった・切れたときに呼ぶ（PC 側の API の記録に出す） */
   onChange: ((health: EvenTerminalHealth) => void) | null = null;
 
@@ -192,12 +191,12 @@ export class EvenTerminalClient {
     return at;
   }
 
-  private async call(path: string, init: { method?: string; body?: unknown } = {}): Promise<Response | null> {
+  /** 届かなかったときは、その理由を返す（呼び出しごとに持つ。同時に動くほかの呼び出しと混ざらない） */
+  private async call(path: string, init: { method?: string; body?: unknown } = {}): Promise<Response | { failure: string }> {
     const { baseUrl, token } = this.locator.get();
     if (!token) {
-      this.failure = 'Even Terminal の合言葉が見つからない';
       this.locator.invalidate();
-      return null;
+      return { failure: 'Even Terminal の合言葉が見つからない' };
     }
     try {
       const response = await this.fetchFn(`${baseUrl}/api${path}`, {
@@ -213,15 +212,14 @@ export class EvenTerminalClient {
       if (response.status === 401) this.locator.invalidate();
       return response;
     } catch {
-      this.failure = 'Even Terminal が動いていない';
       this.locator.invalidate();
-      return null;
+      return { failure: 'Even Terminal が動いていない' };
     }
   }
 
   private async messages(sessionId: string): Promise<Record<string, unknown>[] | null> {
     const response = await this.call(withProvider(`/messages?sessionId=${encodeURIComponent(sessionId)}&after=0`));
-    if (!response?.ok) return null;
+    if ('failure' in response || !response.ok) return null;
     const body = (await response.json()) as { messages?: Record<string, unknown>[] };
     return Array.isArray(body.messages) ? body.messages : [];
   }
@@ -229,7 +227,7 @@ export class EvenTerminalClient {
   /** セッションのいまの状態（Even Terminal に届かなければ、つながっていない印を返す） */
   async live(sessionId: string): Promise<LiveState> {
     const status = await this.call(withProvider(`/status?sessionId=${encodeURIComponent(sessionId)}`));
-    if (!status) return this.down(this.failure);
+    if ('failure' in status) return this.down(status.failure);
     if (status.status === 401) return this.down('Even Terminal の合言葉が違う');
     // Even Terminal が受け持っていない（読むだけ）
     if (status.status === 404) {
@@ -238,7 +236,11 @@ export class EvenTerminalClient {
     }
     if (!status.ok) {
       const detail = errorMessage(await status.json().catch(() => null));
-      return this.down(`Even Terminal が断った（HTTP ${status.status}${detail ? `: ${detail}` : ''}）`);
+      const problem = `Even Terminal が断った（HTTP ${status.status}${detail ? `: ${detail}` : ''}）`;
+      // 400 は問い合わせの形を断った（どのセッションでも同じ）ので、全体のつながりの困りごとにする。
+      // ほかの断り（500 など）は、そのセッションだけのこと。全体のつながりは変えない
+      if (status.status === 400) return this.down(problem);
+      return DISCONNECTED;
     }
     this.report({ connected: true, problem: null });
     const view = statusFrom(await status.json().catch(() => null));
@@ -256,7 +258,7 @@ export class EvenTerminalClient {
 
   private async post(path: string, body: Record<string, unknown>): Promise<{ ok: true }> {
     const response = await this.call(path, { method: 'POST', body });
-    if (!response) throw new ApiError(502, this.failure || 'Even Terminal につながりません');
+    if ('failure' in response) throw new ApiError(502, response.failure);
     if (!response.ok) {
       const detail = errorMessage(await response.json().catch(() => null));
       if (response.status === 401) throw new ApiError(502, 'Even Terminal の合言葉が違う');

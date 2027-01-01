@@ -12,7 +12,8 @@
 //   npm run build:pc
 //   node scripts/try-even-terminal.mjs <版 | latest> [--clean]
 //
-// 0.10 には --host がないので、試せるのは 0.20 から。
+// 0.10 には --host がなく、設定でも PC の中だけに絞れない（lan・tailscale・interface・expose だけ）。
+// LAN に出さないように、試せるのは 0.20 から（入れたあと、起動する前に断る）。
 
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -63,6 +64,12 @@ const pkgDir = join(prefix, 'node_modules', '@evenrealities', 'even-terminal');
 const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
 const bin = typeof pkg.bin === 'string' ? pkg.bin : pkg.bin?.['even-terminal'];
 console.log(`入った版: ${pkg.version}`);
+const [major, minor] = String(pkg.version).split('.').map(Number);
+if (!(major > 0 || minor >= 20)) {
+  console.error('0.20 より前の版は、PC の中だけで起動できないので試さない');
+  removeRoot();
+  process.exit(2);
+}
 
 /** 空いている番号 */
 const port = await new Promise((done, fail) => {
@@ -83,7 +90,8 @@ writeFileSync(
 /** 試し用の HOME を使わせる環境変数（本物の設定を選ぶものは外す） */
 function isolatedEnv(extra = {}) {
   const env = { ...process.env, USERPROFILE: home, HOME: home, ...extra };
-  for (const name of ['BRIDGE_TOKEN', 'DEFAULT_PROVIDER', 'EVEN_TERMINAL_PORT', 'PORT', 'PROJECT_DIR', 'G2_ET_URL', 'G2_ET_TOKEN', 'G2_ET_PORT']) delete env[name];
+  const real = ['BRIDGE_TOKEN', 'DEFAULT_PROVIDER', 'EVEN_TERMINAL_PORT', 'PORT', 'PROJECT_DIR', 'G2_ET_URL', 'G2_ET_TOKEN', 'G2_ET_PORT', 'CLAUDE_CONFIG_DIR', 'CODEX_HOME'];
+  for (const name of real) delete env[name];
   return env;
 }
 
@@ -97,7 +105,29 @@ let output = '';
 server.stdout.on('data', (chunk) => (output += chunk));
 server.stderr.on('data', (chunk) => (output += chunk));
 let exited = false;
-server.once('exit', () => (exited = true));
+const serverExit = new Promise((done) => server.once('exit', done));
+serverExit.then(() => (exited = true));
+
+/** 起動した Even Terminal を止める。Windows は子プロセス（provider のサーバー）ごと止める */
+async function stopServer() {
+  if (exited) return;
+  if (win) spawnSync('taskkill', ['/T', '/F', '/PID', String(server.pid)], { stdio: 'ignore' });
+  else server.kill('SIGTERM');
+  await Promise.race([serverExit, new Promise((done) => setTimeout(done, 5_000))]);
+  if (!exited) console.error(`止まらなかった（PID ${server.pid}）`);
+}
+
+/** 一時フォルダーを消す（止めたばかりのプロセスがファイルを離すまで、少し待って試し直す） */
+function removeRoot() {
+  try {
+    rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+    console.log('一時フォルダーを消した');
+    return true;
+  } catch (error) {
+    console.error(`一時フォルダーを消せなかった（手で消す）: ${root}（${error.code ?? error}）`);
+    return false;
+  }
+}
 
 async function waitForServer() {
   for (let i = 0; i < 60 && !exited; i++) {
@@ -132,10 +162,9 @@ try {
     code = check.status ?? 1;
   }
 } finally {
-  server.kill();
+  await stopServer();
   if (clean) {
-    rmSync(root, { recursive: true, force: true });
-    console.log('一時フォルダーを消した');
+    removeRoot();
   } else {
     console.log(`一時フォルダーは残した（消すなら --clean を付けて試すか、手で消す）: ${root}`);
   }

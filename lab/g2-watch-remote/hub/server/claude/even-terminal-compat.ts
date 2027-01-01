@@ -75,7 +75,11 @@ function port(value: unknown): number | null {
   return n !== null && n <= 65535 ? n : null;
 }
 
-/** PC の中（ループバック）の http の URL だけを受け付ける。合言葉を PC の外へ送らないため */
+/**
+ * PC の中（ループバック）の http の URL だけを受け付ける。合言葉を PC の外へ送らないため。
+ * 0.20.2 は --tailscale でも 127.0.0.1 でも待ち受け、記録には 127.0.0.1 の URL を書く。
+ * Even Terminal 自身も、ループバックでない記録は読まない（`even-terminal claude` のつなぎ先探し）
+ */
 function loopbackOrigin(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   try {
@@ -248,7 +252,10 @@ export function errorCode(body: unknown): string | null {
 
 export interface StatusView {
   state: string;
-  /** 読めるが書けない（0.20。別のプロセスが持っているセッションなど） */
+  /**
+   * 読めるが書けない（0.20。つながりの切れたセッションなど）。
+   * 0.20.2 では、Claude のセッションにこの印は付かない（付けるのはほかの provider だけ）
+   */
   readOnly: boolean;
 }
 
