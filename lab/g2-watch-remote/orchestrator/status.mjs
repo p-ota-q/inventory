@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * オーケストレーターが、セッションの様子を短く読むための道具。G2 の画面に合わせて 1 件 1 行で出す。
+ * オーケストレーターが、セッションの様子を短く読むためのスクリプト。G2 の画面に合わせて 1 件 1 行で出す。
  *
  *   node status.mjs pc     PC の Claude Code のセッション（claude agents --json と、会話の記録の終わり）
  *   node status.mjs cloud  オーケストレーターが立てた・指示を足したクラウドのセッション（guard.mjs の記録）
