@@ -20,6 +20,7 @@ Windows PC の設定と、スマホ・時計・スマートグラスの使い方
 | 時計でアプリをすぐ開く | 1 枚のタイルに並べる | [watch-app-tiles](../apps/watch-app-tiles/README.md) |
 | 時計のアプリの配り方に迷う | 自分用は CI の APK を使う | [状態と配り方](../apps/watch-app-tiles/docs/status-and-distribution.md) |
 | 時計から G2 を操作する | G2 Watch リモコン | [G2 Watch リモコン](../lab/g2-watch-remote/README.md) |
+| G2 から作業を割り振る | オーケストレーター | [オーケストレーター](../lab/g2-watch-remote/orchestrator/README.md) |
 | G2 や時計で Duet の会話を続ける | 通知と返信を使う | [おすすめの 3 つ](../notes/wearable-ai/design/recommendations.md) |
 | G2 や時計で使える AI を比べる | 両方に公式対応は Muse だけ | [公式の対応と料金](../notes/wearable-ai/facts/official-support.md) |
 | 時計から Even AI を呼びたい | まず Hey Even を試す | [ウォッチから Even AI を呼ぶボタン](../notes/wearable-ai/design/watch-button.md) |
@@ -65,6 +66,7 @@ Windows PC の設定と、スマホ・時計・スマートグラスの使い方
 ### g2-watch-remote
 
 - [G2 Watch リモコン（技術検証）](../lab/g2-watch-remote/README.md)
+- [オーケストレーター（G2 から話しかける司令塔）](../lab/g2-watch-remote/orchestrator/README.md)
 - [開発メモ（ブログ用の記録）](../lab/g2-watch-remote/docs/devlog.md)
 
 ### wearable-ai

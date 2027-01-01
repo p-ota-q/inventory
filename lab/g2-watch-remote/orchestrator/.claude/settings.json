@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch",
+      "Read(~/.g2-orchestrator/**)"
+    ],
+    "deny": [
+      "PowerShell",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "Bash(rm *)",
+      "Bash(git push origin main)",
+      "Bash(git push -u origin main)",
+      "Bash(git push origin HEAD:main)",
+      "Bash(git clean *)",
+      "Bash(git merge *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh pr review *)",
+      "Bash(gh pr close *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh issue comment *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh workflow run *)",
+      "Bash(gh auth token*)",
+      "Bash(gh secret *)",
+      "Bash(gh codespace *)",
+      "Bash(claude stop *)",
+      "Bash(claude kill *)",
+      "Bash(claude rm *)",
+      "Bash(claude purge *)",
+      "Bash(claude ultrareview*)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(taskkill *)",
+      "Bash(kill *)",
+      "Read(~/.g2remote/**)",
+      "Read(~/.even-terminal/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/AppData/Roaming/GitHub CLI/**)",
+      "Read(~/.git-credentials)",
+      "Read(~/.npmrc)",
+      "Read(~/.docker/**)",
+      "Read(~/.android/adbkey*)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.claude.json)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Read|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/guard.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/guard.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

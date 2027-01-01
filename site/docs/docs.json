@@ -17,6 +17,7 @@
     "*/AGENTS.md",
     "*/skills/*",
     "*/prompts/*",
+    "*/.claude/*",
     "*/node_modules/*",
     "*/vendor/*",
     "*.flow.md"

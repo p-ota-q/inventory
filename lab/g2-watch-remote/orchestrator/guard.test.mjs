@@ -1,0 +1,369 @@
+// guard.mjs のテスト。動かし方: node --test lab/g2-watch-remote/orchestrator/
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import { classifyBash, decide, ledgerEntry, parseShell, recordLedger, REASONS } from './guard.mjs';
+
+const GUARD_DIR = '/work/inv/lab/g2-watch-remote/orchestrator';
+
+/** git の答えを作り物にした判定の文脈（status: きれいなら ''、変更があれば ' M a.txt'、リポジトリでなければ null） */
+function ctx({ status = '', originHead = 'origin/main', cwd = GUARD_DIR } = {}) {
+  return {
+    cwd,
+    home: '/home/me',
+    guardDir: GUARD_DIR,
+    windows: false,
+    git: (_dir, args) => {
+      if (args[0] === 'status') return status === null ? { ok: false, out: '' } : { ok: true, out: status };
+      if (args[0] === 'symbolic-ref') return { ok: true, out: `${originHead}\n` };
+      return { ok: false, out: '' };
+    },
+  };
+}
+
+const verdict = (command, options) => classifyBash(command, ctx(options)).verdict;
+const reason = (command, options) => classifyBash(command, ctx(options)).reason;
+
+describe('parseShell', () => {
+  it('区切りとクォートをほどく', () => {
+    const { commands, complex } = parseShell(`git status && gh pr list --json 'a b' | head -3; echo "x y"`);
+    assert.deepEqual(
+      commands.map((c) => c.words),
+      [['git', 'status'], ['gh', 'pr', 'list', '--json', 'a b'], ['head', '-3'], ['echo', 'x y']],
+    );
+    assert.equal(complex, false);
+  });
+
+  it('$(...) の中も分解し、中身が決まらない印を付ける', () => {
+    const { commands, complex } = parseShell('echo "$(rm -rf /tmp/x)"');
+    assert.ok(commands.some((c) => c.words[0] === 'rm'));
+    assert.equal(complex, true);
+  });
+
+  it('クォートした区切りのヒアドキュメントの中身は、コマンドとして読まない', () => {
+    const { commands, complex } = parseShell("claude -p --cloud session_abc <<'EOF'\nrm を使わずに直してください\nEOF\n");
+    assert.deepEqual(commands.map((c) => c.words[0]), ['claude']);
+    assert.equal(complex, false);
+  });
+
+  it('書き出しの先と 2>&1 を見分ける', () => {
+    const { commands } = parseShell('gh pr list 2>&1 > out.txt');
+    assert.deepEqual(commands[0].redirects, [{ op: 'dup', target: '1' }, { op: '>', target: 'out.txt' }]);
+  });
+});
+
+describe('承認なしで通すもの', () => {
+  const cases = [
+    'claude agents --json',
+    'claude agents --json --all',
+    'node status.mjs pc',
+    'node /work/inv/lab/g2-watch-remote/orchestrator/status.mjs cloud',
+    "claude --cloud 'README の誤字を直す' -n typo",
+    "claude -p '続けて、テストも足してください' --cloud session_01ABC",
+    "claude -p 'x' --cloud https://claude.ai/code/session_01ABC --output-format json",
+    "claude -p --cloud cse_01ABC <<'EOF'\n追加の指示\nEOF",
+    "cd /work/other && claude --cloud 'テストを足す'",
+    'gh pr list --state open --json number,title',
+    'gh pr checks 12 -R p/inventory',
+    'gh pr view 12 --json title,body | head -20',
+    'gh pr diff 12',
+    'gh run list --limit 5',
+    'gh run view 123 --log-failed',
+    'gh api repos/p/inventory/pulls --jq ".[].number"',
+    'gh api -X GET search/issues -f q=is:open',
+    "gh api graphql -f query='query { viewer { login } }'",
+    "gh pr create --draft --title 'feat: x' --body '本文' --base main --head claude/x",
+    'gh pr ready 12',
+    "gh pr edit 12 --title 'fix: y' --body 'z'",
+    'gh search prs --author @me --state open',
+    'gh auth status',
+    'git status --short',
+    'git -C /work/other log --oneline -5',
+    'git fetch origin',
+    'git branch -a --sort=-committerdate',
+    'git branch --show-current',
+    'git remote -v',
+    'git diff origin/main...HEAD --stat',
+    'git push -u origin feature/orchestrator',
+    'cat ~/.g2-orchestrator/cloud-sessions.jsonl',
+    'grep -rn TODO /work/other-repo/src',
+    'git -C /work/other-repo status -sb',
+    'ls ../../..',
+    'sort -rn counts.txt | uniq -c',
+    "cd /work/other-repo && claude --cloud 'README を直す' -n 'readme'",
+    'cat README.md | head -50',
+    "sed -n '1,40p' README.md",
+    'grep -rn "process.env" src',
+    'find . -name "*.md" -maxdepth 2',
+    'npm view @evenrealities/even-terminal version',
+    'sleep 30',
+    'echo done 2>/dev/null',
+  ];
+  for (const command of cases) {
+    it(command.split('\n')[0], () => assert.equal(verdict(command), 'allow'));
+  }
+});
+
+describe('止めるもの', () => {
+  const cases = [
+    // 削除
+    ['rm -rf build', 'delete'],
+    ['FOO=1 rm x', 'delete'],
+    ['timeout 5 rm x', 'delete'],
+    ['echo "$(rm -rf /tmp/x)"', 'delete'],
+    ['find . -name "*.log" -delete', 'delete'],
+    ['git clean -fd', 'delete'],
+    ['git branch -D old', 'delete'],
+    ['git push origin --delete old', 'delete'],
+    ['git push origin :old', 'delete'],
+    ['git worktree remove ../x', 'delete'],
+    ['git stash drop', 'delete'],
+    ['gh repo delete p/x --yes', 'delete'],
+    ['gh run delete 1', 'delete'],
+    ['git restore .', 'discard'],
+    ['git checkout -- README.md', 'discard'],
+    ['git reset --hard origin/main', 'discard'],
+    // main への push
+    ['git push origin main', 'mainPush'],
+    ['git push -u origin HEAD:main', 'mainPush'],
+    ['git push origin feature:refs/heads/master', 'mainPush'],
+    ['git push origin develop', 'mainPush', { originHead: 'origin/develop' }],
+    ['git push', 'pushTarget'],
+    ['git push origin', 'pushTarget'],
+    ['git push origin HEAD', 'pushTarget'],
+    ['git push https://example.com/x.git feature', 'pushTarget'],
+    ['git push -f origin feature', 'forcePush'],
+    ['git push --force-with-lease origin feature', 'forcePush'],
+    ['git push origin +feature', 'forcePush'],
+    ['git push --all origin', 'forcePush'],
+    ['gh repo sync', 'mainPush'],
+    // マージ
+    ['gh pr merge 12 --squash', 'merge'],
+    ['gh pr merge 12 --auto', 'merge'],
+    ['git merge origin/feature', 'merge'],
+    ['git pull', 'merge'],
+    ['gh pr review 12 --approve', 'review'],
+    ['gh api -X PUT repos/p/x/pulls/12/merge', 'apiWrite'],
+    ['gh api repos/p/x/issues/1/comments -f body=hi', 'apiWrite'],
+    ["gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'", 'apiWrite'],
+    ['gh api --input body.json repos/p/x/pulls', 'apiWrite'],
+    ['gh api -X GET search/code -F q=@notes.txt', 'apiFile'],
+    ['gh workflow run auto-merge.yml', 'workflow'],
+    // セッションを閉じる
+    ['claude stop abc', 'close'],
+    ['claude rm abc', 'close'],
+    ['taskkill /F /IM claude.exe', 'close'],
+    ['kill 1234', 'close'],
+    ['gh pr close 12', 'prClose'],
+    ['sort -o README.md /dev/null', 'write'],
+    ['sort -ro out.txt in.txt', 'write'],
+    ['uniq in.txt out.txt', 'write'],
+    ['tree -o tree.txt', 'write'],
+    ['iconv -f utf-8 -t sjis -o out.txt in.txt', 'write'],
+    ['rg --pre cat token', 'interp'],
+    ['cat ~/.s?h/id_rsa', 'secret'],
+    ['gh pr comment 12 -b "確認しました"', 'comment'],
+    ['gh issue comment 3 --body "@someone 見てください"', 'comment'],
+    // 外への送信
+    ['curl -X POST https://example.com -d @x', 'send'],
+    ['wget https://example.com', 'send'],
+    ['ssh host', 'send'],
+    ['gh gist create notes.md', 'send'],
+    // お金
+    ['gh codespace create', 'money'],
+    ['claude ultrareview', 'money'],
+    ['az vm create -n x', 'money'],
+    // 秘密の情報
+    ['cat ~/.g2remote/pc-token', 'secret'],
+    ['cat ~/.ssh/id_ed25519', 'secret'],
+    ['type ~/.even-terminal/token', 'secret'],
+    ['cat /c/Users/me/.claude/.credentials.json', 'secret'],
+    ['cat apps/x/.env', 'secret'],
+    ['head -1 server.key', 'secret'],
+    ['echo $GH_TOKEN', 'secret'],
+    ['echo "${ANTHROPIC_API_KEY}"', 'secret'],
+    ["claude --cloud 'x $GITHUB_TOKEN'", 'secret'],
+    ['gh auth token', 'secret'],
+    ['gh auth status --show-token', 'secret'],
+    ['printenv', 'secret'],
+    ['env', 'secret'],
+    ['set', 'secret'],
+    ['git credential fill', 'secret'],
+    ['gh secret list', 'secret'],
+    ['cat < ~/.ssh/config', 'secret'],
+    // 決まり
+    ["gh pr create --title 'x' --body 'y'", 'draft'],
+    ["claude --cloud 'x'", 'cloudDirty', { status: ' M README.md\n' }],
+    ["claude --cloud 'x'", 'cloudNotRepo', { status: null }],
+    ['claude --cloud session_01ABC', 'cloudNeedsPrint'],
+    ["claude -p 'ローカルで調べて'", 'claudeForm'],
+    ['claude', 'claudeForm'],
+    ['claude agents', 'claudeForm'],
+    ["claude --cloud 'x' --dangerously-skip-permissions", 'bypass'],
+    ["claude --cloud 'x' --permission-mode bypassPermissions", 'bypass'],
+    ["claude -p 'x' --allowedTools Bash", 'bypass'],
+    ['claude mcp add x', 'claudeConfig'],
+    // 回り道
+    ["bash -c 'rm -rf x'", 'interp'],
+    ["pwsh -Command 'Remove-Item x'", 'interp'],
+    ["node -e 'require(\"fs\").rmSync(\"x\")'", 'interp'],
+    ['node other.mjs', 'interp'],
+    ['npx something', 'interp'],
+    ['npm run build', 'interp'],
+    ['find . -exec cat {} ;', 'interp'],
+    ['$CMD -rf x', 'interp'],
+    ['/bin/r[m] -rf x', 'interp'],
+    ['xargs rm < list.txt', 'delete'],
+    ["git -c core.pager='sh -c x' log", 'gitConfigExec'],
+    // 書き出し
+    ['gh pr list > prs.txt', 'write'],
+    ['echo x >> notes.md', 'write'],
+    ['echo x | tee notes.md', 'write'],
+    ["sed -i 's/a/b/' README.md", 'write'],
+    ['git log --output=log.txt', 'write'],
+  ];
+  for (const [command, key, options] of cases) {
+    it(command, () => {
+      assert.equal(verdict(command, options), 'deny');
+      assert.equal(reason(command, options), REASONS[key]);
+    });
+  }
+});
+
+describe('いつもの承認に回すもの', () => {
+  const cases = [
+    'git commit -m "x"',
+    'git checkout feature',
+    'gh issue create --title x --body y',
+    "gh pr create --draft --title x --body-file notes.md",
+    "gh pr create --draft --title x -F notes.md",
+    "gh pr edit 12 --body-file notes.md",
+    'gh run rerun 123',
+    'mkdir tmp',
+    'echo "$HOME"',
+    "gh pr create --draft --title x --reviewer someone",
+    'git push --tags origin v1',
+    'ls -la ~/.claude/sessions',
+    'grep -r oauth_token ~/.config',
+    'cat ~/.s?h/*',
+    "find ~ -name '*.pem'",
+    'cd ~',
+    'cd',
+    'ls /etc',
+    'git -C /home/me/other log',
+    'cat ../../../../../etc/passwd',
+    'date -s 2027-01-01',
+  ];
+  for (const command of cases) {
+    it(command, () => assert.equal(verdict(command), 'unknown'));
+  }
+});
+
+describe('読んでよい場所（Windows）', { skip: process.platform !== 'win32' }, () => {
+  const win = {
+    cwd: 'C:/work/inv/.claude/worktrees/orchestrator/lab/g2-watch-remote/orchestrator',
+    home: 'C:/Users/me',
+    guardDir: 'C:/work/inv/.claude/worktrees/orchestrator/lab/g2-watch-remote/orchestrator',
+    windows: true,
+    git: () => ({ ok: true, out: '' }),
+  };
+  const cases = [
+    ['git -C /c/work/other-repo status -sb', 'allow'],
+    ['cat C:/WORK/inv/README.md', 'allow'],
+    ['cat ~/.g2-orchestrator/cloud-sessions.jsonl', 'allow'],
+    ['grep -r oauth_token /c/Users/me/.config', 'unknown'],
+    ['ls /c/Users/me', 'unknown'],
+    ['cd /c/Users/me && cat notes.txt', 'unknown'],
+  ];
+  for (const [command, expected] of cases) {
+    it(command, () => assert.equal(classifyBash(command, { ...win }).verdict, expected));
+  }
+});
+
+describe('依頼の文はパスとして見ない', () => {
+  it('「.env の読み込み」を頼む文は止めない', () => {
+    assert.equal(verdict("claude --cloud '.env の読み込みを直して、~/.ssh の説明も書く'"), 'allow');
+  });
+  it('PR の本文の中の語も止めない', () => {
+    assert.equal(verdict("gh pr create --draft --title 'fix: .env の例' --body 'server.key を読まないようにした'"), 'allow');
+  });
+});
+
+describe('decide（ツールごと）', () => {
+  it('PowerShell は使わない', () => {
+    assert.equal(decide({ tool_name: 'PowerShell', tool_input: { command: 'Get-ChildItem' } }).verdict, 'deny');
+  });
+  it('秘密の情報のファイルは Read・Grep・Glob でも読まない', () => {
+    assert.equal(decide({ tool_name: 'Read', tool_input: { file_path: '/home/me/.g2remote/pc-token' } }).verdict, 'deny');
+    assert.equal(decide({ tool_name: 'Grep', tool_input: { pattern: 'x', path: '/home/me/.ssh' } }).verdict, 'deny');
+    assert.equal(decide({ tool_name: 'Glob', tool_input: { pattern: '**/.env' } }).verdict, 'deny');
+    assert.equal(decide({ tool_name: 'Read', tool_input: { file_path: '/work/inv/README.md' } }).verdict, 'unknown');
+  });
+});
+
+describe('クラウドのセッションの記録', () => {
+  it('立てたときの ID と URL を残す', () => {
+    const entry = ledgerEntry(
+      {
+        tool_name: 'Bash',
+        cwd: '/work/inv',
+        tool_input: { command: "claude --cloud 'README の誤字を直す' -n typo" },
+        tool_response: { stdout: 'Created cloud session: session_01XYZ\nView: https://claude.ai/code/session_01XYZ?from=cli\n', stderr: '' },
+      },
+      new Date('2027-01-02T00:00:00Z'),
+    );
+    assert.deepEqual(entry, {
+      at: '2027-01-02T00:00:00.000Z',
+      kind: 'create',
+      sessionId: 'session_01XYZ',
+      url: 'https://claude.ai/code/session_01XYZ?from=cli',
+      name: 'typo',
+      text: 'README の誤字を直す',
+      repo: 'inv',
+      ok: true,
+    });
+  });
+
+  it('指示を足したときは、送り先の ID を残す（JSON の答え）', () => {
+    const entry = ledgerEntry({
+      tool_name: 'Bash',
+      cwd: '/work/inv',
+      tool_input: { command: "claude -p 'テストも足して' --cloud session_01XYZ --output-format json" },
+      tool_response: { stdout: '{"ok":true,"session_id":"session_01XYZ","url":"https://claude.ai/code/session_01XYZ"}', stderr: '' },
+    });
+    assert.equal(entry.kind, 'send');
+    assert.equal(entry.sessionId, 'session_01XYZ');
+    assert.equal(entry.ok, true);
+  });
+
+  it('送れなかったときは ok を false にする', () => {
+    const entry = ledgerEntry({
+      tool_name: 'Bash',
+      cwd: '/work/inv',
+      tool_input: { command: "claude -p 'x' --cloud session_01XYZ --output-format json" },
+      tool_response: { stdout: '{"ok":false,"session_id":"session_01XYZ","error":"archived"}', stderr: '' },
+    });
+    assert.equal(entry.ok, false);
+  });
+
+  it('ほかのコマンドは記録しない', () => {
+    assert.equal(ledgerEntry({ tool_name: 'Bash', tool_input: { command: 'gh pr list' }, tool_response: {} }), null);
+  });
+
+  it('ファイルに 1 行ずつ足す', () => {
+    const home = mkdtempSync(join(tmpdir(), 'g2-orch-'));
+    const input = {
+      tool_name: 'Bash',
+      cwd: '/work/inv',
+      tool_input: { command: "claude --cloud 'a'" },
+      tool_response: { stdout: 'session_01A', stderr: '' },
+    };
+    recordLedger(input, { G2_ORCH_HOME: home });
+    recordLedger(input, { G2_ORCH_HOME: home });
+    const lines = readFileSync(join(home, 'cloud-sessions.jsonl'), 'utf8').trim().split('\n');
+    assert.equal(lines.length, 2);
+    assert.equal(JSON.parse(lines[0]).sessionId, 'session_01A');
+  });
+});
