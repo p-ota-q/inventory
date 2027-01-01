@@ -1391,7 +1391,7 @@ Even アプリのカスタムエージェント（Hey Even の接続先）は Mu
 ### 調べたこと（Claude Code）
 
 - Even Terminal は、この PC が 0.10.5 で、npm の最新は 0.20.2 だった。
-  0.20 は既定の provider が codex になり、合言葉の置き場も変わる。
+  0.20 は既定の provider が codex になり、トークンの置き場も変わる。
   G2 Watch リモコンがつながらなくなるので、上げないことにした
 - Claude Code 2.1.353 では、`--agent` でメインのセッションを agent にできる。
   `initialPrompt` で、起動したときに様子をまとめさせられる
