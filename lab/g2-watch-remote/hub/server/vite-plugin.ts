@@ -19,7 +19,12 @@ export function g2Api(): Plugin {
   let middleware: ReturnType<typeof apiMiddleware> | null = null;
   const setUp = () => {
     token = loadOrCreatePcToken();
-    middleware ??= apiMiddleware({ router: createRouter(createServices()), token: () => token, log: (message) => console.warn(message) });
+    if (!middleware) {
+      const services = createServices();
+      services.evenTerminal.onChange = (health) =>
+        console.warn(health.connected ? '[g2-api] Even Terminal につながった' : `[g2-api] Even Terminal につながらない: ${health.problem ?? '理由が分からない'}`);
+      middleware = apiMiddleware({ router: createRouter(services), token: () => token, log: (message) => console.warn(message) });
+    }
     return middleware;
   };
 

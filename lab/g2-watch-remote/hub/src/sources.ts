@@ -679,14 +679,17 @@ export function sourceTitle(menu: MenuNode, state: AppState): string {
 export function sourceHeader(menu: MenuNode, state: AppState, maxLines = 3): string[] {
   const source = menu.source;
   if (!source) return [];
-  const fit = (text: string) => {
-    const lines = wrapText(text).filter((line) => line.length > 0);
+  const fit = (text: string, first: string[] = []) => {
+    const lines = [...first, ...wrapText(text).filter((line) => line.length > 0)];
     if (lines.length <= maxLines) return lines;
     return [...lines.slice(0, maxLines - 1), truncate(lines.slice(maxLines - 1).join(''), LINE_UNITS)];
   };
   if (source === SESSIONS_KEY) {
     const list = valueOf<SessionList>(state, SESSIONS_KEY);
-    return list && list.evenTerminal !== 'connected' ? ['Even Terminal なし（読むだけ）'] : [];
+    if (!list) return [];
+    // つながらない理由や、確かめていない版（Even Terminal を上げて読み方が合わなくなったときに、すぐ分かるように）
+    const head = list.evenTerminal !== 'connected' ? ['Even Terminal なし（読むだけ）'] : [];
+    return fit(list.evenTerminalNote ?? '', head);
   }
   if (source === VOICE_SOURCE) return state.voice ? fit(`「${state.voice.text}」`) : [];
   if (source === VOICE_TARGETS_SOURCE) return ['Even Terminal で開いたものだけ'];

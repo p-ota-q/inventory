@@ -28,8 +28,8 @@ PC のセッション・クラウドのセッション・GitHub の PR と CI �
   フック（`guard.mjs`）が、承認の画面を出さずに拒否する
 - **承認を減らす**: 読むだけの操作とオーケストレーターの仕事は、フックが承認なしで通す。
   Even Terminal の承認は 60 秒で「許可しない」になるため
-- **Even Terminal は 0.10.5 のまま**: 0.20 に上げると、G2 Watch リモコンがつながらなくなる変更がある（[Even Terminal の provider](#even-terminal-の-provider)）。
-  上げても動くようにする直しは、別に進める
+- **Even Terminal の版**: G2 Watch リモコンは、PR #154 で 0.20 に追いついた（PC の Even Terminal は、まだ 0.10.5）。
+  オーケストレーターは `even-terminal claude` で起動するので、0.20 で既定の provider が codex になっても Claude Code で動く（[Even Terminal の provider](#even-terminal-の-provider)）
 - **まだのこと**: 実機で話しかける・承認する、本物の `claude --cloud` でセッションを立てる（[まだ確かめていないこと](#まだ確かめていないこと)）
 
 ## 構成
@@ -284,18 +284,20 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 - 既定の provider が codex になった。
   決まる順は `--provider`・環境変数 `DEFAULT_PROVIDER`・保存した provider・codex
 - provider を付けない API の呼び出しは、既定の provider に行く。
-  G2 Watch リモコンは provider を付けないので、codex に行ってしまう
+  G2 Watch リモコンは、PR #154 でいつも `provider=claude` を付けるようにした
 - 合言葉の置き場が `config.json` から別のファイルに移った。
-  G2 Watch リモコンは `config.json` から読むので、つながらなくなる
+  G2 Watch リモコンは、PR #154 で、動いている間の記録から読むようにした
+- `/health` ができた
 - 承認の答えに、`requestId` と選んだ項目の `key` が要るようになった
 - Even Terminal の `--cloud` は、Even のクラウドを通す経路で、Claude Code のクラウドのセッションとは別のもの
 
 ### 決めたこと
 
-- 当面、0.10.5 のまま使う。
-  上げても動くようにする直しは、この PR とは別に進める
-- 0.20 に上げるときは、`even-terminal config provider claude` で既定を claude にする。
-  G2 Watch リモコンの、合言葉の読み方と承認の答え方も直す
+- 上げても動くようにする直しは、この PR とは別に進め、PR #154 で入った。
+  PC の Even Terminal を上げるのは、本人に聞いてから（手順は [G2 Watch リモコン](../README.md)の「Even Terminal を上げるとき」）
+- オーケストレーターは `even-terminal claude` で起動するので、既定の provider が codex でも Claude Code が動く。
+  どちらの版も、`even-terminal claude` は引数を Claude Code に渡す
+- 0.20 に上げたら、`--agent` と `-n` が渡り、リモコンの一覧に「orchestrator」と出るかを確かめる（リモコンの「実機で確かめること（0.20）」にも入っている）
 
 ## Claude Code の動かし方（調べたこと）
 

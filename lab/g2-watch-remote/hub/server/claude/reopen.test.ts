@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { RELAUNCH_GUARD_MS, runningSessionIds, SessionReopener, type ReopenRequest } from './reopen.ts';
+import { RELAUNCH_GUARD_MS, reopenCommand, runningSessionIds, SessionReopener, type ReopenRequest } from './reopen.ts';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
@@ -65,5 +65,13 @@ describe('いつものセッションを Even Terminal で開き直す', () => {
     const { target, launched } = reopener();
     await target.reopen({ sessionId: A, cwd: dir, title: 'a;b"c (G2)' });
     expect(launched[0].title).toBe('a b c (G2)');
+  });
+});
+
+describe('開き直す窓のコマンド', () => {
+  it('Even Terminal が決まりの番号でなければ、EVEN_TERMINAL_PORT で選ぶ', () => {
+    expect(reopenCommand('abc')).toBe('even-terminal claude --resume abc');
+    expect(reopenCommand('abc', 3456)).toBe('even-terminal claude --resume abc');
+    expect(reopenCommand('abc', 3460)).toBe("$env:EVEN_TERMINAL_PORT = '3460'; even-terminal claude --resume abc");
   });
 });
