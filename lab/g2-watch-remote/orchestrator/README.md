@@ -263,7 +263,7 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
   `--add-dir` は戻らないので、ほかのリポジトリを読むときに承認が出ることがある
 - **再起動のあと**: PC の再起動のあとの開き直し（`keep-claude-sessions.ps1`）は、Even Terminal の下ではない。
   そのウィンドウを閉じて、`g2orch -Continue` で開き直す
-- **PC のセッションへ送る**: オーケストレーターは Even Terminal の合言葉を読まないので、送れない。
+- **PC のセッションへ送る**: オーケストレーターは Even Terminal のトークンを読まないので、送れない。
   PC のセッションへは、G2 の Terminal Mode か G2 Watch リモコンから送る
 
 ## Even Terminal の版
@@ -282,7 +282,7 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 - **Even Terminal の起動**: G2 の Terminal Mode で新しく始めるセッションは、既定の provider になる。
   Even Terminal は `--provider claude` を付けて起動し、`even-terminal config provider claude` で既定も claude にしておく。
   手順は [G2 Watch リモコン](../README.md)の「Even Terminal を上げるとき」にある
-- **確かめ**: 起動スクリプトは `/health` だけを見る（合言葉を読まないため）。
+- **確かめ**: 起動スクリプトは `/health` だけを見る（トークンを読まないため）。
   provider や承認の答えの形まで確かめるときは、hub で `npm run check:et` を動かす
 - **承認の待ち時間**: Even Terminal が Claude Code を動かすセッションの承認は、60 秒で「許可しない」になる。
   オーケストレーターは `even-terminal claude` の端末のセッションなので、この時間では切れない（G2 か Watch から答えるまで止まる）

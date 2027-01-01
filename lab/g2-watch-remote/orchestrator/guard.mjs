@@ -892,7 +892,7 @@ function classifyPrMerge(more, repo, ctx) {
   if ((pr.labels ?? []).some((l) => String(l.name).toLowerCase() === 'hold')) return notReady('hold が付いています');
   const head = String(pr.headRefOid ?? '').toLowerCase();
   if (!head.startsWith(sha.toLowerCase())) return notReady('いまのコミットと SHA が違います');
-  if (pr.mergeable === 'CONFLICTING') return notReady('main とぶつかっています');
+  if (pr.mergeable === 'CONFLICTING') return notReady('main とコンフリクトしています');
   const checks = pr.statusCheckRollup ?? [];
   if (!checks.length) return notReady('CI の結果がありません');
   // CheckRun は status と conclusion、StatusContext は state で見る
