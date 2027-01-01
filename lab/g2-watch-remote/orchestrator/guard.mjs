@@ -8,12 +8,14 @@
  *     直すこと（コミット・push・PR を作る・変える）は、セッションに任せるよう理由に書く
  *   - 読むだけの操作と、オーケストレーターの仕事（クラウドのセッションを立てる・指示を足す・条件がそろった PR のマージ）は、
  *     承認なしで通す（承認の画面が出ると、G2 か Watch から答えるまで止まるため、途中の承認を減らす）
+ *   - クラウドのセッションは、このフォルダーの cloud-new.mjs で立てる（claude --cloud '<依頼>' は
+ *     インタラクティブなターミナルが要り、Bash からは止まるため、直接は打たせない）
  *   - どちらとも決められないものは、何も返さない（いつもの承認の画面になる）
  *   コマンドは、シェルの区切り（&& ; | など）とクォートをほどいてから 1 つずつ見る。
  *   $(...)・$変数・ヒアドキュメントがあるものは、中身が決まらないので通さない（止めるものは中まで見て止める）
  *
  * PostToolUse（Bash）:
- *   - claude --cloud で立てた・claude -p ... --cloud で指示を足したクラウドのセッションを、
+ *   - cloud-new.mjs で立てた・claude -p ... --cloud で指示を足したクラウドのセッションを、
  *     ~/.g2-orchestrator/cloud-sessions.jsonl に書き足す（CLI にはクラウドのセッションの一覧がないため）
  */
 import { spawnSync } from 'node:child_process';
@@ -43,12 +45,15 @@ export const REASONS = {
   write: 'ファイルへの書き出しは止めています。オーケストレーターはファイルを書きません。直す作業はセッションに任せてください。',
   interp: 'ほかのシェルやスクリプトを通した実行は止めています（止めている操作を回り道しないため）。',
   delegate:
-    'オーケストレーターは、自分では直しません（コミット・push・ブランチの切り替え・PR を作る・Ready for review・PR の書き換え）。直す作業は、claude --cloud で立てたセッションに任せてください。',
+    'オーケストレーターは、自分では直しません（コミット・push・ブランチの切り替え・PR を作る・Ready for review・PR の書き換え）。直す作業は、cloud-new.mjs で立てたクラウドのセッションに任せてください。',
   cloudDirty:
     'このフォルダーには、コミットしていない変更があります。Windows の claude --cloud は変更ごと上げることがあるので、きれいなフォルダーで立ててください。',
-  cloudNotRepo: 'claude --cloud は、git のリポジトリの中で動かしてください。',
+  cloudNotRepo: 'クラウドのセッションは、git のリポジトリの中で立ててください。',
+  cloudUseScript:
+    "新しいクラウドのセッションは「node cloud-new.mjs '<依頼>' -n '<名前>'」で立てます（claude --cloud はインタラクティブなターミナルが要り、Bash からは止まるため）。",
+  cloudNewForm: "cloud-new.mjs は「node cloud-new.mjs [-C <フォルダー>] [-n <名前>] '<依頼>'」の形だけ使えます。",
   cloudNeedsPrint: "指示を足すときは「claude -p '…' --cloud <セッションの ID>」の形にします。",
-  claudeForm: "claude は「agents --json」「--cloud '…'」「-p '…' --cloud <ID>」の形だけ使えます。",
+  claudeForm: "claude は「agents --json」「logs <ID>」「-p '…' --cloud <ID>」の形だけ使えます。新しいセッションは cloud-new.mjs で立てます。",
   claudeConfig: 'Claude Code の設定を変える操作は止めています。',
   bypass: '権限の確認を外す指定や、権限を足す指定は止めています。',
   powershell: 'オーケストレーターでは PowerShell を使いません。Bash で書いてください。',
@@ -492,6 +497,11 @@ function dataIndexes(words) {
       if (!w.startsWith('-') && !data.has(i) && !['--model', '--effort', '--permission-mode', '--output-format'].includes(words[i - 1])) {
         data.add(i);
       }
+    }
+  } else if (prog === 'node') {
+    const form = cloudNewForm(words);
+    if (form && !form.bad) {
+      for (const i of [form.taskIndex, form.nameIndex]) if (i !== null) data.add(i);
     }
   } else if (prog === 'gh') {
     valueOf(['--title', '-t', '--body', '-b']);
@@ -1119,8 +1129,57 @@ function classifyClaude(args, ctx) {
     return ALLOW;
   }
   if (SESSION_ID.test(form.task)) return deny('cloudNeedsPrint');
-  if (!form.task.trim() || form.extra.length) return deny('claudeForm');
-  const status = ctx.git(ctx.cwd, ['status', '--porcelain', '--untracked-files=no']);
+  return deny('cloudUseScript');
+}
+
+// ── cloud-new.mjs（クラウドのセッションを立てる） ──
+
+const CLOUD_NEW = 'cloud-new.mjs';
+
+/**
+ * node cloud-new.mjs [-C <フォルダー>] [-n <名前>] '<依頼>' を読む。
+ * cloud-new.mjs でなければ null、形が違えば { bad: true }。
+ * taskIndex・nameIndex は、words の中の位置（データとしてパスの点検から外すため）
+ */
+export function cloudNewForm(words) {
+  if (base(words[0] ?? '') !== 'node' || words.length < 2) return null;
+  if (basename(words[1].replace(/\\/g, '/')).toLowerCase() !== CLOUD_NEW) return null;
+  let dir = null;
+  let name = null;
+  let nameIndex = null;
+  const tasks = [];
+  for (let i = 2; i < words.length; i++) {
+    const w = words[i];
+    if (w === '-C' || w === '-n' || w === '--name') {
+      if (i + 1 >= words.length || words[i + 1] === '') return { bad: true };
+      if (w === '-C') dir = words[++i];
+      else {
+        name = words[++i];
+        nameIndex = i;
+      }
+    } else if (w.startsWith('--name=')) {
+      name = w.slice('--name='.length);
+      nameIndex = i;
+    } else if (w.startsWith('-')) {
+      return { bad: true };
+    } else {
+      tasks.push(i);
+    }
+  }
+  if (tasks.length !== 1) return { bad: true };
+  const task = words[tasks[0]];
+  if (!task.trim()) return { bad: true };
+  return { kind: 'create', script: words[1], dir, name, task, taskIndex: tasks[0], nameIndex };
+}
+
+function classifyCloudNew(words, ctx) {
+  const form = cloudNewForm(words);
+  if (!form || form.bad) return deny('cloudNewForm');
+  if (SESSION_ID.test(form.task.trim())) return deny('cloudNeedsPrint');
+  const dir = form.dir ? nativePath(form.dir, ctx) : ctx.cwd;
+  // 別のリポジトリで立てるときも、読んでよい場所（リポジトリの親）の中だけ
+  if (form.dir && withinReadRoots(ALLOW, [form.dir], ctx).verdict !== 'allow') return UNKNOWN;
+  const status = ctx.git(dir, ['status', '--porcelain', '--untracked-files=no']);
   if (!status.ok) return deny('cloudNotRepo');
   if (status.out.trim()) return deny('cloudDirty');
   return ALLOW;
@@ -1150,7 +1209,11 @@ function classifyNpm(args) {
 function classifyNode(args, ctx) {
   const script = args[0];
   if (!script || script.startsWith('-')) return deny('interp');
-  return samePath(nativePath(script, ctx), join(ctx.guardDir, 'status.mjs'), ctx) ? ALLOW : deny('interp');
+  const path = nativePath(script, ctx);
+  if (samePath(path, join(ctx.guardDir, 'status.mjs'), ctx)) return ALLOW;
+  // 同じ名前でも、このフォルダーのもの（オーケストレーターの cloud-new.mjs）だけ
+  if (samePath(path, join(ctx.guardDir, CLOUD_NEW), ctx)) return classifyCloudNew(['node', ...args], ctx);
+  return deny('interp');
 }
 
 /** 前の環境変数の指定と、包むだけのコマンド（timeout・nohup など）を外す */
@@ -1338,7 +1401,7 @@ function clip(text, max) {
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 }
 
-/** claude --cloud の結果から、記録する 1 行を作る。記録しないものは null */
+/** cloud-new.mjs・claude -p ... --cloud の結果から、記録する 1 行を作る。記録しないものは null */
 export function ledgerEntry(input, now = new Date()) {
   if (input.tool_name !== 'Bash') return null;
   const { commands } = parseShell(String(input.tool_input?.command ?? ''));
@@ -1347,7 +1410,13 @@ export function ledgerEntry(input, now = new Date()) {
   for (const command of commands) {
     const { words } = unwrap(command.words);
     if (base(words[0] ?? '') === 'cd') ctx.cwd = nativePath(cdTarget(words.slice(1)) ?? '~', ctx);
-    form = cloudForm(words) ?? form;
+    const created = cloudNewForm(words);
+    if (created && !created.bad) {
+      form = created;
+      if (created.dir) ctx.cwd = nativePath(created.dir, ctx);
+    } else {
+      form = cloudForm(words) ?? form;
+    }
   }
   const cwd = ctx.cwd;
   if (!form) return null;
@@ -1370,7 +1439,7 @@ export function ledgerEntry(input, now = new Date()) {
     url: json?.url ?? urlMatch?.[0] ?? null,
     name: form.name,
     text: clip(form.kind === 'create' ? form.task : form.text, 120),
-    repo: basename(cwd),
+    repo: typeof json?.repo === 'string' && json.repo ? json.repo : basename(cwd),
     ok: !failed,
   };
 }

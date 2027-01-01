@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { classifyBash, decide, ledgerEntry, parseShell, recordLedger, REASONS } from './guard.mjs';
+import { classifyBash, cloudNewForm, decide, ledgerEntry, parseShell, recordLedger, REASONS } from './guard.mjs';
 
 const GUARD_DIR = '/work/inv/lab/g2-watch-remote/orchestrator';
 
@@ -62,11 +62,13 @@ describe('承認なしで通すもの', () => {
     "claude logs 'README の誤字'",
     'node status.mjs pc',
     'node /work/inv/lab/g2-watch-remote/orchestrator/status.mjs cloud',
-    "claude --cloud 'README の誤字を直す' -n typo",
+    "node cloud-new.mjs 'README の誤字を直す' -n typo",
+    "node /work/inv/lab/g2-watch-remote/orchestrator/cloud-new.mjs -n typo 'README の誤字を直す'",
+    "node cloud-new.mjs --name=readme 'README を直す'",
     "claude -p '続けて、テストも足してください' --cloud session_01ABC",
     "claude -p 'x' --cloud https://claude.ai/code/session_01ABC --output-format json",
     "claude -p --cloud cse_01ABC <<'EOF'\n追加の指示\nEOF",
-    "cd /work/other && claude --cloud 'テストを足す'",
+    "node cloud-new.mjs -C /work/other 'テストを足す'",
     'gh pr list --state open --json number,title',
     'gh pr checks 12 -R p/inventory',
     'gh pr view 12 --json title,body | head -20',
@@ -99,7 +101,7 @@ describe('承認なしで通すもの', () => {
     'cd -P /work/other-repo && ls',
     "sed -n '1,40p' README.md status.mjs",
     'sort -rn counts.txt | uniq -c',
-    "cd /work/other-repo && claude --cloud 'README を直す' -n 'readme'",
+    "node cloud-new.mjs -C /work/other-repo 'README を直す' -n 'readme'",
     'cat README.md | head -50',
     "sed -n '1,40p' README.md",
     'rg -n "process.env" src',
@@ -207,6 +209,8 @@ describe('止めるもの', () => {
     ['echo $GH_TOKEN', 'secret'],
     ['echo "${ANTHROPIC_API_KEY}"', 'secret'],
     ["claude --cloud 'x $GITHUB_TOKEN'", 'secret'],
+    ["node cloud-new.mjs 'x $GITHUB_TOKEN'", 'secret'],
+    ["node cloud-new.mjs -C ~/.ssh 'x'", 'secret'],
     ['gh auth token', 'secret'],
     ['gh auth status --show-token', 'secret'],
     ['printenv', 'secret'],
@@ -220,9 +224,25 @@ describe('止めるもの', () => {
     ["gh pr create -tdraft --body 'y'", 'delegate'],
     ["gh pr create --title -d --body 'y'", 'delegate'],
     ["gh pr create --draft=false --title x --body 'y'", 'delegate'],
-    ["claude --cloud 'x'", 'cloudDirty', { status: ' M README.md\n' }],
-    ["claude --cloud 'x'", 'cloudNotRepo', { status: null }],
+    ["node cloud-new.mjs 'x'", 'cloudDirty', { status: ' M README.md\n' }],
+    ["node cloud-new.mjs 'x'", 'cloudNotRepo', { status: null }],
+    ["node cloud-new.mjs -C /work/other 'x'", 'cloudDirty', { status: ' M a.txt\n' }],
     ['claude --cloud session_01ABC', 'cloudNeedsPrint'],
+    ['node cloud-new.mjs session_01ABC', 'cloudNeedsPrint'],
+    // 新しいセッションは cloud-new.mjs で立てる（claude --cloud はインタラクティブなターミナルが要る）
+    ["claude --cloud 'README の誤字を直す' -n typo", 'cloudUseScript'],
+    ["cd /work/other && claude --cloud 'テストを足す'", 'cloudUseScript'],
+    ["claude --cloud 'x'", 'cloudUseScript', { status: ' M README.md\n' }],
+    // cloud-new.mjs は決まった形だけ（claude に別の指定を渡させない）
+    ['node cloud-new.mjs', 'cloudNewForm'],
+    ["node cloud-new.mjs 'a' 'b'", 'cloudNewForm'],
+    ["node cloud-new.mjs --model opus 'x'", 'cloudNewForm'],
+    ["node cloud-new.mjs --dangerously-skip-permissions 'x'", 'cloudNewForm'],
+    ["node cloud-new.mjs -n 'x'", 'cloudNewForm'],
+    ["node cloud-new.mjs 'x' -C", 'cloudNewForm'],
+    // ほかの場所の同じ名前のスクリプトは動かさない
+    ["node /tmp/cloud-new.mjs 'x'", 'interp'],
+    ["cd /work/other && node cloud-new.mjs 'x'", 'interp'],
     ["claude -p 'ローカルで調べて'", 'claudeForm'],
     ['claude', 'claudeForm'],
     ['claude agents', 'claudeForm'],
@@ -465,7 +485,11 @@ describe('PR のマージ（その場で様子を確かめる）', () => {
 
 describe('依頼の文はパスとして見ない', () => {
   it('「.env の読み込み」を頼む文は止めない', () => {
-    assert.equal(verdict("claude --cloud '.env の読み込みを直して、~/.ssh の説明も書く'"), 'allow');
+    assert.equal(verdict("node cloud-new.mjs '.env の読み込みを直して、~/.ssh の説明も書く'"), 'allow');
+    assert.equal(verdict("node cloud-new.mjs -n '.env の直し' 'x'"), 'allow');
+  });
+  it('読んでよい場所の外のフォルダーで立てるときは、いつもの承認', () => {
+    assert.equal(verdict("node cloud-new.mjs -C /elsewhere/repo 'x'"), 'unknown');
   });
   it('issue の本文の中の語は、秘密の読み取りとしては止めない（いつもの承認）', () => {
     assert.equal(verdict("gh issue create --title 'fix: .env の例' --body 'server.key を読まないようにした'"), 'unknown');
@@ -537,6 +561,51 @@ describe('クラウドのセッションの記録', () => {
       tool_response: { stdout: 'session_01B', stderr: '' },
     });
     assert.equal(entry.repo, 'other-repo');
+  });
+
+  it('cloud-new.mjs で立てたときは、JSON の ID・URL・リポジトリの名前を残す', () => {
+    const entry = ledgerEntry(
+      {
+        tool_name: 'Bash',
+        cwd: '/work/inv/lab/g2-watch-remote/orchestrator',
+        tool_input: { command: "node cloud-new.mjs -C /work/other-repo -n typo 'README の誤字を直す'" },
+        tool_response: {
+          stdout: '{"ok":true,"session_id":"session_01XYZ","url":"https://claude.ai/code/session_01XYZ","name":"typo","repo":"other"}\n',
+          stderr: '',
+        },
+      },
+      new Date('2027-01-02T00:00:00Z'),
+    );
+    assert.deepEqual(entry, {
+      at: '2027-01-02T00:00:00.000Z',
+      kind: 'create',
+      sessionId: 'session_01XYZ',
+      url: 'https://claude.ai/code/session_01XYZ',
+      name: 'typo',
+      text: 'README の誤字を直す',
+      repo: 'other',
+      ok: true,
+    });
+  });
+
+  it('cloud-new.mjs で立てられなかったときは ok を false にする', () => {
+    const entry = ledgerEntry({
+      tool_name: 'Bash',
+      cwd: '/work/other-repo',
+      tool_input: { command: "node cloud-new.mjs 'x'" },
+      tool_response: { stdout: '{"ok":false,"error":"HEAD のコミットが push されていません。"}\n', stderr: '' },
+    });
+    assert.equal(entry.ok, false);
+    assert.equal(entry.sessionId, null);
+    assert.equal(entry.repo, 'other-repo');
+  });
+
+  it('cloud-new.mjs の形を読む', () => {
+    assert.deepEqual(cloudNewForm(['node', 'cloud-new.mjs', '-n', 'a', '依頼']), {
+      kind: 'create', script: 'cloud-new.mjs', dir: null, name: 'a', task: '依頼', taskIndex: 4, nameIndex: 3,
+    });
+    assert.equal(cloudNewForm(['node', 'status.mjs', 'pc']), null);
+    assert.deepEqual(cloudNewForm(['node', 'cloud-new.mjs', '--verbose', 'x']), { bad: true });
   });
 
   it('ほかのコマンドは記録しない', () => {
