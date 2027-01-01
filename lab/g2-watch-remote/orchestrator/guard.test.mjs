@@ -99,6 +99,8 @@ describe('承認なしで通すもの', () => {
     'ls ../../..',
     'cat < README.md',
     "jq '.env, .key' package.json",
+    "date '+%Y-%m-%d'",
+    "gh pr create --draft=true --title x --body 'y'",
     'cd -P /work/other-repo && ls',
     "sed -n '1,40p' README.md status.mjs",
     'sort -rn counts.txt | uniq -c',
@@ -213,6 +215,7 @@ describe('止めるもの', () => {
     ["gh pr create --title 'x' --body 'y'", 'draft'],
     ["gh pr create -tdraft --body 'y'", 'draft'],
     ["gh pr create --title -d --body 'y'", 'draft'],
+    ["gh pr create --draft=false --title x --body 'y'", 'draft'],
     ["claude --cloud 'x'", 'cloudDirty', { status: ' M README.md\n' }],
     ["claude --cloud 'x'", 'cloudNotRepo', { status: null }],
     ['claude --cloud session_01ABC', 'cloudNeedsPrint'],
@@ -296,6 +299,9 @@ describe('いつもの承認に回すもの', () => {
     'CDPATH=/etc cd x',
     'env PAGER=less git log',
     'git grep -Ovim foo',
+    'date -f /etc/passwd',
+    'date --file=/etc/passwd',
+    "gh pr create -d=false --title x --body 'y'",
     'cd ~other',
   ];
   for (const command of cases) {

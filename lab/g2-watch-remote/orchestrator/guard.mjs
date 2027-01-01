@@ -502,7 +502,7 @@ const deny = (key) => ({ verdict: 'deny', reason: REASONS[key] });
 
 // ファイルを読まないので、引数のパスを見なくてよいもの
 const NO_FILE_PROGRAMS = new Set([
-  'echo', 'printf', 'date', 'seq', 'sleep', 'true', 'false', 'test', '[', 'basename', 'dirname', 'realpath',
+  'echo', 'printf', 'seq', 'sleep', 'true', 'false', 'test', '[', 'basename', 'dirname', 'realpath',
   'readlink', 'which', 'type', 'uname',
 ]);
 
@@ -879,6 +879,9 @@ function classifyGh(args) {
               '--milestone', '--project', '--template', '--repo', '--recover'],
           });
           if (!longs.has('--draft') && !letters.has('d')) return deny('draft');
+          // --draft=false・-d=false は、ドラフトにしない
+          if (more.some((a) => /^--draft=/.test(a) && !/^--draft=true$/i.test(a))) return deny('draft');
+          if (more.some((a) => /^-[^-][^=]*=/.test(a))) return UNKNOWN;
           // --body-file（-F）は、手元のファイルの中身を公開の PR に載せるので、承認に回す
           if (['--web', '--reviewer', '--body-file'].some((name) => longs.has(name)) || ['w', 'r', 'F'].some((c) => letters.has(c))) {
             return UNKNOWN;
