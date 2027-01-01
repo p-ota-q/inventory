@@ -3,9 +3,10 @@
  * オーケストレーターのフック（PreToolUse・PostToolUse）。このフォルダーの .claude/settings.json から呼ぶ。
  *
  * PreToolUse（Bash・PowerShell・Read・Grep・Glob）:
- *   - 止めること（削除・main への push・マージ・セッションを閉じる・外への送信・お金が動くこと・秘密の情報を読むこと）は
- *     拒否する。承認の画面を出さないので、リングのタップの打ち間違いでも通らない
- *   - 読むだけの操作と、オーケストレーターの仕事（クラウドのセッションを立てる・指示を足す・ドラフトの PR を作る）は、
+ *   - 止めること（自分で直すこと・削除・main への push・条件のそろわないマージ・セッションを閉じる・外への送信・
+ *     お金が動くこと・秘密の情報を読むこと）は拒否する。承認の画面を出さないので、リングのタップの打ち間違いでも通らない。
+ *     直すこと（コミット・push・PR を作る・変える）は、セッションに任せるよう理由に書く
+ *   - 読むだけの操作と、オーケストレーターの仕事（クラウドのセッションを立てる・指示を足す・条件がそろった PR のマージ）は、
  *     承認なしで通す（Even Terminal の承認は 60 秒で「許可しない」になるため、途中の承認を減らす）
  *   - どちらとも決められないものは、何も返さない（いつもの承認の画面になる）
  *   コマンドは、シェルの区切り（&& ; | など）とクォートをほどいてから 1 つずつ見る。
@@ -28,7 +29,6 @@ export const REASONS = {
   discard: '作業中の変更を消す操作は止めています。',
   mainPush: 'main への push は止めています。',
   forcePush: '強制の push と、まとめての push は止めています。',
-  pushTarget: 'push は「git push -u origin <ブランチ名>」の形だけにしています（main への push を止めるため）。',
   merge: '手元での git merge・git pull は止めています。main には PR を通して入れてください。',
   mergeForm: 'PR のマージは「gh pr merge <番号> --squash --match-head-commit <SHA>」の形だけにしています（--admin・--auto・ブランチの削除は使いません）。',
   mergeNotReady: 'この PR は、オーケストレーターからはマージできません: ',
@@ -674,17 +674,17 @@ function classifyPush(rest, dir, ctx) {
   if (hasFlag(rest, '--force', '--force-with-lease', '--force-if-includes') || hasShortFlag(rest, 'f')) return deny('forcePush');
   if (hasFlag(rest, '--mirror', '--all', '--branches', '--prune')) return deny('forcePush');
   if (hasFlag(rest, '--delete') || hasShortFlag(rest, 'd')) return deny('delete');
-  if (hasFlag(rest, '--repo', '--receive-pack', '--exec')) return deny('pushTarget');
+  if (hasFlag(rest, '--repo', '--receive-pack', '--exec')) return deny('delegate');
   const [remote, ...specs] = positional(rest, valued);
-  if (!remote || specs.length === 0) return deny('pushTarget');
-  if (remote !== 'origin') return deny('pushTarget');
+  if (!remote || specs.length === 0) return deny('delegate');
+  if (remote !== 'origin') return deny('delegate');
   const guarded = protectedBranches(dir, ctx);
   for (const spec of specs) {
     if (spec.startsWith('+')) return deny('forcePush');
     if (spec.startsWith(':')) return deny('delete');
-    if (spec.includes('*')) return deny('pushTarget');
+    if (spec.includes('*')) return deny('delegate');
     const [src, dst] = spec.includes(':') ? spec.split(':', 2) : [spec, spec];
-    if (!spec.includes(':') && (src === 'HEAD' || src === '@')) return deny('pushTarget');
+    if (!spec.includes(':') && (src === 'HEAD' || src === '@')) return deny('delegate');
     const name = dst.replace(/^refs\/heads\//, '');
     if (guarded.has(name) || name === 'HEAD') return deny('mainPush');
   }
