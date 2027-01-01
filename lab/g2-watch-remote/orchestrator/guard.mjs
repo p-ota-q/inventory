@@ -30,7 +30,7 @@ export const REASONS = {
   mainPush: 'main への push は止めています。',
   forcePush: '強制の push と、まとめての push は止めています。',
   merge: '手元での git merge・git pull は止めています。main には PR を通して入れてください。',
-  mergeForm: 'PR のマージは「gh pr merge <番号> --squash --match-head-commit <SHA>」の形だけにしています（--admin・--auto・ブランチの削除は使いません）。',
+  mergeForm: 'PR のマージは「gh pr merge <番号> --squash --match-head-commit <SHA>」の形だけにしています（--merge・--rebase・--admin・--auto・ブランチの削除は使いません）。',
   mergeNotReady: 'この PR は、オーケストレーターからはマージできません: ',
   hold: 'hold のラベルは、持ち主が外します。',
   review: 'PR のレビューの投稿は止めています（承認で自動のマージが動くため）。',
@@ -854,10 +854,15 @@ function classifyGhApi(args) {
 function classifyPrMerge(more, repo, ctx) {
   let number = null;
   let sha = null;
+  let squash = false;
   for (let i = 0; i < more.length; i++) {
     const a = more[i];
     if (['--delete-branch', '-d'].includes(a)) return deny('delete');
-    if (['--squash', '-s', '--merge', '-m', '--rebase', '-r'].includes(a)) continue;
+    // main の履歴を 1 つのコミットにそろえるため、squash だけにする
+    if (['--squash', '-s'].includes(a)) {
+      squash = true;
+      continue;
+    }
     if (a === '--match-head-commit') {
       sha = more[i + 1] ?? null;
       i++;
@@ -869,7 +874,7 @@ function classifyPrMerge(more, repo, ctx) {
       return deny('mergeForm');
     }
   }
-  if (!number || !sha || !/^[0-9a-f]{7,40}$/i.test(sha)) return deny('mergeForm');
+  if (!squash || !number || !sha || !/^[0-9a-f]{7,40}$/i.test(sha)) return deny('mergeForm');
   const fields = 'state,isDraft,labels,headRefOid,reviews,statusCheckRollup,mergeable,files,changedFiles';
   // cd で移ったあとのコマンドもあるので、コマンドの作業フォルダーで読む
   const where = { repo, cwd: ctx.cwd };

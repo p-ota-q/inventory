@@ -149,6 +149,9 @@ describe('止めるもの', () => {
     // マージ
     ['gh pr merge 12 --squash', 'mergeForm'],
     ['gh pr merge 12 --auto', 'mergeForm'],
+    ['gh pr merge 12 --match-head-commit abc1234', 'mergeForm'],
+    ['gh pr merge 12 --merge --match-head-commit abc1234', 'mergeForm'],
+    ['gh pr merge 12 -r --match-head-commit abc1234', 'mergeForm'],
     ['gh pr merge 12 --squash --admin --match-head-commit abc1234', 'mergeForm'],
     ['gh pr merge 12 --squash --delete-branch --match-head-commit abc1234', 'delete'],
     ['gh pr edit 12 --remove-label hold', 'hold'],
@@ -404,6 +407,9 @@ describe('PR のマージ（その場で様子を確かめる）', () => {
     assert.equal(classifyBash('gh pr merge 12 -R p/other --squash --match-head-commit abc1234', withPr(ready(), calls)).verdict, 'allow');
     assert.deepEqual(calls[0].args.slice(0, 5), ['pr', 'view', '12', '-R', 'p/other']);
     assert.equal(calls[1].where.repo, 'p/other');
+  });
+  it('短い -s でも squash として通す', () => {
+    assert.equal(classifyBash('gh pr merge 12 -s --match-head-commit abc1234', withPr(ready())).verdict, 'allow');
   });
   it('cd で移ったあとは、移った先のリポジトリで読む', () => {
     const calls = [];

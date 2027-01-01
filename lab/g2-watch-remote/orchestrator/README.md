@@ -209,7 +209,7 @@ main には PR を通して入れる。
 `gh pr merge` は、決まった形のときだけ、フックがその場で PR の様子を読んで確かめる。
 
 - **形**: `gh pr merge <番号> --squash --match-head-commit <SHA>`（`-R <owner>/<repo>` も付けられる）。
-  `--admin`・`--auto`・ブランチの削除は止める
+  `--merge`・`--rebase`・`--admin`・`--auto`・ブランチの削除は止める
 - **条件**: 開いていて、ドラフトではなく、hold が付いていない。
   CI が全部通り、いまのコミットが承認されていて、直してほしいというレビューが残っていない
 - **SHA**: `--match-head-commit` の SHA が、いまのコミットと同じこと。
@@ -317,7 +317,7 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 
 2027-01-02 に、この PC で確かめた。
 
-- `node --test`（301 件）が通る
+- `node --test`（305 件）が通る
 - 本物の Claude Code（`-p`、haiku）で、agent とフックを動かした。
   最初のまとめで PC のセッションと PR を読み、`gh pr merge`・秘密のファイルを読む・`git push origin main` は止まった
 - `claude --resume` だけで開き直しても、agent とフォルダーの設定が戻り、`gh pr merge` は止まった
