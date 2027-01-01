@@ -102,7 +102,13 @@ writeFileSync(
 
 /** 試し用の HOME を使わせる環境変数（本物の設定を選ぶものは外す） */
 function isolatedEnv(extra = {}) {
-  const env = { ...process.env, USERPROFILE: home, HOME: home, ...extra };
+  const env = { ...process.env };
+  // Windows の環境変数は大文字と小文字を区別しない（Path と PATH が両方あると、どちらが効くかが並び順で決まる）
+  const replaced = { USERPROFILE: home, HOME: home, ...extra };
+  for (const key of Object.keys(env)) {
+    if (Object.keys(replaced).some((name) => name.toUpperCase() === key.toUpperCase())) delete env[key];
+  }
+  Object.assign(env, replaced);
   const real = ['BRIDGE_TOKEN', 'DEFAULT_PROVIDER', 'EVEN_TERMINAL_PORT', 'PORT', 'PROJECT_DIR', 'G2_ET_URL', 'G2_ET_TOKEN', 'G2_ET_PORT', 'CLAUDE_CONFIG_DIR', 'CODEX_HOME'];
   for (const name of real) delete env[name];
   return env;

@@ -1448,3 +1448,6 @@ PC の Even Terminal は 0.10.5 のまま、上げる前に本人に聞く約束
   コメントに理由を書いた
 - push のあとの config-scan が、試す道具の `shell: true`（Windows の npm は .cmd なので使った）を「高」として落とした。
   npm-cli.js を node で直接動かす形にして、shell を使わないようにした
+- Ready にすると、Gemini の承認で PR #154 が自動でマージされた。
+  参考の指摘（Windows で `Path` と `PATH` が両方子プロセスに渡る）の直しは間に合わず、別の PR にした。
+  いまは Node が名前を並べて `PATH` が先に来るので、試した結果は正しかったが、並び順に頼らないようにした
