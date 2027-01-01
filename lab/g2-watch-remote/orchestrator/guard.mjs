@@ -372,10 +372,24 @@ function readRoots(ctx) {
 }
 
 /** 引数のうち、作業フォルダーの外を指しうるもの（絶対パス・~・..） */
+const PATH_START = /^(~|[\\/]|[A-Za-z]:[\\/]|\.\.)/;
+
+/** 語のうち、パスになりうる部分（--opt=<値>・-f<パス> のように付けた値も見る） */
+function pathPart(word) {
+  if (!word.startsWith('-')) return word;
+  if (word.includes('=')) return word.slice(word.indexOf('=') + 1);
+  if (word.startsWith('--')) return '';
+  // -f/etc/passwd のように、短い指定のすぐあとに付けたパス
+  for (let i = 2; i < word.length; i++) {
+    if (PATH_START.test(word.slice(i))) return word.slice(i);
+  }
+  return word.slice(2);
+}
+
 function outsidePaths(words) {
   const out = [];
   for (const word of words) {
-    const value = word.startsWith('-') ? (word.includes('=') ? word.slice(word.indexOf('=') + 1) : '') : word;
+    const value = pathPart(word);
     if (/^(~|[\\/]|[A-Za-z]:)/.test(value) || /(^|[\\/])\.\.([\\/]|$)/.test(value)) out.push(value);
   }
   return out;
@@ -558,6 +572,34 @@ function hasFlag(args, ...names) {
 /** 短い指定のまとめ書き（-uf など）に、その字があるか */
 function hasShortFlag(args, letter) {
   return args.some((a) => /^-[A-Za-z]+$/.test(a) && a.slice(1).includes(letter));
+}
+
+/**
+ * 指定をほどいて、使われた短い指定の字と長い指定の名前を返す。
+ * 値を取る指定のあとは、その語の残り（-tfix）かつぎの語（--title -d）を値とみなし、指定として数えない
+ */
+function parseOptions(args, { short = '', long = [] } = {}) {
+  const letters = new Set();
+  const longs = new Set();
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--') break;
+    if (a.startsWith('--')) {
+      const name = a.includes('=') ? a.slice(0, a.indexOf('=')) : a;
+      longs.add(name);
+      if (!a.includes('=') && long.includes(name)) i++;
+      continue;
+    }
+    if (!/^-./.test(a)) continue;
+    for (let j = 1; j < a.length; j++) {
+      letters.add(a[j]);
+      if (short.includes(a[j])) {
+        if (j === a.length - 1) i++;
+        break;
+      }
+    }
+  }
+  return { letters, longs };
 }
 
 function positional(args, withValue = []) {
@@ -823,12 +865,19 @@ function classifyGh(args) {
         case 'status':
         case 'ready':
           return ALLOW;
-        case 'create':
-          if (!hasFlag(more, '--draft') && !hasShortFlag(more, 'd')) return deny('draft');
+        case 'create': {
+          const { letters, longs } = parseOptions(more, {
+            short: 'tbBHFramlpTR',
+            long: ['--title', '--body', '--body-file', '--base', '--head', '--reviewer', '--assignee', '--label',
+              '--milestone', '--project', '--template', '--repo', '--recover'],
+          });
+          if (!longs.has('--draft') && !letters.has('d')) return deny('draft');
           // --body-file（-F）は、手元のファイルの中身を公開の PR に載せるので、承認に回す
-          if (hasFlag(more, '--web', '--reviewer', '--body-file') || hasShortFlag(more, 'w') || hasShortFlag(more, 'r')
-            || hasShortFlag(more, 'F')) return UNKNOWN;
+          if (['--web', '--reviewer', '--body-file'].some((name) => longs.has(name)) || ['w', 'r', 'F'].some((c) => letters.has(c))) {
+            return UNKNOWN;
+          }
           return ALLOW;
+        }
         case 'comment':
           return deny('comment');
         case 'edit': {
