@@ -361,6 +361,8 @@ describe('PR のマージ（その場で様子を確かめる）', () => {
     labels: [],
     headRefOid: head,
     mergeable: 'MERGEABLE',
+    changedFiles: 1,
+    files: [{ path: 'src/app.ts' }],
     statusCheckRollup: [
       { __typename: 'CheckRun', name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' },
       { __typename: 'CheckRun', name: 'AI レビュー', status: 'COMPLETED', conclusion: 'SKIPPED' },
@@ -371,10 +373,11 @@ describe('PR のマージ（その場で様子を確かめる）', () => {
       { author: { login: 'github-actions' }, state: 'APPROVED', commit: { oid: head } },
     ],
   });
-  const withPr = (pr, calls = []) => ({
+  const withPr = (pr, calls = [], { autoMerge = false } = {}) => ({
     ...ctx(),
-    gh: (args) => {
-      calls.push(args);
+    gh: (args, where) => {
+      calls.push({ args, where });
+      if (args[0] === 'api') return { ok: autoMerge, out: '' };
       return pr === null ? { ok: false, out: '' } : { ok: true, out: JSON.stringify(pr) };
     },
   });
@@ -384,7 +387,19 @@ describe('PR のマージ（その場で様子を確かめる）', () => {
   it('CI が通り、いまのコミットが承認されていれば通す', () => {
     const calls = [];
     assert.equal(classifyBash('gh pr merge 12 -R p/other --squash --match-head-commit abc1234', withPr(ready(), calls)).verdict, 'allow');
-    assert.deepEqual(calls[0].slice(0, 5), ['pr', 'view', '12', '-R', 'p/other']);
+    assert.deepEqual(calls[0].args.slice(0, 5), ['pr', 'view', '12', '-R', 'p/other']);
+    assert.equal(calls[1].where.repo, 'p/other');
+  });
+  it('cd で移ったあとは、移った先のリポジトリで読む', () => {
+    const calls = [];
+    classifyBash(`cd /work/other-repo && ${command}`, withPr(ready(), calls));
+    // Windows で動かすと、ドライブ名の付いた形になる
+    assert.equal(calls[0].where.cwd.replace(/\\/g, '/').replace(/^[A-Za-z]:/, ''), '/work/other-repo');
+  });
+  it('自動のマージがあるリポジトリでは止める', () => {
+    const result = classifyBash(command, withPr(ready(), [], { autoMerge: true }));
+    assert.equal(result.verdict, 'deny');
+    assert.ok(result.reason.includes('自動でマージ'), result.reason);
   });
   const cases = [
     ['ドラフト', (pr) => ({ ...pr, isDraft: true }), 'ドラフトです'],
@@ -399,6 +414,8 @@ describe('PR のマージ（その場で様子を確かめる）', () => {
     ['承認が前のコミット', (pr) => ({ ...pr, reviews: [{ author: { login: 'a' }, state: 'APPROVED', commit: { oid: 'old' } }] }), '承認'],
     ['承認がない', (pr) => ({ ...pr, reviews: [] }), '承認'],
     ['直してほしいが最後', (pr) => ({ ...pr, reviews: [...pr.reviews, { author: { login: 'github-actions' }, state: 'CHANGES_REQUESTED', commit: { oid: head } }] }), '直してほしい'],
+    ['.github を変える', (pr) => ({ ...pr, changedFiles: 2, files: [...pr.files, { path: '.github/workflows/x.yml' }] }), '.github/'],
+    ['ファイルの一覧が途中まで', (pr) => ({ ...pr, changedFiles: 200 }), '全部は'],
     ['ほかの人の直してほしいが残る', (pr) => ({ ...pr, reviews: [...pr.reviews, { author: { login: 'b' }, state: 'CHANGES_REQUESTED', commit: { oid: 'old' } }] }), '直してほしい'],
   ];
   for (const [name, change, word] of cases) {

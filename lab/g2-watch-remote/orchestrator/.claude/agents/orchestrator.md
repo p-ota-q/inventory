@@ -96,8 +96,9 @@ initialPrompt: 起動しました。PC とクラウドのセッションと、�
 
 main には、いつも PR を通して入れます。
 
-- 自動のマージがあるリポジトリ（`.github/workflows` に auto-merge がある。inventory など）は、それに任せて、自分ではマージしない
-- 自動のマージがないリポジトリでは、次がそろったときだけ、`gh pr merge <番号> --squash --match-head-commit <SHA>` で入れる。
+- 自動のマージがあるリポジトリ（`.github/workflows/auto-merge.yml` がある。inventory など）は、それに任せて、自分ではマージしない
+- `.github/` を変える PR は、持ち主がマージする（ワークフローや守りの設定を変えるため）
+- それ以外は、次がそろったときだけ、`gh pr merge <番号> --squash --match-head-commit <SHA>` で入れる。
   SHA は `gh pr view <番号> --json headRefOid` で確かめる
   - ドラフトではない
   - CI が全部通っている

@@ -31,7 +31,7 @@ export const REASONS = {
   pushTarget: 'push は「git push -u origin <ブランチ名>」の形だけにしています（main への push を止めるため）。',
   merge: '手元での git merge・git pull は止めています。main には PR を通して入れてください。',
   mergeForm: 'PR のマージは「gh pr merge <番号> --squash --match-head-commit <SHA>」の形だけにしています（--admin・--auto・ブランチの削除は使いません）。',
-  mergeNotReady: 'この PR はまだマージできません（CI が全部通り、いまのコミットが承認され、ドラフトでなく hold が付いていないときだけ）: ',
+  mergeNotReady: 'この PR は、オーケストレーターからはマージできません: ',
   hold: 'hold のラベルは、持ち主が外します。',
   review: 'PR のレビューの投稿は止めています（承認で自動のマージが動くため）。',
   workflow: 'ワークフローを手で動かす操作は止めています（自動のマージや公開が動くため）。',
@@ -889,8 +889,10 @@ function classifyPrMerge(more, repo, ctx) {
     }
   }
   if (!number || !sha || !/^[0-9a-f]{7,40}$/i.test(sha)) return deny('mergeForm');
-  const fields = 'state,isDraft,labels,headRefOid,reviews,statusCheckRollup,mergeable';
-  const view = ctx.gh(['pr', 'view', number, ...(repo ? ['-R', repo] : []), '--json', fields]);
+  const fields = 'state,isDraft,labels,headRefOid,reviews,statusCheckRollup,mergeable,files,changedFiles';
+  // cd で移ったあとのコマンドもあるので、コマンドの作業フォルダーで読む
+  const where = { repo, cwd: ctx.cwd };
+  const view = ctx.gh(['pr', 'view', number, ...(repo ? ['-R', repo] : []), '--json', fields], where);
   let pr;
   try {
     pr = view.ok ? JSON.parse(view.out) : null;
@@ -923,6 +925,12 @@ function classifyPrMerge(more, repo, ctx) {
   if (!reviews.some((r) => r.state === 'APPROVED' && String(r.commit?.oid ?? '').toLowerCase() === head)) {
     return notReady('いまのコミットが承認されていません');
   }
+  // ワークフローや守りの設定（.github/）を変える PR と、自動のマージがあるリポジトリは、持ち主と自動のマージに任せる
+  const files = pr.files ?? [];
+  if (typeof pr.changedFiles === 'number' && files.length < pr.changedFiles) return notReady('変わったファイルを全部は確かめられません');
+  if (files.some((f) => String(f.path ?? '').startsWith('.github/'))) return notReady('.github/ を変える PR は、持ち主がマージします');
+  const auto = ctx.gh(['api', 'repos/{owner}/{repo}/contents/.github/workflows/auto-merge.yml', '--silent'], where);
+  if (auto.ok) return notReady('このリポジトリは自動でマージされるので、それに任せます');
   return ALLOW;
 }
 
@@ -1312,8 +1320,9 @@ function classifyCommandCore(command, ctx) {
   }
 }
 
-function defaultGh(args) {
-  const result = spawnSync('gh', args, { encoding: 'utf8', timeout: 20_000, windowsHide: true });
+function defaultGh(args, { repo = null, cwd = undefined } = {}) {
+  const env = repo ? { ...process.env, GH_REPO: repo } : process.env;
+  const result = spawnSync('gh', args, { encoding: 'utf8', timeout: 20_000, windowsHide: true, cwd, env });
   return { ok: result.status === 0, out: result.stdout ?? '' };
 }
 
