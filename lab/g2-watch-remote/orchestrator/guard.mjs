@@ -883,9 +883,15 @@ function classifyGh(args) {
         case 'comment':
           return deny('comment');
         case 'edit': {
-          const allowed = ['--title', '-t', '--body', '-b', '--add-label', '--remove-label'];
-          const flags = more.filter((a) => a.startsWith('-'));
-          return flags.every((f) => allowed.some((name) => f === name || f.startsWith(`${name}=`))) ? ALLOW : UNKNOWN;
+          // 値（'- 変更点' のような箇条書きの本文）を指定と読み違えないよう、ほどいてから見る
+          const { letters, longs } = parseOptions(more, {
+            short: 'tbFBR',
+            long: ['--title', '--body', '--body-file', '--base', '--repo', '--add-label', '--remove-label', '--add-assignee',
+              '--remove-assignee', '--add-project', '--remove-project', '--add-reviewer', '--remove-reviewer', '--milestone'],
+          });
+          const okLong = ['--title', '--body', '--repo', '--add-label', '--remove-label'];
+          const okShort = ['t', 'b', 'R'];
+          return [...longs].every((name) => okLong.includes(name)) && [...letters].every((c) => okShort.includes(c)) ? ALLOW : UNKNOWN;
         }
         case 'merge':
           return deny('merge');
