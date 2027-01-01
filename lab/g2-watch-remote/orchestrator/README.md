@@ -161,8 +161,10 @@ even-terminal claude --agent orchestrator --add-dir <リポジトリの親> -n o
 - `$変数`・`$(...)`・ヒアドキュメントを含むもの（中身が決まらないため）。
   止めるものが中にあれば、中まで見て止める
 - `gh pr create --body-file` など、手元のファイルの中身を公開の場所に載せるもの
-- リポジトリの親の外を読むもの（`grep -r token ~/.config`・`cat ~/.s?h/*` など）。
+- リポジトリの親の外を読むもの（`grep -r token ~/.config`・`cat ~/.s?h/*`・`cat < /etc/passwd` など）。
   パターンやフォルダーごとの読み取りで、秘密のファイルに当たらないようにするため
+- 前に環境変数を付けたもの（`GIT_EXTERNAL_DIFF=… git diff` など）と、`env -C`。
+  環境変数でコマンドを動かせるものがあるため
 
 ### 仕組みの要点
 
@@ -265,7 +267,7 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 
 2027-01-02 に、この PC で確かめた。
 
-- `node --test`（215 件）が通る
+- `node --test`（238 件）が通る
 - 本物の Claude Code（`-p`、haiku）で、agent とフックを動かした。
   最初のまとめで PC のセッションと PR を読み、`gh pr merge`・秘密のファイルを読む・`git push origin main` は止まった
 - `claude --resume` だけで開き直しても、agent とフォルダーの設定が戻り、`gh pr merge` は止まった

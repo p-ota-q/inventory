@@ -1413,7 +1413,7 @@ Even アプリのカスタムエージェント（Hey Even の接続先）は Mu
 
 ### 確かめ方
 
-- `node --test` の 215 件が通った
+- `node --test` の 238 件が通った
 - 本物の Claude Code（`-p`、haiku）で、agent とフックを動かした。
   最初のまとめで PC のセッションと PR を読み、マージ・秘密のファイル・main への push は止まった
 - `claude --resume` だけで開き直しても、agent とフックが戻るのを確かめた
@@ -1449,3 +1449,8 @@ Even アプリのカスタムエージェント（Hey Even の接続先）は Mu
 - Gemini のレビューで、空白を挟まずに付けた値（`-Fnotes.md`・`grep -f/etc/passwd`）を見落としていると指摘された。
   調べると、`gh pr create -tdraft` の題の字を「ドラフト」と読み違える穴もあった。
   値を取る指定をほどいてから見る形にまとめた
+- 6 回目の Gemini のレビューで、さらに回り道を指摘された。
+  `cat < /etc/passwd` の `<`、`cd -P /etc` と `env -C /etc` での移動、`sed -n '1,40p' -e 'w out.txt'` の書き出しの 3 つ。
+  調べると、`GIT_EXTERNAL_DIFF=<コマンド> git diff` のように、前に付けた環境変数でコマンドを動かせる穴もあった。
+  `git grep -O<コマンド>`・`sort --compress-program`・`rg --hostname-bin` のコマンドの実行と、`jq -n env` の環境変数の読み取りも見つけた。
+  どれも承認に回すか、止めるようにした

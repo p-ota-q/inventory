@@ -81,7 +81,8 @@ if ($Install -or $Uninstall) {
   $begin = '# >>> g2-orchestrator >>>'
   $end = '# <<< g2-orchestrator <<<'
   $profilePath = $PROFILE.CurrentUserAllHosts
-  $text = if (Test-Path -LiteralPath $profilePath) { Get-Content -LiteralPath $profilePath -Raw } else { '' }
+  # 空のファイルでは Get-Content -Raw が $null を返すので、'' にする
+  $text = if (Test-Path -LiteralPath $profilePath) { (Get-Content -LiteralPath $profilePath -Raw) ?? '' } else { '' }
   $pattern = "(?s)\r?\n*$([regex]::Escape($begin)).*?$([regex]::Escape($end))\r?\n?"
   $text = [regex]::Replace($text, $pattern, "`n").TrimEnd()
   if ($Install) {

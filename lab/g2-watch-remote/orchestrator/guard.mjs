@@ -511,6 +511,7 @@ function classifyReadOnly(prog, args, ctx) {
   switch (prog) {
     case 'sort':
       if (hasFlag(args, '--output') || args.some((a) => /^-[A-Za-z]*o/.test(a))) return deny('write');
+      if (hasFlag(args, '--compress-program')) return deny('interp');
       break;
     case 'uniq':
       if (positional(args, ['-f', '-s', '-w', '--skip-fields', '--skip-chars', '--check-chars']).length > 1) return deny('write');
@@ -525,7 +526,11 @@ function classifyReadOnly(prog, args, ctx) {
       if (hasFlag(args, '--compile') || hasShortFlag(args, 'C')) return deny('write');
       break;
     case 'rg':
-      if (hasFlag(args, '--pre')) return deny('interp');
+      if (hasFlag(args, '--pre', '--hostname-bin')) return deny('interp');
+      break;
+    case 'jq':
+      // env・$ENV は、環境変数を全部出す
+      if (args.some((a) => !a.startsWith('-') && /\$ENV\b|(^|[^\w.$])env\b/.test(a))) return deny('secret');
       break;
     case 'date':
       if (hasFlag(args, '--set') || hasShortFlag(args, 's')) return UNKNOWN;
@@ -788,7 +793,7 @@ function classifyGit(args, ctx) {
     default:
       if (GIT_READ.has(sub)) {
         if (rest.some((a) => a.startsWith('--output') || a === '-o')) return deny('write');
-        if (rest.some((a) => ['-O', '--open-files-in-pager', '--ext-diff'].includes(a) || a.startsWith('--open-files-in-pager'))) {
+        if (rest.some((a) => a.startsWith('-O') || a === '--ext-diff' || a.startsWith('--open-files-in-pager'))) {
           return UNKNOWN;
         }
         result = ALLOW;
@@ -1061,8 +1066,9 @@ function classifyFind(args) {
 
 function classifySed(args) {
   if (hasFlag(args, '--in-place') || hasShortFlag(args, 'i') || args.some((a) => /^-i/.test(a))) return deny('write');
-  const scripts = args.filter((a) => !a.startsWith('-'));
-  if (args.includes('-n') && scripts.length >= 1 && /^(\d+|\$)(,(\d+|\$))?p$/.test(scripts[0])) return ALLOW;
+  // 読むだけの形 sed -n '<行>p' <ファイル>… だけを通す（-e・-f があると、書き出しの w やコマンドの e を足せる）
+  const [flag, script, ...files] = args;
+  if (flag === '-n' && /^(\d+|\$)(,(\d+|\$))?p$/.test(script ?? '') && files.every((f) => !f.startsWith('-'))) return ALLOW;
   return UNKNOWN;
 }
 
@@ -1079,8 +1085,11 @@ function classifyNode(args, ctx) {
 /** 前の環境変数の指定と、包むだけのコマンド（timeout・nohup など）を外す */
 function unwrap(words) {
   const w = [...words];
+  // 前に付けた環境変数（GIT_EXTERNAL_DIFF=… など、コマンドを動かせるものがある）と、env -C・-S（場所や中身を変える）
+  let changesEnv = false;
   while (w.length) {
     if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(w[0])) {
+      changesEnv = true;
       w.shift();
       continue;
     }
@@ -1104,13 +1113,20 @@ function unwrap(words) {
     }
     if (prog === 'env') {
       w.shift();
-      while (w.length && (w[0].startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/.test(w[0]))) w.splice(0, ['-u', '--unset', '-C', '--chdir'].includes(w[0]) ? 2 : 1);
-      if (!w.length) return { words: w, envDump: true };
+      while (w.length && (w[0].startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/.test(w[0]))) {
+        // env -S '<コマンド>' は、文の中のコマンドを動かす（中身を見られない）
+        if (['-S', '--split-string'].includes(w[0]) || w[0].startsWith('--split-string=') || /^-S./.test(w[0])) {
+          return { words: w, envDump: false, changesEnv: true, split: true };
+        }
+        if (!['-i', '--ignore-environment', '-0', '--null', '-u', '--unset'].includes(w[0]) && !w[0].startsWith('--unset=')) changesEnv = true;
+        w.splice(0, ['-u', '--unset', '-C', '--chdir'].includes(w[0]) ? 2 : 1);
+      }
+      if (!w.length) return { words: w, envDump: true, changesEnv };
       continue;
     }
     break;
   }
-  return { words: w, envDump: false };
+  return { words: w, envDump: false, changesEnv };
 }
 
 function classifyXargs(args, ctx) {
@@ -1121,14 +1137,27 @@ function classifyXargs(args, ctx) {
   return inner.verdict === 'deny' ? inner : UNKNOWN;
 }
 
+/**
+ * 1 つのコマンドの判定。
+ * 通すものでも、< で渡すファイルが読んでよい場所の外のときと、前に環境変数を付けたときは、承認に回す
+ */
 export function classifyCommand(command, ctx) {
+  const result = classifyCommandCore(command, ctx);
+  if (result.verdict !== 'allow') return result;
+  if (unwrap(command.words).changesEnv) return UNKNOWN;
+  const inputs = command.redirects.filter((r) => r.op === '<').map((r) => r.target);
+  return inputs.length ? withinReadRoots(result, inputs, ctx) : result;
+}
+
+function classifyCommandCore(command, ctx) {
   for (const redirect of command.redirects) {
     if (redirect.op === '>') {
       const target = redirect.target.replace(/\\/g, '/').toLowerCase();
       if (!['/dev/null', 'nul', '/dev/stderr', '/dev/stdout'].includes(target)) return deny('write');
     }
   }
-  const { words, envDump } = unwrap(command.words);
+  const { words, envDump, split } = unwrap(command.words);
+  if (split) return deny('interp');
   if (envDump) return deny('secret');
   if (commandTouchesSecret(words, command.redirects)) return deny('secret');
   if (!words.length) return ALLOW;
@@ -1142,8 +1171,11 @@ export function classifyCommand(command, ctx) {
   }
   if (prog === 'cd') {
     // 引数なし・cd - は、ホームや前のフォルダーに行く。行き先が読んでよい場所の外なら、承認に回す
-    if (args.length === 0 || args[0] === '-') return UNKNOWN;
-    ctx.cwd = nativePath(args[0], ctx);
+    let rest = args;
+    while (rest.length && /^-[LPe@]+$/.test(rest[0])) rest = rest.slice(1);
+    if (rest[0] === '--') rest = rest.slice(1);
+    if (rest.length !== 1 || rest[0].startsWith('-')) return UNKNOWN;
+    ctx.cwd = nativePath(rest[0], ctx);
     return withinReadRoots(ALLOW, [], ctx);
   }
   if (DELETE_PROGRAMS.has(prog)) return deny('delete');
