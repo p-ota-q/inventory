@@ -1451,3 +1451,40 @@ PC の Even Terminal は 0.10.5 のまま、上げる前に本人に聞く約束
 - Ready にすると、Gemini の承認で PR #154 が自動でマージされた。
   参考の指摘（Windows で `Path` と `PATH` が両方子プロセスに渡る）の直しは間に合わず、別の PR にした。
   いまは Node が名前を並べて `PATH` が先に来るので、試した結果は正しかったが、並び順に頼らないようにした
+
+
+## 20 日目: Even Terminal を上げる
+
+本人の「止めてからあげて」で、PC 側の API を入れ直し、PC の Even Terminal を 0.10.5 から 0.20.2 に上げた。
+別のセッション経由で届いた「上げて」は、どの問いへの返事かが分からなかったので、このセッションで聞き直してから始めた。
+
+### したこと
+
+- PC 側の API のタスクを止め、残った node を止めてから、main の最新で入れ直した
+- 動いていた Even Terminal 本体と、`even-terminal claude` の端末のセッションを、起動のしかたを確かめてから止めた
+- `npm install -g @evenrealities/even-terminal@0.20.2` で上げ、`even-terminal config provider claude` を打った
+- Even Terminal を、前と同じ起動の道具（Tailscale で待ち受け、スリープ止め）で、Windows Terminal の新しい窓に起動した
+- 止めた端末のセッションを、PC 側の API の開き直しの口で開き直した
+
+### 確かめ方
+
+- `--check-even-terminal` がすべて OK だった（0.20 の形の記録・/health・provider は claude だけ、既定の provider の注意なし）
+- PC 側の API の記録に「[Even Terminal] つながった」が出た
+- PC 側の API の Claude Code の一覧が読めた。
+  開き直したセッションは「受け持ち」（managed）になった
+- `node-pty` で端末を 1 つ作り、出力が見えた（npm が install scripts を動かさなかったため）
+
+### 任せた範囲
+
+- 本人が決めた: 止めてから上げる
+- Claude Code がした: 止める・入れ直す・上げる・起動し直す・開き直す・確かめる
+- まだしていない: G2 と Watch での実機の確かめ（README の「実機で確かめること（0.20）」）
+
+### つまずいたこと
+
+- Windows Terminal の窓に題を付けて起動すると、何も起きなかった。
+  `Start-Process` が引数を引用符で囲まないので、題の空白で切れ、`wt` が題の後ろをコマンドとして動かそうとしていた。
+  題は起動の道具が自分で付けるので、題を渡さずに起動した
+- npm が、`node-pty` の install scripts を動かさなかったと警告した。
+  中の `prebuilds` に Windows 用の部品がそろっていて、端末を作れたので、そのままにした
+- PC 側の API の開き直しの口を、本文なしの POST で呼ぶと 415 だった（`Content-Type` が要る作り）
