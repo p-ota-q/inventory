@@ -601,7 +601,8 @@ Even Hub に上げた版は、同じ API を単独で動かしたもの（`npm r
 ## Even Terminal の版
 
 PC 側の API は、Even Terminal の版が変わっても読めるように作ってある。
-確かめた版は 0.10.5（いまの PC）と 0.20.2（npm の最新、2026-12-21）。
+確かめた版は 0.10.5 と 0.20.2（npm の最新、2026-12-21）。
+PC は 2027-01-02 に 0.20.2 に上げた。
 版ごとの違いは `hub/server/claude/even-terminal-compat.ts` の 1 か所に閉じ込めた。
 
 ### 0.20 で変わったこと
@@ -675,11 +676,13 @@ OK   承認の答えの形を受け付ける
 
 1. hub で `npm run try:et -- <版>` を動かす（「だめ」が出たら、上げずに直す）
 2. 動いている Even Terminal と、`even-terminal claude` の窓を閉じる
-3. `npm install -g @evenrealities/even-terminal@<版>` で上げる
+3. `npm install -g @evenrealities/even-terminal@<版>` で上げる。
+   npm が `node-pty` の install scripts を動かさなかったと出るが、0.20.2 は中の `prebuilds` で動いた
 4. `even-terminal config provider claude` で、既定の provider を claude にする
 5. Even Terminal を起動する（起動のコマンドにも `--provider claude` を付けておく）
 6. hub で `npm run check:et` を動かす
-7. 下の「実機で確かめること（0.20）」を確かめる
+7. PC 側の API の記録（`pc-server.log`）に「[Even Terminal] つながった」が出るのを見る
+8. 下の「実機で確かめること（0.20）」を確かめる
 
 戻すときは、Even Terminal を止めて `npm install -g @evenrealities/even-terminal@0.10.5` を入れる。
 そのあと `config.json.v1.bak` を `config.json` に戻す（0.20.2 の README の手順）。
@@ -1602,7 +1605,6 @@ echo $(( t/1000000 - (a+b)/2 ))
   スマホの Even アプリが 2.5.0 以上かも見る
 - `install-pc-server.ps1` で、動いている古いサーバーを止めてから起動するようにする（コードの直しなので PR にする）
 - オーケストレーターに、実機の G2 と Watch から話しかける・承認する（手順は [オーケストレーター](orchestrator/README.md)）
-- Even Terminal を 0.20 に上げる（上げる前に本人に聞く。手順は「Even Terminal を上げるとき」）
 
 ## 参考
 
