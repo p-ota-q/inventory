@@ -29,7 +29,10 @@ export const REASONS = {
   mainPush: 'main への push は止めています。',
   forcePush: '強制の push と、まとめての push は止めています。',
   pushTarget: 'push は「git push -u origin <ブランチ名>」の形だけにしています（main への push を止めるため）。',
-  merge: 'マージは止めています。PR は Ready for review までにします。',
+  merge: '手元での git merge・git pull は止めています。main には PR を通して入れてください。',
+  mergeForm: 'PR のマージは「gh pr merge <番号> --squash --match-head-commit <SHA>」の形だけにしています（--admin・--auto・ブランチの削除は使いません）。',
+  mergeNotReady: 'この PR はまだマージできません（CI が全部通り、いまのコミットが承認され、ドラフトでなく hold が付いていないときだけ）: ',
+  hold: 'hold のラベルは、持ち主が外します。',
   review: 'PR のレビューの投稿は止めています（承認で自動のマージが動くため）。',
   workflow: 'ワークフローを手で動かす操作は止めています（自動のマージや公開が動くため）。',
   close: 'セッションやプロセスを閉じる操作は止めています。',
@@ -863,14 +866,79 @@ function classifyGhApi(args) {
   return effective === 'GET' || effective === 'HEAD' ? ALLOW : deny('apiWrite');
 }
 
-function classifyGh(args) {
+/**
+ * gh pr merge は、決まった形で、その場で PR の様子を確かめて、マージしてよいときだけ通す。
+ * --match-head-commit で、確かめたコミットのときだけマージされるようにする（確かめたあとに push されても入らない）
+ */
+function classifyPrMerge(more, repo, ctx) {
+  let number = null;
+  let sha = null;
+  for (let i = 0; i < more.length; i++) {
+    const a = more[i];
+    if (['--delete-branch', '-d'].includes(a)) return deny('delete');
+    if (['--squash', '-s', '--merge', '-m', '--rebase', '-r'].includes(a)) continue;
+    if (a === '--match-head-commit') {
+      sha = more[i + 1] ?? null;
+      i++;
+    } else if (a.startsWith('--match-head-commit=')) {
+      sha = a.slice('--match-head-commit='.length);
+    } else if (/^\d+$/.test(a) && number === null) {
+      number = a;
+    } else {
+      return deny('mergeForm');
+    }
+  }
+  if (!number || !sha || !/^[0-9a-f]{7,40}$/i.test(sha)) return deny('mergeForm');
+  const fields = 'state,isDraft,labels,headRefOid,reviews,statusCheckRollup,mergeable';
+  const view = ctx.gh(['pr', 'view', number, ...(repo ? ['-R', repo] : []), '--json', fields]);
+  let pr;
+  try {
+    pr = view.ok ? JSON.parse(view.out) : null;
+  } catch {
+    pr = null;
+  }
+  const notReady = (why) => ({ verdict: 'deny', reason: REASONS.mergeNotReady + why });
+  if (!pr) return notReady('PR の様子を確かめられませんでした');
+  if (pr.state !== 'OPEN') return notReady('開いていません');
+  if (pr.isDraft) return notReady('ドラフトです');
+  if ((pr.labels ?? []).some((l) => String(l.name).toLowerCase() === 'hold')) return notReady('hold が付いています');
+  const head = String(pr.headRefOid ?? '').toLowerCase();
+  if (!head.startsWith(sha.toLowerCase())) return notReady('いまのコミットと SHA が違います');
+  if (pr.mergeable === 'CONFLICTING') return notReady('main とぶつかっています');
+  const checks = pr.statusCheckRollup ?? [];
+  if (!checks.length) return notReady('CI の結果がありません');
+  // CheckRun は status と conclusion、StatusContext は state で見る
+  const isStatus = (c) => c.__typename === 'StatusContext' || ('state' in c && !('conclusion' in c));
+  const passed = (c) => (isStatus(c)
+    ? c.state === 'SUCCESS'
+    : c.status === 'COMPLETED' && ['SUCCESS', 'SKIPPED', 'NEUTRAL'].includes(c.conclusion));
+  if (!checks.every(passed)) return notReady('CI が全部は通っていません');
+  // 人ごとの最後のレビュー（コメントだけのものは数えない）。直してほしいが残っていれば入れない
+  const latest = new Map();
+  for (const review of pr.reviews ?? []) {
+    if (['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state)) latest.set(review.author?.login ?? '', review);
+  }
+  const reviews = [...latest.values()];
+  if (reviews.some((r) => r.state === 'CHANGES_REQUESTED')) return notReady('直してほしいというレビューが残っています');
+  if (!reviews.some((r) => r.state === 'APPROVED' && String(r.commit?.oid ?? '').toLowerCase() === head)) {
+    return notReady('いまのコミットが承認されていません');
+  }
+  return ALLOW;
+}
+
+function classifyGh(args, ctx) {
   const rest = [];
+  let repo = null;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '-R' || args[i] === '--repo') {
+      repo = args[i + 1] ?? null;
       i++;
       continue;
     }
-    if (args[i].startsWith('--repo=')) continue;
+    if (args[i].startsWith('--repo=')) {
+      repo = args[i].slice('--repo='.length);
+      continue;
+    }
     rest.push(args[i]);
   }
   const [group, sub, ...more] = rest;
@@ -918,12 +986,17 @@ function classifyGh(args) {
             long: ['--title', '--body', '--body-file', '--base', '--repo', '--add-label', '--remove-label', '--add-assignee',
               '--remove-assignee', '--add-project', '--remove-project', '--add-reviewer', '--remove-reviewer', '--milestone'],
           });
+          // hold は自動のマージを止める持ち主のブレーキなので、外さない
+          if (more.some((a, i) => (a === '--remove-label' && /(^|,)\s*hold\s*(,|$)/i.test(more[i + 1] ?? ''))
+            || /^--remove-label=(.*,)?\s*hold\s*(,|$)/i.test(a))) {
+            return deny('hold');
+          }
           const okLong = ['--title', '--body', '--repo', '--add-label', '--remove-label'];
           const okShort = ['t', 'b', 'R'];
           return [...longs].every((name) => okLong.includes(name)) && [...letters].every((c) => okShort.includes(c)) ? ALLOW : UNKNOWN;
         }
         case 'merge':
-          return deny('merge');
+          return classifyPrMerge(more, repo, ctx);
         case 'review':
           return deny('review');
         case 'close':
@@ -1221,7 +1294,7 @@ function classifyCommandCore(command, ctx) {
     case 'git':
       return withinReadRoots(classifyGit(args, ctx), args, ctx);
     case 'gh':
-      return classifyGh(args);
+      return classifyGh(args, ctx);
     case 'claude':
       return classifyClaude(args, ctx);
     case 'node':
@@ -1239,13 +1312,18 @@ function classifyCommandCore(command, ctx) {
   }
 }
 
+function defaultGh(args) {
+  const result = spawnSync('gh', args, { encoding: 'utf8', timeout: 20_000, windowsHide: true });
+  return { ok: result.status === 0, out: result.stdout ?? '' };
+}
+
 function defaultGit(dir, args) {
   const result = spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8', timeout: 10_000, windowsHide: true });
   return { ok: result.status === 0, out: result.stdout ?? '' };
 }
 
 export function makeContext(cwd, overrides = {}) {
-  return { cwd, home: homedir(), guardDir: GUARD_DIR, git: defaultGit, ...overrides };
+  return { cwd, home: homedir(), guardDir: GUARD_DIR, git: defaultGit, gh: defaultGh, ...overrides };
 }
 
 /** Bash のコマンド全体の判定。1 つでも止めるものがあれば止め、全部が通してよいものなら通す */

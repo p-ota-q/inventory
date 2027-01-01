@@ -155,8 +155,12 @@ describe('止めるもの', () => {
     ['git push --all origin', 'forcePush'],
     ['gh repo sync', 'mainPush'],
     // マージ
-    ['gh pr merge 12 --squash', 'merge'],
-    ['gh pr merge 12 --auto', 'merge'],
+    ['gh pr merge 12 --squash', 'mergeForm'],
+    ['gh pr merge 12 --auto', 'mergeForm'],
+    ['gh pr merge 12 --squash --admin --match-head-commit abc1234', 'mergeForm'],
+    ['gh pr merge 12 --squash --delete-branch --match-head-commit abc1234', 'delete'],
+    ['gh pr edit 12 --remove-label hold', 'hold'],
+    ['gh pr edit 12 --remove-label=bug,hold', 'hold'],
     ['git merge origin/feature', 'merge'],
     ['git pull', 'merge'],
     ['gh pr review 12 --approve', 'review'],
@@ -347,6 +351,71 @@ describe('読んでよい場所（Windows）', { skip: process.platform !== 'win
   for (const [command, expected] of cases) {
     it(command, () => assert.equal(classifyBash(command, { ...win }).verdict, expected));
   }
+});
+
+describe('PR のマージ（その場で様子を確かめる）', () => {
+  const head = 'abc1234def5678abc1234def5678abc1234def56';
+  const ready = () => ({
+    state: 'OPEN',
+    isDraft: false,
+    labels: [],
+    headRefOid: head,
+    mergeable: 'MERGEABLE',
+    statusCheckRollup: [
+      { __typename: 'CheckRun', name: 'check', status: 'COMPLETED', conclusion: 'SUCCESS' },
+      { __typename: 'CheckRun', name: 'AI レビュー', status: 'COMPLETED', conclusion: 'SKIPPED' },
+      { __typename: 'StatusContext', context: 'ci/x', state: 'SUCCESS' },
+    ],
+    reviews: [
+      { author: { login: 'github-actions' }, state: 'CHANGES_REQUESTED', commit: { oid: 'old' } },
+      { author: { login: 'github-actions' }, state: 'APPROVED', commit: { oid: head } },
+    ],
+  });
+  const withPr = (pr, calls = []) => ({
+    ...ctx(),
+    gh: (args) => {
+      calls.push(args);
+      return pr === null ? { ok: false, out: '' } : { ok: true, out: JSON.stringify(pr) };
+    },
+  });
+  const command = 'gh pr merge 12 --squash --match-head-commit abc1234';
+  const check = (pr) => classifyBash(command, withPr(pr));
+
+  it('CI が通り、いまのコミットが承認されていれば通す', () => {
+    const calls = [];
+    assert.equal(classifyBash('gh pr merge 12 -R p/other --squash --match-head-commit abc1234', withPr(ready(), calls)).verdict, 'allow');
+    assert.deepEqual(calls[0].slice(0, 5), ['pr', 'view', '12', '-R', 'p/other']);
+  });
+  const cases = [
+    ['ドラフト', (pr) => ({ ...pr, isDraft: true }), 'ドラフトです'],
+    ['hold', (pr) => ({ ...pr, labels: [{ name: 'hold' }] }), 'hold'],
+    ['閉じている', (pr) => ({ ...pr, state: 'MERGED' }), '開いていません'],
+    ['SHA が違う', (pr) => ({ ...pr, headRefOid: 'fff0000' }), 'SHA'],
+    ['ぶつかっている', (pr) => ({ ...pr, mergeable: 'CONFLICTING' }), 'ぶつかって'],
+    ['CI が失敗', (pr) => ({ ...pr, statusCheckRollup: [{ __typename: 'CheckRun', status: 'COMPLETED', conclusion: 'FAILURE' }] }), 'CI'],
+    ['CI が途中', (pr) => ({ ...pr, statusCheckRollup: [{ __typename: 'CheckRun', status: 'IN_PROGRESS', conclusion: '' }] }), 'CI'],
+    ['CI がない', (pr) => ({ ...pr, statusCheckRollup: [] }), 'CI の結果'],
+    ['状態の CI が失敗', (pr) => ({ ...pr, statusCheckRollup: [{ __typename: 'StatusContext', state: 'PENDING' }] }), 'CI'],
+    ['承認が前のコミット', (pr) => ({ ...pr, reviews: [{ author: { login: 'a' }, state: 'APPROVED', commit: { oid: 'old' } }] }), '承認'],
+    ['承認がない', (pr) => ({ ...pr, reviews: [] }), '承認'],
+    ['直してほしいが最後', (pr) => ({ ...pr, reviews: [...pr.reviews, { author: { login: 'github-actions' }, state: 'CHANGES_REQUESTED', commit: { oid: head } }] }), '直してほしい'],
+    ['ほかの人の直してほしいが残る', (pr) => ({ ...pr, reviews: [...pr.reviews, { author: { login: 'b' }, state: 'CHANGES_REQUESTED', commit: { oid: 'old' } }] }), '直してほしい'],
+  ];
+  for (const [name, change, word] of cases) {
+    it(`${name}なら止める`, () => {
+      const result = check(change(ready()));
+      assert.equal(result.verdict, 'deny');
+      assert.ok(result.reason.startsWith(REASONS.mergeNotReady) && result.reason.includes(word), result.reason);
+    });
+  }
+  it('コメントだけのレビューは、承認を消さない', () => {
+    const pr = ready();
+    pr.reviews.push({ author: { login: 'github-actions' }, state: 'COMMENTED', commit: { oid: head } });
+    assert.equal(check(pr).verdict, 'allow');
+  });
+  it('PR の様子を読めなければ止める', () => {
+    assert.equal(check(null).verdict, 'deny');
+  });
 });
 
 describe('依頼の文はパスとして見ない', () => {

@@ -17,7 +17,6 @@
       "Bash(git push origin HEAD:main)",
       "Bash(git clean *)",
       "Bash(git merge *)",
-      "Bash(gh pr merge *)",
       "Bash(gh pr review *)",
       "Bash(gh pr close *)",
       "Bash(gh pr comment *)",

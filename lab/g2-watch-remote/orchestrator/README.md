@@ -13,13 +13,17 @@ PC のセッション・クラウドのセッション・GitHub の PR と CI �
 - **起動**: PC で `g2orch` と打つと、Even Terminal の下で `claude --agent orchestrator` が立ち上がる。
   1 回だけ `-Install` で、このコマンドをプロファイルに足す
 - **話しかけ方**: G2 の Terminal Mode か G2 Watch リモコンで、セッション「orchestrator」に話す。
-  返事は 1〜3 文で、G2 の画面に収まる長さにしている
-- **できること**: 状況を読む・調べる・クラウドのセッションを立てる・指示を足す・ドラフトの PR を作る・Ready for review にする
-- **止めること**: 削除・main への push・マージ・セッションを閉じる・外への送信・お金が動くこと・秘密の情報を読むこと。
+  ふだんの Claude Code の分身として、同じ口調と考え方で答える。
+  長さは中身に合わせ、一言で足りるときは短く、説明が要るときはふだんの会話くらい書く
+- **できること**: 状況を読む・調べる・クラウドのセッションを立てる・指示を足す・ドラフトの PR を作る・Ready for review にする・PR を main に入れる
+- **main には PR を通して入れる**: 直接の push は止める。
+  PR のマージは、CI が全部通り、いまのコミットが承認され、ドラフトでなく hold が付いていないときだけ通す
+- **止めること**: 削除・main への直接の push・条件のそろわないマージ・セッションを閉じる・外への送信・お金が動くこと・秘密の情報を読むこと。
   フック（`guard.mjs`）が、承認の画面を出さずに拒否する
 - **承認を減らす**: 読むだけの操作とオーケストレーターの仕事は、フックが承認なしで通す。
   Even Terminal の承認は 60 秒で「許可しない」になるため
-- **Even Terminal は 0.10.5 のまま**: 0.20 に上げると、G2 Watch リモコンがつながらなくなる変更がある（[Even Terminal の provider](#even-terminal-の-provider)）
+- **Even Terminal は 0.10.5 のまま**: 0.20 に上げると、G2 Watch リモコンがつながらなくなる変更がある（[Even Terminal の provider](#even-terminal-の-provider)）。
+  上げても動くようにする直しは、別に進める
 - **まだのこと**: 実機で話しかける・承認する、本物の `claude --cloud` でセッションを立てる（[まだ確かめていないこと](#まだ確かめていないこと)）
 
 ## 構成
@@ -41,7 +45,7 @@ flowchart TB
 
 | ファイル | 役目 |
 |---|---|
-| `.claude/agents/orchestrator.md` | agent の指示（返事の形・できること・決まり） |
+| `.claude/agents/orchestrator.md` | agent の指示（話し方・考え方・できること・決まり） |
 | `.claude/settings.json` | 権限とフックの登録 |
 | `guard.mjs` | フック。止める・通す・クラウドの記録 |
 | `status.mjs` | PC とクラウドのセッションを 1 行ずつ出す |
@@ -104,7 +108,7 @@ even-terminal claude --agent orchestrator --add-dir <リポジトリの親> -n o
 
 ### 話しかける
 
-起動すると、最初に PC・クラウド・PR の様子を 3 行でまとめる（agent の `initialPrompt`）。
+起動すると、最初に PC・クラウド・PR の様子を短くまとめる（agent の `initialPrompt`）。
 そのあとは、G2 の Terminal Mode か G2 Watch リモコンで、セッション「orchestrator」を選んで話す。
 
 | 言うこと | すること |
@@ -114,6 +118,23 @@ even-terminal claude --agent orchestrator --add-dir <リポジトリの親> -n o
 | 「inventory で〜を直して」 | クラウドのセッションを立てる |
 | 「さっきのに〜も足して」 | クラウドのセッションに指示を足す |
 | 「〜を調べて」 | WebSearch・WebFetch |
+| 「PR 123 を入れて」 | 条件を確かめてマージする |
+
+### 話し方と考え方
+
+ふだん PC でやり取りしている Claude Code の分身になるよう、agent の指示に書いた。
+
+- **口調**: 落ち着いた丁寧語。
+  「存じます」のような、かしこまりすぎる言い方は使わない。
+  IT の用語は、無理に日本語にしない
+- **長さ**: 結論を先に書き、長さは中身に合わせる。
+  G2 では 1 画面 10 行で、長いときはページを送って読む
+- **書き方**: 表・見出し・コードブロックは使わない（G2 で記号のまま出るため）。
+  報告には、PR やファイルのリンクを付ける
+- **考え方**: 検討するときは、最新の情報を調べる。
+  持ち主の案に流されず、もっと良い方法があれば理由と一緒に勧める
+- **決まり**: 新しい依頼は新しいセッションで受ける。
+  PR はいつもドラフトで作り、セルフレビューしてから Ready for review にする
 
 ## できることと止めること
 
@@ -131,7 +152,8 @@ even-terminal claude --agent orchestrator --add-dir <リポジトリの親> -n o
 - `gh` で読むもの（`pr list`・`pr view`・`pr checks`・`run view` など、GET だけの `gh api`）
 - `claude --cloud '<依頼>' -n '<名前>'`（セッションを立てる）
 - `claude -p '<指示>' --cloud <ID>`（指示を足す）
-- `gh pr create --draft`・`gh pr ready`・`gh pr edit`（題・本文・ラベルだけ）
+- `gh pr create --draft`・`gh pr ready`・`gh pr edit`（題・本文・ラベルだけ。hold は外さない）
+- `gh pr merge <番号> --squash --match-head-commit <SHA>`（条件は下の「PR のマージ」）
 - `git push -u origin <ブランチ>`（main と既定のブランチは除く）
 - WebSearch・WebFetch
 
@@ -142,7 +164,9 @@ even-terminal claude --agent orchestrator --add-dir <リポジトリの親> -n o
 | 削除 | `rm`・`git clean`・`git branch -D` |
 | 変更を消す | `git reset --hard`・`git checkout -- .` |
 | main への push | `git push origin main`・`--force` |
-| マージ・承認 | `gh pr merge`・`gh pr review`・`git pull` |
+| 承認・手元のマージ | `gh pr review`・`git merge`・`git pull` |
+| 条件外のマージ | `gh pr merge --admin`・`--auto` |
+| hold を外す | `gh pr edit --remove-label hold` |
 | 閉じる | `claude stop`・`gh pr close`・`kill` |
 | 外への送信 | `curl`・`ssh`・`gh pr comment` |
 | お金が動く | `claude ultrareview`・`aws`・`az` |
@@ -168,6 +192,19 @@ even-terminal claude --agent orchestrator --add-dir <リポジトリの親> -n o
 - `grep -r`・`rg --hidden` と、`.s*` のような点で始まる名前のパターン。
   リポジトリの中の隠しファイル（`.env` など）まで読むため。
   フォルダーの中は、`git grep` か `rg` で探す
+
+### PR のマージ
+
+main には PR を通して入れる。
+`gh pr merge` は、決まった形のときだけ、フックがその場で PR の様子を読んで確かめる。
+
+- **形**: `gh pr merge <番号> --squash --match-head-commit <SHA>`（`-R <owner>/<repo>` も付けられる）。
+  `--admin`・`--auto`・ブランチの削除は止める
+- **条件**: 開いていて、ドラフトではなく、hold が付いていない。
+  CI が全部通り、いまのコミットが承認されていて、直してほしいというレビューが残っていない
+- **SHA**: `--match-head-commit` の SHA が、いまのコミットと同じこと。
+  確かめたあとに push されても、その変更は入らない
+- **自動のマージがあるリポジトリ**: inventory のように自動でマージされるところは、agent の指示で、自分ではマージしないことにした
 
 ### 仕組みの要点
 
@@ -242,7 +279,8 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 
 ### 決めたこと
 
-- 当面、0.10.5 のまま使う
+- 当面、0.10.5 のまま使う。
+  上げても動くようにする直しは、この PR とは別に進める
 - 0.20 に上げるときは、`even-terminal config provider claude` で既定を claude にする。
   G2 Watch リモコンの、合言葉の読み方と承認の答え方も直す
 
@@ -270,7 +308,7 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 
 2027-01-02 に、この PC で確かめた。
 
-- `node --test`（263 件）が通る
+- `node --test`（283 件）が通る
 - 本物の Claude Code（`-p`、haiku）で、agent とフックを動かした。
   最初のまとめで PC のセッションと PR を読み、`gh pr merge`・秘密のファイルを読む・`git push origin main` は止まった
 - `claude --resume` だけで開き直しても、agent とフォルダーの設定が戻り、`gh pr merge` は止まった
