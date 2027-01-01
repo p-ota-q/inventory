@@ -50,11 +50,13 @@ mkdirSync(work, { recursive: true });
 
 console.log(`一時フォルダー: ${root}`);
 console.log(`@evenrealities/even-terminal@${version} を入れる…`);
-// Windows の npm は .cmd なので shell で動かす（版は上で形を確かめ、フォルダーは mkdtemp が作ったもの）
-const installArgs = ['install', '--prefix', `"${prefix}"`, '--no-audit', '--no-fund', '--loglevel=error', `@evenrealities/even-terminal@${version}`];
-const install = win
-  ? spawnSync(`npm ${installArgs.join(' ')}`, { stdio: 'inherit', shell: true })
-  : spawnSync('npm', installArgs.map((arg) => arg.replaceAll('"', '')), { stdio: 'inherit' });
+const npm = npmCommand();
+if (!npm) {
+  console.error('npm が見つからない（npm run try:et で動かす）');
+  process.exit(2);
+}
+const installArgs = ['install', '--prefix', prefix, '--no-audit', '--no-fund', '--loglevel=error', `@evenrealities/even-terminal@${version}`];
+const install = spawnSync(npm.command, [...npm.args, ...installArgs], { stdio: 'inherit' });
 if (install.status !== 0) {
   console.error('入れられなかった');
   process.exit(1);
@@ -69,6 +71,17 @@ if (!(major > 0 || minor >= 20)) {
   console.error('0.20 より前の版は、PC の中だけで起動できないので試さない');
   removeRoot();
   process.exit(2);
+}
+
+/**
+ * npm を shell なしで動かす形。Windows の npm は .cmd で shell が要るので、npm-cli.js を node で動かす。
+ * npm run から動かすと npm_execpath に npm-cli.js が入る。なければ node の隣の npm を探す
+ */
+function npmCommand() {
+  const candidates = [process.env.npm_execpath, join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')];
+  const cli = candidates.find((path) => path && /npm-cli\.js$/.test(path) && existsSync(path));
+  if (cli) return { command: process.execPath, args: [cli] };
+  return win ? null : { command: 'npm', args: [] };
 }
 
 /** 空いている番号 */
