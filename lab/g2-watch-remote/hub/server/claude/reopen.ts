@@ -3,6 +3,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { ApiError } from '../http.ts';
+import { DEFAULT_PORT } from './even-terminal-compat.ts';
 
 /**
  * いつもの Claude Code のセッションを、Even Terminal の下で開き直す（`even-terminal claude --resume`）。
@@ -19,6 +20,8 @@ export interface ReopenRequest {
   cwd: string;
   /** 窓の名前 */
   title: string;
+  /** つなぐ Even Terminal の番号（決まりの 3456 でなければ、EVEN_TERMINAL_PORT で渡す。どの版も読む） */
+  port?: number;
 }
 
 export type Launcher = (request: ReopenRequest) => Promise<void>;
@@ -78,15 +81,22 @@ export async function runningSessionIds(dir = claudeSessionsDir(), alive: (pid: 
   return ids;
 }
 
+/** 新しい窓で動かすコマンド。Even Terminal が 2 つ動いていても、PC 側の API が読んでいる方につなぐ */
+export function reopenCommand(sessionId: string, port?: number): string {
+  const select = port && port !== DEFAULT_PORT ? `$env:EVEN_TERMINAL_PORT = '${port}'; ` : '';
+  return `${select}even-terminal claude --resume ${sessionId}`;
+}
+
 /**
  * Windows Terminal の新しい窓で `even-terminal claude --resume <セッション>` を動かす。
  * wt は引数の「;」でコマンドを区切るので、窓の名前と作業フォルダに「;」があるものは使わない
+ * （番号を渡すときの「;」は、wt に区切られないよう「\;」にする）
  */
-export const windowsTerminalLauncher: Launcher = async ({ sessionId, cwd, title }) => {
+export const windowsTerminalLauncher: Launcher = async ({ sessionId, cwd, title, port }) => {
   if (process.platform !== 'win32') throw new ApiError(501, '開き直しは Windows の PC だけ');
   const child = spawn(
     'wt.exe',
-    ['-w', 'new', '--title', title, '-d', cwd, 'pwsh', '-NoExit', '-Command', `even-terminal claude --resume ${sessionId}`],
+    ['-w', 'new', '--title', title, '-d', cwd, 'pwsh', '-NoExit', '-Command', reopenCommand(sessionId, port).replaceAll(';', '\\;')],
     { detached: true, stdio: 'ignore' },
   );
   await new Promise<void>((resolve, reject) => {

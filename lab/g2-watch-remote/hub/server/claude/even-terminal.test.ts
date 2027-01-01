@@ -19,6 +19,7 @@ describe('pendingFrom', () => {
     expect(pendingFrom([{ type: 'status', state: 'busy' }, PERMISSION])).toEqual({
       kind: 'permission',
       messageId: 7,
+      requestId: null,
       toolUseId: 'toolu_1',
       requestedAt: null,
       expiresAt: null,
@@ -45,6 +46,7 @@ describe('pendingFrom', () => {
     expect(pendingFrom([question])).toEqual({
       kind: 'question',
       messageId: 0,
+      requestId: null,
       toolUseId: '',
       requestedAt: null,
       expiresAt: null,
@@ -110,7 +112,7 @@ describe('EvenTerminalClient', () => {
     const { et, calls } = client(() => json({ ok: true }));
     await et.respondPermission(SESSION, 'allow');
     expect(calls[0].url).toBe('http://127.0.0.1:3456/api/permission-response');
-    expect(JSON.parse(String(calls[0].init?.body))).toEqual({ sessionId: SESSION, decision: 'allow' });
+    expect(JSON.parse(String(calls[0].init?.body))).toEqual({ sessionId: SESSION, decision: 'allow', provider: 'claude' });
     await expect(et.respondPermission(SESSION, 'rm -rf')).rejects.toMatchObject({ status: 400 });
   });
 

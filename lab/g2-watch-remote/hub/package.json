@@ -13,6 +13,8 @@
     "build:pc": "vite build --ssr server/pc-server-main.ts --outDir dist-server",
     "pc": "npm run build:pc && node dist-server/pc-server-main.js",
     "pc:link": "npm run build:pc && node dist-server/pc-server-main.js --link",
+    "check:et": "npm run build:pc && node dist-server/pc-server-main.js --check-even-terminal",
+    "try:et": "npm run build:pc && node scripts/try-even-terminal.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json"
   },
   "dependencies": {

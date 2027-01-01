@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createRouter, PROMPT_MAX_CHARS, type ApiServices } from './api.ts';
+import { cachedVersionNotice, createRouter, PROMPT_MAX_CHARS, type ApiServices } from './api.ts';
 import { EvenTerminalClient } from './claude/even-terminal.ts';
 import { SessionReopener, type ReopenRequest } from './claude/reopen.ts';
 import { ClaudeSessions } from './claude/sessions.ts';
@@ -55,6 +55,7 @@ describe('Claude Code の API', () => {
           {
             id: 3,
             type: 'permission_request',
+            requestId: 'req-3',
             toolName: 'Bash',
             description: 'Bash push',
             detail: 'git push origin main',
@@ -105,13 +106,31 @@ describe('Claude Code の API', () => {
     await expect(post(`/claude/sessions/${ID}/permission`, { decision: 'deny' })).resolves.toEqual({ ok: true });
   });
 
+  it('答えには、いま待っている承認の番号（0.20 の requestId）と provider を付ける', async () => {
+    const router = createRouter(services(TOOL_AT + 5_000));
+    await router.dispatch({ method: 'POST', path: `/claude/sessions/${ID}/permission`, query: new URLSearchParams(), body: { decision: 'allow', toolUseId: 'toolu_1' } });
+    expect(posted).toEqual([{ path: '/api/permission-response', body: { sessionId: ID, decision: 'allow', provider: 'claude', requestId: 'req-3' } }]);
+  });
+
+  it('一覧に、Even Terminal につながらない理由か、確かめていない版の知らせを付ける', async () => {
+    const down = services(TOOL_AT);
+    down.evenTerminal = new EvenTerminalClient(() => ({ baseUrl: 'http://127.0.0.1:3456', token: null }));
+    const list = await get(createRouter(down), '/claude/sessions');
+    expect(list).toMatchObject({ evenTerminal: 'disconnected', evenTerminalNote: 'Even Terminal の合言葉が見つからない' });
+
+    const untested = { ...services(TOOL_AT), evenTerminalNotice: () => 'Even Terminal 0.30.0 は未確認の版' };
+    expect(await get(createRouter(untested), '/claude/sessions')).toMatchObject({ evenTerminal: 'connected', evenTerminalNote: 'Even Terminal 0.30.0 は未確認の版' });
+    expect(await get(createRouter(services(TOOL_AT)), '/claude/sessions')).not.toHaveProperty('evenTerminalNote');
+  });
+
   describe('指示を送る', () => {
     const post = (router: ReturnType<typeof createRouter>, body: unknown) =>
       router.dispatch({ method: 'POST', path: `/claude/sessions/${ID}/prompt`, query: new URLSearchParams(), body });
 
     it('前後の空白を除いて Even Terminal に送る。作業中・承認待ちなら順番待ちと返す', async () => {
       await expect(post(createRouter(services(TOOL_AT, { code: 200, state: 'idle' })), { text: '  テストを直して\n' })).resolves.toEqual({ ok: true, queued: false });
-      expect(posted).toEqual([{ path: '/api/prompt', body: { sessionId: ID, text: 'テストを直して' } }]);
+      // Even Terminal の既定の provider に頼らず、いつも claude を明示する（0.20 の既定は codex）
+      expect(posted).toEqual([{ path: '/api/prompt', body: { sessionId: ID, text: 'テストを直して', provider: 'claude' } }]);
       await expect(post(createRouter(services(TOOL_AT)), { text: '続けて' })).resolves.toEqual({ ok: true, queued: true });
     });
 
@@ -139,7 +158,7 @@ describe('Claude Code の API', () => {
       const line = { type: 'user', cwd: dir, timestamp: '2026-12-11T00:00:00Z', message: { content: '続き' } };
       writeFileSync(join(dir, 'C--dev-app', `${OTHER}.jsonl`), `${JSON.stringify(line)}\n`);
       await expect(reopen(createRouter(services(TOOL_AT, { code: 404 })), OTHER)).resolves.toEqual({ ok: true, launched: true });
-      expect(launched).toEqual([{ sessionId: OTHER, cwd: dir, title: `${dir.split(/[\\/]/).pop()} (G2)` }]);
+      expect(launched).toEqual([{ sessionId: OTHER, cwd: dir, title: `${dir.split(/[\\/]/).pop()} (G2)`, port: 3456 }]);
     });
 
     it('もう Even Terminal で動いていれば開かない。Even Terminal がなければ断る', async () => {
@@ -164,5 +183,21 @@ describe('Claude Code の API', () => {
 
     const older = (await get(router, '/claude/sessions', 'offset=30')) as { offset: number; sessions: unknown[] };
     expect(older).toMatchObject({ offset: 30, sessions: [] });
+  });
+});
+
+describe('確かめていない版の知らせ', () => {
+  it('入れてある版は 1 分に 1 回だけ読む（上げたら、1 分ほどで知らせが変わる）', () => {
+    let now = 0;
+    let version = '0.20.2';
+    let reads = 0;
+    const notice = cachedVersionNotice(() => (reads++, version), () => now);
+    expect(notice()).toBeNull();
+    version = '0.30.0';
+    now += 30_000;
+    expect(notice()).toBeNull();
+    now += 31_000;
+    expect(notice()).toBe('Even Terminal 0.30.0 は未確認の版');
+    expect(reads).toBe(2);
   });
 });

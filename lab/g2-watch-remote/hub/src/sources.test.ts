@@ -263,6 +263,22 @@ describe('GitHub のブランチ・PR', () => {
   });
 });
 
+describe('Even Terminal の困りごと', () => {
+  const list = (patch: Partial<SessionList>): SessionList => ({ evenTerminal: 'connected', sessions: [], ...patch });
+
+  it('つながらないときは、一覧の一番上に理由を出す', () => {
+    const state = put(choose(initialState(T0), 'Claude Code'), SESSIONS_KEY, list({ evenTerminal: 'disconnected', evenTerminalNote: 'Even Terminal の合言葉が違う' }));
+    expect(lines(state).slice(1, 3)).toEqual(['Even Terminal なし（読むだけ）', 'Even Terminal の合言葉が違う']);
+  });
+
+  it('つながっていても、確かめていない版なら知らせる。PC 側の API が古く、知らせがなければ前のまま', () => {
+    const untested = put(choose(initialState(T0), 'Claude Code'), SESSIONS_KEY, list({ evenTerminalNote: 'Even Terminal 0.30.0 は未確認の版' }));
+    expect(lines(untested)[1]).toBe('Even Terminal 0.30.0 は未確認の版');
+    const old = put(choose(initialState(T0), 'Claude Code'), SESSIONS_KEY, list({ evenTerminal: 'disconnected' }));
+    expect(lines(old)[1]).toBe('Even Terminal なし（読むだけ）');
+  });
+});
+
 describe('話した指示（Watch の音声入力）', () => {
   const ID2 = '22222222-2222-4222-8222-222222222222';
   const live = (patch: Partial<LiveState> = {}): LiveState => ({ connected: true, managed: true, state: 'idle', pending: null, ...patch });

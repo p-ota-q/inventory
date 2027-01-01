@@ -1,14 +1,25 @@
-import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
 import type { FetchFn } from '../fetch-text.ts';
 import { ApiError } from '../http.ts';
+import {
+  DEFAULT_PORT,
+  errorMessage,
+  lastResultFrom,
+  locateEvenTerminal,
+  pendingFrom,
+  requestBody,
+  statusFrom,
+  withProvider,
+  type EvenTerminalEndpoint,
+} from './even-terminal-compat.ts';
+
+export { lastResultFrom, pendingFrom } from './even-terminal-compat.ts';
 
 /**
  * PC で動いている Even Terminal（@evenrealities/even-terminal）に、承認・質問への答え・中断を頼む。
  *
  * - つなぐのは PC の中（127.0.0.1）だけ。Even Terminal は --tailscale でも 127.0.0.1 で待ち受けている
- * - Even Terminal の合言葉は、その設定ファイル（~/.even-terminal/config.json）から読み、PC の外には出さない
+ * - つなぎ先と合言葉は、Even Terminal が動いている間に書く記録から読み、PC の外には出さない。
+ *   版ごとの置き場や呼び出しの違いは even-terminal-compat.ts に閉じ込めてある
  * - 操作できるのは、Even Terminal が持っているセッションだけ（G2 の Terminal Mode で始めたもの、
  *   または PC で `even-terminal claude` として始めたもの）。それ以外は読むだけ
  */
@@ -37,7 +48,8 @@ export interface Question {
 
 /**
  * Even Terminal が答えを待つ時間。過ぎると、承認は「許可しない」、質問は「スキップ」になる
- * （@evenrealities/even-terminal 0.10.5 の dist/claude/session.js）
+ * （0.10.5・0.20.2 とも。Even Terminal が Claude Code を動かしているセッションのとき。
+ * `even-terminal claude` の端末のセッションは、Claude Code の端末の決まりに従い、この時間では切れない）
  */
 export const PERMISSION_TIMEOUT_MS = 60_000;
 export const QUESTION_TIMEOUT_MS = 120_000;
@@ -45,6 +57,8 @@ export const QUESTION_TIMEOUT_MS = 120_000;
 interface PendingBase {
   /** Even Terminal のイベントの番号 */
   messageId: number;
+  /** Even Terminal の待ちの番号（0.20 から。答えるときに付けると、違う待ちに答えない。0.10 は null） */
+  requestId?: string | number | null;
   /** Claude Code のツールの呼び出しの id（会話の記録と突き合わせる） */
   toolUseId: string;
   /** 待ち始めた時刻（分かる範囲で。会話の記録の時刻、なければ PC 側の API が最初に見た時刻） */
@@ -77,111 +91,10 @@ export interface LiveState {
 
 export const DISCONNECTED: LiveState = { connected: false, managed: false, state: 'unknown', pending: null };
 
-const DEFAULT_PORT = 3456;
-
-/** 設定の中から合言葉を探す（一番上か、1 つ下の階層の `token`） */
-function findToken(config: Record<string, unknown>): string | null {
-  if (typeof config.token === 'string' && config.token) return config.token;
-  for (const value of Object.values(config)) {
-    if (value && typeof value === 'object' && typeof (value as Record<string, unknown>).token === 'string') {
-      return (value as Record<string, string>).token || null;
-    }
-  }
-  return null;
-}
-
-/** Even Terminal のつなぎ先と合言葉（環境変数 G2_ET_URL・G2_ET_TOKEN で上書きできる） */
-export function loadEvenTerminalConfig(): EvenTerminalConfig {
-  let config: Record<string, unknown> = {};
-  try {
-    config = JSON.parse(readFileSync(join(homedir(), '.even-terminal', 'config.json'), 'utf8')) as Record<string, unknown>;
-  } catch {
-    // 設定がなければ、決まりのつなぎ先で、合言葉なし
-  }
-  const port = typeof config.port === 'number' ? config.port : Number(config.port) || DEFAULT_PORT;
-  return {
-    baseUrl: process.env.G2_ET_URL ?? `http://127.0.0.1:${port}`,
-    token: process.env.G2_ET_TOKEN ?? findToken(config),
-  };
-}
-
-function str(value: unknown): string {
-  return typeof value === 'string' ? value : '';
-}
-
-function parseQuestions(raw: unknown): Question[] {
-  if (!Array.isArray(raw)) return [];
-  return raw.map((item) => {
-    const q = (item ?? {}) as Record<string, unknown>;
-    const options = Array.isArray(q.options) ? q.options : [];
-    return {
-      question: str(q.question),
-      header: str(q.header),
-      multiSelect: q.multiSelect === true,
-      options: options.map((option) => {
-        const o = (option ?? {}) as Record<string, unknown>;
-        return { label: str(o.label), description: str(o.description) };
-      }),
-    };
-  });
-}
-
-/**
- * Even Terminal のイベントの並びから、いま答えを待っているもの（承認・質問）を探す。
- * 待ちが終わった印（結果・答え・待ち・最後の結果）があれば、待っていない
- */
-export function pendingFrom(messages: readonly Record<string, unknown>[]): PendingAction | null {
-  let permission: PendingAction | null = null;
-  let question: PendingAction | null = null;
-  for (const message of messages) {
-    switch (message.type) {
-      case 'permission_request': {
-        const options = Array.isArray(message.options) ? message.options : [];
-        permission = {
-          kind: 'permission',
-          messageId: Number(message.id) || 0,
-          toolUseId: str(message.toolUseId),
-          requestedAt: null,
-          expiresAt: null,
-          toolName: str(message.toolName),
-          description: str(message.description),
-          detail: str(message.detail),
-          options: options.map((option) => {
-            const o = (option ?? {}) as Record<string, unknown>;
-            return { key: str(o.key), text: str(o.text) };
-          }),
-        };
-        break;
-      }
-      case 'permission_result':
-        permission = null;
-        break;
-      case 'user_question':
-        question = {
-          kind: 'question',
-          messageId: Number(message.id) || 0,
-          toolUseId: str(message.toolUseId),
-          requestedAt: null,
-          expiresAt: null,
-          questions: parseQuestions(message.questions),
-        };
-        break;
-      case 'question_answer':
-        question = null;
-        break;
-      case 'result':
-        permission = null;
-        question = null;
-        break;
-      case 'status':
-        if (message.state === 'idle') {
-          permission = null;
-          question = null;
-        }
-        break;
-    }
-  }
-  return permission ?? question;
+/** Even Terminal とのつながりのようす（つながっていないときは、その理由） */
+export interface EvenTerminalHealth {
+  connected: boolean;
+  problem: string | null;
 }
 
 /** 作業の 1 回分の終わり（Even Terminal の `result` のイベント） */
@@ -196,36 +109,76 @@ export interface TurnResult {
   durationMs: number;
 }
 
-/** イベントの並びから、最後の作業の終わりを探す。まだ一度も終わっていなければ null */
-export function lastResultFrom(messages: readonly Record<string, unknown>[]): TurnResult | null {
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const message = messages[i];
-    if (message.type !== 'result') continue;
-    return {
-      messageId: Number(message.id) || 0,
-      success: message.success === true,
-      text: str(message.text),
-      durationMs: Number(message.durationMs) || 0,
-    };
-  }
-  return null;
-}
-
 /** 待ち始めた時刻を [requestedAt] に入れ、期限を計算する */
 export function withDeadline(pending: PendingAction, requestedAt: number): PendingAction {
   const timeout = pending.kind === 'permission' ? PERMISSION_TIMEOUT_MS : QUESTION_TIMEOUT_MS;
   return { ...pending, requestedAt, expiresAt: requestedAt + timeout };
 }
 
+/**
+ * つなぎ先を少しの間だけ覚えておく（問い合わせのたびにフォルダを読まない）。
+ * つながらない・合言葉が違うときは、すぐに探し直す（Even Terminal を起動し直すと、番号や合言葉が変わることがある）
+ */
+export class EvenTerminalLocator {
+  private cached: { endpoint: EvenTerminalEndpoint; at: number } | null = null;
+
+  constructor(
+    private readonly locate: () => EvenTerminalEndpoint = () => locateEvenTerminal(),
+    private readonly now: () => number = Date.now,
+    private readonly ttlMs = 5_000,
+  ) {}
+
+  get(): EvenTerminalEndpoint {
+    const at = this.now();
+    if (!this.cached || at - this.cached.at > this.ttlMs) this.cached = { endpoint: this.locate(), at };
+    return this.cached.endpoint;
+  }
+
+  invalidate(): void {
+    this.cached = null;
+  }
+}
+
+const DECISIONS = ['allow', 'allowAlways', 'deny'];
+
 export class EvenTerminalClient {
   /** 承認・質問を最初に見た時刻（セッションとイベントの番号ごと） */
   private readonly firstSeen = new Map<string, number>();
+  private readonly locator: { get(): EvenTerminalConfig; invalidate(): void };
+  private health: EvenTerminalHealth = { connected: false, problem: null };
+  /** いちばん最近の呼び出しが届かなかった理由 */
+  private failure = '';
+  /** つながった・切れたときに呼ぶ（PC 側の API の記録に出す） */
+  onChange: ((health: EvenTerminalHealth) => void) | null = null;
 
   constructor(
-    private readonly config: () => EvenTerminalConfig = loadEvenTerminalConfig,
+    config: (() => EvenTerminalConfig) | EvenTerminalLocator = new EvenTerminalLocator(),
     private readonly fetchFn: FetchFn = fetch,
     private readonly now: () => number = Date.now,
-  ) {}
+  ) {
+    this.locator = typeof config === 'function' ? { get: config, invalidate: () => {} } : config;
+  }
+
+  /** いまのつなぎ先（合言葉は入れない。開き直しの窓に番号を渡すときに使う） */
+  endpointPort(): number {
+    return Number(new URL(this.locator.get().baseUrl).port) || DEFAULT_PORT;
+  }
+
+  /** いちばん最近の問い合わせで分かった、つながりのようす */
+  status(): EvenTerminalHealth {
+    return this.health;
+  }
+
+  private report(health: EvenTerminalHealth): void {
+    const changed = health.connected !== this.health.connected || health.problem !== this.health.problem;
+    this.health = health;
+    if (changed) this.onChange?.(health);
+  }
+
+  private down(problem: string): LiveState {
+    this.report({ connected: false, problem });
+    return DISCONNECTED;
+  }
 
   private seen(sessionId: string, pending: PendingAction): number {
     const key = `${sessionId}:${pending.messageId}`;
@@ -240,10 +193,14 @@ export class EvenTerminalClient {
   }
 
   private async call(path: string, init: { method?: string; body?: unknown } = {}): Promise<Response | null> {
-    const { baseUrl, token } = this.config();
-    if (!token) return null;
+    const { baseUrl, token } = this.locator.get();
+    if (!token) {
+      this.failure = 'Even Terminal の合言葉が見つからない';
+      this.locator.invalidate();
+      return null;
+    }
     try {
-      return await this.fetchFn(`${baseUrl}/api${path}`, {
+      const response = await this.fetchFn(`${baseUrl}/api${path}`, {
         method: init.method ?? 'GET',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -252,57 +209,80 @@ export class EvenTerminalClient {
         body: init.body === undefined ? undefined : JSON.stringify(init.body),
         signal: AbortSignal.timeout(5_000),
       });
+      // 合言葉が変わった（上げた・設定し直した）ときは、次の呼び出しで探し直す
+      if (response.status === 401) this.locator.invalidate();
+      return response;
     } catch {
+      this.failure = 'Even Terminal が動いていない';
+      this.locator.invalidate();
       return null;
     }
   }
 
+  private async messages(sessionId: string): Promise<Record<string, unknown>[] | null> {
+    const response = await this.call(withProvider(`/messages?sessionId=${encodeURIComponent(sessionId)}&after=0`));
+    if (!response?.ok) return null;
+    const body = (await response.json()) as { messages?: Record<string, unknown>[] };
+    return Array.isArray(body.messages) ? body.messages : [];
+  }
+
   /** セッションのいまの状態（Even Terminal に届かなければ、つながっていない印を返す） */
   async live(sessionId: string): Promise<LiveState> {
-    const status = await this.call(`/status?sessionId=${encodeURIComponent(sessionId)}`);
-    if (!status || status.status === 401) return DISCONNECTED;
-    if (status.status === 404) return { connected: true, managed: false, state: 'idle', pending: null };
-    if (!status.ok) return DISCONNECTED;
-    const { state } = (await status.json()) as { state?: string };
-    const messages = await this.call(`/messages?sessionId=${encodeURIComponent(sessionId)}&after=0`);
-    let pending: PendingAction | null = null;
-    if (messages?.ok) {
-      const body = (await messages.json()) as { messages?: Record<string, unknown>[] };
-      pending = state === 'idle' ? null : pendingFrom(body.messages ?? []);
-      if (pending) pending = withDeadline(pending, this.seen(sessionId, pending));
+    const status = await this.call(withProvider(`/status?sessionId=${encodeURIComponent(sessionId)}`));
+    if (!status) return this.down(this.failure);
+    if (status.status === 401) return this.down('Even Terminal の合言葉が違う');
+    // Even Terminal が受け持っていない（読むだけ）
+    if (status.status === 404) {
+      this.report({ connected: true, problem: null });
+      return { connected: true, managed: false, state: 'idle', pending: null };
     }
-    return { connected: true, managed: true, state: state ?? 'unknown', pending };
+    if (!status.ok) {
+      const detail = errorMessage(await status.json().catch(() => null));
+      return this.down(`Even Terminal が断った（HTTP ${status.status}${detail ? `: ${detail}` : ''}）`);
+    }
+    this.report({ connected: true, problem: null });
+    const view = statusFrom(await status.json().catch(() => null));
+    const messages = await this.messages(sessionId);
+    let pending = messages && view.state !== 'idle' && !view.readOnly ? pendingFrom(messages) : null;
+    if (pending) pending = withDeadline(pending, this.seen(sessionId, pending));
+    return { connected: true, managed: !view.readOnly, state: view.state, pending };
   }
 
   /** セッションの最後の作業の終わり（Even Terminal に届かない・まだ終わっていなければ null） */
   async lastResult(sessionId: string): Promise<TurnResult | null> {
-    const messages = await this.call(`/messages?sessionId=${encodeURIComponent(sessionId)}&after=0`);
-    if (!messages?.ok) return null;
-    const body = (await messages.json()) as { messages?: Record<string, unknown>[] };
-    return lastResultFrom(body.messages ?? []);
+    const messages = await this.messages(sessionId);
+    return messages ? lastResultFrom(messages) : null;
   }
 
-  private async post(path: string, body: unknown): Promise<{ ok: true }> {
+  private async post(path: string, body: Record<string, unknown>): Promise<{ ok: true }> {
     const response = await this.call(path, { method: 'POST', body });
-    if (!response) throw new ApiError(502, 'Even Terminal につながりません');
+    if (!response) throw new ApiError(502, this.failure || 'Even Terminal につながりません');
     if (!response.ok) {
-      const detail = ((await response.json().catch(() => ({}))) as { error?: unknown }).error;
-      throw new ApiError(response.status === 404 ? 404 : 409, typeof detail === 'string' ? detail : `HTTP ${response.status}`);
+      const detail = errorMessage(await response.json().catch(() => null));
+      if (response.status === 401) throw new ApiError(502, 'Even Terminal の合言葉が違う');
+      throw new ApiError(response.status === 404 ? 404 : 409, detail ?? `HTTP ${response.status}`);
     }
     return { ok: true };
   }
 
-  async respondPermission(sessionId: string, decision: string): Promise<{ ok: true }> {
-    if (!['allow', 'allowAlways', 'deny'].includes(decision)) throw new ApiError(400, 'decision');
-    return this.post('/permission-response', { sessionId, decision });
+  /**
+   * 承認に答える。pending（いま待っている承認）を渡すと、その選択肢にない答えは送らず、
+   * 0.20 からは待ちの番号（requestId）も付けて、見ていない承認に答えないようにする
+   */
+  async respondPermission(sessionId: string, decision: string, pending?: PendingAction | null): Promise<{ ok: true }> {
+    if (!DECISIONS.includes(decision)) throw new ApiError(400, 'decision');
+    if (pending?.kind === 'permission' && pending.options.length > 0 && !pending.options.some((option) => option.key === decision)) {
+      throw new ApiError(409, 'いまの承認にない選択肢です');
+    }
+    return this.post('/permission-response', requestBody({ sessionId, decision }, pending?.requestId));
   }
 
-  respondQuestion(sessionId: string, answer: string): Promise<{ ok: true }> {
-    return this.post('/question-response', { sessionId, answer });
+  respondQuestion(sessionId: string, answer: string, pending?: PendingAction | null): Promise<{ ok: true }> {
+    return this.post('/question-response', requestBody({ sessionId, answer }, pending?.requestId));
   }
 
   interrupt(sessionId: string): Promise<{ ok: true }> {
-    return this.post('/interrupt', { sessionId });
+    return this.post('/interrupt', requestBody({ sessionId }));
   }
 
   /**
@@ -310,6 +290,6 @@ export class EvenTerminalClient {
    * 作業中なら、Even Terminal が順番待ちにして、いまの作業が終わってから渡す
    */
   prompt(sessionId: string, text: string): Promise<{ ok: true }> {
-    return this.post('/prompt', { sessionId, text });
+    return this.post('/prompt', requestBody({ sessionId, text }));
   }
 }

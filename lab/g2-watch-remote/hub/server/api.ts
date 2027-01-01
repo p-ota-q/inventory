@@ -1,4 +1,5 @@
-import { EvenTerminalClient, withDeadline, type LiveState } from './claude/even-terminal.ts';
+import { versionNotice, installedVersion } from './claude/even-terminal-check.ts';
+import { EvenTerminalClient, withDeadline, type LiveState, type PendingAction } from './claude/even-terminal.ts';
 import { win32 } from 'node:path';
 import { SessionReopener } from './claude/reopen.ts';
 import { checkSessionId, ClaudeSessions, SESSION_PAGE_SIZE } from './claude/sessions.ts';
@@ -25,7 +26,7 @@ import { NewsService } from './news.ts';
  * | GET /github/branches?repo= | ブランチの一覧（最後のコミットが新しい順） |
  * | GET /github/pulls?repo= | PR の一覧（更新が新しい順） |
  * | GET /github/pull?repo=&number= | PR の説明・変更されたファイルの差分・CI の結果 |
- * | GET /claude/sessions?offset= | Claude Code のセッションの一覧（30 件ずつ。最初の 10 件は Even Terminal の状態つき） |
+ * | GET /claude/sessions?offset= | Claude Code のセッションの一覧（30 件ずつ。最初の 10 件は Even Terminal の状態つき。困りごとがあれば evenTerminalNote） |
  * | GET /claude/sessions/:id?after= | 会話の中身（after 番目から後ろ）といまの状態 |
  * | POST /claude/sessions/:id/permission | 承認する・しない（`{"decision":"allow"\|"allowAlways"\|"deny","toolUseId"?:"..."}`。待ちが変わっていたら 409） |
  * | POST /claude/sessions/:id/question | 質問に答える（`{"answer":"...","toolUseId"?:"..."}`） |
@@ -41,6 +42,21 @@ export interface ApiServices {
   sessions: ClaudeSessions;
   evenTerminal: EvenTerminalClient;
   reopener: SessionReopener;
+  /** Even Terminal につながっているときの知らせ（確かめていない版など）。なければ null */
+  evenTerminalNotice?: () => string | null;
+}
+
+/** 入れてある Even Terminal の版を読む間隔（上げたら、1 分ほどで一覧の知らせが変わる） */
+const VERSION_CHECK_MS = 60_000;
+
+/** 確かめていない版の知らせ（入れてある版を、少しの間だけ覚えておく） */
+export function cachedVersionNotice(read: () => string | null = installedVersion, now: () => number = Date.now): () => string | null {
+  let cached: { notice: string | null; at: number } | null = null;
+  return () => {
+    const at = now();
+    if (!cached || at - cached.at > VERSION_CHECK_MS) cached = { notice: versionNotice(read()), at };
+    return cached.notice;
+  };
 }
 
 export function createServices(options: { fetchFn?: FetchFn; githubToken?: TokenProvider; projectsDir?: string } = {}): ApiServices {
@@ -51,6 +67,7 @@ export function createServices(options: { fetchFn?: FetchFn; githubToken?: Token
     sessions: new ClaudeSessions(options.projectsDir),
     evenTerminal: new EvenTerminalClient(undefined, options.fetchFn),
     reopener: new SessionReopener(),
+    evenTerminalNotice: cachedVersionNotice(),
   };
 }
 
@@ -73,17 +90,18 @@ async function withTranscript(sessions: ClaudeSessions, id: string, live: LiveSt
 }
 
 /**
- * 答えようとしている承認・質問が、いまも待っているものかを確かめる（body の toolUseId があるときだけ）。
- * Even Terminal はセッションの番号だけで答えるので、G2 で見ていた承認が期限切れになり、
- * 次の承認に変わったあとで決定すると、見ていない操作を許可してしまう。それを断る
+ * いま待っている承認・質問を読み、答えようとしているものか確かめる（body の toolUseId があるとき）。
+ * G2 で見ていた承認が期限切れになり、次の承認に変わったあとで決定すると、見ていない操作を許可してしまう。それを断る。
+ * 返した待ちを答えに添えると、0.20 からは Even Terminal も待ちの番号（requestId）で確かめる
  */
-async function expectPending(evenTerminal: EvenTerminalClient, id: string, kind: 'permission' | 'question', body: unknown): Promise<void> {
+async function currentPending(evenTerminal: EvenTerminalClient, id: string, kind: 'permission' | 'question', body: unknown): Promise<PendingAction | null> {
   const expected = (body as Record<string, unknown> | undefined)?.toolUseId;
-  if (typeof expected !== 'string' || expected === '') return;
   const { pending } = await evenTerminal.live(id);
-  if (pending?.kind !== kind || pending.toolUseId !== expected) {
+  const current = pending?.kind === kind ? pending : null;
+  if (typeof expected === 'string' && expected !== '' && current?.toolUseId !== expected) {
     throw new ApiError(409, kind === 'permission' ? '承認待ちが変わりました' : '質問が変わりました');
   }
+  return current;
 }
 
 /** 送れる指示の長さ（音声で話す長さなら十分。間違って長い文を送らないように） */
@@ -108,7 +126,7 @@ function bodyField(body: unknown, name: string): string {
 }
 
 export function createRouter(services: ApiServices): Router {
-  const { news, docs, github, sessions, evenTerminal, reopener } = services;
+  const { news, docs, github, sessions, evenTerminal, reopener, evenTerminalNotice } = services;
   return new Router()
     .get('/health', async () => ({ ok: true }))
     .get('/news/feeds', async () => news.list())
@@ -132,8 +150,12 @@ export function createRouter(services: ApiServices): Router {
           return withTranscript(sessions, session.id, await evenTerminal.live(session.id), false);
         }),
       );
+      const connected = lives.some((live) => live?.connected);
+      // つながらない理由、またはつながっているときの知らせ（G2 の一覧の一番上に出す）
+      const note = connected ? (evenTerminalNotice?.() ?? null) : offset === 0 ? evenTerminal.status().problem : null;
       return {
-        evenTerminal: lives.some((live) => live?.connected) ? 'connected' : 'disconnected',
+        evenTerminal: connected ? 'connected' : 'disconnected',
+        ...(note ? { evenTerminalNote: note } : {}),
         offset,
         total,
         sessions: list.map((session, index) => ({ ...session, live: lives[index] satisfies LiveState | null })),
@@ -151,13 +173,13 @@ export function createRouter(services: ApiServices): Router {
     })
     .post('/claude/sessions/:id/permission', async ({ params, body }) => {
       const id = checkSessionId(params.id);
-      await expectPending(evenTerminal, id, 'permission', body);
-      return evenTerminal.respondPermission(id, bodyField(body, 'decision'));
+      const pending = await currentPending(evenTerminal, id, 'permission', body);
+      return evenTerminal.respondPermission(id, bodyField(body, 'decision'), pending);
     })
     .post('/claude/sessions/:id/question', async ({ params, body }) => {
       const id = checkSessionId(params.id);
-      await expectPending(evenTerminal, id, 'question', body);
-      return evenTerminal.respondQuestion(id, bodyField(body, 'answer'));
+      const pending = await currentPending(evenTerminal, id, 'question', body);
+      return evenTerminal.respondQuestion(id, bodyField(body, 'answer'), pending);
     })
     .post('/claude/sessions/:id/interrupt', async ({ params }) => evenTerminal.interrupt(checkSessionId(params.id)))
     .post('/claude/sessions/:id/prompt', async ({ params, body }) => {
@@ -178,6 +200,7 @@ export function createRouter(services: ApiServices): Router {
       if (live.managed) return { ok: true as const, launched: false, reason: 'managed' as const };
       const cwd = await sessions.cwdOf(id);
       if (!cwd) throw new ApiError(409, '作業フォルダが分からない');
-      return { ok: true as const, ...(await reopener.reopen({ sessionId: id, cwd, title: `${win32.basename(cwd)} (G2)` })) };
+      const port = evenTerminal.endpointPort();
+      return { ok: true as const, ...(await reopener.reopen({ sessionId: id, cwd, title: `${win32.basename(cwd)} (G2)`, port })) };
     });
 }
