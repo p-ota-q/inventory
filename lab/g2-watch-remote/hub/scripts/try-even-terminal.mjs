@@ -3,9 +3,9 @@
 // 本物の設定・合言葉・セッションには触れない。
 //
 // 1. 一時フォルダーに、指定した版を npm で入れる（npm install -g はしない）
-// 2. 試しの家のフォルダーに、0.10 の形の設定（仮の合言葉）を置く。上げたときの設定の移し替えも試せる
-// 3. その版を、試しの家で、127.0.0.1 の空いている番号だけで起動する（スマホや LAN からは届かない）
-// 4. PC 側の API の確かめ（pc-server-main.js --check-even-terminal）を、試しの家とその版の PATH で動かす
+// 2. 試し用の HOME フォルダーに、0.10 の形の設定（仮の合言葉）を置く。上げたときの設定の移し替えも試せる
+// 3. その版を、試し用の HOME で、127.0.0.1 の空いている番号だけで起動する（スマホや LAN からは届かない）
+// 4. PC 側の API の確かめ（pc-server-main.js --check-even-terminal）を、試し用の HOME とその版の PATH で動かす
 // 5. 止める。一時フォルダーは残す（場所を出す。--clean で消す）
 //
 // 使い方（hub で）:
@@ -80,14 +80,14 @@ writeFileSync(
   JSON.stringify({ version: 1, provider: 'claude', cwd: work, network: { mode: 'lan' }, port, token: randomBytes(16).toString('hex') }, null, 2),
 );
 
-/** 試しの家を使わせる環境変数（本物の設定を選ぶものは外す） */
+/** 試し用の HOME を使わせる環境変数（本物の設定を選ぶものは外す） */
 function isolatedEnv(extra = {}) {
   const env = { ...process.env, USERPROFILE: home, HOME: home, ...extra };
   for (const name of ['BRIDGE_TOKEN', 'DEFAULT_PROVIDER', 'EVEN_TERMINAL_PORT', 'PORT', 'PROJECT_DIR', 'G2_ET_URL', 'G2_ET_TOKEN', 'G2_ET_PORT']) delete env[name];
   return env;
 }
 
-console.log(`試しの家で起動する（127.0.0.1:${port} だけ）…`);
+console.log(`試し用の HOME で起動する（127.0.0.1:${port} だけ）…`);
 const server = spawn(process.execPath, [join(pkgDir, bin), '--host', '127.0.0.1', '--port', String(port)], {
   cwd: work,
   env: isolatedEnv(),
@@ -120,7 +120,7 @@ try {
     console.error(output.replace(/[0-9a-f]{32,}/gi, '<合言葉>').split('\n').slice(-15).join('\n'));
   } else {
     const files = readdirSync(etDir).sort();
-    console.log(`試しの家の Even Terminal のフォルダー: ${files.join('・')}`);
+    console.log(`試し用の HOME の Even Terminal のフォルダー: ${files.join('・')}`);
     if (files.includes('config.json.v1.bak')) console.log('→ 設定を新しい形に移した（元の設定は config.json.v1.bak）');
     console.log('');
     console.log('PC 側の API の確かめ:');

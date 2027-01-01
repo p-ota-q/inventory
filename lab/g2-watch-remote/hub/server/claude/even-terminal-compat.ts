@@ -8,7 +8,7 @@ import type { PendingAction, Question, TurnResult } from './even-terminal.ts';
  * ほかのファイルは、ここの関数だけを使い、版の番号で分けない。
  * 新しい版で何かが変わったら、ここと even-terminal-compat.test.ts の「版ごとの偽物」を直す。
  *
- * 確かめた版は TESTED_VERSIONS。パッケージの中身と、0.20.2 を試しの家のフォルダーで動かした答えで確かめた
+ * 確かめた版は TESTED_VERSIONS。パッケージの中身と、0.20.2 を試し用の HOME フォルダーで動かした答えで確かめた
  * （README の「Even Terminal の版」）。
  *
  * | 違い | 0.10 | 0.20 | ここでの扱い |
