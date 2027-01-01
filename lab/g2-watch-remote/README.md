@@ -197,6 +197,7 @@ PC の Claude Code の会話を、G2 で最初から全部読める。
 
 **Even Terminal は、承認を 60 秒しか待たない**（過ぎると「許可しない」になる。質問は 120 秒で「スキップ」）。
 そのため、承認待ちは次のように、気づいてすぐ答えられるようにしてある。
+ただし `even-terminal claude` の端末のセッションは、この時間では切れない（「Even Terminal の版」に書く）。
 
 | コードを読んでいる途中に承認待ち | 一番上の近道 | 承認 | 承認の中身（差分） |
 |---|---|---|---|
@@ -519,7 +520,7 @@ Even Hub に上げた版は、同じ API を単独で動かしたもの（`npm r
 - **重いものは PC で縮める**: Claude Code の会話の記録は 1 件で数 MB〜90 MB ある。
   PC で読む文だけにして渡す（92 MB の記録が 0.2 MB になった）。
   2 回目からは、増えた分だけを読む
-- **鍵は PC から出さない**: Even Terminal の合言葉は `~/.even-terminal/config.json` から、GitHub の鍵は `gh auth token` から、PC の中で読む
+- **鍵は PC から出さない**: Even Terminal の合言葉は動いている間の記録から、GitHub の鍵は `gh auth token` から、PC の中で読む（「Even Terminal の版」）
 - **合言葉**: PC の外からは、合言葉（`~/.g2remote/pc-token`）がないと答えない。
   `npm run dev` で出る URL に `?pc=<合言葉>` が付いているので、その URL を QR にして読むと、Hub アプリが覚える。
   PC の中（シミュレーター）からは合言葉なしで読める
@@ -540,7 +541,8 @@ Even Hub に上げた版は、同じ API を単独で動かしたもの（`npm r
 - **`GET /api/github/branches?repo=`**: ブランチの一覧（新しい順、GraphQL で読む）
 - **`GET /api/github/pulls?repo=`**: PR の一覧（更新が新しい順に 30 件）
 - **`GET /api/github/pull?repo=&number=`**: PR の説明・差分・CI の結果
-- **`GET /api/claude/sessions?offset=<件数>`**: セッションの一覧（30 件ずつ）と、Even Terminal での状態（承認待ちと期限）
+- **`GET /api/claude/sessions?offset=<件数>`**: セッションの一覧（30 件ずつ）と、Even Terminal での状態（承認待ちと期限）。
+  Even Terminal につながらない理由や、確かめていない版は `evenTerminalNote` に入る
 - **`GET /api/claude/sessions/:id?after=<件数>`**: 会話（`after` から先だけ）と、いまの状態（承認待ちの中身つき）
 - **`POST /api/claude/sessions/:id/permission`**: 承認（`{"decision":"allow|allowAlways|deny","toolUseId":"..."}`）。
   `toolUseId` を付けると、いま待っている承認がそれと違うときは 409 で断る
@@ -565,7 +567,8 @@ Even Hub に上げた版は、同じ API を単独で動かしたもの（`npm r
 環境変数で変えられるもの:
 
 - `G2_PC_TOKEN`: 合言葉
-- `G2_ET_URL`・`G2_ET_TOKEN`: Even Terminal のつなぎ先
+- `G2_ET_URL`・`G2_ET_TOKEN`: Even Terminal のつなぎ先と合言葉（両方あれば、探さない）
+- `G2_ET_PORT`: Even Terminal が 2 つ動いているときに、つなぐ方の番号（なければ `EVEN_TERMINAL_PORT`）
 - `CLAUDE_CONFIG_DIR`: 会話の記録の場所（Claude Code と同じ）
 - `G2_DOCS_URL`: 読むドキュメントサイト
 - `G2_REOPEN_LAUNCHER=dry-run`: 開き直すとき、窓を開かずに開いたことにする（偽の Even Terminal で試すとき）
@@ -574,6 +577,105 @@ Even Hub に上げた版は、同じ API を単独で動かしたもの（`npm r
 
 - **`GET /widget?w=<合言葉>`**: ダッシュボードに出す 8 行
 - **`POST /notify?w=<合言葉>`**: まだ知らせていない「作業が終わった」を 1 件（`{"receivedIds":[...]}` を受け取る）
+
+## Even Terminal の版
+
+PC 側の API は、Even Terminal の版が変わっても読めるように作ってある。
+確かめた版は 0.10.5（いまの PC）と 0.20.2（npm の最新、2026-12-21）。
+版ごとの違いは `hub/server/claude/even-terminal-compat.ts` の 1 か所に閉じ込めた。
+
+### 0.20 で変わったこと
+
+2027-01-02 に、npm のパッケージの中身を読んで比べた。
+0.20.2 は、試し用の HOME フォルダー（本物の設定から切り離した場所）で動かして確かめた。
+
+| 項目 | 0.10.5 | 0.20.2 |
+|---|---|---|
+| 既定の provider | claude | 保存したもの、なければ codex |
+| 合言葉の置き場 | config.json の中 | config.json の隣の token |
+| 動いている間の記録 | instances | services |
+| /health | ない | ある |
+| 承認の答え | sessionId | sessionId と requestId |
+| 受け持っていないセッションのイベント | 200（空） | 404 |
+
+- **provider**: 付けない呼び出しは、既定の provider に行く。
+  既定が codex だと、Claude のセッションの問い合わせがすべて 404 になる。
+  リモコンでは、全部が「読むだけ」に見える（試し用の HOME で再現した）
+- **設定の移し替え**: 0.20 は、初めて起動したときに 0.10 の設定を新しい形に移す。
+  合言葉は同じまま `token` のファイルへ移り、元の設定は `config.json.v1.bak` に残る。
+  保存した provider（claude）も残った
+- **承認の番号**: 0.20 の承認と質問には `requestId` が付く。
+  答えに付けると、別の承認に変わっていたときに Even Terminal が 409 で断る
+- **受け持ち**: 0.20 は、`/api/events` で開いたセッションを受け持つ（指示が送れる状態になる）。
+  リモコンは `/api/events` を呼ばない
+- **承認の待ち時間**: どちらの版も、Even Terminal が Claude Code を動かすセッションは、60 秒で「許可しない」になる。
+  `even-terminal claude` の端末のセッションは、この時間では切れない。
+  G2 の残り時間は、短い方に合わせて出している
+- **`even-terminal claude`**: どちらの版も、引数を Claude Code に渡す。
+  つなぐ Even Terminal は `EVEN_TERMINAL_PORT` で選べる
+
+### 違いの吸収のしかた
+
+- **provider を明示する**: 状態・イベント・承認・質問・中断・指示に、いつも `provider=claude` を付ける
+- **置き場を決め打ちしない**: つなぎ先と合言葉は、Even Terminal が動いている間に書く記録から読む。
+  記録がないときだけ、保存した設定を読む
+- **起動し直しに追いつく**: 合言葉が違う・つながらないときは、次の問い合わせで探し直す
+- **答える相手を確かめる**: 待ちに `requestId` があれば、答えに付ける。
+  0.10 は、これまでどおり `toolUseId` で確かめる
+- **エラーの形**: 文字列の形と、`code` と `message` の組の形の両方を読む
+
+### 壊れたら気づく仕組み
+
+- **テスト**: 版ごとの偽物（`even-terminal-fake.ts`）に、リモコンの流れを同じように通す（`even-terminal-compat.test.ts`）
+- **起動時の確かめ**: PC 側の API は、起動したときと、Even Terminal につながり直したときに確かめる。
+  結果は記録（`pc-server.log`）に出る
+- **G2 の一覧**: Claude Code の一覧の一番上に、つながらない理由（「合言葉が違う」など）と、確かめていない版を出す
+- **手で確かめる**: hub で `npm run check:et`。
+  入れた PC 側の API なら `node pc-server-main.js --check-even-terminal`
+- **上げる前に試す**: hub で `npm run try:et -- <版>`。
+  一時フォルダーにその版を入れ、試し用の HOME で起動して確かめる。
+  本物の設定・合言葉・セッションには触れない。
+  PC の中だけで起動するため、試せるのは 0.20 から
+
+`npm run try:et -- 0.20.2` の出力（最後の確かめの部分）:
+
+```text
+OK   入れてある版: 0.20.2（確かめた版: 0.10.5・0.20.2）
+OK   つなぎ先: http://127.0.0.1:<空いている番号>（動いている間の記録・0.20 の形）
+OK   動いている（/health に答えた）
+OK   使える provider: claude
+OK   provider=claude の状態の問い合わせが通る
+OK   承認の答えの形を受け付ける
+→ リモコンから使える
+```
+
+確かめは、ありえないセッションの番号で問い合わせるだけで、本物のセッションには触れない。
+
+### Even Terminal を上げるとき
+
+1. hub で `npm run try:et -- <版>` を動かす（「だめ」が出たら、上げずに直す）
+2. 動いている Even Terminal と、`even-terminal claude` の窓を閉じる
+3. `npm install -g @evenrealities/even-terminal@<版>` で上げる
+4. `even-terminal config provider claude` で、既定の provider を claude にする
+5. Even Terminal を起動する（起動のコマンドにも `--provider claude` を付けておく）
+6. hub で `npm run check:et` を動かす
+7. 下の「実機で確かめること（0.20）」を確かめる
+
+戻すときは、Even Terminal を止めて `npm install -g @evenrealities/even-terminal@0.10.5` を入れる。
+そのあと `config.json.v1.bak` を `config.json` に戻す（0.20.2 の README の手順）。
+
+### 実機で確かめること（0.20）
+
+- [ ] G2 の Terminal Mode が、上げたあとも同じ Host のままつながるか（合言葉は移し替えでも同じはず）
+- [ ] Terminal Mode で新しく始めたセッションが、codex ではなく Claude になるか
+- [ ] リモコンの一覧で、`even-terminal claude` のセッションが「読むだけ」にならないか
+- [ ] 承認・質問への答え・中断・指示が、本物のセッションに届くか
+- [ ] 承認が別のものに変わったあとで決定すると、断られるか
+- [ ] 端末のセッションの承認で、残り時間が 0 になっても答えられるか
+- [ ] G2 から開き直した窓が、Even Terminal の下で動くか
+- [ ] ダッシュボードの「作業が終わった」の知らせが来るか
+- [ ] PR #153 のオーケストレーターが起動し、リモコンの一覧に出るか
+- [ ] PC 側の API の記録（`pc-server.log`）に、確かめの結果が出るか
 
 ## Even Hub に上げた版から PC を読む
 
@@ -867,11 +969,13 @@ Even アプリの Even Hub のタブで「Scan QR」を押して、表示され�
 
 ```sh
 npm install -g @evenrealities/even-terminal
-even-terminal --tailscale        # Even Terminal を動かす（PC 側の API は 127.0.0.1 から読む）
-even-terminal claude             # 承認したいセッションは、claude の代わりにこれで始める
+even-terminal --tailscale --provider claude   # Even Terminal を動かす（PC 側の API は 127.0.0.1 から読む）
+even-terminal claude                          # 承認したいセッションは、claude の代わりにこれで始める
+npm run check:et                              # hub で。PC 側の API から読めるかを確かめる
 ```
 
-- PC 側の API は、Even Terminal の合言葉を `~/.even-terminal/config.json` から読む（環境変数 `G2_ET_TOKEN` でも渡せる）
+- PC 側の API は、Even Terminal の合言葉を、動いている間の記録から読む（環境変数 `G2_ET_TOKEN` でも渡せる）
+- `--provider claude` は、0.20 から既定が codex になったため（「Even Terminal の版」）
 - `--expose`（Tailscale の外に出す）と `--dangerously-skip-permissions` は使わない。
   承認の手前の守りは、Claude Code の `deny` の設定で持つ
 - Even Terminal が動いていなくても、会話は読める（承認などはできない）
@@ -1349,6 +1453,7 @@ echo $(( t/1000000 - (a+b)/2 ))
 - [ ] スマホのカメラで `g2remote://pc?...` の QR を読んで、ブリッジが開くか
 - [ ] Even アプリの中から `localhost:8787` へ POST（承認・指示）が通るか（事前確認の扱い）
 - [ ] PC の再起動のあと、PC 側の API が自分で起動するか
+- [ ] Even Terminal 0.20 で、リモコンが動くか（「実機で確かめること（0.20）」）
 
 ## 決めたこと
 
@@ -1458,6 +1563,9 @@ echo $(( t/1000000 - (a+b)/2 ))
 - **承認待ちは知らせない**: 承認は 60 秒で切れ、知らせは最大 60 秒遅れる。
   承認はこれまでどおり、G2 のアプリと Watch で答える
 - **出すのも知らせるのも、Even Terminal のセッションだけ**: ほかのセッション（取りまとめや中継のセッション）まで入れると、知らせが多すぎる
+- **Even Terminal の版の違いは、1 か所に閉じ込める**（2027-01-02）: 0.20 で、既定の provider・合言葉の置き場・承認の答えが変わった。
+  版の番号で分けず、両方の形を読み、provider は明示する。
+  置き場は、動いている間の記録を先に読む（名前を付けた設定や `-t` でも、本当の合言葉が分かる）
 
 ## 次にやること
 
@@ -1473,10 +1581,12 @@ echo $(( t/1000000 - (a+b)/2 ))
 - 0.1.6 のダッシュボードと知らせを実機で確かめる（手順は「実機で確かめる（0.1.6）」）。
   スマホの Even アプリが 2.5.0 以上かも見る
 - `install-pc-server.ps1` で、動いている古いサーバーを止めてから起動するようにする（コードの直しなので PR にする）
+- Even Terminal を 0.20 に上げる（上げる前に本人に聞く。手順は「Even Terminal を上げるとき」）
 
 ## 参考
 
 - [Even Hub の開発者向け資料](https://hub.evenrealities.com/docs/build/device-apis)（入力のイベント、ネットワーク、裏に回ったときの動き）
 - [@evenrealities/even_hub_sdk](https://www.npmjs.com/package/@evenrealities/even_hub_sdk)（0.0.16）
+- [@evenrealities/even-terminal](https://www.npmjs.com/package/@evenrealities/even-terminal)（0.10.5・0.20.2 の README と中身）
 - [One-handed gestures with Compose（Wear OS）](https://developer.android.com/training/wearables/compose/one-handed-gestures)
 - [g2_macrodroid](https://github.com/gpsnmeajp/g2_macrodroid)・[GlassPort](https://github.com/MrDorachan/GlassPort)・[takemotions-gps-bridge](https://github.com/r-tkbyc/takemotions-gps-bridge)（127.0.0.1 でスマホのアプリと受け渡す前例）

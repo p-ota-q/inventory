@@ -65,6 +65,14 @@ try {
 }
 Write-Host "置きました: $Dest"
 
+# Even Terminal と読み方が合っているかを確かめる（合わなくても、入れるのはやめない。
+# Even Terminal を上げたあとも、同じコマンドで確かめられる）
+$checkCommand = "node `"$(Join-Path $Dest 'pc-server-main.js')`" --check-even-terminal"
+Write-Host ''
+Write-Host 'Even Terminal を確かめる:'
+& node (Join-Path $Dest 'pc-server-main.js') --check-even-terminal
+Write-Host ''
+
 if ($NoTask) { return }
 
 $pwsh = (Get-Command pwsh).Source
@@ -100,3 +108,4 @@ Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Pr
 Write-Host "登録しました: $TaskName"
 Write-Host "今すぐ起動するには: Start-ScheduledTask -TaskName '$TaskName'"
 Write-Host 'スマホのブリッジに覚えさせるリンクを出すには: npm run pc:link'
+Write-Host "Even Terminal を上げたあとに確かめるには: $checkCommand"

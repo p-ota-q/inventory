@@ -3,7 +3,8 @@
 //
 // - 作り物の会話の記録を <出力先>/projects/C--dev-demo-app/ に書く（CLAUDE_CONFIG_DIR に渡す）
 // - Even Terminal の代わりに、承認を 1 件待っているふりをするサーバーを 127.0.0.1:3499 で動かす
-//   （本物と同じく、60 秒で「許可しない」になる。POST /demo/rearm で、承認待ちを作り直す。
+//   （本物と同じく、60 秒で「許可しない」になる。0.20 と同じく、待ちに requestId を付け、違う requestId の答えは 409 で断る。
+//   POST /demo/rearm で、承認待ちを作り直す。
 //   POST /demo/rearm?tool=edit なら、ファイルの書き換えの承認待ち。
 //   POST /api/prompt の指示は、会話の記録に書き足し、2 秒後に作り物の返事を書く）
 // - Even Terminal が知らない「読むだけ」のセッション（demo-notes）も 1 つ書く。
@@ -95,6 +96,8 @@ const TIMEOUT_MS = 60_000;
 let messageId = 1;
 let messages = [{ id: messageId, type: 'status', state: 'busy' }];
 let pending = false;
+/** いま待っている承認の番号（0.20 の requestId） */
+let requestId = null;
 let timer = null;
 
 const EDIT_INPUT = {
@@ -118,7 +121,8 @@ function rearm(tool = 'bash') {
     tool === 'edit'
       ? { ...permission, toolName: 'Edit', description: 'Edit login.ts +4 lines', detail: EDIT_INPUT.file_path }
       : permission;
-  messages.push({ id: ++messageId, ...request, toolUseId });
+  requestId = `req-demo-${RUN}-${toolCount}`;
+  messages.push({ id: ++messageId, ...request, requestId, toolUseId });
   pending = true;
   clearTimeout(timer);
   // 本物と同じく、60 秒で「許可しない」になる
@@ -129,7 +133,7 @@ function finish(decision) {
   if (!pending) return;
   pending = false;
   clearTimeout(timer);
-  messages.push({ id: ++messageId, type: 'permission_result', decision });
+  messages.push({ id: ++messageId, type: 'permission_result', requestId, decision });
   console.log(`承認待ちが終わった: ${decision}`);
 }
 
@@ -192,7 +196,8 @@ createServer((req, res) => {
       }
       if (url.pathname === '/api/permission-response') {
         if (!pending) return json(res, 400, { error: 'no permission request is pending' });
-        const { decision } = JSON.parse(body || '{}');
+        const { decision, requestId: answered } = JSON.parse(body || '{}');
+        if (answered !== undefined && answered !== requestId) return json(res, 409, { error: 'No matching pending Claude request' });
         finish(decision === 'deny' ? 'denied' : 'allowed');
       }
       json(res, 200, { ok: true });

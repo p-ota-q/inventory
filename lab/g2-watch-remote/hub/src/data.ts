@@ -178,6 +178,8 @@ export interface SessionInfo {
 
 export interface SessionList {
   evenTerminal: 'connected' | 'disconnected';
+  /** Even Terminal の困りごと（つながらない理由や、確かめていない版）。PC 側の API が古ければない */
+  evenTerminalNote?: string;
   sessions: SessionInfo[];
   /** 何件目からか（古いセッションのページ） */
   offset?: number;
