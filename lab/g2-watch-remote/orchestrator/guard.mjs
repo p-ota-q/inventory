@@ -482,6 +482,9 @@ function dataIndexes(words) {
     }
   };
   if (prog === 'claude') {
+    // データとみなすのは、クラウドへの依頼の形（--cloud がある）のときだけ。
+    // claude logs <名前> などの引数は、ふつうに点検する
+    if (!words.some((w) => w === '--cloud' || w.startsWith('--cloud='))) return data;
     valueOf(['--cloud', '-n', '--name']);
     for (let i = 1; i < words.length; i++) {
       const w = words[i];
@@ -931,6 +934,8 @@ function classifyPrMerge(more, repo, ctx) {
   if (files.some((f) => String(f.path ?? '').startsWith('.github/'))) return notReady('.github/ を変える PR は、持ち主がマージします');
   const auto = ctx.gh(['api', 'repos/{owner}/{repo}/contents/.github/workflows/auto-merge.yml', '--silent'], where);
   if (auto.ok) return notReady('このリポジトリは自動でマージされるので、それに任せます');
+  // ないと分かったときだけ通す（つながらない・時間切れ・回数の制限のときは、あるかもしれないので止める）
+  if (!/\(HTTP 404\)/.test(auto.err ?? '')) return notReady('自動のマージがあるか確かめられませんでした');
   return ALLOW;
 }
 
@@ -1144,7 +1149,8 @@ function classifyClaude(args, ctx) {
     const ok = positional(rest, ['--cwd']).length === 0 && rest.every((a, i) => ['--json', '--all', '--cwd'].includes(a) || rest[i - 1] === '--cwd');
     return ok ? ALLOW : UNKNOWN;
   }
-  if (sub === 'logs') return args.length === 2 ? ALLOW : UNKNOWN;
+  // claude logs <id|名前>。ファイルは読まないが、パスのような語は通さない
+  if (sub === 'logs') return args.length === 2 && !args[1].startsWith('-') && !/[\\/]/.test(args[1]) ? ALLOW : UNKNOWN;
   if (args.length === 1 && ['--version', '-v', '--help', '-h'].includes(sub)) return ALLOW;
   const form = cloudForm(['claude', ...args]);
   if (!form) return deny('claudeForm');
@@ -1323,7 +1329,7 @@ function classifyCommandCore(command, ctx) {
 function defaultGh(args, { repo = null, cwd = undefined } = {}) {
   const env = repo ? { ...process.env, GH_REPO: repo } : process.env;
   const result = spawnSync('gh', args, { encoding: 'utf8', timeout: 20_000, windowsHide: true, cwd, env });
-  return { ok: result.status === 0, out: result.stdout ?? '' };
+  return { ok: result.status === 0, out: result.stdout ?? '', err: result.stderr ?? '' };
 }
 
 function defaultGit(dir, args) {

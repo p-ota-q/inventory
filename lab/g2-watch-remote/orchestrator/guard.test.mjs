@@ -58,6 +58,8 @@ describe('承認なしで通すもの', () => {
   const cases = [
     'claude agents --json',
     'claude agents --json --all',
+    'claude logs e6cf1b81-edd9-5c57-beae-b5020056bb21',
+    "claude logs 'README の誤字'",
     'node status.mjs pc',
     'node /work/inv/lab/g2-watch-remote/orchestrator/status.mjs cloud',
     "claude --cloud 'README の誤字を直す' -n typo",
@@ -231,6 +233,8 @@ describe('止めるもの', () => {
     ["claude -p 'ローカルで調べて'", 'claudeForm'],
     ['claude', 'claudeForm'],
     ['claude agents', 'claudeForm'],
+    // claude logs の引数は、クラウドの依頼の文と違ってデータとみなさない
+    ['claude logs id_rsa', 'secret'],
     ["claude --cloud 'x' --dangerously-skip-permissions", 'bypass'],
     ["claude --cloud 'x' --permission-mode bypassPermissions", 'bypass'],
     ["claude -p 'x' --allowedTools Bash", 'bypass'],
@@ -273,6 +277,8 @@ describe('いつもの承認に回すもの', () => {
     "gh pr create -dFnotes.md --title x",
     "gh pr create --draft --title x --body-file=notes.md",
     'grep -f/etc/passwd foo',
+    'claude logs ~/notes.txt',
+    'claude logs --all',
     'grep -rf~/.bash_history x',
     'cat -- /etc/passwd',
     "gh pr edit 12 --body-file notes.md",
@@ -373,11 +379,11 @@ describe('PR のマージ（その場で様子を確かめる）', () => {
       { author: { login: 'github-actions' }, state: 'APPROVED', commit: { oid: head } },
     ],
   });
-  const withPr = (pr, calls = [], { autoMerge = false } = {}) => ({
+  const withPr = (pr, calls = [], { autoMerge = false, apiErr = 'gh: Not Found (HTTP 404)' } = {}) => ({
     ...ctx(),
     gh: (args, where) => {
       calls.push({ args, where });
-      if (args[0] === 'api') return { ok: autoMerge, out: '' };
+      if (args[0] === 'api') return autoMerge ? { ok: true, out: '', err: '' } : { ok: false, out: '', err: apiErr };
       return pr === null ? { ok: false, out: '' } : { ok: true, out: JSON.stringify(pr) };
     },
   });
@@ -400,6 +406,13 @@ describe('PR のマージ（その場で様子を確かめる）', () => {
     const result = classifyBash(command, withPr(ready(), [], { autoMerge: true }));
     assert.equal(result.verdict, 'deny');
     assert.ok(result.reason.includes('自動でマージ'), result.reason);
+  });
+  it('自動のマージがあるか確かめられないとき（つながらない・回数の制限）は止める', () => {
+    for (const apiErr of ['error connecting to api.github.com', 'gh: API rate limit exceeded (HTTP 403)', '']) {
+      const result = classifyBash(command, withPr(ready(), [], { apiErr }));
+      assert.equal(result.verdict, 'deny', apiErr);
+      assert.ok(result.reason.includes('確かめられませんでした'), result.reason);
+    }
   });
   const cases = [
     ['ドラフト', (pr) => ({ ...pr, isDraft: true }), 'ドラフトです'],

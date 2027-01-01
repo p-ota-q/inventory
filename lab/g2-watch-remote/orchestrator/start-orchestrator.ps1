@@ -3,13 +3,14 @@
   オーケストレーター（Claude Code のカスタム agent）を、Even Terminal の下で起動する。
 
 .DESCRIPTION
-  1. オーケストレーター専用のワークツリー（決まりは <リポジトリ>\.claude\worktrees\orchestrator）を用意し、
+  1. オーケストレーターがもう動いていないかを確かめる（動いている間にワークツリーをそろえ直さないように、最初に見る）
+  2. オーケストレーター専用のワークツリー（決まりは <リポジトリ>\.claude\worktrees\orchestrator）を用意し、
      -Ref（決まりは origin/main）の最新にそろえる。
      オーケストレーターはここで claude --cloud を動かすので、いつも「コミットしていない変更がない main」にしておく
      （Windows の claude --cloud は、変更ごと上げることがあるため）。
      ほかのセッションが本体のフォルダーのブランチを切り替えても、オーケストレーターは変わらない
-  2. Even Terminal が動いているか（127.0.0.1:<Port> に HTTP で届くか）と、オーケストレーターがもう動いていないかを確かめる
-  3. ワークツリーの lab\g2-watch-remote\orchestrator で、次を動かす。
+  3. Even Terminal が動いているか（127.0.0.1:<Port> に HTTP で届くか）を確かめる
+  4. ワークツリーの lab\g2-watch-remote\orchestrator で、次を動かす。
        even-terminal claude --agent orchestrator --add-dir <リポジトリの親> -n orchestrator
      Even Terminal の下で動くので、G2 の Terminal Mode と G2 Watch Remote から、読む・承認する・話しかけることができる。
      権限とフック（guard.mjs）は、このフォルダーの .claude\settings.json にある。
@@ -112,22 +113,8 @@ foreach ($command in 'git', 'even-terminal', 'claude', 'node', 'gh') {
   if (-not (Get-Command $command -ErrorAction SilentlyContinue)) { throw "$command が見つかりません" }
 }
 
-if (-not $SkipUpdate) { Update-Worktree }
-if (-not (Test-Path -LiteralPath (Join-Path $orchDir '.claude\agents\orchestrator.md'))) {
-  throw "オーケストレーターの定義が見つかりません: $orchDir"
-}
-
-# Even Terminal（オーケストレーターの出入り口）が動いているか。
-# 0.10 には /health がなく 404 になるので、HTTP の答えが返れば動いているとみなす
-try {
-  $null = Invoke-WebRequest -Uri "http://127.0.0.1:$Port/" -TimeoutSec 3 -SkipHttpErrorCheck
-} catch {
-  Write-Error "Even Terminal が動いていません（127.0.0.1:$Port）。先に Even Terminal を起動してください（例: even-terminal --tailscale）"
-  exit 1
-}
-if ($Port -ne 3456) { $env:EVEN_TERMINAL_PORT = "$Port" }
-
-# 2 つ目を立てない（Watch で話した指示の送り先が分からなくなるため）
+# 2 つ目を立てない（Watch で話した指示の送り先が分からなくなるため）。
+# 動いているオーケストレーターのワークツリーをそろえ直さないように、Update-Worktree より前に確かめる
 function Get-NormalizedPath([string]$path) {
   try {
     return [System.IO.Path]::GetFullPath($path).TrimEnd('\', '/').Replace('/', '\').ToLowerInvariant()
@@ -155,6 +142,21 @@ if (-not $Force -and -not $SkipUpdate) {
     exit 1
   }
 }
+
+if (-not $SkipUpdate) { Update-Worktree }
+if (-not (Test-Path -LiteralPath (Join-Path $orchDir '.claude\agents\orchestrator.md'))) {
+  throw "オーケストレーターの定義が見つかりません: $orchDir"
+}
+
+# Even Terminal（オーケストレーターの出入り口）が動いているか。
+# 0.10 には /health がなく 404 になるので、HTTP の答えが返れば動いているとみなす
+try {
+  $null = Invoke-WebRequest -Uri "http://127.0.0.1:$Port/" -TimeoutSec 3 -SkipHttpErrorCheck
+} catch {
+  Write-Error "Even Terminal が動いていません（127.0.0.1:$Port）。先に Even Terminal を起動してください（例: even-terminal --tailscale）"
+  exit 1
+}
+if ($Port -ne 3456) { $env:EVEN_TERMINAL_PORT = "$Port" }
 
 $devRoot = Split-Path -Parent $repoRoot
 $claudeArgs = @('--agent', 'orchestrator', '--add-dir', $devRoot, '-n', 'orchestrator')
