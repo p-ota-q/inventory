@@ -247,7 +247,7 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 
 - **`claude --agent <名前>`**: メインのセッションが、agent の指示・使える道具・モデルで動く。
   CLAUDE.md と AGENTS.md は読まれる
-- **agent の置き場**: 作業フォルダーからリポジトリの根まで上って、`.claude/agents` を探す
+- **agent の置き場**: 作業フォルダーからリポジトリのルートまで上って、`.claude/agents` を探す
 - **`initialPrompt`**: メインのセッションで動かすとき、最初の指示として自動で送られる
 - **`claude --cloud "<依頼>"`**: いまのフォルダーのリポジトリの GitHub の remote と、いまのブランチから立てる。
   ブランチは push 済みであること

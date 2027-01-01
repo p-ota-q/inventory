@@ -158,6 +158,8 @@ if (-not $Force -and -not $SkipUpdate) {
 if ($NewWindow) {
   if ($orchDir -match '[;"]') { throw "フォルダーの名前に ; か `" があると、Windows Terminal に渡せません: $orchDir" }
   $rest = @('-SkipUpdate', '-Port', "$Port")
+  # 新しい窓の中では既定のワークツリーを探すので、指定した場所を引き継ぐ
+  if ($PSBoundParameters.ContainsKey('WorktreePath')) { $rest += @('-WorktreePath', $WorktreePath) }
   if ($Continue) { $rest += '-Continue' }
   & wt.exe -w new --title orchestrator -d $orchDir pwsh -NoExit -File $launcher @rest
   Write-Host 'Windows Terminal の新しい窓で起動しました'
