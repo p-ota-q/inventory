@@ -1413,7 +1413,7 @@ Even アプリのカスタムエージェント（Hey Even の接続先）は Mu
 
 ### 確かめ方
 
-- `node --test` の 205 件が通った
+- `node --test` の 208 件が通った
 - 本物の Claude Code（`-p`、haiku）で、agent とフックを動かした。
   最初のまとめで PC のセッションと PR を読み、マージ・秘密のファイル・main への push は止まった
 - `claude --resume` だけで開き直しても、agent とフックが戻るのを確かめた

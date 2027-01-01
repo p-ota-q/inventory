@@ -19,9 +19,9 @@
   -Uninstall は、それを消す（ワークツリーは残す）。
 
 .EXAMPLE
-  g2orch                # 起動する（いまの窓で）
+  g2orch                # 起動する（いまのウィンドウで）
   g2orch -Continue      # 前のオーケストレーターの会話を続ける
-  g2orch -NewWindow     # Windows Terminal の新しい窓で起動する
+  g2orch -NewWindow     # Windows Terminal の新しいウィンドウで起動する
   g2orch -DryRun        # 動かすコマンドを出すだけ
   pwsh -File .\lab\g2-watch-remote\orchestrator\start-orchestrator.ps1 -Install
   pwsh -File .\lab\g2-watch-remote\orchestrator\start-orchestrator.ps1 -Install -Ref origin/<ブランチ>  # マージの前に試す
@@ -36,7 +36,7 @@ param(
   [switch]$DryRun,
   [switch]$Install,
   [switch]$Uninstall,
-  # -NewWindow で開いた窓の中から呼ぶとき（ワークツリーはそろえ済み）
+  # -NewWindow で開いたウィンドウの中から呼ぶとき（ワークツリーはそろえ済み）
   [switch]$SkipUpdate
 )
 
@@ -100,7 +100,7 @@ if ($Install -or $Uninstall) {
   Set-Content -LiteralPath $profilePath -Value "$text`n" -Encoding utf8 -NoNewline
   if ($Install) {
     Write-Host "プロファイルに g2orch を足しました: $profilePath"
-    Write-Host '新しい PowerShell の窓で g2orch と打つと起動します（いまの窓では . $PROFILE.CurrentUserAllHosts のあと）'
+    Write-Host '新しい PowerShell のウィンドウで g2orch と打つと起動します（いまのウィンドウでは . $PROFILE.CurrentUserAllHosts のあと）'
   } else {
     Write-Host "プロファイルから g2orch を消しました: $profilePath"
   }
@@ -155,23 +155,24 @@ if (-not $Force -and -not $SkipUpdate) {
   }
 }
 
-if ($NewWindow) {
-  if ($orchDir -match '[;"]') { throw "フォルダーの名前に ; か `" があると、Windows Terminal に渡せません: $orchDir" }
-  $rest = @('-SkipUpdate', '-Port', "$Port")
-  # 新しい窓の中では既定のワークツリーを探すので、指定した場所を引き継ぐ
-  if ($PSBoundParameters.ContainsKey('WorktreePath')) { $rest += @('-WorktreePath', $WorktreePath) }
-  if ($Continue) { $rest += '-Continue' }
-  & wt.exe -w new --title orchestrator -d $orchDir pwsh -NoExit -File $launcher @rest
-  Write-Host 'Windows Terminal の新しい窓で起動しました'
-  return
-}
-
 $devRoot = Split-Path -Parent $repoRoot
 $claudeArgs = @('--agent', 'orchestrator', '--add-dir', $devRoot, '-n', 'orchestrator')
 if ($Continue) { $claudeArgs += '--continue' }
 if ($DryRun) {
+  if ($NewWindow) { Write-Host 'Windows Terminal の新しいウィンドウで、次を動かします' }
   Write-Host "フォルダー: $orchDir"
   Write-Host "コマンド: even-terminal claude $($claudeArgs -join ' ')"
+  return
+}
+
+if ($NewWindow) {
+  if ($orchDir -match '[;"]') { throw "フォルダーの名前に ; か `" があると、Windows Terminal に渡せません: $orchDir" }
+  $rest = @('-SkipUpdate', '-Port', "$Port")
+  # 新しいウィンドウの中では既定のワークツリーを探すので、指定した場所を引き継ぐ
+  if ($PSBoundParameters.ContainsKey('WorktreePath')) { $rest += @('-WorktreePath', $WorktreePath) }
+  if ($Continue) { $rest += '-Continue' }
+  & wt.exe -w new --title orchestrator -d $orchDir pwsh -NoExit -File $launcher @rest
+  Write-Host 'Windows Terminal の新しいウィンドウで起動しました'
   return
 }
 

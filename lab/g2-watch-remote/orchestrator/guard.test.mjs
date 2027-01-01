@@ -265,6 +265,8 @@ describe('いつもの承認に回すもの', () => {
     'git -C /home/me/other log',
     'cat ../../../../../etc/passwd',
     'date -s 2027-01-01',
+    'cat ~other/notes.txt',
+    'cd ~other',
   ];
   for (const command of cases) {
     it(command, () => assert.equal(verdict(command), 'unknown'));
@@ -286,6 +288,7 @@ describe('読んでよい場所（Windows）', { skip: process.platform !== 'win
     ['grep -r oauth_token /c/Users/me/.config', 'unknown'],
     ['ls /c/Users/me', 'unknown'],
     ['cd /c/Users/me && cat notes.txt', 'unknown'],
+    ['cat ~\\notes.txt', 'unknown'],
   ];
   for (const [command, expected] of cases) {
     it(command, () => assert.equal(classifyBash(command, { ...win }).verdict, expected));

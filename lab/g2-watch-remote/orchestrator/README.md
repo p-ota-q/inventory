@@ -59,7 +59,7 @@ flowchart TB
    pwsh -File .\lab\g2-watch-remote\orchestrator\start-orchestrator.ps1 -Install
    ```
 
-3. 新しい PowerShell の窓で `g2orch` と打つ
+3. 新しい PowerShell のウィンドウで `g2orch` と打つ
 4. 初めてのときは、フォルダーを信頼するかの確認が出る。
    PC で「信頼する」を選ぶ（フックと権限の設定を読むため）
 
@@ -75,9 +75,9 @@ flowchart TB
 
 | 打つもの | すること |
 |---|---|
-| `g2orch` | いまの窓で起動する |
+| `g2orch` | いまのウィンドウで起動する |
 | `g2orch -Continue` | 前の会話を続ける |
-| `g2orch -NewWindow` | Windows Terminal の新しい窓で起動する |
+| `g2orch -NewWindow` | Windows Terminal の新しいウィンドウで起動する |
 | `g2orch -DryRun` | 動かすコマンドを出すだけ |
 | `g2orch -Force` | 動いていても、もう 1 つ立てる |
 
@@ -206,7 +206,7 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 - **G2 から開き直す**: `claude --resume` で、agent の設定とフォルダーの設定が戻ることを確かめた。
   `--add-dir` は戻らないので、ほかのリポジトリを読むときに承認が出ることがある
 - **再起動のあと**: PC の再起動のあとの開き直し（`keep-claude-sessions.ps1`）は、Even Terminal の下ではない。
-  その窓を閉じて、`g2orch -Continue` で開き直す
+  そのウィンドウを閉じて、`g2orch -Continue` で開き直す
 - **PC のセッションへ送る**: オーケストレーターは Even Terminal の合言葉を読まないので、送れない。
   PC のセッションへは、G2 の Terminal Mode か G2 Watch リモコンから送る
 
@@ -265,7 +265,7 @@ Claude Code の CLI には、クラウドのセッションの一覧を出すコ
 
 2027-01-02 に、この PC で確かめた。
 
-- `node --test`（205 件）が通る
+- `node --test`（208 件）が通る
 - 本物の Claude Code（`-p`、haiku）で、agent とフックを動かした。
   最初のまとめで PC のセッションと PR を読み、`gh pr merge`・秘密のファイルを読む・`git push origin main` は止まった
 - `claude --resume` だけで開き直しても、agent とフォルダーの設定が戻り、`gh pr merge` は止まった

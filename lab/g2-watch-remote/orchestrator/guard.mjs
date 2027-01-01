@@ -330,7 +330,9 @@ function isWindows(ctx) {
 /** Git Bash の書き方（~・/c/...）を、この PC のパスにする */
 export function nativePath(path, ctx) {
   let p = path;
-  if (p === '~' || p.startsWith('~/')) p = ctx.home + p.slice(1);
+  if (p === '~' || p.startsWith('~/') || (isWindows(ctx) && p.startsWith('~\\'))) p = ctx.home + p.slice(1);
+  // ~<名前>/… は、ほかの人のホーム（ホームの隣のフォルダー）
+  else if (/^~[^/\\]/.test(p)) p = join(dirname(resolve(ctx.home)), p.slice(1));
   if (isWindows(ctx)) {
     const m = /^\/([a-zA-Z])(\/|$)/.exec(p);
     if (m) p = `${m[1]}:/${p.slice(3)}`;
