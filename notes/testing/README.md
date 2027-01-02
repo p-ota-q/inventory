@@ -70,7 +70,7 @@ AI エージェントにコードとテストを書かせる時代の、テス�
 | ログインのある画面・API をテストする | [認証のテスト設計](design/auth-test-design.md) | [認証のある E2E](facts/e2e-authentication.md) |
 | 会員登録・メール・初期設定をテストする | [会員登録・初期設定・メールのテスト](design/signup-onboarding-email-tests.md) | [事実](facts/signup-and-email-testing.md) |
 | 会員登録のメールと SMS を実際の AWS で通す | [会員登録の E2E](design/signup-e2e-on-aws.md) | [事実](facts/aws-signup-e2e-services.md) |
-| 予約済みドメインのまま Cognito のメールを読む | [Cognito のメールのリンク](design/cognito-email-link-e2e.md) | [事実](facts/signup-and-email-testing.md#カスタムメッセージとカスタム送信者) |
+| 予約済みドメインのまま Cognito のメールを読む | [Cognito のメールのリンク](design/cognito-email-link-e2e.md) | [事実](facts/aws-signup-e2e-services.md#1-cognito-のメッセージのトリガー) |
 | トークンをメモリに置く SPA を E2E にする | [トークンをメモリに置く SPA の E2E](design/memory-token-e2e.md) | [認証のテスト設計](design/auth-test-design.md) |
 | テストユーザー・メール・DB のデータを作って消す | [E2E の状態づくりと後片付け](design/test-state-and-cleanup.md) | [事実](facts/test-state-and-cleanup.md) |
 | CI とテスト環境を組む | [CI の設計](design/ci-pipeline.md) | [テスト環境の選択肢](facts/test-environments.md) |
@@ -117,6 +117,7 @@ E2E だけを急いで決めるなら、[E2E テストの進め方](design/e2e-p
   storageState・Cognito・Entra ID の ROPC と MSAL・Easy Auth・ALB・モックの OIDC・役割ごとのテスト・CI の資格情報・トレースに入るもの・ランナーと秘密
 - [test-environments.md](facts/test-environments.md): テスト環境の選択肢（モック・エミュレーター・Docker Compose・Testcontainers・一時的なクラウド環境・LocalStack の変更）
 - [test-quality-techniques.md](facts/test-quality-techniques.md): テストの品質を測る技法（カバレッジ・ミューテーション・プロパティベース・契約・見た目の回帰・オラクル・改ざんの防止・flaky）
+- [sms-code-testing.md](facts/sms-code-testing.md): SMS の認証コードをテストする仕組み（サンドボックス・番号・外部のサービス）
 - [aws-signup-e2e-services.md](facts/aws-signup-e2e-services.md): 会員登録の E2E に使う AWS の部品（Cognito の 2 つのトリガー・番号の重複・SES の受信・AWS Emulator・料金）
 - [signup-and-email-testing.md](facts/signup-and-email-testing.md): 会員登録・初期設定・メールのテスト。
   Cypress と Playwright の勧め、メールの確かめ方 3 つ、Rails のメーラーのテスト、Mailpit・LocalStack・受信箱のサービス・SES の受信
@@ -153,7 +154,8 @@ E2E だけを急いで決めるなら、[E2E テストの進め方](design/e2e-p
   分け方・中身の作り方・シナリオの持ち方 3 案・テストデータ・作るもの・費用・段階・決めること
 - [contract-testing.md](design/contract-testing.md): 契約テストの進め方。
   契約テストとは・ほかのテストとの違い・Pact と OpenAPI の比べ方・3 つの検査・未実装の API と設計の変更・費用・段階
-- [signup-e2e-on-aws.md](design/signup-e2e-on-aws.md): 会員登録の E2E を実際の AWS で通す（SES の受信・SMS のコードを受け取る 4 つの案とチェックリスト・片付け・本番に入れない検査）
+- [signup-e2e-on-aws.md](design/signup-e2e-on-aws.md): 会員登録の E2E を実際の AWS で通す（SES の受信・SMS のコード・片付け・本番に入れない検査）
+- [sms-code-e2e.md](design/sms-code-e2e.md): SMS の認証コードを E2E で受け取る（4 つの案とチェックリスト）
 - [e2e-scope.md](design/e2e-scope.md): AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の 5 つの条件と判定の問い・1 つの流れで何を確かめるか・判断表・例・削る判断）
 - [test-strategy.md](design/test-strategy.md): AI エージェント時代のテスト設計（何が変わったか・原則・層ごとの役割・E2E をどこまで増やすか・アーキテクチャ別の配分・始め方・弱いところ）
 - [ci-pipeline.md](design/ci-pipeline.md): CI とテスト環境の設計。

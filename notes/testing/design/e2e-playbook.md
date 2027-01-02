@@ -243,7 +243,8 @@ planner が画面を探って Markdown の計画を作り、generator がテス�
     `playwright-bdd` は個人が中心の OSS で、Playwright の更新に追いつくのを待つことがある
   - 文とステップの中身が違っていても、機械では分からない
 - **向く条件**: PO や業務の人が、シナリオを自分で読んで直す
-- 動く見本: [gherkin-e2e](../../../lab/typescript/gherkin-e2e/README.md)
+- 動く見本: [gherkin-e2e](../../../lab/typescript/gherkin-e2e/README.md)。
+  Test Agents の計画との細かい違いも、見本の [7 章](../../../lab/typescript/gherkin-e2e/README.md#7-test-agents-の-specs-との違い) にある
 
 ### 選び方
 
@@ -341,7 +342,7 @@ flowchart TB
 
 作り方・コード・権限・AWS Emulator の使い所は [会員登録の E2E を実際の AWS で通す](signup-e2e-on-aws.md) にあります。
 SMS のコードの受け取り方は、ほかにもあります。
-自分の環境でできるかは、[チェックリスト](signup-e2e-on-aws.md#12-自分の環境でできるかのチェックリスト)で確かめます。
+自分の環境に合うものは、[SMS の認証コードを E2E で受け取る](sms-code-e2e.md)で選びます。
 
 ---
 
@@ -400,7 +401,7 @@ SMS のコードの受け取り方は、ほかにもあります。
 | Cognito | 月 10,000 人までの無料の枠 | 0 |
 | **合計** | | **約 2** |
 
-- 単価は 2026-12-31 に確かめた東京リージョンのもの（[料金の事実](../facts/aws-signup-e2e-services.md#8-料金)）。
+- 単価は 2026-12-31 に確かめた東京リージョンのもの（[料金の事実](../facts/aws-signup-e2e-services.md#7-料金)）。
   税・ログ・監視・データの転送は入れていない
 - **Cognito の枠はアカウントか組織の全体で 1 つ**。
   ほかで使い切っていれば、880 人で最大 13.20 USD（Essentials）が足される

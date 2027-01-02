@@ -189,7 +189,7 @@ Docker Compose・Testcontainers・エミュレーター・クラウドを比べ�
   - main 後: ステージング
 - **AWS のサーバーレス（Lambda・API Gateway・DynamoDB・Cognito）**
   - PR: ロジックはユニット、統合と E2E は **PR ごとのスタック**（CDK・SAM）。
-    呼び出しと分岐の速い確認には、公式の [AWS Emulator](../facts/aws-signup-e2e-services.md#6-aws-emulator) も使える
+    呼び出しと分岐の速い確認には、公式の [AWS Emulator](../facts/aws-signup-e2e-services.md#5-aws-emulator) も使える
   - main 後: ステージング
 - **Azure（App Service・Functions・Cosmos DB）**
   - PR: エミュレーター（Cosmos DB vNext・Azurite・Service Bus）＋ Compose か Aspire
@@ -277,7 +277,7 @@ jobs:
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'test-change-approved') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - run: bash scripts/check-test-integrity.sh
 ```
@@ -309,8 +309,8 @@ jobs:
   fast:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run lint && npm run typecheck
@@ -321,15 +321,15 @@ jobs:
     needs: fast
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci && npx playwright install --with-deps chromium
       - run: docker compose -f compose.e2e.yml up -d --wait   # アプリ・DB・モックの IdP
       - run: npx playwright test --grep @smoke
         env:
           BASE_URL: http://localhost:8080
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with: { name: playwright-report, path: playwright-report/ }
 ```
@@ -344,8 +344,8 @@ jobs:
   android:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 17 }
       - run: ./gradlew testDebugUnitTest            # ユニット・Robolectric
       - name: KVM を有効にする

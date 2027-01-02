@@ -1,14 +1,14 @@
 # 会員登録の E2E に使う AWS の部品（事実）
 
 > - **結論**: Custom message を残したまま SMS だけを関数に渡せて、渡した後は文面も送信も関数の仕事になる。
-> - **読むとき**: Cognito の 2 つのトリガー・SES の受信・AWS Emulator の仕様と料金を確かめるとき。
+> - **読むとき**: Cognito のメッセージのトリガー・番号の重複・SES の受信・AWS Emulator の仕様と料金を確かめるとき。
 > - **判断ガイド**: [テスト](../../../guides/testing.md)
 
 > **事実のまとめ**。
 > AWS の公式の文書と価格表にある内容を並べる。
 > 使い方の考察は [会員登録の E2E を実際の AWS で通す](../design/signup-e2e-on-aws.md) に分ける。
 > 調べた日: 2026-12-31（料金は東京リージョン、USD）。
-> トリガーの外し方・日本の発信元・AWS Emulator の登録のコードは 2027-01-02
+> 1 章のトリガー・3 章の SES の受信・AWS Emulator の仕様は、2027-01-02 に公式の文書で見直した
 
 ## まとめ
 
@@ -23,11 +23,11 @@
 - **AWS Emulator**: 2026-11-11 に AWS が出した、手元で動く代わり。
   IAM のポリシーは AWS と同じには評価しない
 
-関連: [会員登録・初期設定・メールのテスト（事実）](signup-and-email-testing.md)、[テスト環境の選択肢](test-environments.md)
+関連: [SMS の認証コードをテストする仕組み（事実）](sms-code-testing.md)、[会員登録・初期設定・メールのテスト（事実）](signup-and-email-testing.md)、[テスト環境の選択肢](test-environments.md)
 
 ---
 
-## 1. Cognito の 2 つのトリガー
+## 1. Cognito のメッセージのトリガー
 
 ### それぞれの役割
 
@@ -43,6 +43,44 @@
 
 出典: [Custom message](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-message.html)、[Custom sender](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sender-triggers.html)、[Custom SMS sender](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sms-sender.html)
 
+### Custom message の値
+
+- **受け取る**: `codeParameter`（コードの置き場所。`{####}`）・`linkParameter`・`userAttributes`・`clientMetadata`。
+  コードの値そのものは渡らない
+- **招待だけ**: `usernameParameter` も渡る
+- **返す**: `emailSubject`・`emailMessage`・`smsMessage`。
+  宛先や送り先のサーバーを返す項目は無い
+- 本文の `{####}` は、Cognito が送る前に本物のコードに置き換える
+
+### Custom sender の値
+
+- **受け取る**: `type`・暗号化した `code`・`userAttributes`・`clientMetadata`
+- **返す**: 何も要らない。
+  届けるところまで関数がする
+- **`type`**: メールは `customEmailSenderRequestV1`、SMS は `customSMSSenderRequestV1`
+- **一時パスワード**: `<` と `>` は HTML の形（`&lt;`・`&gt;`）で渡る。
+  復号した後に戻してから送る。
+  確認コードには出てこない
+- `clientMetadata` は、操作に渡した `ClientMetadata` の値。
+  Cognito は保存も検証も暗号化もしないので、秘密を入れない
+
+### 呼ばれる場面
+
+`triggerSource` は、`CustomMessage_`・`CustomEmailSender_`・`CustomSMSSender_` に次を続けた形。
+
+| 後半 | 場面 |
+|---|---|
+| `SignUp` | 登録 |
+| `ResendCode` | 登録のコードの再送 |
+| `ForgotPassword` | パスワードの再設定 |
+| `VerifyUserAttribute` | 属性の確認 |
+| `UpdateUserAttribute` | 属性の変更 |
+| `Authentication` | MFA とワンタイムのコード |
+| `AdminCreateUser` | 管理者の招待 |
+| `AccountTakeOverNotification` | 乗っ取りの通知（メールの送信者だけ） |
+
+出典: [Custom message](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-message.html)、[Custom email sender](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-email-sender.html)、[Custom SMS sender](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sms-sender.html)、[Custom sender](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sender-triggers.html)、[SignUp](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SignUp.html)
+
 ### 一緒に付けたとき
 
 文書で分かること。
@@ -55,7 +93,7 @@
 
 - **SMS のときに Custom message も呼ばれるか**。
   書かれているのは「すべての SMS を関数に回す」ことだけで、Custom message を飛ばすとは書かれていない
-- AWS Emulator で試すと、SMS のときは Custom SMS sender だけが呼ばれた（[6 章](#試した結果)）。
+- AWS Emulator で試すと、SMS のときは Custom SMS sender だけが呼ばれた（[5 章](#試した結果)）。
   本物の AWS では確かめていない
 
 出典: [LambdaConfigType](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_LambdaConfigType.html)、[トリガーの一覧](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-working-with-lambda-triggers.html)
@@ -70,9 +108,11 @@
 
 出典: [トリガーの一覧](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-working-with-lambda-triggers.html)、[非同期の呼び出しとエラー](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html)
 
-### KMS の要件
+### 設定と KMS の要件
 
-- 対称の KMS 鍵を作り、`LambdaConfig` の `KMSKeyID` に ARN を入れる
+- 対称の KMS 鍵を作り、`LambdaConfig` の `KMSKeyID` に ARN を入れる。
+  欄は 1 つだけで、メールと SMS の送信者が同じ鍵を使う
+- `CustomEmailSender` と `CustomSMSSender` には、`LambdaArn` と `LambdaVersion`（`V1_0`）を書く
 - プールを作る・変えるロールに、その鍵への `kms:CreateGrant` を許す。
   条件に `kms:EncryptionContext:userpool-id` を付けて、対象のプールに絞れる
 - 関数の実行ロールに `kms:Decrypt` を許す。
@@ -84,6 +124,21 @@
 - 外すときは、`CustomSMSSender` を除き、ほかの設定を全部渡して `UpdateUserPool` を呼ぶ
 
 出典: [Custom sender](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sender-triggers.html)、[CloudFormation の LambdaConfig](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cognito-userpool-lambdaconfig.html)
+
+### VPC につないだ関数
+
+- VPC につないだ Lambda は、既定ではインターネットへ出られない。
+  出るには、プライベートサブネットから NAT ゲートウェイへの経路が要る
+- VPC エンドポイントは、KMS（`kms`）と SES の SMTP（`email-smtp`）にある。
+  SES の API のものは一覧に見当たらない
+- SES の SMTP のエンドポイントは、使えないアベイラビリティーゾーンがある
+
+出典: [VPC の関数のインターネットの経路](https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html)、[PrivateLink に対応するサービス](https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html)、[SES の VPC エンドポイント](https://docs.aws.amazon.com/ses/latest/dg/send-email-set-up-vpc-endpoints.html)
+
+### 文書に書かれていないこと
+
+- カスタム送信者を付けたとき、`CONFIRM_WITH_LINK` のリンクがどう扱われるか
+- カスタム送信者を付けたプールでも、メールの OTP に自分の SES の設定が要るか
 
 ---
 
@@ -134,45 +189,37 @@
 
 ### 設定
 
-- 東京の受信の口は `inbound-smtp.ap-northeast-1.amazonaws.com`
+- 受信の口は 22 のリージョンにある（2027-01-02 時点の一覧）。
+  東京は `inbound-smtp.ap-northeast-1.amazonaws.com`
+- メールソフトで読む口（IMAP）は無い
 - ドメインを SES で確認し、MX レコードをこの口に向け、受信ルールで S3 に置く
 - 宛先の条件は、ヘッダーの To ではなく SMTP の封筒の宛先で判定する
-- どの条件にも合わないメールは受け取らない
+- どの条件にも合わないメールは受け取らない。
+  条件に何も書かないと、検証済みのすべてのドメインに当てはまる
 - **有効にできるルールセットは、リージョンに 1 つだけ**。
   有効にする操作は `SetActiveReceiptRuleSet`
 - バケットのポリシーで `ses.amazonaws.com` に `s3:PutObject` を許し、`AWS:SourceAccount` と `AWS:SourceArn` で絞る
-- S3 に置かれるのは、手を加えていない MIME 形式のメール。
-  既定の上限は 40 MB
+- SNS に送る形のほかは、SNS の通知にメールの中身は入らない
+- SNS に送る形で上限を超えると、メールはバウンスになる
 
-出典: [エンドポイント](https://docs.aws.amazon.com/general/latest/gr/ses.html)、[MX レコード](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-mx-record.html)、[考え方](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-concepts.html)、[権限](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-permissions.html)、[S3 に置く](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-action-s3.html)、[SetActiveReceiptRuleSet](https://docs.aws.amazon.com/ses/latest/APIReference/API_SetActiveReceiptRuleSet.html)
+| アクション | 本文が渡るか | 大きさの上限 |
+|---|---|---|
+| S3 に置く | 手を加えていない MIME 形式 | 40 MB |
+| SNS に送る | 通知に全文が入る | 150 KB |
+| Lambda を呼ぶ | 入らない | — |
+
+出典: [エンドポイント](https://docs.aws.amazon.com/general/latest/gr/ses.html)、[MX レコード](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-mx-record.html)、[考え方](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-concepts.html)、[権限](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-permissions.html)、[S3 に置く](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-action-s3.html)、[SNS に送る](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-action-sns.html)、[LambdaAction](https://docs.aws.amazon.com/ses/latest/APIReference/API_LambdaAction.html)、[ReceiptRule](https://docs.aws.amazon.com/ses/latest/APIReference/API_ReceiptRule.html)、[SetActiveReceiptRuleSet](https://docs.aws.amazon.com/ses/latest/APIReference/API_SetActiveReceiptRuleSet.html)
 
 ### サンドボックスとの関係
 
-- サンドボックスの間も、**確認済みのドメイン**とシミュレーターには送れる。
-  24 時間で 200 通まで
+- サンドボックスの制限は [SES の制限とシミュレーター](signup-and-email-testing.md#3-amazon-ses-の制限とシミュレーター) にある
 - 受信用のサブドメインを確認済みにしておけば、サンドボックスのままでも自分宛てに送れる
 
 出典: [サンドボックス](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html)
 
 ---
 
-## 4. 日本の番号と SMS
-
-- シミュレーターの宛先の一覧に、日本は無い
-- 日本では送信者 ID を使え、登録は要ると書かれていない。
-  ロングコードは使えない（国別の表）
-- サンドボックスの間は、確認済みの番号 10 件までで、月 1 USD が上限
-- 日本語の SMS は 70 字で 1 パート。
-  超えると 1 パート 67 字に分かれ、パートの数だけ課金される
-- **Protect の設定**で、国ごとに送信を止められる。
-  番号ごとの例外（通す・止める）も持てる
-- `SendTextMessage` の `DryRun` は、送らずに確かめる指定で、課金されない
-
-出典: [シミュレーターの番号](https://docs.aws.amazon.com/sms-voice/latest/userguide/test-phone-numbers.html)、[国別の表](https://docs.aws.amazon.com/sms-voice/latest/userguide/phone-numbers-sms-by-country.html)、[サンドボックス](https://docs.aws.amazon.com/sms-voice/latest/userguide/sandbox.html)、[文字数](https://docs.aws.amazon.com/sms-voice/latest/userguide/sms-limitations-character.html)、[Protect](https://docs.aws.amazon.com/sms-voice/latest/userguide/protect.html)、[SendTextMessage](https://docs.aws.amazon.com/pinpoint/latest/apireference_smsvoicev2/API_SendTextMessage.html)
-
----
-
-## 5. 消えるまでの時間
+## 4. 消えるまでの時間
 
 | 仕組み | 消える時 |
 |---|---|
@@ -188,7 +235,7 @@
 
 ---
 
-## 6. AWS Emulator
+## 5. AWS Emulator
 
 ### どんなものか
 
@@ -261,7 +308,7 @@
 
 ---
 
-## 7. サーバーレスのテストの指針
+## 6. サーバーレスのテストの指針
 
 Lambda の開発者ガイドのテストの章の内容。
 
@@ -278,7 +325,7 @@ Lambda の開発者ガイドのテストの章の内容。
 
 ---
 
-## 8. 料金
+## 7. 料金
 
 東京リージョンの、無料の枠を引く前の単価。
 
