@@ -330,39 +330,12 @@ Figma・FigJam・Confluence のデザイン・仕様・設計を AI エージェ
 
 事実（`facts/`）と考察（`design/`）を分けている。
 入口は [testing/README.md](testing/README.md)。
+読む順番と、全部の文書の一覧はそこにある。
 
-- [design/e2e-playbook.md](testing/design/e2e-playbook.md): 考察: E2E テストの進め方（分け方・書き方・シナリオの持ち方・データ・作るもの・費用・段階）
-- [design/contract-testing.md](testing/design/contract-testing.md): 考察: 契約テストの進め方（OpenAPI を契約にして、設計の差分・画面のモック・API の応答を照らす）
-- [design/signup-e2e-on-aws.md](testing/design/signup-e2e-on-aws.md): 考察: 会員登録の E2E を実際の AWS で通す（SES の受信・SMS のコードを受け取る案とチェックリスト・片付け）
-- [design/e2e-scope.md](testing/design/e2e-scope.md): 考察: AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の判断基準）
-- [design/test-strategy.md](testing/design/test-strategy.md): 考察: AI エージェント時代のテスト設計（期待値を誰が決め、何で守るか・層ごとの役割・E2E をどこまで増やすか）
-- [design/ci-pipeline.md](testing/design/ci-pipeline.md): 考察: CI とテスト環境の設計（6 段階・Compose / Testcontainers / エミュレーター / クラウドの選び方・テストの完全性の検査）
-- [design/auth-test-design.md](testing/design/auth-test-design.md): 考察: 認証・認可のテスト設計（Cognito・Entra ID・Easy Auth・ALB・BFF）
-- [design/signup-onboarding-email-tests.md](testing/design/signup-onboarding-email-tests.md): 考察: 会員登録・初期設定・メールのテスト設計（受信箱の選び方・確認コードの通し方・使い捨てのユーザー）
-- [design/memory-token-e2e.md](testing/design/memory-token-e2e.md): 考察: トークンをメモリに置く SPA の E2E（フィクスチャでのログイン・使い捨てのユーザー・CI の権限）
-- [design/test-state-and-cleanup.md](testing/design/test-state-and-cleanup.md): 考察: E2E の状態づくりと後片付け（runner に管理用 API を持たせない案の比較・DB の片付け）
-- [design/scenario-workflow.md](testing/design/scenario-workflow.md): 考察: シナリオの作り方（Example Mapping・Figma の遷移と状態から）
-- [design/reviewing-ai-tests.md](testing/design/reviewing-ai-tests.md): 考察: AI が書いたテストのレビュー
-- [design/agent-instructions.md](testing/design/agent-instructions.md): 考察: エージェントへの指示とガードレール（Claude Code の例）
-- [design/team-and-enterprise-review.md](testing/design/team-and-enterprise-review.md): 考察: チーム開発・企業での開発の視点（テストはチームが持つ・スプリントレビューと完了の定義・社内の制約・セキュリティ・非機能）
-- [design/split-repos-e2e.md](testing/design/split-repos-e2e.md): 考察: FE と BE のリポジトリが分かれているときの E2E（契約・モック・フラグ・統合環境）
-- [design/cost-and-cognitive-load.md](testing/design/cost-and-cognitive-load.md): 考察: コスト・学習・保守・認知負荷から見たテスト設計（ランナー代の試算・保守と認知負荷の下げ方）
-- [design/templates.md](testing/design/templates.md): 考察: テンプレート集（テスト方針・受け入れ基準・PR・バグ）
-- [facts/classic-test-strategies.md](testing/facts/classic-test-strategies.md): 事実: 従来のテスト戦略（ピラミッド・トロフィー・ハニカムなど）
-- [facts/ai-agent-era-testing.md](testing/facts/ai-agent-era-testing.md): 事実: AI エージェント時代のテスト（発言・調査・ツールの動き）
-- [facts/e2e-tools-and-architectures.md](testing/facts/e2e-tools-and-architectures.md): 事実: E2E の実装方法とアーキテクチャごとの勧め
-- [facts/e2e-authentication.md](testing/facts/e2e-authentication.md): 事実: 認証・認可のある E2E
-- [facts/test-environments.md](testing/facts/test-environments.md): 事実: テスト環境の選択肢
-- [facts/test-quality-techniques.md](testing/facts/test-quality-techniques.md): 事実: テストの品質を測る技法
-- [facts/aws-signup-e2e-services.md](testing/facts/aws-signup-e2e-services.md): 事実: 会員登録の E2E に使う AWS の部品（Cognito のトリガー・SES の受信・AWS Emulator・料金）
-- [facts/signup-and-email-testing.md](testing/facts/signup-and-email-testing.md): 事実: 会員登録・初期設定・メールのテスト（Mailpit・SES・Cognito・CAPTCHA のテスト用キー）
-- [facts/test-state-and-cleanup.md](testing/facts/test-state-and-cleanup.md): 事実: E2E の状態づくりと後片付け（予約済みのドメイン・管理用 API を使わない操作・夜のジョブ・DB の片付け）
-- [facts/scenario-sources.md](testing/facts/scenario-sources.md): 事実: シナリオの材料（技法・Figma・AI のツール）
-- [facts/costs-and-human-factors.md](testing/facts/costs-and-human-factors.md): 事実: テストのコストと人の側面（CI の料金・保守・flaky・認知負荷・学習）
-- [facts/contract-testing-tools.md](testing/facts/contract-testing-tools.md): 事実: 契約テストの定義と道具（Pact・oasdiff・Orval・MSW・openapi_first・Schemathesis）
-- [facts/split-repositories.md](testing/facts/split-repositories.md): 事実: リポジトリが分かれているときに使える仕組み（契約テスト・モック・フラグ・互換性・CI の連携）
-- [facts/team-and-enterprise.md](testing/facts/team-and-enterprise.md): 事実: チーム・企業での開発に関わる条件（ライセンス・ネットワーク・セキュリティ・規制・スクラム）
-- [facts/glossary.md](testing/facts/glossary.md): 用語集
+- はじめに読む: [テスト設計](testing/design/test-strategy.md)・[E2E の範囲](testing/design/e2e-scope.md)
+- E2E を作る: [E2E テストの進め方](testing/design/e2e-playbook.md)
+- 画面と API をそろえる: [契約テストの進め方](testing/design/contract-testing.md)
+- メールや SMS のある会員登録: [会員登録・メールのテスト設計](testing/design/signup-onboarding-email-tests.md)・[SMS の認証コード](testing/design/sms-code-e2e.md)
 
 ### upstream-prototyping/ — AI 時代の上流工程とプロトタイプ
 

@@ -51,21 +51,24 @@
 
 読む順番の全体は [テストのフォルダの入口](../../notes/testing/README.md) にあります。
 
-### E2E テストを作りたい
+### E2E テストや契約テストを作りたい
 
-- 進め方をまとめて決める: [E2E テストの進め方](../../notes/testing/design/e2e-playbook.md)（分け方・書き方・データ・作るもの・費用・段階。はじめに読む）
-- 会員登録のメールと SMS を本物の AWS で通す: [会員登録の E2E](../../notes/testing/design/signup-e2e-on-aws.md)
-- SMS のコードの受け取り方を選ぶ: [SMS の認証コードを E2E で受け取る](../../notes/testing/design/sms-code-e2e.md)（チェックリストつき）
-- 道具を選ぶ: [E2E の実装方法とアーキテクチャごとの考え方](../../notes/testing/facts/e2e-tools-and-architectures.md)
-- ログインが要る画面: [認証・認可のある E2E](../../notes/testing/facts/e2e-authentication.md)
+読む順番の全体は [テストの文書の入口](../../notes/testing/README.md) にあります。
+
+1. 何を E2E にするか: [E2E の範囲](../../notes/testing/design/e2e-scope.md)
+2. 進め方をまとめて決める: [E2E テストの進め方](../../notes/testing/design/e2e-playbook.md)（書き方・データ・費用・段階）
+3. 画面と API のずれを先に見つける: [契約テストの進め方](../../notes/testing/design/contract-testing.md)（はじめての人向け。リポジトリが別なら [分かれたリポジトリの E2E](../../notes/testing/design/split-repos-e2e.md) も）
+4. CI で回す: [CI とテスト環境の設計](../../notes/testing/design/ci-pipeline.md)
+
+場面に応じて読むもの
+
+- シナリオを日本語の Gherkin で書いて動かす: [gherkin-e2e](../../lab/typescript/gherkin-e2e/README.md)（playwright-bdd の見本）
+- ログインが要る画面: [認証・認可のテスト設計](../../notes/testing/design/auth-test-design.md)・[トークンをメモリに置く SPA の E2E](../../notes/testing/design/memory-token-e2e.md)
+- テストユーザーやデータの作り方と消し方: [E2E の状態づくりと後片付け](../../notes/testing/design/test-state-and-cleanup.md)
 - 会員登録やメール: [会員登録・初期設定・メールのテスト設計](../../notes/testing/design/signup-onboarding-email-tests.md)
-- Cognito のメールのリンクを E2E で読む: [Cognito のメールのリンクを E2E で読む](../../notes/testing/design/cognito-email-link-e2e.md)（予約済みのドメインのまま・Runner に権限なし・パスキーにしたとき・SMS の認証コード）
-- トークンをメモリだけに置く SPA: [トークンをメモリに置く SPA の E2E](../../notes/testing/design/memory-token-e2e.md)（フィクスチャでのログイン・使い捨てのユーザー・CI の権限）
-- テストユーザーやデータの作り方と消し方: [E2E の状態づくりと後片付け](../../notes/testing/design/test-state-and-cleanup.md)（CI に管理用 API を持たせない案・DB の片付け）
-- シナリオを日本語の Gherkin で書いて動かす: [gherkin-e2e](../../lab/typescript/gherkin-e2e/README.md)（playwright-bdd の見本。会員登録・ログイン・パスワードの再設定・予定の追加や絞り込み）
-- CI で回す: [CI とテスト環境の設計](../../notes/testing/design/ci-pipeline.md)
-- 画面と API のずれを E2E の前に見つける: [契約テストの進め方](../../notes/testing/design/contract-testing.md)（はじめての人向け。OpenAPI との照らし方・未実装の API・設計の変更）
-- フロントとバックのリポジトリが別: [分かれたリポジトリの E2E](../../notes/testing/design/split-repos-e2e.md)
+  - 本物の AWS で最後まで通す: [会員登録の E2E](../../notes/testing/design/signup-e2e-on-aws.md)
+  - 宛先を `example.com` のまま読む: [Cognito のメールのリンクを E2E で読む](../../notes/testing/design/cognito-email-link-e2e.md)
+  - SMS のコードの受け取り方を選ぶ: [SMS の認証コードを E2E で受け取る](../../notes/testing/design/sms-code-e2e.md)（チェックリストつき）
 
 ### アプリに AI（LLM・エージェント）の機能を入れて、品質を確かめたい
 
