@@ -44,6 +44,8 @@
   使う側の要求で、提供側の機能を決めていく
 - **向かない**: 相手が Pact を使わない。
   使う側を特定できない（公開 API）。
+  性能・負荷のテスト。
+  提供側の機能のテスト。
   ブラウザのテストの汎用のモック
 - 出典: [Pact: When to use Pact](https://docs.pact.io/getting_started/what_is_pact_good_for)
 
@@ -71,11 +73,11 @@ OpenAPI Initiative は、**design-first**（設計を先に書く）を強く勧
 
 ## 3. 道具の状態
 
-版は、npm・RubyGems・PyPI・Go の配布元で 2026-12-31 に確かめた。
+版は、npm・RubyGems・PyPI・Go の配布元で 2026-12-31 に確かめた（oasdiff は 2027-01-02）。
 
 | 道具 | 役割 | 版（日付） |
 |---|---|---|
-| oasdiff | 設計の差分と破壊的変更 | 1.46.0（2026-12-16） |
+| oasdiff | 設計の差分と破壊的変更 | 1.47.0（2026-12-31） |
 | Redocly CLI | 設計の書き方の検査 | 2.99.0（2026-12-24） |
 | Orval | 型・関数・MSW のモック | 8.57.0（2026-12-27） |
 | Hey API | 型・関数・MSW のモック | 0.99.0（2026-06-22） |
@@ -86,7 +88,6 @@ OpenAPI Initiative は、**design-first**（設計を先に書く）を強く勧
 | Prism | モックサーバーとプロキシ | 5.16.0（2026-07-17） |
 | Pact（JS） | consumer-driven | 17.1.6（2026-12-22） |
 
-- oasdiff の Docker イメージは、調べた日に 1.47.0 も出ていた
 - ライセンスは、oasdiff と Prism が Apache-2.0。
   Redocly CLI・Orval・Hey API・MSW・openapi_first・Schemathesis は MIT
 - committee-rails は、README でメンテナーを募集している
@@ -136,6 +137,8 @@ OpenAPI Initiative は、**design-first**（設計を先に書く）を強く勧
 
 ### MSW 3
 
+- ブラウザと Node.js のための、API のモックのライブラリ。
+  ブラウザでは Service Worker で通信を横取りする（[MSW](https://mswjs.io/docs/)）
 - Node.js 22 以上が要る
 - `http` と `HttpResponse` は、`msw/http` から読み込む形に変わった
 - `onUnhandledRequest` は `onUnhandledFrame` に変わった。
@@ -157,8 +160,11 @@ OpenAPI Initiative は、**design-first**（設計を先に書く）を強く勧
 
 - OpenAPI 2.0・3.0・3.1 と Postman Collection に対応
 - モックは、応答に例があればそれを返す。
-  無ければ型から作る
-- 出典: [Prism](https://github.com/stoplightio/prism)、[HTTP Mocking](https://github.com/stoplightio/prism/blob/master/docs/guides/01-mocking.md)
+  無ければ型から作る。
+  `-d` を付けると、例を動的に作る
+- 設計に合わないリクエストを検証して知らせる
+- 検証プロキシは、実際のサーバーと設計のずれを見つける
+- 出典: [Prism](https://github.com/stoplightio/prism)、[HTTP Mocking](https://github.com/stoplightio/prism/blob/master/docs/guides/01-mocking.md)、[Validation Proxy](https://github.com/stoplightio/prism/blob/master/docs/guides/03-validation-proxy.md)
 
 ---
 

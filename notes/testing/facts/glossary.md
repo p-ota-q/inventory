@@ -115,7 +115,7 @@
 
 ## 認証
 
-- **storageState**: Playwright がブラウザのクッキーと localStorage（任意で IndexedDB）を保存したもの
+- **storageState**: Playwright がブラウザのクッキーと localStorage（任意で IndexedDB・パスキー・OPFS）を保存したもの
 - **ROPC**: Resource Owner Password Credentials。
   ユーザー名とパスワードを直接送ってトークンを取る OAuth のフロー。
   MFA と両立しない

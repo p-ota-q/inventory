@@ -81,25 +81,16 @@ sequenceDiagram
 ### 契約テストと E2E
 
 - Pact のドキュメントは、契約テストを従来の E2E と**組み合わせて、または置き換えて**使うと長期的に安いとしつつ、**E2E のシナリオの一部はパイプラインの後ろの方でスモークテストとして残す**ことを勧めている
-- Pact が向かないもの: 相手側のチームが Pact を使わない API、性能・負荷のテスト、提供側の機能のテスト、ブラウザのテストの汎用のモック
-- 検証では、リクエストを実行したときの**副作用**（DB の変化など）は確かめない
+- Pact が向く・向かない場面と、契約テストが見ないものは [契約テストの道具と考え方](contract-testing-tools.md#1-定義) にまとめている
 - 出典: [Convince me](https://docs.pact.io/faq/convinceme)、[What is Pact good for?](https://docs.pact.io/getting_started/what_is_pact_good_for)
 
 ---
 
 ## 2. API のモック
 
-- **Prism（Stoplight）**
-  - 内容: OpenAPI（2.0・3.0・3.1）と Postman Collection から、モックの API サーバーを作る。
-    既定は仕様の例を返す（静的）。
-    `-d` で例を動的に生成。
-    不正なリクエストを検証して知らせる。
-    別に、実際のサーバーと OpenAPI のずれを見つける「検証プロキシ」もある
-  - 出典: [Prism](https://github.com/stoplightio/prism)、[HTTP Mocking](https://github.com/stoplightio/prism/blob/main/docs/guides/01-mocking.md)、[Validation Proxy](https://github.com/stoplightio/prism/blob/main/docs/guides/03-validation-proxy.md)
-- **MSW**
-  - 内容: ブラウザと Node.js のための API のモックのライブラリ。
-    Service Worker でネットワークの層のリクエストを横取りする
-  - 出典: [MSW](https://mswjs.io/docs/)
+- **Prism・MSW**
+  - 内容: OpenAPI からモックのサーバーを作る（Prism）、ブラウザと Node.js の通信を差し替える（MSW）。
+    仕様と今の版は [契約テストの道具](contract-testing-tools.md#3-道具の状態) にまとめている
 - Playwright `page.route`
   - 内容: E2E の中で、特定の API の呼び出しを横取りして、決めた応答を返す
   - 出典: [Mock APIs](https://playwright.dev/docs/mock)
