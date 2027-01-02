@@ -7,7 +7,8 @@
 > **事実のまとめ**。
 > AWS の公式の文書と価格表にある内容を並べる。
 > 使い方の考察は [会員登録の E2E を実際の AWS で通す](../design/signup-e2e-on-aws.md) に分ける。
-> 調べた日: 2026-12-31（料金は東京リージョン、USD）
+> 調べた日: 2026-12-31（料金は東京リージョン、USD）。
+> トリガーの外し方・日本の発信元・AWS Emulator の登録のコードは 2027-01-02
 
 ## まとめ
 
@@ -80,6 +81,7 @@
 - コンソールからは付けられない。
   CloudFormation・CLI・SDK で付ける
 - `UpdateUserPool` は、渡さなかった設定を既定値に戻す
+- 外すときは、`CustomSMSSender` を除き、ほかの設定を全部渡して `UpdateUserPool` を呼ぶ
 
 出典: [Custom sender](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-custom-sender-triggers.html)、[CloudFormation の LambdaConfig](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-cognito-userpool-lambdaconfig.html)
 
@@ -157,7 +159,8 @@
 ## 4. 日本の番号と SMS
 
 - シミュレーターの宛先の一覧に、日本は無い
-- 日本では送信者 ID を使える（国別の表）
+- 日本では送信者 ID を使え、登録は要ると書かれていない。
+  ロングコードは使えない（国別の表）
 - サンドボックスの間は、確認済みの番号 10 件までで、月 1 USD が上限
 - 日本語の SMS は 70 字で 1 パート。
   超えると 1 パート 67 字に分かれ、パートの数だけ課金される
@@ -231,6 +234,28 @@
 - **指定なしの招待**: 文書では既定が SMS だが、どちらの関数も呼ばれなかった
 - **別名の重複**: 文書では `AliasExistsException` だが、`UsernameExistsException` が返った
 - **SMS の関数の失敗**: 文書では同期のトリガーから外されているが、操作の側にエラーが返った
+
+### 登録のコードを通した結果
+
+版 1.0.1538 を Linux で動かし、電話番号を自動で確認するプールで `SignUp` を試した（2027-01-02）。
+関数は Node.js 22 の指定で作った。
+
+| 試したこと | 結果 |
+|---|---|
+| トリガーも SMS の設定も無い | プールを作れない |
+| SMS の設定だけ | 登録できるが、コードが見えない |
+| トリガーだけ | プールを作れ、関数が呼ばれる |
+| 関数の中で復号 | SDK の読み込みで失敗 |
+| 関数の外で復号 | コードで登録が終わる |
+
+- 復号に使った SDK は `@aws-crypto/client-node`。
+  同じコードは、手元の Node.js 22 では読み込めた
+- 間違ったコードは `CodeMismatchException` になった
+- `ConfirmSignUp` の後は、`phone_number_verified` が `true` になった
+- `AdminConfirmSignUp` の後は、`CONFIRMED` になるが、`phone_number_verified` は `false` のままだった
+- 関数のロールに `dynamodb:PutItem` が無いと、`AccessDeniedException` になった。
+  権限をまったく見ないわけではない
+- 実際の AWS で同じ結果になるかは、確かめていない
 
 出典: [発表](https://aws.amazon.com/blogs/aws/test-your-applications-against-aws-locally-with-aws-emulator/)、[ガイド](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html)、[一致の度合い](https://docs.aws.amazon.com/emulator/latest/userguide/fidelity.html)、[安全](https://docs.aws.amazon.com/emulator/latest/userguide/security.html)、[テレメトリー](https://docs.aws.amazon.com/emulator/latest/userguide/telemetry.html)
 

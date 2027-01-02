@@ -333,7 +333,7 @@ Figma・FigJam・Confluence のデザイン・仕様・設計を AI エージェ
 
 - [design/e2e-playbook.md](testing/design/e2e-playbook.md): 考察: E2E テストの進め方（分け方・書き方・シナリオの持ち方・データ・作るもの・費用・段階）
 - [design/contract-testing.md](testing/design/contract-testing.md): 考察: 契約テストの進め方（OpenAPI を契約にして、設計の差分・画面のモック・API の応答を照らす）
-- [design/signup-e2e-on-aws.md](testing/design/signup-e2e-on-aws.md): 考察: 会員登録の E2E を実際の AWS で通す（SES の受信・SMS のコード・片付け）
+- [design/signup-e2e-on-aws.md](testing/design/signup-e2e-on-aws.md): 考察: 会員登録の E2E を実際の AWS で通す（SES の受信・SMS のコードを受け取る案とチェックリスト・片付け）
 - [design/e2e-scope.md](testing/design/e2e-scope.md): 考察: AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の判断基準）
 - [design/test-strategy.md](testing/design/test-strategy.md): 考察: AI エージェント時代のテスト設計（期待値を誰が決め、何で守るか・層ごとの役割・E2E をどこまで増やすか）
 - [design/ci-pipeline.md](testing/design/ci-pipeline.md): 考察: CI とテスト環境の設計（6 段階・Compose / Testcontainers / エミュレーター / クラウドの選び方・テストの完全性の検査）
