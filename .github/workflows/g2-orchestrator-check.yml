@@ -1,0 +1,53 @@
+name: g2-orchestrator check
+
+# lab/g2-watch-remote/orchestrator（G2 から話しかけるオーケストレーター）のフックと状況のスクリプトのテスト、
+# 起動スクリプトの文法、権限の設定の JSON を確かめる。
+# アクションはコミットの SHA で固定する（タグの付け替えで中身が変わらないように）。版はコメントに書く。
+# 依存のパッケージはないので、npm は使わない。
+
+on:
+  pull_request:
+    paths:
+      - "lab/g2-watch-remote/orchestrator/**"
+      - ".github/workflows/g2-orchestrator-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lab/g2-watch-remote/orchestrator/**"
+      - ".github/workflows/g2-orchestrator-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g2-orchestrator-check-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: lab/g2-watch-remote/orchestrator
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: フックと状況のスクリプトのテスト
+        run: node --test
+      - name: 権限の設定の JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('.claude/settings.json', 'utf8'))"
+      - name: 起動スクリプトの文法
+        shell: pwsh
+        run: |
+          $errors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile("$PWD/start-orchestrator.ps1", [ref]$null, [ref]$errors)
+          if ($errors) {
+            $errors | ForEach-Object { Write-Error "$($_.Extent.StartLineNumber) 行目: $($_.Message)" }
+            exit 1
+          }
