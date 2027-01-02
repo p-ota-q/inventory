@@ -153,7 +153,7 @@ E2E だけを急いで決めるなら、[E2E テストの進め方](design/e2e-p
   分け方・中身の作り方・シナリオの持ち方 3 案・テストデータ・作るもの・費用・段階・決めること
 - [contract-testing.md](design/contract-testing.md): 契約テストの進め方。
   契約テストとは・ほかのテストとの違い・Pact と OpenAPI の比べ方・3 つの検査・未実装の API と設計の変更・費用・段階
-- [signup-e2e-on-aws.md](design/signup-e2e-on-aws.md): 会員登録の E2E を実際の AWS で通す（SES の受信・SMS のコード・片付け・本番に入れない検査）
+- [signup-e2e-on-aws.md](design/signup-e2e-on-aws.md): 会員登録の E2E を実際の AWS で通す（SES の受信・SMS のコードを受け取る 4 つの案とチェックリスト・片付け・本番に入れない検査）
 - [e2e-scope.md](design/e2e-scope.md): AI 開発時代の E2E の範囲（何を E2E にし、何をユニットテストに任せるか・「主要な動線」の 5 つの条件と判定の問い・1 つの流れで何を確かめるか・判断表・例・削る判断）
 - [test-strategy.md](design/test-strategy.md): AI エージェント時代のテスト設計（何が変わったか・原則・層ごとの役割・E2E をどこまで増やすか・アーキテクチャ別の配分・始め方・弱いところ）
 - [ci-pipeline.md](design/ci-pipeline.md): CI とテスト環境の設計。

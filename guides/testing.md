@@ -47,6 +47,7 @@
 | トークンがメモリだけ | 登録からのフィクスチャ 1 本 | [メモリのトークン](../notes/testing/design/memory-token-e2e.md) |
 | 会員登録やメールがある | 流れごとに 1 本だけ通す | [会員登録とメール](../notes/testing/design/signup-onboarding-email-tests.md) |
 | 登録のメールと SMS を実環境で読む | SES の受信と、SMS の横取り | [会員登録の E2E](../notes/testing/design/signup-e2e-on-aws.md) |
+| SMS のコードの受け取り方を選ぶ | チェックリストで 4 案から選ぶ | [SMS の 4 つの案](../notes/testing/design/signup-e2e-on-aws.md#11-sms-のコードを受け取る-4-つの案) |
 | 予約済みドメインのまま読む | 送り先を Mailpit に切り替える | [Cognito のメール](../notes/testing/design/cognito-email-link-e2e.md) |
 | テストのデータが残る | 自分で削除し、夜にも片付ける | [状態づくりと片付け](../notes/testing/design/test-state-and-cleanup.md) |
 | シナリオを読める仕様として動かす | 日本語の Gherkin と playwright-bdd | [gherkin-e2e](../lab/typescript/gherkin-e2e/README.md) |
