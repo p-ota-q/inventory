@@ -53,7 +53,7 @@
     多くのサービスの API を手元や CI で動かす。
     無料で、アカウントは要らない
   - 注意: IAM などのポリシーは AWS と同じには評価しない。
-    まだ無い操作は 501 を返す（[詳しく](aws-signup-e2e-services.md#6-aws-emulator)）
+    まだ無い操作は 501 を返す（[詳しく](aws-signup-e2e-services.md#5-aws-emulator)）
 - [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.html)
   - 内容: AWS 公式。
     DynamoDB をローカルで動かす
@@ -68,9 +68,7 @@
   - 内容: Python のライブラリ・サーバー。
     多くの AWS API を模す
 
-- AWS のガイダンス: エミュレーターは控えめに使う。
-  IAM やクォータは普通エミュレートされず、ローカルで通ってもクラウドで失敗しうる。
-  エミュレーターが無いサービスもある
+- AWS のガイダンスは、エミュレーターを控えめに使うよう勧めている（[サーバーレスのテストの指針](aws-signup-e2e-services.md#6-サーバーレスのテストの指針)）
 - 出典: [LocalStack: single image](https://blog.localstack.cloud/localstack-single-image-next-steps/)、[LocalStack 2026.03.0](https://blog.localstack.cloud/localstack-for-aws-release-2026-03-0/)、[AWS: Testing techniques](https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/serverless-application-testing/techniques.html)
 
 ### Azure

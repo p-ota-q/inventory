@@ -54,7 +54,8 @@
 ### E2E テストを作りたい
 
 - 進め方をまとめて決める: [E2E テストの進め方](../../notes/testing/design/e2e-playbook.md)（分け方・書き方・データ・作るもの・費用・段階。はじめに読む）
-- 会員登録のメールと SMS を本物の AWS で通す: [会員登録の E2E](../../notes/testing/design/signup-e2e-on-aws.md)（SMS のコードの受け取り方を選ぶチェックリストつき）
+- 会員登録のメールと SMS を本物の AWS で通す: [会員登録の E2E](../../notes/testing/design/signup-e2e-on-aws.md)
+- SMS のコードの受け取り方を選ぶ: [SMS の認証コードを E2E で受け取る](../../notes/testing/design/sms-code-e2e.md)（チェックリストつき）
 - 道具を選ぶ: [E2E の実装方法とアーキテクチャごとの考え方](../../notes/testing/facts/e2e-tools-and-architectures.md)
 - ログインが要る画面: [認証・認可のある E2E](../../notes/testing/facts/e2e-authentication.md)
 - 会員登録やメール: [会員登録・初期設定・メールのテスト設計](../../notes/testing/design/signup-onboarding-email-tests.md)
